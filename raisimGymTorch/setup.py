@@ -106,6 +106,10 @@ class CMakeBuild(build_ext):
 
         if __CMAKE_PREFIX_PATH__ is not None:
             cmake_args.append('-DCMAKE_PREFIX_PATH=' + __CMAKE_PREFIX_PATH__)
+        # Build against other RaiSim / rayrai installations, e.g. a development install.
+        for root in ('RAISIMGYM_RAISIM_ROOT', 'RAISIMGYM_RAYRAI_ROOT'):
+            if os.environ.get(root):
+                cmake_args.append('-D{}={}'.format(root, os.path.abspath(os.environ[root])))
         cfg = 'Debug' if __DEBUG__ else 'Release'
         build_args = ['--config', cfg]
 

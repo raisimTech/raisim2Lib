@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_041(py::module_& m) {
+{auto c=bound_class<raisin::Camera::RenderTargetDiagnostics>(m.attr("Camera"), "RenderTargetDiagnostics"); field(c,"framebufferComplete", &raisin::Camera::RenderTargetDiagnostics::framebufferComplete);}
+{auto c=bound_class<raisin::CoordinateFrame::Pose>(m.attr("CoordinateFrame"), "Pose"); default_constructor(c);}
+{auto c=bound_class<raisin::CoordinateFrame::Pose>(m.attr("CoordinateFrame"), "Pose"); field(c,"position", &raisin::CoordinateFrame::Pose::position);}
+{auto c=bound_class<raisin::CoordinateFrame::Pose>(m.attr("CoordinateFrame"), "Pose"); field(c,"quaternion", &raisin::CoordinateFrame::Pose::quaternion);}
+{auto c=bound_class<raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics>(m.attr("InstancedVisuals"), "AsyncFoliageClusterPrepDiagnostics"); default_constructor(c);}
 {auto c=bound_class<raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics>(m.attr("InstancedVisuals"), "AsyncFoliageClusterPrepDiagnostics"); field(c,"enabled", &raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics::enabled);}
 {auto c=bound_class<raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics>(m.attr("InstancedVisuals"), "AsyncFoliageClusterPrepDiagnostics"); field(c,"applicable", &raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics::applicable);}
 {auto c=bound_class<raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics>(m.attr("InstancedVisuals"), "AsyncFoliageClusterPrepDiagnostics"); field(c,"scheduled", &raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics::scheduled);}
@@ -52,10 +57,5 @@ void define_041(py::module_& m) {
 {auto c=bound_class<raisin::InstancedVisuals::GrassPatchDiagnostics>(m.attr("InstancedVisuals"), "GrassPatchDiagnostics"); field(c,"densityPerSquareMeter", &raisin::InstancedVisuals::GrassPatchDiagnostics::densityPerSquareMeter);}
 {auto c=bound_class<raisin::InstancedVisuals::GrassPatchDiagnostics>(m.attr("InstancedVisuals"), "GrassPatchDiagnostics"); field(c,"maxDrawDistance", &raisin::InstancedVisuals::GrassPatchDiagnostics::maxDrawDistance);}
 {auto c=bound_class<raisin::InstancedVisuals::GrassPatchDiagnostics>(m.attr("InstancedVisuals"), "GrassPatchDiagnostics"); field(c,"lodFadeStartDistance", &raisin::InstancedVisuals::GrassPatchDiagnostics::lodFadeStartDistance);}
-{auto c=bound_class<raisin::InstancedVisuals::GrassPatchDiagnostics>(m.attr("InstancedVisuals"), "GrassPatchDiagnostics"); field(c,"lodFadeEndDistance", &raisin::InstancedVisuals::GrassPatchDiagnostics::lodFadeEndDistance);}
-{auto c=bound_class<raisin::InstancedVisuals::GrassPatchDiagnostics>(m.attr("InstancedVisuals"), "GrassPatchDiagnostics"); field(c,"bladeRootHeight", &raisin::InstancedVisuals::GrassPatchDiagnostics::bladeRootHeight);}
-{auto c=bound_class<raisin::InstancedVisuals::GrassPatchDiagnostics>(m.attr("InstancedVisuals"), "GrassPatchDiagnostics"); field(c,"bladeTipHeight", &raisin::InstancedVisuals::GrassPatchDiagnostics::bladeTipHeight);}
-{auto c=bound_class<raisin::InstancedVisuals::GrassPatchDiagnostics>(m.attr("InstancedVisuals"), "GrassPatchDiagnostics"); field(c,"windStrength", &raisin::InstancedVisuals::GrassPatchDiagnostics::windStrength);}
-{auto c=bound_class<raisin::InstancedVisuals::GrassPatchDiagnostics>(m.attr("InstancedVisuals"), "GrassPatchDiagnostics"); field(c,"stiffness", &raisin::InstancedVisuals::GrassPatchDiagnostics::stiffness);}
 }
 }

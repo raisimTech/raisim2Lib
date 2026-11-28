@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_013(py::module_& m) {
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"baseColorFactor", &raisin::Material::baseColorFactor);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"useVertexColorAsAlbedo", &raisin::Material::useVertexColorAsAlbedo);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"vertexColorIsSrgb", &raisin::Material::vertexColorIsSrgb);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"textureBlendFactor", &raisin::Material::textureBlendFactor);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"metallicFactor", &raisin::Material::metallicFactor);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"roughnessFactor", &raisin::Material::roughnessFactor);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"ao", &raisin::Material::ao);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"emissiveFactor", &raisin::Material::emissiveFactor);}
@@ -52,10 +57,5 @@ void define_013(py::module_& m) {
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"backlightColor", &raisin::Material::backlightColor);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"metallicTextureChannel", &raisin::Material::metallicTextureChannel);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"roughnessTextureChannel", &raisin::Material::roughnessTextureChannel);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"aoTextureChannel", &raisin::Material::aoTextureChannel);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"refractionTextureChannel", &raisin::Material::refractionTextureChannel);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"uvScaleOffset", &raisin::Material::uvScaleOffset);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"uvRotation", &raisin::Material::uvRotation);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"uv2ScaleOffset", &raisin::Material::uv2ScaleOffset);}
 }
 }

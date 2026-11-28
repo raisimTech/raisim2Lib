@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_040(py::module_& m) {
+{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"precipitationRate", &raisin::WeatherSettings::precipitationRate);}
+{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"rainOcclusionStrength", &raisin::WeatherSettings::rainOcclusionStrength);}
+{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"fogDensity", &raisin::WeatherSettings::fogDensity);}
+{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"visibilityMeters", &raisin::WeatherSettings::visibilityMeters);}
+{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"fogColor", &raisin::WeatherSettings::fogColor);}
 {auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"fogAnisotropy", &raisin::WeatherSettings::fogAnisotropy);}
 {auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"humidity", &raisin::WeatherSettings::humidity);}
 {auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"wetness", &raisin::WeatherSettings::wetness);}
@@ -52,10 +57,5 @@ void define_040(py::module_& m) {
 {auto c=bound_class<raisin::Camera::RenderTargetDiagnostics>(m.attr("Camera"), "RenderTargetDiagnostics"); field(c,"ready", &raisin::Camera::RenderTargetDiagnostics::ready);}
 {auto c=bound_class<raisin::Camera::RenderTargetDiagnostics>(m.attr("Camera"), "RenderTargetDiagnostics"); field(c,"framebufferStatus", &raisin::Camera::RenderTargetDiagnostics::framebufferStatus);}
 {auto c=bound_class<raisin::Camera::RenderTargetDiagnostics>(m.attr("Camera"), "RenderTargetDiagnostics"); field(c,"framebufferStatusName", &raisin::Camera::RenderTargetDiagnostics::framebufferStatusName);}
-{auto c=bound_class<raisin::Camera::RenderTargetDiagnostics>(m.attr("Camera"), "RenderTargetDiagnostics"); field(c,"framebufferComplete", &raisin::Camera::RenderTargetDiagnostics::framebufferComplete);}
-{auto c=bound_class<raisin::CoordinateFrame::Pose>(m.attr("CoordinateFrame"), "Pose"); default_constructor(c);}
-{auto c=bound_class<raisin::CoordinateFrame::Pose>(m.attr("CoordinateFrame"), "Pose"); field(c,"position", &raisin::CoordinateFrame::Pose::position);}
-{auto c=bound_class<raisin::CoordinateFrame::Pose>(m.attr("CoordinateFrame"), "Pose"); field(c,"quaternion", &raisin::CoordinateFrame::Pose::quaternion);}
-{auto c=bound_class<raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics>(m.attr("InstancedVisuals"), "AsyncFoliageClusterPrepDiagnostics"); default_constructor(c);}
 }
 }

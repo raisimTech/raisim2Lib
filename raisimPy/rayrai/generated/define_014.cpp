@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_014(py::module_& m) {
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"aoTextureChannel", &raisin::Material::aoTextureChannel);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"refractionTextureChannel", &raisin::Material::refractionTextureChannel);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"uvScaleOffset", &raisin::Material::uvScaleOffset);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"uvRotation", &raisin::Material::uvRotation);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"uv2ScaleOffset", &raisin::Material::uv2ScaleOffset);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"uv2Rotation", &raisin::Material::uv2Rotation);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"textureRepeatMode", &raisin::Material::textureRepeatMode);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"textureFilter", &raisin::Material::textureFilter);}
@@ -52,10 +57,5 @@ void define_014(py::module_& m) {
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"proceduralGroundChecker", &raisin::Material::proceduralGroundChecker);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"usePlanarReflection", &raisin::Material::usePlanarReflection);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"planarReflectionStrength", &raisin::Material::planarReflectionStrength);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"dontReceiveShadows", &raisin::Material::dontReceiveShadows);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"disableAmbientLight", &raisin::Material::disableAmbientLight);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"disableFog", &raisin::Material::disableFog);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"disableSpecularOcclusion", &raisin::Material::disableSpecularOcclusion);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"shadowToOpacity", &raisin::Material::shadowToOpacity);}
 }
 }

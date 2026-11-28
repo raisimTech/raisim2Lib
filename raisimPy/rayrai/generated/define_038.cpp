@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_038(py::module_& m) {
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"cloudThicknessMeters", &raisin::WeatherDiagnostics::cloudThicknessMeters);}
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"cloudShadowStrength", &raisin::WeatherDiagnostics::cloudShadowStrength);}
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"cloudScale", &raisin::WeatherDiagnostics::cloudScale);}
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"cloudOffset", &raisin::WeatherDiagnostics::cloudOffset);}
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"fogDensity", &raisin::WeatherDiagnostics::fogDensity);}
 {auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"visibilityMeters", &raisin::WeatherDiagnostics::visibilityMeters);}
 {auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"heightFogActive", &raisin::WeatherDiagnostics::heightFogActive);}
 {auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"volumetricFogActive", &raisin::WeatherDiagnostics::volumetricFogActive);}
@@ -52,10 +57,5 @@ void define_038(py::module_& m) {
 {auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"lightningIntensity", &raisin::WeatherDiagnostics::lightningIntensity);}
 {auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"lightningExposureBoost", &raisin::WeatherDiagnostics::lightningExposureBoost);}
 {auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"lightningSkyFlash", &raisin::WeatherDiagnostics::lightningSkyFlash);}
-{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"lightningDirection", &raisin::WeatherDiagnostics::lightningDirection);}
-{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"lightningColor", &raisin::WeatherDiagnostics::lightningColor);}
-{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"lightningPointLightActive", &raisin::WeatherDiagnostics::lightningPointLightActive);}
-{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"lightningPointLightPosition", &raisin::WeatherDiagnostics::lightningPointLightPosition);}
-{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"lightningPointLightColor", &raisin::WeatherDiagnostics::lightningPointLightColor);}
 }
 }

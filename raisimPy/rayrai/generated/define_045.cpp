@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_045(py::module_& m) {
+{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"postprocessBound", &raisin::RayraiWindow::DynamicQualityRecommendation::postprocessBound);}
+{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"totalGpuMs", &raisin::RayraiWindow::DynamicQualityRecommendation::totalGpuMs);}
+{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"shadowGpuMs", &raisin::RayraiWindow::DynamicQualityRecommendation::shadowGpuMs);}
+{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"sceneGpuMs", &raisin::RayraiWindow::DynamicQualityRecommendation::sceneGpuMs);}
+{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"postprocessGpuMs", &raisin::RayraiWindow::DynamicQualityRecommendation::postprocessGpuMs);}
 {auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"targetFrameMs", &raisin::RayraiWindow::DynamicQualityRecommendation::targetFrameMs);}
 {auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"recommendedRenderScale", &raisin::RayraiWindow::DynamicQualityRecommendation::recommendedRenderScale);}
 {auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"recommendedUpdateShadowsEveryFrame", &raisin::RayraiWindow::DynamicQualityRecommendation::recommendedUpdateShadowsEveryFrame);}
@@ -52,10 +57,5 @@ void define_045(py::module_& m) {
 {auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasBloomEnabled", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasBloomEnabled);}
 {auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"bloomEnabled", &raisin::RayraiWindow::EnvironmentSidecarSettings::bloomEnabled);}
 {auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasBloomThreshold", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasBloomThreshold);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"bloomThreshold", &raisin::RayraiWindow::EnvironmentSidecarSettings::bloomThreshold);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasBloomStrength", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasBloomStrength);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"bloomStrength", &raisin::RayraiWindow::EnvironmentSidecarSettings::bloomStrength);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasBloomRadius", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasBloomRadius);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"bloomRadius", &raisin::RayraiWindow::EnvironmentSidecarSettings::bloomRadius);}
 }
 }

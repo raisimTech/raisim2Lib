@@ -1,0 +1,129 @@
+seed: 1
+record_video: True
+
+environment:
+  render: False
+  num_envs: 1024
+  eval_every_n: 200
+  num_threads: 19
+  simulation_dt: 0.0025
+  control_dt: 0.02
+  max_time: 20.0           # episode length (s)
+  action_scale: 0.5        # joint target = nominal + action_scale * action (rad)
+  p_gain: 80.0
+  d_gain: 2.0
+  torque_limit: 80.0       # Nm
+  observation_noise: 1.0   # scales the uniform observation noise; 0 disables it
+  push_interval: 15.0      # s between random base velocity pushes; 0 disables them
+  push_speed: 1.0          # m/s, uniform in each horizontal direction
+  friction:                # ground friction, drawn at every reset
+    min: 0.5
+    max: 1.25
+  command:                 # resampled every 10 s
+    forward: 3.6           # m/s
+    min_forward: 1.0       # m/s; forward commands are uniform between min_forward and forward
+    lateral: 0.6           # m/s, either direction
+    yaw_rate: 1.0          # rad/s, either direction
+    standing_probability: 0.0
+    initial_scale: 0.5     # commands start at this fraction of the ranges above (1 when evaluating)
+  terrain:
+    size: 128.0            # side of each environment's square height map (m): too far to walk to its edge in an episode
+    resolution: 0.05       # sample spacing (m); stair risers are this wide
+    levels: 10             # curriculum levels
+    types:                 # every level has variants_per_type terrains of each type
+      - rough
+      - stepped
+      - blocks
+      - stairs_up
+      - stairs_down
+      - slope_up
+      - slope_down
+      - gaps
+    variants_per_type: 1
+    min_initial_level: 0   # environments start every terrain type at a random level between these two
+    max_initial_level: 0
+    curriculum: True       # levels per environment and terrain type; False keeps the initial levels (evaluation)
+    seed: 1
+    max_roughness: 1.0     # noise scale at the top level (m); peak-to-peak is roughly half
+    max_step: 0.22         # quantization step of stepped terrain at the top level (m)
+    max_block: 0.26        # largest block height at the top level (m)
+    max_stair: 0.25        # stair riser height at the top level (m); treads are 0.25-0.35 m
+    max_slope: 0.45        # slope (rise per run) at the top level; the lowest friction (0.5) caps it
+    max_gap: 0.3           # gap width at the top level (m); the flat rings between are 0.6-1 m wide
+  gait:
+    air_time: 0.35         # swing duration (s) at which footAirTime turns positive
+    foot_clearance: 0.1    # swing foot height above the ground (gap rims, steps ahead) that footClearance aims for (m)
+    base_height: 0.52      # base height above the terrain that baseHeight aims for (m)
+    initial_cost_scale: 0.2  # every cost starts at this fraction of its weight (1 when evaluating)
+  depth:                   # front RealSense camera; images are rendered at 10 Hz by the student
+    width: 64
+    height: 48
+    horizontal_fov: 1.5    # rad
+    tilt: 0.349            # rad of extra downward tilt: 50 degrees below horizontal with the URDF's 30-degree mount
+    near: 0.1              # m
+    far: 2.0               # m
+  reward:
+    trackLinearVelocity:
+      coeff: 1.0
+    trackYawRate:
+      coeff: 0.5
+    verticalVelocity:
+      coeff: -2.0
+    rollPitchRate:
+      coeff: -0.05
+    torque:
+      coeff: -1e-5
+    jointAcceleration:
+      coeff: -2.5e-7
+    actionRate:
+      coeff: -0.02
+    thighContact:
+      coeff: -1.0
+    footAirTime:
+      coeff: 1.0
+    orientation:
+      coeff: -0.5
+    energy:                # mechanical power of the joints (W)
+      coeff: -2e-3
+    hipDeviation:          # hip abduction away from the nominal stance (rad^2)
+      coeff: -1.0
+    posture:               # hip flexion and knee joints away from the nominal stance (rad^2)
+      coeff: -0.1
+    baseHeight:            # (m^2)
+      coeff: -10.0
+    footSlip:              # horizontal foot speed in contact (m^2/s^2)
+      coeff: -0.3
+    trot:                  # exactly one diagonal pair of feet in contact
+      coeff: 0.3
+    footClearance:         # swing feet away from gait/foot_clearance, times their horizontal speed (m^3/s)
+      coeff: -4.0
+    footImpact:            # squared downward foot speed just before touchdowns (m^2/s^2)
+      coeff: -0.1
+
+teacher:
+  policy_net: [512, 256, 128]
+  value_net: [512, 256, 128]
+  steps_per_iteration: 48
+  iterations: 3000
+  learning_rate: 1e-3
+  gamma: 0.99
+  lam: 0.95
+  entropy_coef: 0.005
+  learning_epochs: 5
+  mini_batches: 4
+  initial_action_std: 0.8
+
+student:
+  num_envs: 256
+  terrain_size: 32.0         # the depth renderer keeps about 110 MB of RAM per distinct 32 m terrain
+  depth_every_n: 5           # render depth every n control steps (10 Hz at 50 Hz control)
+  depth_channels: [16, 32, 32]
+  depth_kernels: [5, 4, 3]
+  depth_strides: [2, 2, 1]
+  depth_latent: 64
+  hidden_size: 256
+  head_net: [256, 128]
+  steps_per_iteration: 24    # truncated backpropagation through time
+  iterations: 2000
+  learning_rate: 5e-4
+  action_noise: 0.1          # added to the executed student actions

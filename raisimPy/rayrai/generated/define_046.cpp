@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_046(py::module_& m) {
+{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"bloomThreshold", &raisin::RayraiWindow::EnvironmentSidecarSettings::bloomThreshold);}
+{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasBloomStrength", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasBloomStrength);}
+{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"bloomStrength", &raisin::RayraiWindow::EnvironmentSidecarSettings::bloomStrength);}
+{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasBloomRadius", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasBloomRadius);}
+{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"bloomRadius", &raisin::RayraiWindow::EnvironmentSidecarSettings::bloomRadius);}
 {auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasBloomKnee", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasBloomKnee);}
 {auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"bloomKnee", &raisin::RayraiWindow::EnvironmentSidecarSettings::bloomKnee);}
 {auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasBloomQuality", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasBloomQuality);}
@@ -52,10 +57,5 @@ void define_046(py::module_& m) {
 {auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"sceneFoliageRenderedInstanceVisits", &raisin::RayraiWindow::FoliageRenderDiagnostics::sceneFoliageRenderedInstanceVisits);}
 {auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"shadowFoliageDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::shadowFoliageDrawCalls);}
 {auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"shadowFoliageAuthoredInstanceVisits", &raisin::RayraiWindow::FoliageRenderDiagnostics::shadowFoliageAuthoredInstanceVisits);}
-{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"shadowFoliageCandidateInstanceVisits", &raisin::RayraiWindow::FoliageRenderDiagnostics::shadowFoliageCandidateInstanceVisits);}
-{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"shadowFoliageRenderedInstanceVisits", &raisin::RayraiWindow::FoliageRenderDiagnostics::shadowFoliageRenderedInstanceVisits);}
-{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"sceneGpuCulledDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::sceneGpuCulledDrawCalls);}
-{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"shadowGpuCulledDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::shadowGpuCulledDrawCalls);}
-{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"sceneGpuCullSkippedDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::sceneGpuCullSkippedDrawCalls);}
 }
 }

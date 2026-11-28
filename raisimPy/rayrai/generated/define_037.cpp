@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_037(py::module_& m) {
+{auto c=bound_class<raisin::WaterFlowSource>(m, "WaterFlowSource"); field(c,"position", &raisin::WaterFlowSource::position);}
+{auto c=bound_class<raisin::WaterFlowSource>(m, "WaterFlowSource"); field(c,"radius", &raisin::WaterFlowSource::radius);}
+{auto c=bound_class<raisin::WaterFlowSource>(m, "WaterFlowSource"); field(c,"flowRate", &raisin::WaterFlowSource::flowRate);}
+{auto c=bound_class<raisin::WaterFlowSource>(m, "WaterFlowSource"); field(c,"velocity", &raisin::WaterFlowSource::velocity);}
+{auto c=bound_class<raisin::WaterSurfaceSample>(m, "WaterSurfaceSample"); default_constructor(c);}
 {auto c=bound_class<raisin::WaterSurfaceSample>(m, "WaterSurfaceSample"); field(c,"inside", &raisin::WaterSurfaceSample::inside);}
 {auto c=bound_class<raisin::WaterSurfaceSample>(m, "WaterSurfaceSample"); field(c,"height", &raisin::WaterSurfaceSample::height);}
 {auto c=bound_class<raisin::WaterSurfaceSample>(m, "WaterSurfaceSample"); field(c,"normal", &raisin::WaterSurfaceSample::normal);}
@@ -52,10 +57,5 @@ void define_037(py::module_& m) {
 {auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"cloudLayerActive", &raisin::WeatherDiagnostics::cloudLayerActive);}
 {auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"cloudShadowActive", &raisin::WeatherDiagnostics::cloudShadowActive);}
 {auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"cloudAltitudeMeters", &raisin::WeatherDiagnostics::cloudAltitudeMeters);}
-{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"cloudThicknessMeters", &raisin::WeatherDiagnostics::cloudThicknessMeters);}
-{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"cloudShadowStrength", &raisin::WeatherDiagnostics::cloudShadowStrength);}
-{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"cloudScale", &raisin::WeatherDiagnostics::cloudScale);}
-{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"cloudOffset", &raisin::WeatherDiagnostics::cloudOffset);}
-{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"fogDensity", &raisin::WeatherDiagnostics::fogDensity);}
 }
 }

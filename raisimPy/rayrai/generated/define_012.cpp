@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_012(py::module_& m) {
+{auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"projectorStrength", &raisin::Light::projectorStrength);}
+{auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"projectorUvScaleOffset", &raisin::Light::projectorUvScaleOffset);}
+{auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"negative", &raisin::Light::negative);}
+{auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"temperatureEnabled", &raisin::Light::temperatureEnabled);}
+{auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"temperatureKelvin", &raisin::Light::temperatureKelvin);}
 {auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"distanceFadeEnabled", &raisin::Light::distanceFadeEnabled);}
 {auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"distanceFadeBegin", &raisin::Light::distanceFadeBegin);}
 {auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"distanceFadeShadow", &raisin::Light::distanceFadeShadow);}
@@ -52,10 +57,5 @@ bound_class<Handle<raisin::Light>>(m, "Light").def("setShadowPosition", [](Handl
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"name", &raisin::Material::name);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"type", &raisin::Material::type);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"forceSimpleShading", &raisin::Material::forceSimpleShading);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"baseColorFactor", &raisin::Material::baseColorFactor);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"useVertexColorAsAlbedo", &raisin::Material::useVertexColorAsAlbedo);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"vertexColorIsSrgb", &raisin::Material::vertexColorIsSrgb);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"textureBlendFactor", &raisin::Material::textureBlendFactor);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"metallicFactor", &raisin::Material::metallicFactor);}
 }
 }

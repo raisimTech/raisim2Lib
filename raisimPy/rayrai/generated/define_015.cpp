@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_015(py::module_& m) {
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"dontReceiveShadows", &raisin::Material::dontReceiveShadows);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"disableAmbientLight", &raisin::Material::disableAmbientLight);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"disableFog", &raisin::Material::disableFog);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"disableSpecularOcclusion", &raisin::Material::disableSpecularOcclusion);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"shadowToOpacity", &raisin::Material::shadowToOpacity);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"doubleSided", &raisin::Material::doubleSided);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"cullMode", &raisin::Material::cullMode);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"thinTwoSidedLighting", &raisin::Material::thinTwoSidedLighting);}
@@ -52,10 +57,5 @@ void define_015(py::module_& m) {
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"lightmapStrength", &raisin::Material::lightmapStrength);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"lightmapTint", &raisin::Material::lightmapTint);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"decalDepthBias", &raisin::Material::decalDepthBias);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"tinySurfaceDetail", &raisin::Material::tinySurfaceDetail);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"depthTest", &raisin::Material::depthTest);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"depthWrite", &raisin::Material::depthWrite);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"stencilReference", &raisin::Material::stencilReference);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"stencilRead", &raisin::Material::stencilRead);}
 }
 }

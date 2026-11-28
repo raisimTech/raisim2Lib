@@ -4310,6 +4310,11 @@ class ArticulatedSystem(Object):
     def getGripperPose(self, index: int) -> tuple:
         """(position, axis) of the pad in the world frame"""
 
+    def getGripperSamplePositions(self, index: int) -> Annotated[NDArray[numpy.float64], dict(shape=(None, None), order='F')]:
+        """
+        the sample points of the pad in the world frame, one row each: the pad center, or the samples of a pad grid, where its pulls act on the link
+        """
+
     def getLoopJointNames(self) -> list[str]:
         """
         Names of the joints added by World.joinObjects() that close a kinematic loop.
@@ -4672,7 +4677,7 @@ class ThrusterDefinition:
 
 class GripperDefinition:
     """
-    A suction cup or an electromagnet on a link. While active, it pulls the first surface within range in front of its pad (along axis) toward the pad. Position and axis are in the link frame.
+    A suction cup or an electromagnet on a link. While active, it pulls the first surface within range in front of its pad (along axis) toward the pad. Position and axis are in the link frame. A magnet's pad grid (padSamples, padSize, padXAxis) splits its pull over padSamples[0] x padSamples[1] samples at the cell centers of a padSize rectangle, each casting its own ray.
     """
 
     def __init__(self) -> None: ...
@@ -4731,6 +4736,13 @@ class GripperDefinition:
     def leakCoefficient(self, arg: float, /) -> None: ...
 
     @property
+    def padSamples(self) -> list[int]:
+        """MAGNETIC only: the number of samples along the pad's x and y sides (default [1, 1], a point)"""
+
+    @padSamples.setter
+    def padSamples(self, arg: Sequence[int], /) -> None: ...
+
+    @property
     def position(self) -> Annotated[NDArray[numpy.float64], dict(order='C')]: ...
 
     @position.setter
@@ -4741,6 +4753,18 @@ class GripperDefinition:
 
     @axis.setter
     def axis(self, arg: Annotated[NDArray[numpy.float64], dict(order='C')], /) -> None: ...
+
+    @property
+    def padSize(self) -> Annotated[NDArray[numpy.float64], dict(order='C')]: ...
+
+    @padSize.setter
+    def padSize(self, arg: Annotated[NDArray[numpy.float64], dict(order='C')], /) -> None: ...
+
+    @property
+    def padXAxis(self) -> Annotated[NDArray[numpy.float64], dict(order='C')]: ...
+
+    @padXAxis.setter
+    def padXAxis(self, arg: Annotated[NDArray[numpy.float64], dict(order='C')], /) -> None: ...
 
 class GripperState:
     """What a gripper did in the last step."""
@@ -4762,6 +4786,9 @@ class GripperState:
 
     @property
     def position(self) -> Annotated[NDArray[numpy.float64], dict(order='C')]: ...
+
+    @property
+    def engagedSamples(self) -> int: ...
 
 class IKOptions:
     def __init__(self) -> None: ...

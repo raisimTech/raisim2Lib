@@ -2,6 +2,7 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_002(py::module_& m) {
+bound_class<Handle<Shader>>(m, "Shader").def("cachedUniformLocation", [](Handle<Shader>& self, Arg<std::basic_string_view<char>> a0) { auto state=self.state; Guard guard(state); decltype(auto) n0=unwrap<std::basic_string_view<char>>(a0,state); decltype(auto) result=self.get().cachedUniformLocation(n0); return wrap(state,result); }, py::arg("name"), "\nC++: int (std::string_view) const");
 bound_class<Handle<Shader>>(m, "Shader").def("cacheIdentity", [](Handle<Shader>& self) { auto state=self.state; Guard guard(state);  decltype(auto) result=self.get().cacheIdentity(); return wrap(state,result); }, "/// Identity of the *current* linked program, for external uniform-location caches.\n  /// Not the GL program name: drivers reuse the lowest free name, so a deleted Shader and\n  /// its replacement can share both a heap address and an ID, which would let a stale\n  /// location cache survive. This counter is unique for the process instead.\nC++: uint64_t () const");
 bound_class<Handle<Shader>>(m, "Shader").def("uniformGeneration", [](Handle<Shader>& self) { auto state=self.state; Guard guard(state);  decltype(auto) result=self.get().uniformGeneration(); return wrap(state,result); }, "\nC++: uint64_t () const");
 {auto c=bound_class<Texture>(m, "Texture"); default_constructor(c);}
@@ -56,6 +57,5 @@ bound_class<Handle<Shader>>(m, "Shader").def("uniformGeneration", [](Handle<Shad
 {auto c=bound_class<OpenGLMesh::MeshDiagnostics>(m.attr("OpenGLMesh"), "MeshDiagnostics"); field(c,"billboardKeepScale", &OpenGLMesh::MeshDiagnostics::billboardKeepScale);}
 {auto c=bound_class<OpenGLMesh::MeshDiagnostics>(m.attr("OpenGLMesh"), "MeshDiagnostics"); field(c,"particlesAnimHFrames", &OpenGLMesh::MeshDiagnostics::particlesAnimHFrames);}
 {auto c=bound_class<OpenGLMesh::MeshDiagnostics>(m.attr("OpenGLMesh"), "MeshDiagnostics"); field(c,"particlesAnimVFrames", &OpenGLMesh::MeshDiagnostics::particlesAnimVFrames);}
-{auto c=bound_class<OpenGLMesh::MeshDiagnostics>(m.attr("OpenGLMesh"), "MeshDiagnostics"); field(c,"particlesAnimLoop", &OpenGLMesh::MeshDiagnostics::particlesAnimLoop);}
 }
 }

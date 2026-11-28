@@ -1071,6 +1071,21 @@ namespace Yaml
         return *pNode;
     }
 
+    const Node & Node::operator[](const size_t index) const
+    {
+        Node * pNode = nullptr;
+        if(NODE_IMP->m_Type == Node::SequenceType)
+        {
+            pNode = TYPE_IMP->GetNode(index);
+        }
+        if(pNode == nullptr)
+        {
+            g_NoneNode.Clear();
+            return g_NoneNode;
+        }
+        return *pNode;
+    }
+
     Node & Node::operator[](const std::string & key)
     {
         NODE_IMP->InitMap();
@@ -1693,7 +1708,8 @@ void Node::Erase(const size_t index)
             size_t newLineOffset = valueStart;
             if(newLineOffset == std::string::npos)
             {
-                if(it != m_Lines.end() && (*it)->Offset > pLine->Offset)
+                if(it != m_Lines.end() && ((*it)->Offset > pLine->Offset ||
+                   ((*it)->Offset == pLine->Offset && IsSequenceStart((*it)->Data))))
                 {
                     return true;
                 }
@@ -1837,8 +1853,10 @@ void Node::Erase(const size_t index)
                 }
 
                 // Check next line. if sequence and correct level, go on, else exit.
-                // If same level but but of type map = error.
-                if(it == m_Lines.end() || ((pNextLine = *it)->Offset < pLine->Offset))
+                // A map entry on the same level ends a sequence that is the value of a map key
+                // written at the key's indentation; the caller checks that entry.
+                if(it == m_Lines.end() || ((pNextLine = *it)->Offset < pLine->Offset) ||
+                   (pNextLine->Offset == pLine->Offset && pNextLine->Type == Node::MapType))
                 {
                     break;
                 }

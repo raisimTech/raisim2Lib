@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_027(py::module_& m) {
+bound_class<Handle<raisin::RayraiWindow>>(m, "RayraiWindow").def("getHeightmapSplatControlId", [](Handle<raisin::RayraiWindow>& self) { auto state=self.state; Guard guard(state);  decltype(auto) result=self.get().getHeightmapSplatControlId(); return wrap(state,result); }, "/// @return Splat control texture id, 0 when unset.\nC++: unsigned int () const");
+bound_class<Handle<raisin::RayraiWindow>>(m, "RayraiWindow").def("getHeightmapSplatPrimaryUvScale", [](Handle<raisin::RayraiWindow>& self) { auto state=self.state; Guard guard(state);  decltype(auto) result=self.get().getHeightmapSplatPrimaryUvScale(); return wrap(state,result); }, "/// @return Primary albedo UV scale used with splatting.\nC++: float () const");
+bound_class<Handle<raisin::RayraiWindow>>(m, "RayraiWindow").def("getHeightmapSplatSecondaryUvScale", [](Handle<raisin::RayraiWindow>& self) { auto state=self.state; Guard guard(state);  decltype(auto) result=self.get().getHeightmapSplatSecondaryUvScale(); return wrap(state,result); }, "/// @return Secondary albedo UV scale used with splatting.\nC++: float () const");
+bound_class<Handle<raisin::RayraiWindow>>(m, "RayraiWindow").def("getHeightmapSplatControlBounds", [](Handle<raisin::RayraiWindow>& self) { auto state=self.state; Guard guard(state);  decltype(auto) result=self.get().getHeightmapSplatControlBounds(); return wrap(state,result); }, "/// @return Control texture bounds (minX, minY, sizeX, sizeY).\nC++: glm::vec4 () const");
+bound_class<Handle<raisin::RayraiWindow>>(m, "RayraiWindow").def("hasHeightmapTerrainTextures", [](Handle<raisin::RayraiWindow>& self) { auto state=self.state; Guard guard(state);  decltype(auto) result=self.get().hasHeightmapTerrainTextures(); return wrap(state,result); }, "/// @return True when a heightmap albedo, normal or height texture, or a splat layer, is set.\nC++: bool () const");
 bound_class<Handle<raisin::RayraiWindow>>(m, "RayraiWindow").def("applyHeightmapTerrainTextures", [](Handle<raisin::RayraiWindow>& self, Arg<OpenGLMesh &> a0) { auto state=self.state; Guard guard(state); decltype(auto) n0=unwrap<OpenGLMesh &>(a0,state); self.get().applyHeightmapTerrainTextures(n0); return py::none(); }, py::arg("mesh"), "/**\n   * @brief Give a heightmap mesh the terrain textures and material set above, as world\n   * heightmaps get them. The mesh's texture coordinates must tile every 4 m of world XY,\n   * like those of world heightmaps; the TCP viewer builds its heightmaps that way while\n   * terrain textures are set.\n   * @param mesh Heightmap mesh; its textures and material are replaced.\n   */\nC++: void (OpenGLMesh &) const");
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); default_constructor(c);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"backgroundColorRgb255", &raisin::RenderQualitySettings::backgroundColorRgb255);}
@@ -52,10 +57,5 @@ bound_class<Handle<raisin::RayraiWindow>>(m, "RayraiWindow").def("applyHeightmap
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"pbrToneMapping", &raisin::RenderQualitySettings::pbrToneMapping);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"colorMode", &raisin::RenderQualitySettings::colorMode);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"pbrExposure", &raisin::RenderQualitySettings::pbrExposure);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"autoExposureEnabled", &raisin::RenderQualitySettings::autoExposureEnabled);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"autoExposureHdrMetering", &raisin::RenderQualitySettings::autoExposureHdrMetering);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"autoExposureBrightRate", &raisin::RenderQualitySettings::autoExposureBrightRate);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"autoExposureDarkRate", &raisin::RenderQualitySettings::autoExposureDarkRate);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"autoExposureKey", &raisin::RenderQualitySettings::autoExposureKey);}
 }
 }

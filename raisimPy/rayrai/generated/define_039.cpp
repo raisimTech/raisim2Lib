@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_039(py::module_& m) {
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"lightningDirection", &raisin::WeatherDiagnostics::lightningDirection);}
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"lightningColor", &raisin::WeatherDiagnostics::lightningColor);}
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"lightningPointLightActive", &raisin::WeatherDiagnostics::lightningPointLightActive);}
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"lightningPointLightPosition", &raisin::WeatherDiagnostics::lightningPointLightPosition);}
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"lightningPointLightColor", &raisin::WeatherDiagnostics::lightningPointLightColor);}
 {auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"lightningPointLightRadius", &raisin::WeatherDiagnostics::lightningPointLightRadius);}
 {auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"lightningPointLightIntensity", &raisin::WeatherDiagnostics::lightningPointLightIntensity);}
 {auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"thunderDelaySeconds", &raisin::WeatherDiagnostics::thunderDelaySeconds);}
@@ -52,10 +57,5 @@ void define_039(py::module_& m) {
 {auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"affectSensors", &raisin::WeatherSettings::affectSensors);}
 {auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"cloudCoverage", &raisin::WeatherSettings::cloudCoverage);}
 {auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"cloudDensity", &raisin::WeatherSettings::cloudDensity);}
-{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"precipitationRate", &raisin::WeatherSettings::precipitationRate);}
-{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"rainOcclusionStrength", &raisin::WeatherSettings::rainOcclusionStrength);}
-{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"fogDensity", &raisin::WeatherSettings::fogDensity);}
-{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"visibilityMeters", &raisin::WeatherSettings::visibilityMeters);}
-{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"fogColor", &raisin::WeatherSettings::fogColor);}
 }
 }

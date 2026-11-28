@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_032(py::module_& m) {
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"localDiffuseIrradianceSaturation", &raisin::RenderQualitySettings::localDiffuseIrradianceSaturation);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"autoSelectImportedShadowLight", &raisin::RenderQualitySettings::autoSelectImportedShadowLight);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"sortTransparentInstances", &raisin::RenderQualitySettings::sortTransparentInstances);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"weightedBlendedOit", &raisin::RenderQualitySettings::weightedBlendedOit);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"transparentDepthPrepass", &raisin::RenderQualitySettings::transparentDepthPrepass);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"transparentShadowDithering", &raisin::RenderQualitySettings::transparentShadowDithering);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"transparentShadowOpacityScale", &raisin::RenderQualitySettings::transparentShadowOpacityScale);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"screenSpaceRefraction", &raisin::RenderQualitySettings::screenSpaceRefraction);}
@@ -52,10 +57,5 @@ void define_032(py::module_& m) {
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"foliageWindSpeed", &raisin::RenderQualitySettings::foliageWindSpeed);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"foliageWindTimeSeconds", &raisin::RenderQualitySettings::foliageWindTimeSeconds);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"foliageWindGustStrength", &raisin::RenderQualitySettings::foliageWindGustStrength);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"foliageWindGustScale", &raisin::RenderQualitySettings::foliageWindGustScale);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"foliageWindBranchBend", &raisin::RenderQualitySettings::foliageWindBranchBend);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"foliageWindLeafFlutter", &raisin::RenderQualitySettings::foliageWindLeafFlutter);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"addViewerFillLights", &raisin::RenderQualitySettings::addViewerFillLights);}
-bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings").def("shadows", [](raisin::RenderQualitySettings& self) { auto state=current_state(); Guard guard(state,false);  decltype(auto) result=self.shadows(); return wrap(state,result); }, "/// @brief Read a snapshot of the shadows sub-config from the flat fields.\n  /// @return Copy of the main shadow and cascade fields (additional-light shadow fields excluded).\nC++: ShadowsSettings () const");
 }
 }

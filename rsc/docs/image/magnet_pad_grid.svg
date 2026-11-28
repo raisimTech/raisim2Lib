@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" role="img" aria-labelledby="title desc">
+  <title id="title">Magnet pad grid</title>
+  <desc id="desc">Left: a pad of 4 by 3 samples seen from the surface it faces. The samples sit at the centers of equal cells and are numbered row by row from the bottom left; the x side follows padXAxis and the y side is the axis cross padXAxis. Right: a slightly tilted pad over the edge of a steel block in side view. Three samples hit the steel and pull it, harder where the gap is smaller; the fourth sample is over air and pulls nothing.</desc>
+  <defs>
+    <marker id="pad-arrow" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="6" orient="auto"><path d="M0 0L12 6L0 12Z" fill="#0f172a"/></marker>
+    <marker id="pad-force" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#dc2626"/></marker>
+    <marker id="pad-tick" markerWidth="2" markerHeight="12" refX="1" refY="6" orient="auto"><path d="M1 0V12" stroke="#475569" stroke-width="1.5"/></marker>
+    <pattern id="pad-steel" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#dbe2ea"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#aab6c4" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="960" height="460" fill="#ffffff"/>
+  <g font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#0f172a">
+    <text x="40" y="44" font-size="20" font-weight="600">Pad grid, seen from the surface it faces</text>
+
+    <rect x="130" y="80" width="280" height="210" fill="#e8eef7" stroke="#334155" stroke-width="2"/>
+    <g stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4">
+      <line x1="200" y1="80" x2="200" y2="290"/>
+      <line x1="270" y1="80" x2="270" y2="290"/>
+      <line x1="340" y1="80" x2="340" y2="290"/>
+      <line x1="130" y1="150" x2="410" y2="150"/>
+      <line x1="130" y1="220" x2="410" y2="220"/>
+    </g>
+    <g fill="#1d4ed8">
+      <circle cx="165" cy="255" r="6"/><circle cx="235" cy="255" r="6"/><circle cx="305" cy="255" r="6"/><circle cx="375" cy="255" r="6"/>
+      <circle cx="165" cy="185" r="6"/><circle cx="235" cy="185" r="6"/><circle cx="305" cy="185" r="6"/><circle cx="375" cy="185" r="6"/>
+      <circle cx="165" cy="115" r="6"/><circle cx="235" cy="115" r="6"/><circle cx="305" cy="115" r="6"/><circle cx="375" cy="115" r="6"/>
+    </g>
+    <g font-size="13" fill="#1e3a8a">
+      <text x="173" y="247">0</text><text x="243" y="247">1</text><text x="313" y="247">2</text><text x="383" y="247">3</text>
+      <text x="173" y="177">4</text><text x="243" y="177">5</text><text x="313" y="177">6</text><text x="383" y="177">7</text>
+      <text x="173" y="107">8</text><text x="243" y="107">9</text><text x="313" y="107">10</text><text x="383" y="107">11</text>
+    </g>
+    <circle cx="270" cy="185" r="4" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+    <text x="252" y="212" font-size="12" fill="#334155">center</text>
+
+    <line x1="130" y1="310" x2="410" y2="310" stroke="#475569" stroke-width="1.5" marker-start="url(#pad-tick)" marker-end="url(#pad-tick)"/>
+    <text x="270" y="330" font-size="15" text-anchor="middle">padSize[0], padSamples[0] = 4</text>
+    <line x1="110" y1="80" x2="110" y2="290" stroke="#475569" stroke-width="1.5" marker-start="url(#pad-tick)" marker-end="url(#pad-tick)"/>
+    <text x="100" y="185" font-size="15" text-anchor="middle" transform="rotate(-90 100 185)">padSize[1], padSamples[1] = 3</text>
+
+    <line x1="58" y1="406" x2="118" y2="406" stroke="#0f172a" stroke-width="2.5" marker-end="url(#pad-arrow)"/>
+    <line x1="58" y1="406" x2="58" y2="354" stroke="#0f172a" stroke-width="2.5" marker-end="url(#pad-arrow)"/>
+    <circle cx="58" cy="406" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+    <circle cx="58" cy="406" r="2.5" fill="#0f172a"/>
+    <text x="128" y="411" font-size="15">x side: padXAxis</text>
+    <text x="72" y="366" font-size="15">y side: axis × padXAxis</text>
+    <text x="270" y="411" font-size="15">axis: toward you (⊙)</text>
+    <text x="40" y="444" font-size="14" fill="#334155">Sample k = j · padSamples[0] + i sits at the center of cell (i, j).</text>
+
+    <line x1="470" y1="24" x2="470" y2="440" stroke="#cbd5e1" stroke-width="1.5"/>
+
+    <text x="500" y="44" font-size="20" font-weight="600">Each sample pulls on its own</text>
+    <path d="M555 130.4L865 109.7L863.7 89.7L553.7 110.4Z" fill="#e8eef7" stroke="#334155" stroke-width="2"/>
+    <text x="700" y="88" font-size="14" fill="#334155" text-anchor="middle">link (pad slightly tilted)</text>
+    <rect x="520" y="170" width="260" height="130" fill="url(#pad-steel)" stroke="#475569" stroke-width="2"/>
+    <text x="650" y="285" font-size="15" text-anchor="middle">steel (magnetic material)</text>
+
+    <g stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 4">
+      <line x1="597.5" y1="127.5" x2="600.3" y2="170"/>
+      <line x1="672.5" y1="122.5" x2="675.7" y2="170"/>
+      <line x1="747.5" y1="117.5" x2="751" y2="170"/>
+      <line x1="822.5" y1="112.5" x2="829.8" y2="222"/>
+    </g>
+    <g fill="#1d4ed8">
+      <circle cx="597.5" cy="127.5" r="5"/><circle cx="672.5" cy="122.5" r="5"/>
+      <circle cx="747.5" cy="117.5" r="5"/><circle cx="822.5" cy="112.5" r="5"/>
+    </g>
+    <g stroke="#dc2626" stroke-width="3" marker-end="url(#pad-force)">
+      <line x1="600.3" y1="170" x2="597.8" y2="132.6"/>
+      <line x1="675.7" y1="170" x2="673.6" y2="138"/>
+      <line x1="751" y1="170" x2="749.2" y2="143"/>
+    </g>
+    <g font-size="15" fill="#b91c1c">
+      <text x="572" y="160">F₀</text><text x="647" y="160">F₁</text><text x="722" y="160">F₂</text>
+    </g>
+    <text x="830" y="244" font-size="14" text-anchor="middle" fill="#334155">no magnetic</text>
+    <text x="830" y="261" font-size="14" text-anchor="middle" fill="#334155">surface within</text>
+    <text x="830" y="278" font-size="14" text-anchor="middle" fill="#334155">range: F₃ = 0</text>
+
+    <text x="500" y="340" font-size="16">F_k = max_force / (n_x n_y) · (1 − d_k / range)²</text>
+    <text x="500" y="368" font-size="15" fill="#334155">d_k: gap along the axis from sample k to the surface its ray hits</text>
+    <text x="500" y="394" font-size="15" fill="#334155">F_k acts on the body at the hit point, and the opposite pull</text>
+    <text x="500" y="416" font-size="15" fill="#334155">acts on the link at sample k.</text>
+  </g>
+</svg>

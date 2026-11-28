@@ -12289,6 +12289,21 @@ class OpenGLMesh:
         C++: void (unsigned int) const
         """
 
+    def setInstancedVaoFirstInstance(self, vao: int, instanceBuffer: int, firstInstance: int) -> None:
+        """
+        /**
+           * @brief Make draws from an instancedVaoForBuffer() VAO start at a later instance record.
+           *
+           * Instanced draws then read records @p firstInstance onward of @p instanceBuffer, which a
+           * draw call cannot ask for without GL_ARB_base_instance. Leaves vertex array 0 and
+           * @p instanceBuffer bound (GL_ARRAY_BUFFER).
+           * @param vao VAO that instancedVaoForBuffer(@p instanceBuffer) returned.
+           * @param instanceBuffer The VAO's instance buffer.
+           * @param firstInstance Record that instance 0 reads.
+           */
+        C++: void (unsigned int, unsigned int, size_t) const
+        """
+
     def drawWithBoundShader(self, shader: Shader) -> None:
         """
         /**
@@ -13426,6 +13441,35 @@ class Camera:
         C++: void (const glm::vec2 &)
         """
 
+    @overload
+    def setSensorProjection(self, properties: raisimpy.DepthCameraProperties) -> None:
+        """
+        /**
+           * @brief Project as a depth camera with @p properties, without allocating render targets.
+           *
+           * Sets the render-target size, clip planes, field of view, lens and image window offset as the
+           * DepthCameraProperties constructor does. The pose is not copied. Needs no GL context.
+           * @param properties Depth camera calibration.
+           */
+        C++: void (const raisim::DepthCamera::DepthCameraProperties &)
+        """
+
+    @overload
+    def setSensorProjection(self, properties: raisimpy.RGBCameraProperties) -> None:
+        """
+        /// @brief Project as an RGB camera with @p properties, without allocating render targets.
+          /// @param properties RGB camera calibration.
+        C++: void (const raisim::RGBCamera::RGBCameraProperties &)
+        """
+
+    @overload
+    def setSensorProjection(self, properties: raisimpy.SegmentationCameraProperties) -> None:
+        """
+        /// @brief Project as a segmentation camera with @p properties, without allocating render targets.
+          /// @param properties Segmentation camera calibration.
+        C++: void (const raisim::SegmentationCamera::SegmentationCameraProperties &)
+        """
+
     def imageWindowOffset(self) -> numpy.ndarray:
         """
         /// @return Image window shift in image widths and heights (see setImageWindowOffset()).
@@ -13708,6 +13752,18 @@ class Camera:
            * @param fisheyeShader Fisheye remap shader (bound here).
            */
         C++: void (Shader &)
+        """
+
+    def setFisheyeRemapUniforms(self, fisheyeShader: Shader) -> None:
+        """
+        /**
+           * @brief Set the lens uniforms of a fisheye remap shader (FISHEYE_REMAP_FRAGMENT_COMMON).
+           *
+           * Sets uResolution, uTanHalfFov, uIntrinsics, uDistortion and uMaxTheta for this camera's
+           * render-target size, lens and image window offset. The shader must be in use.
+           * @param fisheyeShader Fisheye remap shader.
+           */
+        C++: void (Shader &) const
         """
 
     def getTargetPosition(self) -> numpy.ndarray:

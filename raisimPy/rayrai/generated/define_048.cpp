@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_048(py::module_& m) {
+{auto c=bound_class<raisin::RayraiWindow::MaterialTextureBudgetRecommendation>(m.attr("RayraiWindow"), "MaterialTextureBudgetRecommendation"); field(c,"recommendedReflectionProbeFilteringEnabled", &raisin::RayraiWindow::MaterialTextureBudgetRecommendation::recommendedReflectionProbeFilteringEnabled);}
+{auto c=bound_class<raisin::RayraiWindow::MaterialTextureBudgetRecommendation>(m.attr("RayraiWindow"), "MaterialTextureBudgetRecommendation"); field(c,"recommendedSettings", &raisin::RayraiWindow::MaterialTextureBudgetRecommendation::recommendedSettings);}
+{auto c=bound_class<raisin::RayraiWindow::MaterialTextureBudgetRecommendation>(m.attr("RayraiWindow"), "MaterialTextureBudgetRecommendation"); field(c,"reason", &raisin::RayraiWindow::MaterialTextureBudgetRecommendation::reason);}
+{auto c=bound_class<raisin::RayraiWindow::ReflectionProbe>(m.attr("RayraiWindow"), "ReflectionProbe"); default_constructor(c);}
+{auto c=bound_class<raisin::RayraiWindow::ReflectionProbe>(m.attr("RayraiWindow"), "ReflectionProbe"); field(c,"position", &raisin::RayraiWindow::ReflectionProbe::position);}
 {auto c=bound_class<raisin::RayraiWindow::ReflectionProbe>(m.attr("RayraiWindow"), "ReflectionProbe"); field(c,"radius", &raisin::RayraiWindow::ReflectionProbe::radius);}
 {auto c=bound_class<raisin::RayraiWindow::ReflectionProbe>(m.attr("RayraiWindow"), "ReflectionProbe"); field(c,"environmentMap", &raisin::RayraiWindow::ReflectionProbe::environmentMap);}
 {auto c=bound_class<raisin::RayraiWindow::ReflectionProbe>(m.attr("RayraiWindow"), "ReflectionProbe"); field(c,"irradianceMap", &raisin::RayraiWindow::ReflectionProbe::irradianceMap);}
@@ -52,10 +57,5 @@ void define_048(py::module_& m) {
 {auto c=bound_class<raisin::RayraiWindow::ReflectionProbeDebugItem>(m.attr("RayraiWindow"), "ReflectionProbeDebugItem"); field(c,"boxProjectionValid", &raisin::RayraiWindow::ReflectionProbeDebugItem::boxProjectionValid);}
 {auto c=bound_class<raisin::RayraiWindow::ReflectionProbeDebugItem>(m.attr("RayraiWindow"), "ReflectionProbeDebugItem"); field(c,"boxMin", &raisin::RayraiWindow::ReflectionProbeDebugItem::boxMin);}
 {auto c=bound_class<raisin::RayraiWindow::ReflectionProbeDebugItem>(m.attr("RayraiWindow"), "ReflectionProbeDebugItem"); field(c,"boxMax", &raisin::RayraiWindow::ReflectionProbeDebugItem::boxMax);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeDebugOverlaySummary>(m.attr("RayraiWindow"), "ReflectionProbeDebugOverlaySummary"); default_constructor(c);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeDebugOverlaySummary>(m.attr("RayraiWindow"), "ReflectionProbeDebugOverlaySummary"); field(c,"available", &raisin::RayraiWindow::ReflectionProbeDebugOverlaySummary::available);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeDebugOverlaySummary>(m.attr("RayraiWindow"), "ReflectionProbeDebugOverlaySummary"); field(c,"overlayEnabled", &raisin::RayraiWindow::ReflectionProbeDebugOverlaySummary::overlayEnabled);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeDebugOverlaySummary>(m.attr("RayraiWindow"), "ReflectionProbeDebugOverlaySummary"); field(c,"validBlend", &raisin::RayraiWindow::ReflectionProbeDebugOverlaySummary::validBlend);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeDebugOverlaySummary>(m.attr("RayraiWindow"), "ReflectionProbeDebugOverlaySummary"); field(c,"registeredProbeCount", &raisin::RayraiWindow::ReflectionProbeDebugOverlaySummary::registeredProbeCount);}
 }
 }

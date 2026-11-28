@@ -17,6 +17,7 @@
 #include <glm/glm.hpp>
 
 #include "raisim/World.hpp"
+#include "raisim/sensors/DepthSensor.hpp"
 #include "rayrai/RayraiWindow.hpp"
 
 #if defined(_WIN32)
@@ -68,7 +69,8 @@ constexpr bool kWindowsShell = true;
 constexpr bool kWindowsShell = false;
 #endif
 
-/// Whether an OpenGL context can be created, checked without rayrai's fatal errors.
+}  // namespace
+
 bool openGlAvailable(std::string& status) {
   // Leave SIGINT to Python, as rayrai's own SDL initialization does.
   SDL_SetHint(SDL_HINT_NO_SIGNAL_HANDLERS, "1");
@@ -97,6 +99,8 @@ bool openGlAvailable(std::string& status) {
   SDL_DestroyWindow(window);
   return context != nullptr;
 }
+
+namespace {
 
 void lookAt(raisin::Camera& camera, const glm::vec3& eye, const glm::vec3& target) {
   camera.position = eye;
@@ -138,6 +142,9 @@ struct VideoRecorder::Impl {
   SDL_GLContext context = nullptr;
   std::unique_ptr<raisin::RayraiWindow> renderer;
   World* world = nullptr;
+  DepthCamera* depthSensor = nullptr;
+  std::unique_ptr<raisin::Camera> depthView;
+  std::vector<float> depth;
 
   std::FILE* ffmpeg = nullptr;
   std::string path, status;
@@ -156,6 +163,7 @@ struct VideoRecorder::Impl {
     SDL_GLContext previousContext = SDL_GL_GetCurrentContext();
     if (renderer) {
       makeCurrent();
+      depthView.reset();
       renderer.reset();
     }
     SDL_GL_DeleteContext(context);
@@ -231,13 +239,21 @@ struct VideoRecorder::Impl {
       std::copy(bottom, bottom + stride, top);
       std::copy(row.data(), row.data() + stride, bottom);
     }
+
+    if (depthSensor == nullptr) return;
+    renderer->renderDepthPlaneDistance(*depthSensor, *depthView);
+    const int depthWidth = depthView->rtWidth(), depthHeight = depthView->rtHeight();
+    depth.resize(size_t(depthWidth) * size_t(depthHeight));
+    depthView->readLinearDepth(depth.data(), depth.size());
+    drawDepthInset(rgba.data(), width, height, depth.data(), depthWidth, depthHeight,
+                   float(depthSensor->getProperties().clipFar));
   }
 };
 
 VideoRecorder::VideoRecorder() : impl_(std::make_unique<Impl>()) {}
 VideoRecorder::~VideoRecorder() = default;
 
-bool VideoRecorder::start(World& world, const std::string& path) {
+bool VideoRecorder::start(World& world, const std::string& path, DepthCamera* depthCamera) {
   auto& d = *impl_;
   if (d.ffmpeg != nullptr) stop();
 
@@ -254,6 +270,10 @@ bool VideoRecorder::start(World& world, const std::string& path) {
   }
   ContextScope scope;
   if (!d.ensureRenderer(world)) return false;
+  if (depthCamera != d.depthSensor || (depthCamera != nullptr && !d.depthView)) {
+    d.depthView = depthCamera != nullptr ? std::make_unique<raisin::Camera>(*depthCamera) : nullptr;
+    d.depthSensor = depthCamera;
+  }
 
 #if defined(_WIN32)
   d.ffmpeg = RAISIMGYM_POPEN(command.c_str(), "wb");

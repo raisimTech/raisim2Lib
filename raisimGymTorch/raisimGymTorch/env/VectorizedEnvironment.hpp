@@ -10,6 +10,8 @@
 #include <limits>
 #include <stdexcept>
 #include <thread>
+#include <type_traits>
+#include <utility>
 #include "RaisimGymEnv.hpp"
 #ifdef RAISIMGYM_NO_OPENMP
 #ifndef RAISIMGYM_OPENMP_FALLBACK_HPP
@@ -24,10 +26,32 @@ inline int omp_get_thread_num() { return 0; }
 #ifdef RAISIMGYM_WITH_RAYRAI
 #include "VideoRecorder.hpp"
 #endif
+#ifdef RAISIMGYM_WITH_SENSOR_BATCH
+#include "DepthRenderer.hpp"
+#endif
 
 namespace raisim {
 
 int THREAD_COUNT;
+
+/// An environment renders depth images when it defines
+/// `std::vector<raisim::DepthCamera*> depthCameras()`: its cameras, which all share one resolution.
+template<typename Environment, typename = void>
+struct HasDepthCameras : std::false_type {};
+
+template<typename Environment>
+struct HasDepthCameras<Environment,
+                       std::void_t<decltype(std::declval<Environment&>().depthCameras())>>
+    : std::true_type {};
+
+/// An environment reports values for logging (curriculum level, ...) when it defines
+/// `static std::vector<std::string> statisticNames()` and `void statistics(Eigen::Ref<EigenVec>)`.
+template<typename Environment, typename = void>
+struct HasStatistics : std::false_type {};
+
+template<typename Environment>
+struct HasStatistics<Environment, std::void_t<decltype(Environment::statisticNames())>>
+    : std::true_type {};
 
 template<class ChildEnvironment, bool StaticSchedule = false, bool ParallelizeVisualEnvironment = false>
 class VectorizedEnvironment {
@@ -46,6 +70,9 @@ class VectorizedEnvironment {
   ~VectorizedEnvironment() {
 #ifdef RAISIMGYM_WITH_RAYRAI
     videoRecorder_.reset();  // its renderer reads environment 0's world
+#endif
+#ifdef RAISIMGYM_WITH_SENSOR_BATCH
+    depthRenderer_.reset();  // it reads every environment's world
 #endif
     for (auto *ptr: environments_)
       delete ptr;
@@ -219,13 +246,19 @@ class VectorizedEnvironment {
   bool isVisualizerConnected() const { return render_ && environments_[0]->isVisualizerConnected(); }
 
   /// Record environment 0 into `path` (an .mp4) with an in-process rayrai renderer until
-  /// stopRecordingVideo(); no viewer is needed. Returns false, with the reason in
+  /// stopRecordingVideo(); no viewer is needed. An environment with depthCameras() shows the
+  /// image of its first one in the top-right corner. Returns false, with the reason in
   /// getVideoStatus(), when no OpenGL context or ffmpeg is available. Call the recording
   /// methods and step() from the same thread.
   bool startRecordingVideo(const std::string& path) {
 #ifdef RAISIMGYM_WITH_RAYRAI
     if (!videoRecorder_) videoRecorder_ = std::make_unique<VideoRecorder>();
-    return videoRecorder_->start(*environments_[0]->getWorld(), path);
+    raisim::DepthCamera* depthCamera = nullptr;
+    if constexpr (HasDepthCameras<ChildEnvironment>::value) {
+      const auto cameras = environments_[0]->depthCameras();
+      if (!cameras.empty()) depthCamera = cameras.front();
+    }
+    return videoRecorder_->start(*environments_[0]->getWorld(), path, depthCamera);
 #else
     (void)path;
     return false;
@@ -247,6 +280,69 @@ class VectorizedEnvironment {
     return videoRecorder_ ? videoRecorder_->status() : std::string("no video recorded yet");
 #else
     return "this environment was built without rayrai";
+#endif
+  }
+
+  /// Names of the values getStatistics() reports; empty when the environment reports none.
+  std::vector<std::string> getStatisticNames() const {
+    if constexpr (HasStatistics<ChildEnvironment>::value)
+      return ChildEnvironment::statisticNames();
+    return {};
+  }
+
+  /// One row per environment of the values named by getStatisticNames().
+  void getStatistics(Eigen::Ref<EigenRowMajorMat> values) {
+    if constexpr (HasStatistics<ChildEnvironment>::value) {
+      if (values.rows() != num_envs_ || values.cols() != Eigen::Index(getStatisticNames().size()))
+        throw std::invalid_argument("statistics must have shape [num_envs, statistic count]");
+      for (int i = 0; i < num_envs_; i++)
+        environments_[i]->statistics(values.row(i));
+    }
+  }
+
+  /// Depth cameras per environment, and their image size; 0 when the environment has none.
+  int getDepthCameraCount() {
+    if constexpr (HasDepthCameras<ChildEnvironment>::value)
+      return int(environments_[0]->depthCameras().size());
+    return 0;
+  }
+  int getDepthWidth() { return depthProperty(true); }
+  int getDepthHeight() { return depthProperty(false); }
+
+  /// Render every environment's depth cameras on the GPU, in one batch, into `depth`: one row per
+  /// environment holding its images camera after camera, each starting at its top row. Images
+  /// are noise-free optical depths in meters, 0 where nothing was hit. The first call reads the
+  /// cameras from depthCameras(), so they must stay the same while the environments live, and
+  /// every environment must have as many. Call it from one thread. Throws when the environment
+  /// has no depth cameras, the counts differ or no OpenGL context can be created.
+  void renderDepth(Eigen::Ref<EigenRowMajorMat> depth) {
+#ifdef RAISIMGYM_WITH_SENSOR_BATCH
+    if constexpr (HasDepthCameras<ChildEnvironment>::value) {
+      if (getDepthCameraCount() == 0) throw std::runtime_error("this environment has no depth cameras");
+      if (!depthRenderer_) {
+        for (auto *env: environments_)
+          if (int(env->depthCameras().size()) != getDepthCameraCount())
+            throw std::runtime_error("every environment must have the same number of depth cameras");
+        auto renderer = std::make_unique<DepthRenderer>();
+        if (!renderer->start())
+          throw std::runtime_error("cannot render depth images: " + renderer->status());
+        for (auto *env: environments_)
+          renderer->addWorld(*env->getWorld(), env->depthCameras());
+        depthRenderer_ = std::move(renderer);
+      }
+      if (depth.rows() != num_envs_ ||
+          depth.cols() != getDepthCameraCount() * getDepthWidth() * getDepthHeight())
+        throw std::invalid_argument("depth must have shape [num_envs, cameras * height * width]");
+#pragma omp parallel for schedule(static)
+      for (int i = 0; i < num_envs_; i++)
+        depthRenderer_->capture(size_t(i));
+      depthRenderer_->render(depth.data(), size_t(depth.size()));
+      return;
+    }
+    throw std::runtime_error("this environment has no depth cameras");
+#else
+    (void)depth;
+    throw std::runtime_error("raisimGymTorch was built against a rayrai without SensorBatchRenderer");
 #endif
   }
 
@@ -328,6 +424,17 @@ class VectorizedEnvironment {
   const std::vector<std::string>& getRewardNames() const { return rewardNames_; }
 
  private:
+  int depthProperty(bool width) {
+    if constexpr (HasDepthCameras<ChildEnvironment>::value) {
+      const auto cameras = environments_[0]->depthCameras();
+      if (cameras.empty()) return 0;
+      const auto& properties = cameras.front()->getProperties();
+      return width ? properties.width : properties.height;
+    }
+    (void)width;
+    return 0;
+  }
+
   void captureVideoFrame() {
 #ifdef RAISIMGYM_WITH_RAYRAI
     if (videoRecorder_) videoRecorder_->capture();
@@ -394,6 +501,9 @@ class VectorizedEnvironment {
   std::vector<ChildEnvironment *> environments_;
 #ifdef RAISIMGYM_WITH_RAYRAI
   std::unique_ptr<VideoRecorder> videoRecorder_;
+#endif
+#ifdef RAISIMGYM_WITH_SENSOR_BATCH
+  std::unique_ptr<DepthRenderer> depthRenderer_;
 #endif
   EigenRowMajorMat rewardInformation_;
   std::vector<std::string> rewardNames_;

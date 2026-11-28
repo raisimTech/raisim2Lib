@@ -2,6 +2,7 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_003(py::module_& m) {
+{auto c=bound_class<OpenGLMesh::MeshDiagnostics>(m.attr("OpenGLMesh"), "MeshDiagnostics"); field(c,"particlesAnimLoop", &OpenGLMesh::MeshDiagnostics::particlesAnimLoop);}
 {auto c=bound_class<OpenGLMesh::MeshDiagnostics>(m.attr("OpenGLMesh"), "MeshDiagnostics"); field(c,"particlesAnimFrameProgress", &OpenGLMesh::MeshDiagnostics::particlesAnimFrameProgress);}
 {auto c=bound_class<OpenGLMesh::MeshDiagnostics>(m.attr("OpenGLMesh"), "MeshDiagnostics"); field(c,"particleTrailsEnabled", &OpenGLMesh::MeshDiagnostics::particleTrailsEnabled);}
 {auto c=bound_class<OpenGLMesh::MeshDiagnostics>(m.attr("OpenGLMesh"), "MeshDiagnostics"); field(c,"particleTrailLength", &OpenGLMesh::MeshDiagnostics::particleTrailLength);}
@@ -56,6 +57,5 @@ void define_003(py::module_& m) {
 {auto c=bound_class<OpenGLMesh::MeshDiagnostics>(m.attr("OpenGLMesh"), "MeshDiagnostics"); field(c,"weatherAffectsWetness", &OpenGLMesh::MeshDiagnostics::weatherAffectsWetness);}
 {auto c=bound_class<OpenGLMesh::MeshDiagnostics>(m.attr("OpenGLMesh"), "MeshDiagnostics"); field(c,"weatherAffectsSnow", &OpenGLMesh::MeshDiagnostics::weatherAffectsSnow);}
 {auto c=bound_class<OpenGLMesh::MeshDiagnostics>(m.attr("OpenGLMesh"), "MeshDiagnostics"); field(c,"weatherPuddleEligible", &OpenGLMesh::MeshDiagnostics::weatherPuddleEligible);}
-{auto c=bound_class<OpenGLMesh::MeshDiagnostics>(m.attr("OpenGLMesh"), "MeshDiagnostics"); field(c,"weatherSnowEligible", &OpenGLMesh::MeshDiagnostics::weatherSnowEligible);}
 }
 }

@@ -6,6 +6,8 @@
 #ifndef SRC_RAISIMGYM_VIDEORECORDER_HPP
 #define SRC_RAISIMGYM_VIDEORECORDER_HPP
 
+#include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <memory>
 #include <string>
@@ -13,6 +15,11 @@
 namespace raisim {
 
 class World;
+class DepthCamera;
+
+/// Whether an OpenGL 3.3 context can be created, checked without rayrai's fatal errors. Falls
+/// back to SDL's offscreen video driver when there is no display.
+bool openGlAvailable(std::string& status);
 
 /// Shell command that pipes raw RGBA frames from stdin into an H.264 MP4 at `path`. For cmd.exe
 /// (`windowsShell`) the whole command is quoted once more, because cmd strips the first and the
@@ -35,6 +42,36 @@ inline std::string ffmpegPipeCommand(const std::string& ffmpeg, const std::strin
       " -i - -an -c:v libx264 -preset veryfast -crf 23 -pix_fmt yuv420p -movflags +faststart " +
       quoted(path);
   return windowsShell ? "\"" + command + "\"" : command;
+}
+
+/// Draws a depth image into the top-right corner of an RGBA frame whose rows start at the top: a
+/// quarter of the frame wide (at most half of it high), inside a white border, near bright and
+/// `far` or missing (0) black. `depth` holds depthWidth * depthHeight depths in meters, rows from
+/// the top.
+inline void drawDepthInset(unsigned char* rgba, int width, int height, const float* depth, int depthWidth,
+                           int depthHeight, float far) {
+  constexpr int kMargin = 16, kBorder = 2;
+  if (depthWidth < 1 || depthHeight < 1 || !(far > 0.f)) return;
+  int insetWidth = width / 4, insetHeight = insetWidth * depthHeight / depthWidth;
+  if (insetHeight > height / 2) {
+    insetHeight = height / 2;
+    insetWidth = insetHeight * depthWidth / depthHeight;
+  }
+  const int left = width - kMargin - insetWidth, top = kMargin;
+  if (insetWidth < 1 || insetHeight < 1 || left < kBorder || top + insetHeight + kBorder > height) return;
+  for (int y = -kBorder; y < insetHeight + kBorder; ++y)
+    for (int x = -kBorder; x < insetWidth + kBorder; ++x) {
+      unsigned char value = 255;
+      if (x >= 0 && y >= 0 && x < insetWidth && y < insetHeight) {
+        const float d = depth[size_t(y * depthHeight / insetHeight) * size_t(depthWidth) +
+                              size_t(x * depthWidth / insetWidth)];
+        const float distance = d > 0.f ? std::min(d / far, 1.f) : 1.f;
+        value = static_cast<unsigned char>(std::lround(255.f * (1.f - distance)));
+      }
+      unsigned char* pixel = rgba + (size_t(top + y) * size_t(width) + size_t(left + x)) * 4u;
+      pixel[0] = pixel[1] = pixel[2] = value;
+      pixel[3] = 255;
+    }
 }
 
 /// Schedules video frames on the simulated clock: one frame per 1/framesPerSecond s. A control
@@ -66,7 +103,8 @@ class VideoFramePacer {
 ///
 /// The renderer draws into a hidden window's OpenGL context, so no viewer has to be connected.
 /// The camera follows the first articulated system in the world. One frame is written per 1/30 s
-/// of simulated time, so the video plays back in real time however fast the simulation runs.
+/// of simulated time, so the video plays back in real time however fast the simulation runs. Given
+/// a depth camera, every frame shows its image in the top-right corner (drawDepthInset()).
 ///
 /// Call every method from the thread that first started a recording. The recorder makes its own
 /// OpenGL context current while it renders and then restores the SDL window and context that were
@@ -78,10 +116,11 @@ class VideoRecorder {
   VideoRecorder(const VideoRecorder&) = delete;
   VideoRecorder& operator=(const VideoRecorder&) = delete;
 
-  /// Start recording `world` into `path`. Returns false, with the reason in status(), when no
-  /// OpenGL context can be created, ffmpeg is not on PATH or the path cannot be passed to the
-  /// shell (a double quote on Windows). The world must outlive the recorder.
-  bool start(World& world, const std::string& path);
+  /// Start recording `world` into `path`, with the image of `depthCamera`, one of the world's
+  /// sensors, in the top-right corner if it is given. Returns false, with the reason in status(),
+  /// when no OpenGL context can be created, ffmpeg is not on PATH or the path cannot be passed to
+  /// the shell (a double quote on Windows). The world must outlive the recorder.
+  bool start(World& world, const std::string& path, DepthCamera* depthCamera = nullptr);
   /// Write the frames that are due at the world's current time. Cheap when not recording.
   void capture();
   /// Finish the file. Returns false, with the reason in status(), if nothing usable was written.

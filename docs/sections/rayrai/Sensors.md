@@ -145,6 +145,140 @@ if (rgbCamera.readSceneColorRgbaAsync(rgba, /*flipVertical=*/true)) {
 }
 ```
 
+## Many environments {#rayrai-sensor-batch}
+
+A vectorized RL trainer steps many Worlds and needs the sensor data of all of
+them every step. Rendering each with a `RayraiWindow` of its own repeats the
+scene update, render-target switch and readback per environment.
+`raisin::SensorBatchRenderer` (`rayrai/SensorBatchRenderer.hpp`) renders the
+cameras and spinning LiDARs of all Worlds together: it mirrors each World from
+[physics snapshots](./PhysicsSnapshots.md), loads every mesh file once for all
+of them, draws the cameras of one kind, resolution and lens type into tiles of
+one render target, and reads their images back with one read per column of
+tiles. LiDAR scans are cast on the GPU into tiles of one target as well and
+read back with one read. It needs desktop OpenGL 3.3 (4.1 on macOS) and is
+not part of the browser build. Create it, render with it and destroy it with
+one OpenGL context current: destroyed with another context current, it leaks
+its OpenGL objects, meshes and snapshots with a warning rather than delete
+names that belong to that context.
+
+```cpp
+raisin::SensorBatchRenderer batch;  // an OpenGL context must be current
+for (size_t i = 0; i < worlds.size(); ++i) {
+  const size_t world = batch.addWorld(*worlds[i]);
+  batch.addDepthCamera(world, *depthCameras[i]);
+  batch.addSegmentationCamera(world, *segmentationCameras[i]);
+  batch.addRgbCamera(world, *rgbCameras[i]);
+  lidars[i]->setMeasurementSource(raisim::Sensor::MeasurementSource::MANUAL);
+  batch.addSpinningLidar(world, *lidars[i]);
+}
+
+// Every step, after integrate():
+for (size_t i = 0; i < worlds.size(); ++i) batch.capture(i);  // may run in each env's worker
+batch.render();
+const auto& depth = batch.depthGroups().front();
+// depth.depth holds depth.cameras.size() images of depth.height x depth.width depths,
+// each starting at its top row, in the order of depth.cameras.
+const auto& rgb = batch.rgbGroups().front();          // rgb.bgra: [camera][row][column][4]
+const auto& ids = batch.segmentationGroups().front(); // ids.ids: [camera][object|body|label][row][column]
+const float* ranges = batch.lidarRangeImage(0);       // [pitch][yaw sample] of the latest turn
+for (size_t camera : depth.cameras) batch.writeDepthToSensor(camera);  // optional
+batch.writeLidarToSensor(0);  // optional: SpinningLidar::getScan() as the CPU cast fills it
+```
+
+| Sensor | Drawn as | Group array |
+| --- | --- | --- |
+| `DepthCamera` | `renderDepthPlaneDistance()`: depth along the optical axis, 0 where nothing was hit | `DepthGroup::depth`, `float` |
+| `SegmentationCamera` | `renderSegmentation()`: object, body and label ids, -1 where nothing was hit | `SegmentationGroup::ids`, three `int32_t` images per camera |
+| `RGBCamera` | simplified shading (below) | `RgbGroup::bgra`, 4 bytes per pixel, as `Camera::getRawImage()` writes |
+| `SpinningLidar` | `measureSpinningLidarSingleDrawGPU()`: the same scan, point for point | `lidarRangeImage()`, `float` per ray; `writeLidarToSensor()` |
+
+- `capture(world)` copies the render state of one World and the poses of its
+  sensors without OpenGL, and advances the heads of its LiDARs to the World
+  time, so each environment's worker can call it right after stepping its
+  World. Different Worlds may be captured concurrently, but not while
+  `render()` runs.
+- Cameras of the same kind, resolution and lens type form one group, whose
+  array is contiguous, ready to wrap as a NumPy or tensor view. Adding a camera
+  resizes it, so take views after the last `add*Camera()`. Field of view, clip
+  planes and image offset may differ within a group. A segmentation camera may
+  be at most a third of a render target (4096 pixels) tall, since its three id
+  images are arranged on the GPU before they are read.
+- Fisheye cameras render a pinhole image of their field of view and resample
+  it through the lens as `RayraiWindow` does (see [Fisheye lenses](#fisheye-lenses)),
+  except that colors are filtered from the 8-bit image.
+- Images are noise-free. `applyDepthNoise()` and `applyRgbNoise()` apply the
+  sensor's noise model in place; `writeDepthToSensor()`, `writeRgbToSensor()`
+  and `writeSegmentationToSensor()` copy the image into the sensor (and apply
+  its noise model), as `Camera::getRawImage()` does, so call either the
+  `apply` or the `write` call of a camera, not both. They may run for different
+  sensors in parallel, but not during `capture()` of their World. A camera whose
+  resolution changed after it was added throws there.
+- Each camera skips the meshes outside its view one by one, so a camera mounted
+  on a robot does not draw the robot's meshes outside its view. Height maps are split into
+  chunks of 32 x 32 cells for this, so a camera draws only the terrain around
+  it. Skipped meshes cannot reach a pixel, so the images do not change.
+- Height maps with equal samples, extents, center and heights share one
+  captured geometry and one set of meshes across all Worlds (for instance the
+  copies of a `HeightMapResource` that RL environments draw their terrain
+  from), so the memory of the terrain does not grow with the number of
+  environments and a reset that swaps in a terrain seen before builds nothing.
+- A camera sees only its own World. Because a tile has other window
+  coordinates than a render target of its own, depths can differ from the
+  single-camera path in their last bits (about 1e-6 relative), and an edge can
+  fall on the other side of a pixel centre in rare pixels; a tile at the origin
+  of its target matches exactly.
+- RGB cameras are shaded for training, not for looks: the albedo of each
+  surface (object or mesh color, vertex colors, albedo texture) lit by an
+  ambient term and one directional light, without shadows, reflections, fog or
+  post-processing, gamma encoded, on a uniform background (`setRgbLighting()`
+  sets the light, the background and the gamma; vary them for domain
+  randomization). Transparent surfaces are drawn opaque. RGB, depth and
+  segmentation images of one pose cover the same pixels.
+- LiDARs must use the `MANUAL` measurement source, or `World::integrate()`
+  would advance and cast them on the CPU as well. `render()` casts the yaw
+  columns swept since the previous `capture()` and writes them into a full-turn
+  range image (rows from the lowest pitch up, `+0` where nothing was hit), which
+  keeps the other columns of the turn. A second `capture()` before `render()`
+  drops the columns of the first, and so does a change of the sample counts. A
+  World with LiDARs is read by `render()`: it must not remove objects or change
+  collision geometry between its `capture()` and `render()`. Each World keeps
+  its own GPU copy of the height maps and meshes its LiDARs see, even where
+  Worlds share them.
+- A World, a camera and a LiDAR can each be added once, and a sensor only to
+  the World of its robot.
+
+`rayrai_sensor_batch_benchmark` measures ANYmal C, each on its own 8 m height
+map with six boxes, with 80x60 cameras and 64x512 LiDARs spinning at 10 Hz,
+against one `RayraiWindow` per environment (RTX 5070, one thread, World capture
+included; for depth and segmentation the faster of reading each image right
+after its render or after all renders):
+
+| Sensor | Environments | One RayraiWindow each | SensorBatchRenderer |
+| --- | --- | --- | --- |
+| Depth | 16 | 1.29 ms | 0.20 ms (6.5x) |
+| Depth | 64 | 5.39 ms | 0.77 ms (7.0x) |
+| Depth | 256 | 27.4 ms | 3.24 ms (8.5x) |
+| Segmentation | 16 | 1.32 ms | 0.24 ms (5.5x) |
+| Segmentation | 64 | 5.42 ms | 0.95 ms (5.7x) |
+| Segmentation | 256 | 26.6 ms | 4.08 ms (6.5x) |
+| RGB | 16 | 2.61 ms | 0.25 ms (10x) |
+| RGB | 64 | 13.8 ms | 0.74 ms (19x) |
+| RGB | 256 | 77.0 ms | 3.22 ms (24x) |
+| LiDAR | 16 | 1.21 ms | 0.74 ms (1.6x) |
+| LiDAR | 64 | 5.03 ms | 2.77 ms (1.8x) |
+| LiDAR | 256 | 21.5 ms | 10.3 ms (2.1x) |
+| All four | 16 | 7.84 ms | 1.37 ms (5.7x) |
+| All four | 64 | 36.1 ms | 5.02 ms (7.2x) |
+| All four | 256 | 187 ms | 18.4 ms (10x) |
+
+About 1.2 ms of each 256-environment camera step (2.4 ms with LiDARs) is
+`capture()`, which environment workers run in parallel during training. The RGB comparison is with
+`renderWithExternalCamera()`, which shades fully with shadows, so it measures
+the simpler shading as much as the batching. LiDAR casting itself dominates its
+time, so batching saves little beyond one synchronization per LiDAR; the same
+scans cast on the CPU take 11.5, 46.4 and 190 ms on one thread.
+
 ## Fisheye lenses
 
 A RaiSim camera whose `lens` property is an equidistant fisheye model

@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_035(py::module_& m) {
+bound_class<Handle<raisin::Visuals>>(m, "Visuals").def("transparentSortDistanceSquared", [](Handle<raisin::Visuals>& self, Arg<const glm::vec<3, float> &> a0) { auto state=self.state; Guard guard(state); decltype(auto) n0=unwrap<const glm::vec<3, float> &>(a0,state); decltype(auto) result=self.get().transparentSortDistanceSquared(n0); return wrap(state,result); }, py::arg("viewPos"), "/// @param viewPos Camera position in world coordinates.\n  /// @return Squared sort distance after applying the sort offset.\nC++: float (const glm::vec3 &) const");
+bound_class<Handle<raisin::Visuals>>(m, "Visuals").def("hasOpaqueDraws", [](Handle<raisin::Visuals>& self) { auto state=self.state; Guard guard(state);  decltype(auto) result=self.get().hasOpaqueDraws(); return wrap(state,result); }, "/// @return True when some submesh is drawn in the opaque pass (false whenever\n  ///         the visual alpha, transparency or self fade makes it transparent).\nC++: bool () const");
+bound_class<Handle<raisin::Visuals>>(m, "Visuals").def("hasTransparentDraws", [](Handle<raisin::Visuals>& self) { auto state=self.state; Guard guard(state);  decltype(auto) result=self.get().hasTransparentDraws(); return wrap(state,result); }, "/// @return True when some submesh is drawn in the transparent pass.\nC++: bool () const");
+bound_class<Handle<raisin::Visuals>>(m, "Visuals").def("isTransparent", [](Handle<raisin::Visuals>& self) { auto state=self.state; Guard guard(state);  decltype(auto) result=self.get().isTransparent(); return wrap(state,result); }, "/**\n   * @brief Check if visual is translucent based on alpha.\n   * @return True if the color alpha is below 1, transparency is non-zero,\n   *         self fade is active, or any draw material needs the transparent pass.\n   */\nC++: bool () const");
+bound_class<Handle<raisin::Visuals>>(m, "Visuals").def("hasSpecialBlendMode", [](Handle<raisin::Visuals>& self) { auto state=self.state; Guard guard(state);  decltype(auto) result=self.get().hasSpecialBlendMode(); return wrap(state,result); }, "/**\n   * @return True when at least one draw material uses a blend mode other than Material::BlendMode::Mix.\n   */\nC++: bool () const");
 bound_class<Handle<raisin::Visuals>>(m, "Visuals").def("renderPriority", [](Handle<raisin::Visuals>& self) { auto state=self.state; Guard guard(state);  decltype(auto) result=self.get().renderPriority(); return wrap(state,result); }, "/**\n   * @return Highest material render priority across the visual's draw materials (0 if none).\n   */\nC++: int () const");
 bound_class<Handle<raisin::Visuals>>(m, "Visuals").def("isValid", [](Handle<raisin::Visuals>& self) { auto state=self.state; Guard guard(state);  decltype(auto) result=self.get().isValid(); return wrap(state,result); }, "/**\n   * @brief Check if the visual has valid mesh data.\n   * @return True if a mesh list is assigned (it may still be empty while loading).\n   */\nC++: bool () const");
 bound_class<Handle<raisin::Visuals>>(m, "Visuals").def("renderRevision", [](Handle<raisin::Visuals>& self) { auto state=self.state; Guard guard(state);  decltype(auto) result=self.get().renderRevision(); return wrap(state,result); }, "/// Internal: @return Counter bumped on every render-affecting change; used to invalidate frame caches.\nC++: uint64_t () const");
@@ -52,10 +57,5 @@ bound_class<Handle<raisin::Visuals>>(m, "Visuals").def("collectMeshDiagnostics",
 {auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"shape", &raisin::WaterBody::shape);}
 {auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"center", &raisin::WaterBody::center);}
 {auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"halfExtents", &raisin::WaterBody::halfExtents);}
-{auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"depth", &raisin::WaterBody::depth);}
-{auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"yawRadians", &raisin::WaterBody::yawRadians);}
-{auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"edgeFadeDistance", &raisin::WaterBody::edgeFadeDistance);}
-{auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"waves", &raisin::WaterBody::waves);}
-{auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"absorption", &raisin::WaterBody::absorption);}
 }
 }

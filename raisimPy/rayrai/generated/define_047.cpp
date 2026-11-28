@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_047(py::module_& m) {
+{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"shadowFoliageCandidateInstanceVisits", &raisin::RayraiWindow::FoliageRenderDiagnostics::shadowFoliageCandidateInstanceVisits);}
+{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"shadowFoliageRenderedInstanceVisits", &raisin::RayraiWindow::FoliageRenderDiagnostics::shadowFoliageRenderedInstanceVisits);}
+{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"sceneGpuCulledDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::sceneGpuCulledDrawCalls);}
+{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"shadowGpuCulledDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::shadowGpuCulledDrawCalls);}
+{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"sceneGpuCullSkippedDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::sceneGpuCullSkippedDrawCalls);}
 {auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"shadowGpuCullSkippedDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::shadowGpuCullSkippedDrawCalls);}
 {auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"sceneVisibleInstanceFrameCacheHits", &raisin::RayraiWindow::FoliageRenderDiagnostics::sceneVisibleInstanceFrameCacheHits);}
 {auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"sceneVisibleInstanceFrameCacheDispatches", &raisin::RayraiWindow::FoliageRenderDiagnostics::sceneVisibleInstanceFrameCacheDispatches);}
@@ -52,10 +57,5 @@ void define_047(py::module_& m) {
 {auto c=bound_class<raisin::RayraiWindow::MaterialTextureBudgetRecommendation>(m.attr("RayraiWindow"), "MaterialTextureBudgetRecommendation"); field(c,"recommendedTextureAnisotropy", &raisin::RayraiWindow::MaterialTextureBudgetRecommendation::recommendedTextureAnisotropy);}
 {auto c=bound_class<raisin::RayraiWindow::MaterialTextureBudgetRecommendation>(m.attr("RayraiWindow"), "MaterialTextureBudgetRecommendation"); field(c,"recommendedTextureMipLodBias", &raisin::RayraiWindow::MaterialTextureBudgetRecommendation::recommendedTextureMipLodBias);}
 {auto c=bound_class<raisin::RayraiWindow::MaterialTextureBudgetRecommendation>(m.attr("RayraiWindow"), "MaterialTextureBudgetRecommendation"); field(c,"recommendedPbrEnvironmentMipLodBias", &raisin::RayraiWindow::MaterialTextureBudgetRecommendation::recommendedPbrEnvironmentMipLodBias);}
-{auto c=bound_class<raisin::RayraiWindow::MaterialTextureBudgetRecommendation>(m.attr("RayraiWindow"), "MaterialTextureBudgetRecommendation"); field(c,"recommendedReflectionProbeFilteringEnabled", &raisin::RayraiWindow::MaterialTextureBudgetRecommendation::recommendedReflectionProbeFilteringEnabled);}
-{auto c=bound_class<raisin::RayraiWindow::MaterialTextureBudgetRecommendation>(m.attr("RayraiWindow"), "MaterialTextureBudgetRecommendation"); field(c,"recommendedSettings", &raisin::RayraiWindow::MaterialTextureBudgetRecommendation::recommendedSettings);}
-{auto c=bound_class<raisin::RayraiWindow::MaterialTextureBudgetRecommendation>(m.attr("RayraiWindow"), "MaterialTextureBudgetRecommendation"); field(c,"reason", &raisin::RayraiWindow::MaterialTextureBudgetRecommendation::reason);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbe>(m.attr("RayraiWindow"), "ReflectionProbe"); default_constructor(c);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbe>(m.attr("RayraiWindow"), "ReflectionProbe"); field(c,"position", &raisin::RayraiWindow::ReflectionProbe::position);}
 }
 }

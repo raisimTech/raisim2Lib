@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_044(py::module_& m) {
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"hizUsed", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::hizUsed);}
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"gpuHizEnabled", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::gpuHizEnabled);}
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"gpuHizUsed", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::gpuHizUsed);}
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"candidates", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::candidates);}
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"queries", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::queries);}
 {auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"occluded", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::occluded);}
 {auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"drawn", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::drawn);}
 {auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"hizTests", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::hizTests);}
@@ -52,10 +57,5 @@ void define_044(py::module_& m) {
 {auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"changed", &raisin::RayraiWindow::DynamicQualityRecommendation::changed);}
 {auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"fillRateBound", &raisin::RayraiWindow::DynamicQualityRecommendation::fillRateBound);}
 {auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"shadowBound", &raisin::RayraiWindow::DynamicQualityRecommendation::shadowBound);}
-{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"postprocessBound", &raisin::RayraiWindow::DynamicQualityRecommendation::postprocessBound);}
-{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"totalGpuMs", &raisin::RayraiWindow::DynamicQualityRecommendation::totalGpuMs);}
-{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"shadowGpuMs", &raisin::RayraiWindow::DynamicQualityRecommendation::shadowGpuMs);}
-{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"sceneGpuMs", &raisin::RayraiWindow::DynamicQualityRecommendation::sceneGpuMs);}
-{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"postprocessGpuMs", &raisin::RayraiWindow::DynamicQualityRecommendation::postprocessGpuMs);}
 }
 }

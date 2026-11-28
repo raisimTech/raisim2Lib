@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_049(py::module_& m) {
+{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeDebugOverlaySummary>(m.attr("RayraiWindow"), "ReflectionProbeDebugOverlaySummary"); default_constructor(c);}
+{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeDebugOverlaySummary>(m.attr("RayraiWindow"), "ReflectionProbeDebugOverlaySummary"); field(c,"available", &raisin::RayraiWindow::ReflectionProbeDebugOverlaySummary::available);}
+{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeDebugOverlaySummary>(m.attr("RayraiWindow"), "ReflectionProbeDebugOverlaySummary"); field(c,"overlayEnabled", &raisin::RayraiWindow::ReflectionProbeDebugOverlaySummary::overlayEnabled);}
+{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeDebugOverlaySummary>(m.attr("RayraiWindow"), "ReflectionProbeDebugOverlaySummary"); field(c,"validBlend", &raisin::RayraiWindow::ReflectionProbeDebugOverlaySummary::validBlend);}
+{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeDebugOverlaySummary>(m.attr("RayraiWindow"), "ReflectionProbeDebugOverlaySummary"); field(c,"registeredProbeCount", &raisin::RayraiWindow::ReflectionProbeDebugOverlaySummary::registeredProbeCount);}
 {auto c=bound_class<raisin::RayraiWindow::ReflectionProbeDebugOverlaySummary>(m.attr("RayraiWindow"), "ReflectionProbeDebugOverlaySummary"); field(c,"selectedProbeCount", &raisin::RayraiWindow::ReflectionProbeDebugOverlaySummary::selectedProbeCount);}
 {auto c=bound_class<raisin::RayraiWindow::ReflectionProbeDebugOverlaySummary>(m.attr("RayraiWindow"), "ReflectionProbeDebugOverlaySummary"); field(c,"boxProjectionProbeCount", &raisin::RayraiWindow::ReflectionProbeDebugOverlaySummary::boxProjectionProbeCount);}
 {auto c=bound_class<raisin::RayraiWindow::ReflectionProbeDebugOverlaySummary>(m.attr("RayraiWindow"), "ReflectionProbeDebugOverlaySummary"); field(c,"validBoxProjectionProbeCount", &raisin::RayraiWindow::ReflectionProbeDebugOverlaySummary::validBoxProjectionProbeCount);}
@@ -52,10 +57,5 @@ void define_049(py::module_& m) {
 {auto c=bound_class<raisin::RayraiWindow::ReflectionProbeSidecarProbe>(m.attr("RayraiWindow"), "ReflectionProbeSidecarProbe"); field(c,"capture", &raisin::RayraiWindow::ReflectionProbeSidecarProbe::capture);}
 {auto c=bound_class<raisin::RayraiWindow::ReflectionProbeSidecarProbe>(m.attr("RayraiWindow"), "ReflectionProbeSidecarProbe"); field(c,"hasFilter", &raisin::RayraiWindow::ReflectionProbeSidecarProbe::hasFilter);}
 {auto c=bound_class<raisin::RayraiWindow::ReflectionProbeSidecarProbe>(m.attr("RayraiWindow"), "ReflectionProbeSidecarProbe"); field(c,"filter", &raisin::RayraiWindow::ReflectionProbeSidecarProbe::filter);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeSidecarSettings>(m.attr("RayraiWindow"), "ReflectionProbeSidecarSettings"); default_constructor(c);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeSidecarSettings>(m.attr("RayraiWindow"), "ReflectionProbeSidecarSettings"); field(c,"hasMaxReflectionProbesPerSelection", &raisin::RayraiWindow::ReflectionProbeSidecarSettings::hasMaxReflectionProbesPerSelection);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeSidecarSettings>(m.attr("RayraiWindow"), "ReflectionProbeSidecarSettings"); field(c,"maxReflectionProbesPerSelection", &raisin::RayraiWindow::ReflectionProbeSidecarSettings::maxReflectionProbesPerSelection);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeSidecarSettings>(m.attr("RayraiWindow"), "ReflectionProbeSidecarSettings"); field(c,"hasMinReflectionProbeWeight", &raisin::RayraiWindow::ReflectionProbeSidecarSettings::hasMinReflectionProbeWeight);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeSidecarSettings>(m.attr("RayraiWindow"), "ReflectionProbeSidecarSettings"); field(c,"minReflectionProbeWeight", &raisin::RayraiWindow::ReflectionProbeSidecarSettings::minReflectionProbeWeight);}
 }
 }

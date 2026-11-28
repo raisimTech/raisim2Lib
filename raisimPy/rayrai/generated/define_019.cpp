@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_019(py::module_& m) {
+bound_class<raisin::PhysicsRenderDescription>(m, "PhysicsRenderDescription").def("shapes", [](raisin::PhysicsRenderDescription& self) { auto state=current_state(); Guard guard(state,false);  decltype(auto) result=self.shapes(); return wrap(state,result); }, "\nC++: const std::vector<PhysicsShapeSnapshot> &() const");
+{auto c=bound_class<raisin::PhysicsRenderDescription>(m, "PhysicsRenderDescription"); field(c,"colors", &raisin::PhysicsRenderDescription::colors);}
+{auto c=bound_class<raisin::PhysicsRenderDescription>(m, "PhysicsRenderDescription"); field(c,"segmentationLabels", &raisin::PhysicsRenderDescription::segmentationLabels);}
+{auto c=bound_class<raisin::PhysicsShapeSnapshot>(m, "PhysicsShapeSnapshot"); default_constructor(c);}
+{auto c=bound_class<raisin::PhysicsShapeSnapshot>(m, "PhysicsShapeSnapshot"); field(c,"shape", &raisin::PhysicsShapeSnapshot::shape);}
 {auto c=bound_class<raisin::PhysicsShapeSnapshot>(m, "PhysicsShapeSnapshot"); field(c,"dimensions", &raisin::PhysicsShapeSnapshot::dimensions);}
 {auto c=bound_class<raisin::PhysicsShapeSnapshot>(m, "PhysicsShapeSnapshot"); field(c,"scale", &raisin::PhysicsShapeSnapshot::scale);}
 {auto c=bound_class<raisin::PhysicsShapeSnapshot>(m, "PhysicsShapeSnapshot"); field(c,"offset", &raisin::PhysicsShapeSnapshot::offset);}
@@ -52,10 +57,5 @@ bound_class<Handle<raisin::PointCloud>>(m, "PointCloud").def("notifyDataChanged"
 {auto c=bound_class<raisin::ProjectedDecal>(m, "ProjectedDecal"); field(c,"center", &raisin::ProjectedDecal::center);}
 {auto c=bound_class<raisin::ProjectedDecal>(m, "ProjectedDecal"); field(c,"halfExtents", &raisin::ProjectedDecal::halfExtents);}
 {auto c=bound_class<raisin::ProjectedDecal>(m, "ProjectedDecal"); field(c,"orientation", &raisin::ProjectedDecal::orientation);}
-{auto c=bound_class<raisin::ProjectedDecal>(m, "ProjectedDecal"); field(c,"color", &raisin::ProjectedDecal::color);}
-{auto c=bound_class<raisin::ProjectedDecal>(m, "ProjectedDecal"); field(c,"edgeFade", &raisin::ProjectedDecal::edgeFade);}
-{auto c=bound_class<raisin::ProjectedDecal>(m, "ProjectedDecal"); field(c,"normalFade", &raisin::ProjectedDecal::normalFade);}
-{auto c=bound_class<raisin::ProjectedDecal>(m, "ProjectedDecal"); field(c,"upperFade", &raisin::ProjectedDecal::upperFade);}
-{auto c=bound_class<raisin::ProjectedDecal>(m, "ProjectedDecal"); field(c,"lowerFade", &raisin::ProjectedDecal::lowerFade);}
 }
 }

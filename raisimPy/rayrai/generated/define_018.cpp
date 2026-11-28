@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_018(py::module_& m) {
+{auto c=bound_class<raisin::MeshPreprocessMetadata>(m, "MeshPreprocessMetadata"); field(c,"localAabbValid", &raisin::MeshPreprocessMetadata::localAabbValid);}
+{auto c=bound_class<raisin::MeshPreprocessMetadata>(m, "MeshPreprocessMetadata"); field(c,"localAabbMin", &raisin::MeshPreprocessMetadata::localAabbMin);}
+{auto c=bound_class<raisin::MeshPreprocessMetadata>(m, "MeshPreprocessMetadata"); field(c,"localAabbMax", &raisin::MeshPreprocessMetadata::localAabbMax);}
+{auto c=bound_class<raisin::MeshPreprocessMetadata>(m, "MeshPreprocessMetadata"); field(c,"localBoundsValid", &raisin::MeshPreprocessMetadata::localBoundsValid);}
+{auto c=bound_class<raisin::MeshPreprocessMetadata>(m, "MeshPreprocessMetadata"); field(c,"localBoundsCenter", &raisin::MeshPreprocessMetadata::localBoundsCenter);}
 {auto c=bound_class<raisin::MeshPreprocessMetadata>(m, "MeshPreprocessMetadata"); field(c,"localBoundsRadius", &raisin::MeshPreprocessMetadata::localBoundsRadius);}
 {auto c=bound_class<raisin::MeshPreprocessMetadata>(m, "MeshPreprocessMetadata"); field(c,"hasAlphaMaskedOrFoliageMaterial", &raisin::MeshPreprocessMetadata::hasAlphaMaskedOrFoliageMaterial);}
 {auto c=bound_class<raisin::MeshPreprocessMetadata>(m, "MeshPreprocessMetadata"); field(c,"hasTransparentMaterial", &raisin::MeshPreprocessMetadata::hasTransparentMaterial);}
@@ -52,10 +57,5 @@ bound_class<raisin::PhysicsMeshSnapshot>(m, "PhysicsMeshSnapshot").def("vertices
 {auto c=bound_class<raisin::PhysicsRenderDescription>(m, "PhysicsRenderDescription"); field(c,"objectName", &raisin::PhysicsRenderDescription::objectName);}
 {auto c=bound_class<raisin::PhysicsRenderDescription>(m, "PhysicsRenderDescription"); field(c,"visualCount", &raisin::PhysicsRenderDescription::visualCount);}
 {auto c=bound_class<raisin::PhysicsRenderDescription>(m, "PhysicsRenderDescription"); field(c,"geometry", &raisin::PhysicsRenderDescription::geometry);}
-bound_class<raisin::PhysicsRenderDescription>(m, "PhysicsRenderDescription").def("shapes", [](raisin::PhysicsRenderDescription& self) { auto state=current_state(); Guard guard(state,false);  decltype(auto) result=self.shapes(); return wrap(state,result); }, "\nC++: const std::vector<PhysicsShapeSnapshot> &() const");
-{auto c=bound_class<raisin::PhysicsRenderDescription>(m, "PhysicsRenderDescription"); field(c,"colors", &raisin::PhysicsRenderDescription::colors);}
-{auto c=bound_class<raisin::PhysicsRenderDescription>(m, "PhysicsRenderDescription"); field(c,"segmentationLabels", &raisin::PhysicsRenderDescription::segmentationLabels);}
-{auto c=bound_class<raisin::PhysicsShapeSnapshot>(m, "PhysicsShapeSnapshot"); default_constructor(c);}
-{auto c=bound_class<raisin::PhysicsShapeSnapshot>(m, "PhysicsShapeSnapshot"); field(c,"shape", &raisin::PhysicsShapeSnapshot::shape);}
 }
 }

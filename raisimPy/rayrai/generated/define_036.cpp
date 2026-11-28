@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_036(py::module_& m) {
+{auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"depth", &raisin::WaterBody::depth);}
+{auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"yawRadians", &raisin::WaterBody::yawRadians);}
+{auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"edgeFadeDistance", &raisin::WaterBody::edgeFadeDistance);}
+{auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"waves", &raisin::WaterBody::waves);}
+{auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"absorption", &raisin::WaterBody::absorption);}
 {auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"scattering", &raisin::WaterBody::scattering);}
 {auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"scatteringAnisotropy", &raisin::WaterBody::scatteringAnisotropy);}
 {auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"indexOfRefraction", &raisin::WaterBody::indexOfRefraction);}
@@ -52,10 +57,5 @@ void define_036(py::module_& m) {
 {auto c=bound_class<raisin::WaterFlowSample>(m, "WaterFlowSample"); field(c,"velocity", &raisin::WaterFlowSample::velocity);}
 {auto c=bound_class<raisin::WaterFlowSample>(m, "WaterFlowSample"); field(c,"timeSeconds", &raisin::WaterFlowSample::timeSeconds);}
 {auto c=bound_class<raisin::WaterFlowSource>(m, "WaterFlowSource"); default_constructor(c);}
-{auto c=bound_class<raisin::WaterFlowSource>(m, "WaterFlowSource"); field(c,"position", &raisin::WaterFlowSource::position);}
-{auto c=bound_class<raisin::WaterFlowSource>(m, "WaterFlowSource"); field(c,"radius", &raisin::WaterFlowSource::radius);}
-{auto c=bound_class<raisin::WaterFlowSource>(m, "WaterFlowSource"); field(c,"flowRate", &raisin::WaterFlowSource::flowRate);}
-{auto c=bound_class<raisin::WaterFlowSource>(m, "WaterFlowSource"); field(c,"velocity", &raisin::WaterFlowSource::velocity);}
-{auto c=bound_class<raisin::WaterSurfaceSample>(m, "WaterSurfaceSample"); default_constructor(c);}
 }
 }

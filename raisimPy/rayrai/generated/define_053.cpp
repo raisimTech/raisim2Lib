@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_053(py::module_& m) {
+{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"shadowMapReuses", &raisin::RayraiWindow::ShadowCacheDiagnostics::shadowMapReuses);}
+{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"fallbackFrames", &raisin::RayraiWindow::ShadowCacheDiagnostics::fallbackFrames);}
+{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"perLightDirtyTrackingAvailable", &raisin::RayraiWindow::ShadowCacheDiagnostics::perLightDirtyTrackingAvailable);}
+{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"perLightDirtyTrackingEnabled", &raisin::RayraiWindow::ShadowCacheDiagnostics::perLightDirtyTrackingEnabled);}
+{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"perLightDirtyTrackingFallback", &raisin::RayraiWindow::ShadowCacheDiagnostics::perLightDirtyTrackingFallback);}
 {auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"perLightDirtyTrackingFallbackFrames", &raisin::RayraiWindow::ShadowCacheDiagnostics::perLightDirtyTrackingFallbackFrames);}
 {auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"additionalShadowMapRenders", &raisin::RayraiWindow::ShadowCacheDiagnostics::additionalShadowMapRenders);}
 {auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"additionalShadowMapReuses", &raisin::RayraiWindow::ShadowCacheDiagnostics::additionalShadowMapReuses);}
@@ -52,10 +57,5 @@ void define_053(py::module_& m) {
 {auto c=bound_class<raisin::RayraiWindow::SupersampledCapture>(m.attr("RayraiWindow"), "SupersampledCapture"); default_constructor(c);}
 {auto c=bound_class<raisin::RayraiWindow::SupersampledCapture>(m.attr("RayraiWindow"), "SupersampledCapture"); field(c,"width", &raisin::RayraiWindow::SupersampledCapture::width);}
 {auto c=bound_class<raisin::RayraiWindow::SupersampledCapture>(m.attr("RayraiWindow"), "SupersampledCapture"); field(c,"height", &raisin::RayraiWindow::SupersampledCapture::height);}
-{auto c=bound_class<raisin::RayraiWindow::SupersampledCapture>(m.attr("RayraiWindow"), "SupersampledCapture"); field(c,"scale", &raisin::RayraiWindow::SupersampledCapture::scale);}
-{auto c=bound_class<raisin::RayraiWindow::SupersampledCapture>(m.attr("RayraiWindow"), "SupersampledCapture"); field(c,"rgba", &raisin::RayraiWindow::SupersampledCapture::rgba);}
-bound_class<Handle<raisin::RayraiWindow::SynchronousMeshLoadingScope>>(m.attr("RayraiWindow"), "SynchronousMeshLoadingScope").def("__init__", [](Handle<raisin::RayraiWindow::SynchronousMeshLoadingScope>* self, const Viewer& viewer, Arg<raisin::RayraiWindow &> a0){ auto state=viewer.state; Guard guard(state); decltype(auto) n0=unwrap<raisin::RayraiWindow &>(a0,state); auto value=std::shared_ptr<raisin::RayraiWindow::SynchronousMeshLoadingScope>(new raisin::RayraiWindow::SynchronousMeshLoadingScope(n0)); new(self) Handle<raisin::RayraiWindow::SynchronousMeshLoadingScope>(own(state,std::move(value))); }, py::arg("viewer"), py::arg("window"));
-{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); default_constructor(c);}
-{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"sortTransparentInstances", &raisin::RayraiWindow::TransparentDrawDebugView::sortTransparentInstances);}
 }
 }

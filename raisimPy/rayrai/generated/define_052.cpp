@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_052(py::module_& m) {
+{auto c=bound_class<raisin::RayraiWindow::RgbaLuminanceMetrics>(m.attr("RayraiWindow"), "RgbaLuminanceMetrics"); field(c,"p99Luminance", &raisin::RayraiWindow::RgbaLuminanceMetrics::p99Luminance);}
+{auto c=bound_class<raisin::RayraiWindow::RgbaLuminanceMetrics>(m.attr("RayraiWindow"), "RgbaLuminanceMetrics"); field(c,"minLuminance", &raisin::RayraiWindow::RgbaLuminanceMetrics::minLuminance);}
+{auto c=bound_class<raisin::RayraiWindow::RgbaLuminanceMetrics>(m.attr("RayraiWindow"), "RgbaLuminanceMetrics"); field(c,"maxLuminance", &raisin::RayraiWindow::RgbaLuminanceMetrics::maxLuminance);}
+{auto c=bound_class<raisin::RayraiWindow::RgbaLuminanceMetrics>(m.attr("RayraiWindow"), "RgbaLuminanceMetrics"); field(c,"averageSaturation", &raisin::RayraiWindow::RgbaLuminanceMetrics::averageSaturation);}
+{auto c=bound_class<raisin::RayraiWindow::RgbaLuminanceMetrics>(m.attr("RayraiWindow"), "RgbaLuminanceMetrics"); field(c,"contrastP95ToMedian", &raisin::RayraiWindow::RgbaLuminanceMetrics::contrastP95ToMedian);}
 {auto c=bound_class<raisin::RayraiWindow::RgbaLuminanceMetrics>(m.attr("RayraiWindow"), "RgbaLuminanceMetrics"); field(c,"clippedChannelFraction", &raisin::RayraiWindow::RgbaLuminanceMetrics::clippedChannelFraction);}
 {auto c=bound_class<raisin::RayraiWindow::RgbaOutputTransform>(m.attr("RayraiWindow"), "RgbaOutputTransform"); default_constructor(c);}
 {auto c=bound_class<raisin::RayraiWindow::RgbaOutputTransform>(m.attr("RayraiWindow"), "RgbaOutputTransform"); field(c,"exposure", &raisin::RayraiWindow::RgbaOutputTransform::exposure);}
@@ -52,10 +57,5 @@ void define_052(py::module_& m) {
 {auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"enabled", &raisin::RayraiWindow::ShadowCacheDiagnostics::enabled);}
 {auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"fallback", &raisin::RayraiWindow::ShadowCacheDiagnostics::fallback);}
 {auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"shadowMapRenders", &raisin::RayraiWindow::ShadowCacheDiagnostics::shadowMapRenders);}
-{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"shadowMapReuses", &raisin::RayraiWindow::ShadowCacheDiagnostics::shadowMapReuses);}
-{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"fallbackFrames", &raisin::RayraiWindow::ShadowCacheDiagnostics::fallbackFrames);}
-{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"perLightDirtyTrackingAvailable", &raisin::RayraiWindow::ShadowCacheDiagnostics::perLightDirtyTrackingAvailable);}
-{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"perLightDirtyTrackingEnabled", &raisin::RayraiWindow::ShadowCacheDiagnostics::perLightDirtyTrackingEnabled);}
-{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"perLightDirtyTrackingFallback", &raisin::RayraiWindow::ShadowCacheDiagnostics::perLightDirtyTrackingFallback);}
 }
 }

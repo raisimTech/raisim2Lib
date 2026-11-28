@@ -96,6 +96,34 @@ class RaisimGymVecEnv:
     def get_reward_info(self):
         return self.wrapper.getRewardInfo()
 
+    def get_statistic_names(self):
+        """Names of the per-environment values get_statistics() returns (empty if none)."""
+        return self.wrapper.getStatisticNames()
+
+    def get_statistics(self):
+        """[num_envs, len(get_statistic_names())] values for logging, e.g. a curriculum level."""
+        statistics = np.zeros([self.num_envs, len(self.get_statistic_names())], dtype=np.float32)
+        self.wrapper.getStatistics(statistics)
+        return statistics
+
+    @property
+    def depth_shape(self):
+        """(cameras, height, width) of each environment's depth images; cameras is 0 if none."""
+        return (self.wrapper.getDepthCameraCount(), self.wrapper.getDepthHeight(),
+                self.wrapper.getDepthWidth())
+
+    def render_depth(self):
+        """Render every environment's depth cameras on the GPU in one batch.
+
+        Returns a float32 array of shape [num_envs, cameras, height, width] of noise-free optical
+        depths in meters (0 where nothing was hit, rows from the top), reused by the next call.
+        """
+        cameras, height, width = self.depth_shape
+        if getattr(self, '_depth', None) is None:
+            self._depth = np.zeros([self.num_envs, cameras * height * width], dtype=np.float32)
+        self.wrapper.renderDepth(self._depth)
+        return self._depth.reshape(self.num_envs, cameras, height, width)
+
     def get_reward_names(self):
         return self.wrapper.getRewardNames()
 

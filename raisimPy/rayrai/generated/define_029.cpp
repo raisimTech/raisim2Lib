@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_029(py::module_& m) {
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"lightShaftsEnabled", &raisin::RenderQualitySettings::lightShaftsEnabled);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"lightShaftsStrength", &raisin::RenderQualitySettings::lightShaftsStrength);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"lightShaftsDecay", &raisin::RenderQualitySettings::lightShaftsDecay);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"lightShaftsDensity", &raisin::RenderQualitySettings::lightShaftsDensity);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"lensFlareGhostStrength", &raisin::RenderQualitySettings::lensFlareGhostStrength);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"lensFlareStreakStrength", &raisin::RenderQualitySettings::lensFlareStreakStrength);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"lensFlareTint", &raisin::RenderQualitySettings::lensFlareTint);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"contactShadowsEnabled", &raisin::RenderQualitySettings::contactShadowsEnabled);}
@@ -52,10 +57,5 @@ void define_029(py::module_& m) {
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"zoomBlurEnabled", &raisin::RenderQualitySettings::zoomBlurEnabled);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"zoomBlurStrength", &raisin::RenderQualitySettings::zoomBlurStrength);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"zoomBlurCenter", &raisin::RenderQualitySettings::zoomBlurCenter);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"zoomBlurInnerRadius", &raisin::RenderQualitySettings::zoomBlurInnerRadius);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"posterizeEnabled", &raisin::RenderQualitySettings::posterizeEnabled);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"posterizeLevels", &raisin::RenderQualitySettings::posterizeLevels);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"starburstEnabled", &raisin::RenderQualitySettings::starburstEnabled);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"starburstStrength", &raisin::RenderQualitySettings::starburstStrength);}
 }
 }

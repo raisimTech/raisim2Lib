@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_043(py::module_& m) {
+{auto c=bound_class<raisin::Material::ParallaxSettings>(m.attr("Material"), "ParallaxSettings"); field(c,"maxLayers", &raisin::Material::ParallaxSettings::maxLayers);}
+{auto c=bound_class<raisin::Material::ParallaxSettings>(m.attr("Material"), "ParallaxSettings"); field(c,"flip", &raisin::Material::ParallaxSettings::flip);}
+{auto c=bound_class<raisin::Material::ParallaxSettings>(m.attr("Material"), "ParallaxSettings"); field(c,"invert", &raisin::Material::ParallaxSettings::invert);}
+{auto c=bound_class<raisin::Material::TextureBindingInfo>(m.attr("Material"), "TextureBindingInfo"); default_constructor(c);}
+{auto c=bound_class<raisin::Material::TextureBindingInfo>(m.attr("Material"), "TextureBindingInfo"); field(c,"slot", &raisin::Material::TextureBindingInfo::slot);}
 {auto c=bound_class<raisin::Material::TextureBindingInfo>(m.attr("Material"), "TextureBindingInfo"); field(c,"samplerUniform", &raisin::Material::TextureBindingInfo::samplerUniform);}
 {auto c=bound_class<raisin::Material::TextureBindingInfo>(m.attr("Material"), "TextureBindingInfo"); field(c,"presenceUniform", &raisin::Material::TextureBindingInfo::presenceUniform);}
 {auto c=bound_class<raisin::Material::TextureBindingInfo>(m.attr("Material"), "TextureBindingInfo"); field(c,"target", &raisin::Material::TextureBindingInfo::target);}
@@ -52,10 +57,5 @@ bound_class<Handle<raisin::RayraiGlobalAsset::MeshLodChain>>(m.attr("RayraiGloba
 {auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"used", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::used);}
 {auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"supported", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::supported);}
 {auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"hizEnabled", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::hizEnabled);}
-{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"hizUsed", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::hizUsed);}
-{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"gpuHizEnabled", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::gpuHizEnabled);}
-{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"gpuHizUsed", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::gpuHizUsed);}
-{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"candidates", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::candidates);}
-{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"queries", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::queries);}
 }
 }

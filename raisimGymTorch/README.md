@@ -66,6 +66,23 @@ All environments share one heightmap, which is replaced by a new random one
 every 10 iterations (`terrain/randomize_every_n` in its `cfg.yaml`). Its
 `tester.py` and `--mode retrain` work as above.
 
+### Walk on rough terrain from depth images
+
+```bash
+python raisimGymTorch/env/envs/rsg_anymal_depth/runner.py                          # teacher (PPO)
+python raisimGymTorch/env/envs/rsg_anymal_depth/student.py --teacher <dir>/full_3000.pt   # depth student
+python raisimGymTorch/env/envs/rsg_anymal_depth/student.py --mode test --weight <dir>/student_2000.pt
+python raisimGymTorch/env/envs/rsg_anymal_depth/check.py --teacher <dir>/full_3000.pt     # sanity checks
+```
+
+A teacher learns from terrain heights around the robot; a student then learns
+to act as it does from proprioception and front depth images, rendered for every
+environment at once on the GPU. Every robot climbs its own curriculum on each
+terrain type (rough, terraces, blocks, stairs, slopes, gaps). Depth rendering needs a rayrai with
+`SensorBatchRenderer`. To build against other RaiSim / rayrai installations
+than `../raisim` and `../rayrai`, set `RAISIMGYM_RAISIM_ROOT` and
+`RAISIMGYM_RAYRAI_ROOT` before `pip install`.
+
 ### Benchmark
 
 ```bash

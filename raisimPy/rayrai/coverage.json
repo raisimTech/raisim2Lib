@@ -420,6 +420,13 @@
   },
   {
     "class": "OpenGLMesh",
+    "name": "setInstancedVaoFirstInstance",
+    "kind": "CXXMethod",
+    "signature": "void (unsigned int, unsigned int, unsigned long) const",
+    "status": "generated"
+  },
+  {
+    "class": "OpenGLMesh",
     "name": "drawWithBoundShader",
     "kind": "CXXMethod",
     "signature": "void (const Shader &) const",
@@ -2333,6 +2340,27 @@
   },
   {
     "class": "raisin::Camera",
+    "name": "setSensorProjection",
+    "kind": "CXXMethod",
+    "signature": "void (const raisim::DepthCamera::DepthCameraProperties &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "setSensorProjection",
+    "kind": "CXXMethod",
+    "signature": "void (const raisim::RGBCamera::RGBCameraProperties &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "setSensorProjection",
+    "kind": "CXXMethod",
+    "signature": "void (const raisim::SegmentationCamera::SegmentationCameraProperties &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
     "name": "imageWindowOffset",
     "kind": "CXXMethod",
     "signature": "glm::vec<2, float> () const",
@@ -2588,6 +2616,13 @@
     "name": "applyFisheyeRemap",
     "kind": "CXXMethod",
     "signature": "void (Shader &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "setFisheyeRemapUniforms",
+    "kind": "CXXMethod",
+    "signature": "void (Shader &) const",
     "status": "generated"
   },
   {
@@ -7633,6 +7668,14 @@
     "status": "generated"
   },
   {
+    "class": "raisin::PhysicsSnapshotCapture",
+    "name": "shareHeightmapGeometry",
+    "kind": "CXXMethod",
+    "signature": "void (std::shared_ptr<raisin::rayrai_internal::SharedHeightmapGeometry>)",
+    "status": "excluded",
+    "reason": "Private renderer acceleration interface"
+  },
+  {
     "class": "raisin::PhysicsTendonSnapshot",
     "name": "name",
     "kind": "FieldDecl",
@@ -8044,6 +8087,14 @@
     "kind": "CXXMethod",
     "signature": "void (Shader &, bool, OpenGLMesh::RenderMode)",
     "status": "generated"
+  },
+  {
+    "class": "raisin::RaisimObject",
+    "name": "appendDrawnMeshes",
+    "kind": "CXXMethod",
+    "signature": "void (bool, std::vector<raisin::rayrai_internal::DrawnMesh> &) const",
+    "status": "excluded",
+    "reason": "Private renderer acceleration interface"
   },
   {
     "class": "raisin::RaisimObject",

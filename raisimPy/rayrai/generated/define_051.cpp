@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_051(py::module_& m) {
+{auto c=bound_class<raisin::RayraiWindow::RenderPassAccounting>(m.attr("RayraiWindow"), "RenderPassAccounting"); field(c,"likelyBottleneck", &raisin::RayraiWindow::RenderPassAccounting::likelyBottleneck);}
+{auto c=bound_class<raisin::RayraiWindow::RenderPassTiming>(m.attr("RayraiWindow"), "RenderPassTiming"); default_constructor(c);}
+{auto c=bound_class<raisin::RayraiWindow::RenderPassTiming>(m.attr("RayraiWindow"), "RenderPassTiming"); field(c,"name", &raisin::RayraiWindow::RenderPassTiming::name);}
+{auto c=bound_class<raisin::RayraiWindow::RenderPassTiming>(m.attr("RayraiWindow"), "RenderPassTiming"); field(c,"gpuMs", &raisin::RayraiWindow::RenderPassTiming::gpuMs);}
+{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationMetrics>(m.attr("RayraiWindow"), "RgbaCalibrationMetrics"); default_constructor(c);}
 {auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationMetrics>(m.attr("RayraiWindow"), "RgbaCalibrationMetrics"); field(c,"width", &raisin::RayraiWindow::RgbaCalibrationMetrics::width);}
 {auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationMetrics>(m.attr("RayraiWindow"), "RgbaCalibrationMetrics"); field(c,"height", &raisin::RayraiWindow::RgbaCalibrationMetrics::height);}
 {auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationMetrics>(m.attr("RayraiWindow"), "RgbaCalibrationMetrics"); field(c,"patchCount", &raisin::RayraiWindow::RgbaCalibrationMetrics::patchCount);}
@@ -52,10 +57,5 @@ void define_051(py::module_& m) {
 {auto c=bound_class<raisin::RayraiWindow::RgbaLuminanceMetrics>(m.attr("RayraiWindow"), "RgbaLuminanceMetrics"); field(c,"averageLuminance", &raisin::RayraiWindow::RgbaLuminanceMetrics::averageLuminance);}
 {auto c=bound_class<raisin::RayraiWindow::RgbaLuminanceMetrics>(m.attr("RayraiWindow"), "RgbaLuminanceMetrics"); field(c,"medianLuminance", &raisin::RayraiWindow::RgbaLuminanceMetrics::medianLuminance);}
 {auto c=bound_class<raisin::RayraiWindow::RgbaLuminanceMetrics>(m.attr("RayraiWindow"), "RgbaLuminanceMetrics"); field(c,"p95Luminance", &raisin::RayraiWindow::RgbaLuminanceMetrics::p95Luminance);}
-{auto c=bound_class<raisin::RayraiWindow::RgbaLuminanceMetrics>(m.attr("RayraiWindow"), "RgbaLuminanceMetrics"); field(c,"p99Luminance", &raisin::RayraiWindow::RgbaLuminanceMetrics::p99Luminance);}
-{auto c=bound_class<raisin::RayraiWindow::RgbaLuminanceMetrics>(m.attr("RayraiWindow"), "RgbaLuminanceMetrics"); field(c,"minLuminance", &raisin::RayraiWindow::RgbaLuminanceMetrics::minLuminance);}
-{auto c=bound_class<raisin::RayraiWindow::RgbaLuminanceMetrics>(m.attr("RayraiWindow"), "RgbaLuminanceMetrics"); field(c,"maxLuminance", &raisin::RayraiWindow::RgbaLuminanceMetrics::maxLuminance);}
-{auto c=bound_class<raisin::RayraiWindow::RgbaLuminanceMetrics>(m.attr("RayraiWindow"), "RgbaLuminanceMetrics"); field(c,"averageSaturation", &raisin::RayraiWindow::RgbaLuminanceMetrics::averageSaturation);}
-{auto c=bound_class<raisin::RayraiWindow::RgbaLuminanceMetrics>(m.attr("RayraiWindow"), "RgbaLuminanceMetrics"); field(c,"contrastP95ToMedian", &raisin::RayraiWindow::RgbaLuminanceMetrics::contrastP95ToMedian);}
 }
 }

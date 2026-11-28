@@ -106,6 +106,34 @@ class ForceDeviceTests(unittest.TestCase):
         position, axis = tool.getGripperPose(0)
         np.testing.assert_allclose(axis, [0., 0., -1.])
 
+    def test_magnet_pad_grid_splits_its_pull_over_its_samples(self):
+        tool = self.world.addArticulatedSystem(TOOL)
+        magnet = tool.getGrippers()[0]
+        self.assertEqual(list(magnet.padSamples), [1, 1])
+        magnet.padSamples = [4, 2]
+        magnet.padSize = np.array([0.04, 0.02])
+        magnet.padXAxis = np.array([1., 0., 0.5])
+        tool.setGrippers([magnet])
+        self.assertEqual(list(tool.getGrippers()[0].padSamples), [4, 2])
+        np.testing.assert_allclose(tool.getGrippers()[0].padSize, [0.04, 0.02])
+        np.testing.assert_allclose(tool.getGrippers()[0].padXAxis, [1., 0., 0.], atol=1e-15)
+        samples = tool.getGripperSamplePositions(0)
+        self.assertEqual(samples.shape, (8, 3))
+        np.testing.assert_allclose(samples[0], [-0.015, 0.005, -0.01], atol=1e-15)
+        np.testing.assert_allclose(samples[7], [0.015, -0.005, -0.01], atol=1e-15)
+
+        # a steel box that ends at x = -0.002 faces the four samples at x < 0
+        self.world.setMagneticMaterial("steel")
+        box = self.world.addBox(0.1, 0.1, 0.1, 2., "steel")
+        box.setPosition(np.array([-0.052, 0., -0.01 - 0.003 - 0.05]))
+        tool.setGripperActive("magnet", True)
+        self.world.integrate()
+        state = tool.getGripperState(0)
+        self.assertTrue(state.engaged)
+        self.assertEqual(state.engagedSamples, 4)
+        self.assertAlmostEqual(state.force, 4. / 8. * 50. * 0.7 ** 2)
+        np.testing.assert_allclose(state.position, [-0.01, 0., -0.013], atol=1e-12)
+
 
 if __name__ == "__main__":
     unittest.main()

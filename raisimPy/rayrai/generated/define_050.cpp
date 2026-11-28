@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_050(py::module_& m) {
+{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeSidecarSettings>(m.attr("RayraiWindow"), "ReflectionProbeSidecarSettings"); default_constructor(c);}
+{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeSidecarSettings>(m.attr("RayraiWindow"), "ReflectionProbeSidecarSettings"); field(c,"hasMaxReflectionProbesPerSelection", &raisin::RayraiWindow::ReflectionProbeSidecarSettings::hasMaxReflectionProbesPerSelection);}
+{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeSidecarSettings>(m.attr("RayraiWindow"), "ReflectionProbeSidecarSettings"); field(c,"maxReflectionProbesPerSelection", &raisin::RayraiWindow::ReflectionProbeSidecarSettings::maxReflectionProbesPerSelection);}
+{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeSidecarSettings>(m.attr("RayraiWindow"), "ReflectionProbeSidecarSettings"); field(c,"hasMinReflectionProbeWeight", &raisin::RayraiWindow::ReflectionProbeSidecarSettings::hasMinReflectionProbeWeight);}
+{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeSidecarSettings>(m.attr("RayraiWindow"), "ReflectionProbeSidecarSettings"); field(c,"minReflectionProbeWeight", &raisin::RayraiWindow::ReflectionProbeSidecarSettings::minReflectionProbeWeight);}
 {auto c=bound_class<raisin::RayraiWindow::ReflectionProbeSidecarSettings>(m.attr("RayraiWindow"), "ReflectionProbeSidecarSettings"); field(c,"hasReflectionProbeFilteringEnabled", &raisin::RayraiWindow::ReflectionProbeSidecarSettings::hasReflectionProbeFilteringEnabled);}
 {auto c=bound_class<raisin::RayraiWindow::ReflectionProbeSidecarSettings>(m.attr("RayraiWindow"), "ReflectionProbeSidecarSettings"); field(c,"reflectionProbeFilteringEnabled", &raisin::RayraiWindow::ReflectionProbeSidecarSettings::reflectionProbeFilteringEnabled);}
 {auto c=bound_class<raisin::RayraiWindow::ReflectionProbeSidecarSettings>(m.attr("RayraiWindow"), "ReflectionProbeSidecarSettings"); field(c,"hasReflectionProbeFilter", &raisin::RayraiWindow::ReflectionProbeSidecarSettings::hasReflectionProbeFilter);}
@@ -52,10 +57,5 @@ void define_050(py::module_& m) {
 {auto c=bound_class<raisin::RayraiWindow::RenderPassAccounting>(m.attr("RayraiWindow"), "RenderPassAccounting"); field(c,"activeAdditionalShadowLights", &raisin::RayraiWindow::RenderPassAccounting::activeAdditionalShadowLights);}
 {auto c=bound_class<raisin::RayraiWindow::RenderPassAccounting>(m.attr("RayraiWindow"), "RenderPassAccounting"); field(c,"activeReflectionProbes", &raisin::RayraiWindow::RenderPassAccounting::activeReflectionProbes);}
 {auto c=bound_class<raisin::RayraiWindow::RenderPassAccounting>(m.attr("RayraiWindow"), "RenderPassAccounting"); field(c,"activeUltraFeatureCount", &raisin::RayraiWindow::RenderPassAccounting::activeUltraFeatureCount);}
-{auto c=bound_class<raisin::RayraiWindow::RenderPassAccounting>(m.attr("RayraiWindow"), "RenderPassAccounting"); field(c,"likelyBottleneck", &raisin::RayraiWindow::RenderPassAccounting::likelyBottleneck);}
-{auto c=bound_class<raisin::RayraiWindow::RenderPassTiming>(m.attr("RayraiWindow"), "RenderPassTiming"); default_constructor(c);}
-{auto c=bound_class<raisin::RayraiWindow::RenderPassTiming>(m.attr("RayraiWindow"), "RenderPassTiming"); field(c,"name", &raisin::RayraiWindow::RenderPassTiming::name);}
-{auto c=bound_class<raisin::RayraiWindow::RenderPassTiming>(m.attr("RayraiWindow"), "RenderPassTiming"); field(c,"gpuMs", &raisin::RayraiWindow::RenderPassTiming::gpuMs);}
-{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationMetrics>(m.attr("RayraiWindow"), "RgbaCalibrationMetrics"); default_constructor(c);}
 }
 }

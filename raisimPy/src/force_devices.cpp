@@ -1,4 +1,5 @@
 #include "modern_bindings.hpp"
+#include <nanobind/stl/array.h>
 #include <nanobind/stl/string.h>
 #include <nanobind/stl/vector.h>
 
@@ -20,7 +21,9 @@ void init_force_devices(py::module_& m, py::class_<ArticulatedSystem, Object>& s
 
     auto gripper = py::class_<GripperDefinition>(m, "GripperDefinition",
         "A suction cup or an electromagnet on a link. While active, it pulls the first surface within range in "
-        "front of its pad (along axis) toward the pad. Position and axis are in the link frame.");
+        "front of its pad (along axis) toward the pad. Position and axis are in the link frame. A magnet's pad "
+        "grid (padSamples, padSize, padXAxis) splits its pull over padSamples[0] x padSamples[1] samples at the "
+        "cell centers of a padSize rectangle, each casting its own ray.");
     py::enum_<GripperDefinition::Type>(gripper, "Type")
         .value("SUCTION", GripperDefinition::Type::SUCTION)
         .value("MAGNETIC", GripperDefinition::Type::MAGNETIC);
@@ -32,9 +35,13 @@ void init_force_devices(py::module_& m, py::class_<ArticulatedSystem, Object>& s
         .def_rw("range", &GripperDefinition::range)
         .def_rw("sealAngle", &GripperDefinition::sealAngle)
         .def_rw("cupRadius", &GripperDefinition::cupRadius)
-        .def_rw("leakCoefficient", &GripperDefinition::leakCoefficient);
+        .def_rw("leakCoefficient", &GripperDefinition::leakCoefficient)
+        .def_rw("padSamples", &GripperDefinition::padSamples,
+                "MAGNETIC only: the number of samples along the pad's x and y sides (default [1, 1], a point)");
     bind_vector_property(gripper, "position", &GripperDefinition::position);
     bind_vector_property(gripper, "axis", &GripperDefinition::axis);
+    bind_vector_property(gripper, "padSize", &GripperDefinition::padSize);
+    bind_vector_property(gripper, "padXAxis", &GripperDefinition::padXAxis);
 
     py::class_<GripperState>(m, "GripperState", "What a gripper did in the last step.")
         .def_ro("engaged", &GripperState::engaged)
@@ -44,7 +51,8 @@ void init_force_devices(py::module_& m, py::class_<ArticulatedSystem, Object>& s
         .def_ro("force", &GripperState::force)
         .def_ro("gap", &GripperState::gap)
         .def_prop_ro("position", [](const GripperState& self) { return convert_vec_to_np(self.position); },
-                     py::rv_policy::move);
+                     py::rv_policy::move)
+        .def_ro("engagedSamples", &GripperState::engagedSamples);
 
     const auto pose = [](const ArticulatedSystem& self, size_t index, bool thrusterPose) {
         Vec<3> position, axis;
@@ -76,7 +84,17 @@ void init_force_devices(py::module_& m, py::class_<ArticulatedSystem, Object>& s
         .def("isGripperActive", &ArticulatedSystem::isGripperActive, py::arg("index"))
         .def("getGripperState", &ArticulatedSystem::getGripperState, py::arg("index"), py::rv_policy::copy)
         .def("getGripperPose", [pose](const ArticulatedSystem& self, size_t index) { return pose(self, index, false); },
-             py::arg("index"), "(position, axis) of the pad in the world frame");
+             py::arg("index"), "(position, axis) of the pad in the world frame")
+        .def("getGripperSamplePositions",
+             [](const ArticulatedSystem& self, size_t index) {
+                 std::vector<Vec<3>> positions;
+                 self.getGripperSamplePositions(index, positions);
+                 Eigen::MatrixXd points(Eigen::Index(positions.size()), 3);
+                 for (size_t k = 0; k < positions.size(); ++k) points.row(Eigen::Index(k)) = positions[k].e().transpose();
+                 return points;
+             },
+             py::arg("index"), "the sample points of the pad in the world frame, one row each: the pad center, or the "
+             "samples of a pad grid, where its pulls act on the link");
 }
 
 void init_force_devices_world(py::class_<World>& world) {

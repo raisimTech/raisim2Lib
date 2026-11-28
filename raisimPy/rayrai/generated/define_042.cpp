@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_042(py::module_& m) {
+{auto c=bound_class<raisin::InstancedVisuals::GrassPatchDiagnostics>(m.attr("InstancedVisuals"), "GrassPatchDiagnostics"); field(c,"lodFadeEndDistance", &raisin::InstancedVisuals::GrassPatchDiagnostics::lodFadeEndDistance);}
+{auto c=bound_class<raisin::InstancedVisuals::GrassPatchDiagnostics>(m.attr("InstancedVisuals"), "GrassPatchDiagnostics"); field(c,"bladeRootHeight", &raisin::InstancedVisuals::GrassPatchDiagnostics::bladeRootHeight);}
+{auto c=bound_class<raisin::InstancedVisuals::GrassPatchDiagnostics>(m.attr("InstancedVisuals"), "GrassPatchDiagnostics"); field(c,"bladeTipHeight", &raisin::InstancedVisuals::GrassPatchDiagnostics::bladeTipHeight);}
+{auto c=bound_class<raisin::InstancedVisuals::GrassPatchDiagnostics>(m.attr("InstancedVisuals"), "GrassPatchDiagnostics"); field(c,"windStrength", &raisin::InstancedVisuals::GrassPatchDiagnostics::windStrength);}
+{auto c=bound_class<raisin::InstancedVisuals::GrassPatchDiagnostics>(m.attr("InstancedVisuals"), "GrassPatchDiagnostics"); field(c,"stiffness", &raisin::InstancedVisuals::GrassPatchDiagnostics::stiffness);}
 {auto c=bound_class<raisin::InstancedVisuals::GrassPatchDiagnostics>(m.attr("InstancedVisuals"), "GrassPatchDiagnostics"); field(c,"flutterWeight", &raisin::InstancedVisuals::GrassPatchDiagnostics::flutterWeight);}
 {auto c=bound_class<raisin::InstancedVisuals::GrassPatchDiagnostics>(m.attr("InstancedVisuals"), "GrassPatchDiagnostics"); field(c,"seed", &raisin::InstancedVisuals::GrassPatchDiagnostics::seed);}
 {auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); default_constructor(c);}
@@ -52,10 +57,5 @@ void define_042(py::module_& m) {
 {auto c=bound_class<raisin::Material::ParallaxSettings>(m.attr("Material"), "ParallaxSettings"); field(c,"scale", &raisin::Material::ParallaxSettings::scale);}
 {auto c=bound_class<raisin::Material::ParallaxSettings>(m.attr("Material"), "ParallaxSettings"); field(c,"deepParallax", &raisin::Material::ParallaxSettings::deepParallax);}
 {auto c=bound_class<raisin::Material::ParallaxSettings>(m.attr("Material"), "ParallaxSettings"); field(c,"minLayers", &raisin::Material::ParallaxSettings::minLayers);}
-{auto c=bound_class<raisin::Material::ParallaxSettings>(m.attr("Material"), "ParallaxSettings"); field(c,"maxLayers", &raisin::Material::ParallaxSettings::maxLayers);}
-{auto c=bound_class<raisin::Material::ParallaxSettings>(m.attr("Material"), "ParallaxSettings"); field(c,"flip", &raisin::Material::ParallaxSettings::flip);}
-{auto c=bound_class<raisin::Material::ParallaxSettings>(m.attr("Material"), "ParallaxSettings"); field(c,"invert", &raisin::Material::ParallaxSettings::invert);}
-{auto c=bound_class<raisin::Material::TextureBindingInfo>(m.attr("Material"), "TextureBindingInfo"); default_constructor(c);}
-{auto c=bound_class<raisin::Material::TextureBindingInfo>(m.attr("Material"), "TextureBindingInfo"); field(c,"slot", &raisin::Material::TextureBindingInfo::slot);}
 }
 }

@@ -3225,7 +3225,7 @@
     "name": "raisin::Camera::FisheyeSource",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/Camera.hpp",
-    "line": 1073,
+    "line": 1096,
     "public": false,
     "members": [
       {
@@ -3274,7 +3274,7 @@
     "name": "raisin::Camera::ReadbackRing",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/Camera.hpp",
-    "line": 1111,
+    "line": 1134,
     "public": false,
     "members": [
       {
@@ -3857,6 +3857,72 @@
         ]
       },
       {
+        "name": "setSensorProjection",
+        "kind": "CXXMethod",
+        "type": "void (const raisim::DepthCamera::DepthCameraProperties &)",
+        "canonical": "void (const raisim::DepthCamera::DepthCameraProperties &)",
+        "source": "void setSensorProjection(const raisim::DepthCamera::DepthCameraProperties& properties)",
+        "comment": "/**\n   * @brief Project as a depth camera with @p properties, without allocating render targets.\n   *\n   * Sets the render-target size, clip planes, field of view, lens and image window offset as the\n   * DepthCameraProperties constructor does. The pose is not copied. Needs no GL context.\n   * @param properties Depth camera calibration.\n   */",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "properties",
+            "type": "const raisim::DepthCamera::DepthCameraProperties &",
+            "canonical": "const raisim::DepthCamera::DepthCameraProperties &",
+            "source": "const raisim::DepthCamera::DepthCameraProperties& properties"
+          }
+        ]
+      },
+      {
+        "name": "setSensorProjection",
+        "kind": "CXXMethod",
+        "type": "void (const raisim::RGBCamera::RGBCameraProperties &)",
+        "canonical": "void (const raisim::RGBCamera::RGBCameraProperties &)",
+        "source": "void setSensorProjection(const raisim::RGBCamera::RGBCameraProperties& properties)",
+        "comment": "/// @brief Project as an RGB camera with @p properties, without allocating render targets.\n  /// @param properties RGB camera calibration.",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "properties",
+            "type": "const raisim::RGBCamera::RGBCameraProperties &",
+            "canonical": "const raisim::RGBCamera::RGBCameraProperties &",
+            "source": "const raisim::RGBCamera::RGBCameraProperties& properties"
+          }
+        ]
+      },
+      {
+        "name": "setSensorProjection",
+        "kind": "CXXMethod",
+        "type": "void (const raisim::SegmentationCamera::SegmentationCameraProperties &)",
+        "canonical": "void (const raisim::SegmentationCamera::SegmentationCameraProperties &)",
+        "source": "void setSensorProjection(\n    const raisim::SegmentationCamera::SegmentationCameraProperties& properties)",
+        "comment": "/// @brief Project as a segmentation camera with @p properties, without allocating render targets.\n  /// @param properties Segmentation camera calibration.",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "properties",
+            "type": "const raisim::SegmentationCamera::SegmentationCameraProperties &",
+            "canonical": "const raisim::SegmentationCamera::SegmentationCameraProperties &",
+            "source": "const raisim::SegmentationCamera::SegmentationCameraProperties& properties"
+          }
+        ]
+      },
+      {
         "name": "imageWindowOffset",
         "kind": "CXXMethod",
         "type": "glm::vec2 () const",
@@ -4369,6 +4435,28 @@
         "resultcanonical": "void",
         "static": false,
         "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "fisheyeShader",
+            "type": "Shader &",
+            "canonical": "Shader &",
+            "source": "Shader& fisheyeShader"
+          }
+        ]
+      },
+      {
+        "name": "setFisheyeRemapUniforms",
+        "kind": "CXXMethod",
+        "type": "void (Shader &) const",
+        "canonical": "void (Shader &) const",
+        "source": "void setFisheyeRemapUniforms(Shader& fisheyeShader) const",
+        "comment": "/**\n   * @brief Set the lens uniforms of a fisheye remap shader (FISHEYE_REMAP_FRAGMENT_COMMON).\n   *\n   * Sets uResolution, uTanHalfFov, uIntrinsics, uDistortion and uMaxTheta for this camera's\n   * render-target size, lens and image window offset. The shader must be in use.\n   * @param fisheyeShader Fisheye remap shader.\n   */",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": true,
         "deleted": false,
         "default_ctor": false,
         "args": [
@@ -12682,7 +12770,7 @@
     "name": "OpenGLMesh::InstancedVaoVariant",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/OpenGLMesh.hpp",
-    "line": 759,
+    "line": 771,
     "public": false,
     "members": [
       {
@@ -13920,6 +14008,40 @@
             "type": "unsigned int",
             "canonical": "unsigned int",
             "source": "unsigned int instanceBuffer"
+          }
+        ]
+      },
+      {
+        "name": "setInstancedVaoFirstInstance",
+        "kind": "CXXMethod",
+        "type": "void (unsigned int, unsigned int, size_t) const",
+        "canonical": "void (unsigned int, unsigned int, unsigned long) const",
+        "source": "void setInstancedVaoFirstInstance(\n    unsigned int vao, unsigned int instanceBuffer, size_t firstInstance) const",
+        "comment": "/**\n   * @brief Make draws from an instancedVaoForBuffer() VAO start at a later instance record.\n   *\n   * Instanced draws then read records @p firstInstance onward of @p instanceBuffer, which a\n   * draw call cannot ask for without GL_ARB_base_instance. Leaves vertex array 0 and\n   * @p instanceBuffer bound (GL_ARRAY_BUFFER).\n   * @param vao VAO that instancedVaoForBuffer(@p instanceBuffer) returned.\n   * @param instanceBuffer The VAO's instance buffer.\n   * @param firstInstance Record that instance 0 reads.\n   */",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": true,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "vao",
+            "type": "unsigned int",
+            "canonical": "unsigned int",
+            "source": "unsigned int vao"
+          },
+          {
+            "name": "instanceBuffer",
+            "type": "unsigned int",
+            "canonical": "unsigned int",
+            "source": "unsigned int instanceBuffer"
+          },
+          {
+            "name": "firstInstance",
+            "type": "size_t",
+            "canonical": "unsigned long",
+            "source": "size_t firstInstance"
           }
         ]
       },
@@ -28065,7 +28187,7 @@
     "name": "raisin::PhysicsShapeSnapshot",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/PhysicsSnapshot.hpp",
-    "line": 24,
+    "line": 25,
     "public": true,
     "members": [
       {
@@ -28146,7 +28268,7 @@
     "name": "raisin::PhysicsRenderDescription",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/PhysicsSnapshot.hpp",
-    "line": 33,
+    "line": 34,
     "public": true,
     "members": [
       {
@@ -28234,7 +28356,7 @@
     "name": "raisin::PhysicsMeshSnapshot",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/PhysicsSnapshot.hpp",
-    "line": 48,
+    "line": 49,
     "public": true,
     "members": [
       {
@@ -28335,7 +28457,7 @@
     "name": "raisin::PhysicsLinkPose",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/PhysicsSnapshot.hpp",
-    "line": 59,
+    "line": 60,
     "public": true,
     "members": [
       {
@@ -28382,7 +28504,7 @@
     "name": "raisin::PhysicsObjectSnapshot",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/PhysicsSnapshot.hpp",
-    "line": 67,
+    "line": 68,
     "public": true,
     "members": [
       {
@@ -28479,7 +28601,7 @@
     "name": "raisin::PhysicsTendonSnapshot",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/PhysicsSnapshot.hpp",
-    "line": 84,
+    "line": 85,
     "public": true,
     "members": [
       {
@@ -28512,7 +28634,7 @@
     "name": "raisin::PhysicsSnapshot",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/PhysicsSnapshot.hpp",
-    "line": 91,
+    "line": 92,
     "public": true,
     "members": [
       {
@@ -28625,7 +28747,7 @@
     "name": "raisin::PhysicsSnapshotCapture",
     "kind": "ClassDecl",
     "file": "rayrai/include/rayrai/PhysicsSnapshot.hpp",
-    "line": 114,
+    "line": 115,
     "public": true,
     "members": [
       {
@@ -28726,6 +28848,28 @@
         ]
       },
       {
+        "name": "shareHeightmapGeometry",
+        "kind": "CXXMethod",
+        "type": "void (std::shared_ptr<rayrai_internal::SharedHeightmapGeometry>)",
+        "canonical": "void (std::shared_ptr<raisin::rayrai_internal::SharedHeightmapGeometry>)",
+        "source": "void shareHeightmapGeometry(std::shared_ptr<rayrai_internal::SharedHeightmapGeometry> geometry)",
+        "comment": "/// Internal: build height-map geometry once for every capture sharing @p geometry, so\n  /// height maps equal in samples, extents, center and heights share one PhysicsMeshSnapshot.",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "geometry",
+            "type": "std::shared_ptr<rayrai_internal::SharedHeightmapGeometry>",
+            "canonical": "std::shared_ptr<raisin::rayrai_internal::SharedHeightmapGeometry>",
+            "source": "std::shared_ptr<rayrai_internal::SharedHeightmapGeometry> geometry"
+          }
+        ]
+      },
+      {
         "name": "",
         "kind": "FriendDecl",
         "type": "",
@@ -28736,10 +28880,67 @@
     ]
   },
   {
+    "name": "raisin::rayrai_internal::DrawnMesh",
+    "kind": "StructDecl",
+    "file": "rayrai/include/rayrai/RaisimObject.hpp",
+    "line": 30,
+    "public": true,
+    "members": [
+      {
+        "name": "mesh",
+        "kind": "FieldDecl",
+        "type": "const OpenGLMesh *",
+        "canonical": "const OpenGLMesh *",
+        "source": "const OpenGLMesh* mesh = nullptr",
+        "comment": ""
+      },
+      {
+        "name": "model",
+        "kind": "FieldDecl",
+        "type": "glm::mat4",
+        "canonical": "glm::mat<4, 4, float>",
+        "source": "glm::mat4 model{1.0f}",
+        "comment": "/// The `model` uniform: world model matrix."
+      },
+      {
+        "name": "color",
+        "kind": "FieldDecl",
+        "type": "glm::vec4",
+        "canonical": "glm::vec<4, float>",
+        "source": "glm::vec4 color{1.0f}",
+        "comment": "/// The `objectColor` uniform."
+      },
+      {
+        "name": "shadingType",
+        "kind": "FieldDecl",
+        "type": "int",
+        "canonical": "int",
+        "source": "int shadingType = 0",
+        "comment": "/// The `shadingType` uniform."
+      },
+      {
+        "name": "segmentationId",
+        "kind": "FieldDecl",
+        "type": "glm::ivec4",
+        "canonical": "glm::vec<4, int>",
+        "source": "glm::ivec4 segmentationId{0}",
+        "comment": "/// The `uSegmentationId` uniform."
+      },
+      {
+        "name": "faceCulling",
+        "kind": "FieldDecl",
+        "type": "bool",
+        "canonical": "bool",
+        "source": "bool faceCulling = true",
+        "comment": "/// False when draw() turns face culling off for the object (deformables)."
+      }
+    ]
+  },
+  {
     "name": "raisin::RaisimObject::Changes",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RaisimObject.hpp",
-    "line": 41,
+    "line": 60,
     "public": true,
     "members": [
       {
@@ -28772,7 +28973,7 @@
     "name": "raisin::RaisimObject::ColorPass",
     "kind": "EnumDecl",
     "file": "rayrai/include/rayrai/RaisimObject.hpp",
-    "line": 315,
+    "line": 345,
     "public": false,
     "members": []
   },
@@ -28780,7 +28981,7 @@
     "name": "raisin::RaisimObject::ColorPassMeshes",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RaisimObject.hpp",
-    "line": 316,
+    "line": 346,
     "public": false,
     "members": [
       {
@@ -28869,7 +29070,7 @@
     "name": "raisin::RaisimObject::ColorPasses",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RaisimObject.hpp",
-    "line": 328,
+    "line": 358,
     "public": false,
     "members": [
       {
@@ -28894,7 +29095,7 @@
     "name": "raisin::RaisimObject",
     "kind": "ClassDecl",
     "file": "rayrai/include/rayrai/RaisimObject.hpp",
-    "line": 35,
+    "line": 54,
     "public": true,
     "members": [
       {
@@ -28943,7 +29144,7 @@
         "type": "void (const PhysicsObjectSnapshot &, RayraiWindow *, std::shared_ptr<RayraiGlobalAsset>)",
         "canonical": "void (const raisin::PhysicsObjectSnapshot &, raisin::RayraiWindow *, std::shared_ptr<raisin::RayraiGlobalAsset>)",
         "source": "RaisimObject(const PhysicsObjectSnapshot& snapshot, RayraiWindow* parent,\n               std::shared_ptr<RayraiGlobalAsset> asset)",
-        "comment": "/**\n   * @brief Build the render state of a snapshot object.\n   *\n   * Builds or fetches the geometry of every visual (articulated systems get\n   * both visual and collision meshes). Primitive and file meshes come from\n   * @p asset and are shared with other objects; meshes of hidden capsules and\n   * mesh files load once the object is shown. Requires a current GL context.\n   * @param snapshot Object state, copied; it must have a description.\n   * @param parent Owning RayraiWindow (for shared textures and settings).\n   * @param asset Asset cache to load primitive/mesh geometry.\n   */",
+        "comment": "/**\n   * @brief Build the render state of a snapshot object.\n   *\n   * Builds or fetches the geometry of every visual (articulated systems get\n   * both visual and collision meshes). Primitive and file meshes come from\n   * @p asset and are shared with other objects; meshes of hidden capsules and\n   * mesh files load once the object is shown. Requires a current GL context.\n   * @param snapshot Object state, copied; it must have a description.\n   * @param parent Owning RayraiWindow (for shared textures and settings), or nullptr for\n   *        geometry-only use (SensorBatchRenderer): grounds and heightmaps then get their\n   *        default untextured materials, and a heightmap's meshes are chunks of up to 32 x 32\n   *        cells shared by every parentless object of the same snapshot geometry.\n   * @param asset Asset cache to load primitive/mesh geometry.\n   */",
         "result": "void",
         "resultcanonical": "void",
         "static": false,
@@ -29211,6 +29412,34 @@
             "type": "OpenGLMesh::RenderMode",
             "canonical": "OpenGLMesh::RenderMode",
             "source": "OpenGLMesh::RenderMode mode = OpenGLMesh::RenderMode::All"
+          }
+        ]
+      },
+      {
+        "name": "appendDrawnMeshes",
+        "kind": "CXXMethod",
+        "type": "void (bool, std::vector<rayrai_internal::DrawnMesh> &) const",
+        "canonical": "void (bool, std::vector<raisin::rayrai_internal::DrawnMesh> &) const",
+        "source": "void appendDrawnMeshes(bool showCollisionBodies,\n                         std::vector<rayrai_internal::DrawnMesh>& draws) const",
+        "comment": "/**\n   * @brief Internal: append the mesh draws that draw() issues with RenderMode::All, in its order,\n   *        without drawing. Appends nothing when hidden.\n   * @param showCollisionBodies As for draw().\n   * @param[in,out] draws Draws are appended.\n   */",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": true,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "showCollisionBodies",
+            "type": "bool",
+            "canonical": "bool",
+            "source": "bool showCollisionBodies"
+          },
+          {
+            "name": "draws",
+            "type": "std::vector<rayrai_internal::DrawnMesh> &",
+            "canonical": "std::vector<raisin::rayrai_internal::DrawnMesh> &",
+            "source": "std::vector<rayrai_internal::DrawnMesh>& draws"
           }
         ]
       },

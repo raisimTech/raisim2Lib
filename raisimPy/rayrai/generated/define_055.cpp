@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_055(py::module_& m) {
+bound_class<Handle<raisin::RayraiWindow::VisualMeshBuilder>>(m.attr("RayraiWindow"), "VisualMeshBuilder").def("add", [](Handle<raisin::RayraiWindow::VisualMeshBuilder>& self) { auto state=self.state; Guard guard(state);  decltype(auto) result=self.get().add(); return wrap(state,result); }, "/** @brief Create the visual, apply the deferred state, return the shared_ptr.\n     *  @return The new visual (the name must be unique, `RSFATAL` otherwise). */\nC++: std::shared_ptr<Visuals> ()");
+{auto c=bound_class<raisin::RayraiWindow::WeatherSidecarSettings>(m.attr("RayraiWindow"), "WeatherSidecarSettings"); default_constructor(c);}
+{auto c=bound_class<raisin::RayraiWindow::WeatherSidecarSettings>(m.attr("RayraiWindow"), "WeatherSidecarSettings"); field(c,"hasWeather", &raisin::RayraiWindow::WeatherSidecarSettings::hasWeather);}
+{auto c=bound_class<raisin::RayraiWindow::WeatherSidecarSettings>(m.attr("RayraiWindow"), "WeatherSidecarSettings"); field(c,"weather", &raisin::RayraiWindow::WeatherSidecarSettings::weather);}
+{auto c=bound_class<raisin::RayraiWindow::WeatherSidecarSettings>(m.attr("RayraiWindow"), "WeatherSidecarSettings"); field(c,"hasLocalFogVolumes", &raisin::RayraiWindow::WeatherSidecarSettings::hasLocalFogVolumes);}
 {auto c=bound_class<raisin::RayraiWindow::WeatherSidecarSettings>(m.attr("RayraiWindow"), "WeatherSidecarSettings"); field(c,"localFogVolumes", &raisin::RayraiWindow::WeatherSidecarSettings::localFogVolumes);}
 {auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); default_constructor(c);}
 {auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"enabled", &raisin::RenderQualitySettings::BloomSettings::enabled);}
@@ -52,10 +57,5 @@ void define_055(py::module_& m) {
 {auto c=bound_class<raisin::RenderQualitySettings::ShadowsSettings>(m.attr("RenderQualitySettings"), "ShadowsSettings"); field(c,"centerOffset", &raisin::RenderQualitySettings::ShadowsSettings::centerOffset);}
 {auto c=bound_class<raisin::RenderQualitySettings::ShadowsSettings>(m.attr("RenderQualitySettings"), "ShadowsSettings"); field(c,"directionalCascadeCount", &raisin::RenderQualitySettings::ShadowsSettings::directionalCascadeCount);}
 {auto c=bound_class<raisin::RenderQualitySettings::ShadowsSettings>(m.attr("RenderQualitySettings"), "ShadowsSettings"); field(c,"directionalCascadeLambda", &raisin::RenderQualitySettings::ShadowsSettings::directionalCascadeLambda);}
-{auto c=bound_class<raisin::RenderQualitySettings::ShadowsSettings>(m.attr("RenderQualitySettings"), "ShadowsSettings"); field(c,"directionalCascadeMaxDistance", &raisin::RenderQualitySettings::ShadowsSettings::directionalCascadeMaxDistance);}
-{auto c=bound_class<raisin::RenderQualitySettings::ShadowsSettings>(m.attr("RenderQualitySettings"), "ShadowsSettings"); field(c,"updateEveryFrame", &raisin::RenderQualitySettings::ShadowsSettings::updateEveryFrame);}
-{auto c=bound_class<raisin::RenderQualitySettings::ShadowsSettings>(m.attr("RenderQualitySettings"), "ShadowsSettings"); field(c,"directionalSoftnessDegrees", &raisin::RenderQualitySettings::ShadowsSettings::directionalSoftnessDegrees);}
-{auto c=bound_class<raisin::RenderQualitySettings::ShadowsSettings>(m.attr("RenderQualitySettings"), "ShadowsSettings"); field(c,"directionalSoftnessMaxRadius", &raisin::RenderQualitySettings::ShadowsSettings::directionalSoftnessMaxRadius);}
-{auto c=bound_class<raisin::RenderQualitySettings::TemporalAaSettings>(m.attr("RenderQualitySettings"), "TemporalAaSettings"); default_constructor(c);}
 }
 }
