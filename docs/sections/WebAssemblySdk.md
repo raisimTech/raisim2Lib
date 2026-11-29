@@ -135,13 +135,14 @@ LinkedIn's [Post Inspector](https://www.linkedin.com/post-inspector/) show the c
 | `rayrai-app.mjs` | The loader. `startRayraiPage(moduleUrl)` runs a program on the page's `#canvas`; `runRayraiApp({moduleUrl, canvas, args})` runs it on any canvas of your own page; `ensureCrossOriginIsolation()` and `requireRayraiSupport()` check the browser. |
 | `graphics.mjs` | Rayrai's WebGPU backend (compiled). |
 | `touch-input.mjs` | Touch gestures reach the program as mouse input; the device pixel ratio is capped at 2. |
+| `gpu-check.mjs` | Before anything downloads, `runRayraiApp()` checks that the browser draws WebGPU on a GPU. When WebGPU is off or runs on a software renderer, the page shows how to let the browser use the GPU and stops. See [Drawing on the GPU](./WebAssembly.md#drawing-on-the-gpu). |
 | `isolation-worker.js` | A service worker that adds the cross-origin isolation headers for hosts that cannot send them (GitHub Pages). |
 
 The page sets `data-state` on its `<body>`: `loading`, `running`, `closed` when `main()` returns 0, and
 `error` otherwise, with the message in `data-error`.
 
-The program's WebAssembly and its assets download together, while the scripts load and the browser starts
-its GPU, and the page shows how much has arrived. The asset manifest holds the size of the WebAssembly,
+Once the GPU check has passed, the program's WebAssembly and its assets download together while the scripts
+load, and the page shows how much has arrived. The asset manifest holds the size of the WebAssembly,
 which a host that compresses it (GitHub Pages does) does not state; a page without `ASSETS` asks the server
 for it and shows an indeterminate bar when the answer is unknown. Assets that arrive before the program is
 instantiated wait in memory; the rest go straight into its file system. The page copies each file into the

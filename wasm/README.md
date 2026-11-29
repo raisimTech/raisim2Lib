@@ -85,7 +85,8 @@ target_link_options(my_game PRIVATE "--embed-file=${CMAKE_CURRENT_SOURCE_DIR}/as
   compile and link options their libraries were built with (`-pthread`, `-fwasm-exceptions`, `-msimd128`).
 - `rayrai_add_web_app()` builds `<target>.mjs` and `.wasm`, writes `<target>.html`, and copies the page
   runtime next to them: `rayrai-app.mjs` (loads the program and runs `main()` on the canvas),
-  `graphics.mjs` (Rayrai's WebGPU backend), `touch-input.mjs` and `isolation-worker.js`.
+  `graphics.mjs` (Rayrai's WebGPU backend), `touch-input.mjs`, `gpu-check.mjs` (stops with setup steps when WebGPU
+  is off or draws without a GPU) and `isolation-worker.js`.
 - A Rayrai program opens its window with `ExampleApp` (`rayrai/example_common.hpp`) exactly as on the
   desktop. `main()` owns the page's main thread; `ExampleApp::endFrame()` yields to the browser once a frame.
 - Files reach the program through Emscripten's `--embed-file` or `--preload-file`, or are written into its
