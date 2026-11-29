@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640" role="img" aria-labelledby="title desc">
+  <title id="title">Rollout throughput against environment threads</title>
+  <desc id="desc">Environment steps per second of rsg_anymal_depth rollouts, policy inference included, for 1 to 19 environment threads: the teacher with 1024 environments and the student with 256 environments and depth images.</desc>
+  <style>text { font-family: Arial, Helvetica, sans-serif; fill: #24313d; }
+    .title { font-size: 30px; font-weight: 700; }
+    .subtitle { font-size: 19px; fill: #596674; }
+    .panel { font-size: 21px; font-weight: 700; }
+    .label { font-size: 19px; }
+    .value { font-size: 19px; font-weight: 700; }
+    .note { font-size: 18px; fill: #596674; }
+    .tick { font-size: 18px; fill: #596674; }
+    .grid { stroke: #e1e4e5; stroke-width: 1; }
+    .axis { stroke: #a8b4bf; stroke-width: 1; }
+    .reference { stroke: #596674; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .raisim { fill: #2a78d6; }
+    .rayrai { fill: #eb6834; }
+    .other { fill: #a9a8a0; }
+    .other-dark { fill: #6f6d66; }
+    .failed { fill: url(#failed); }</style>
+  <defs><pattern id="failed" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#e4e3de"/><rect width="3" height="8" fill="#6f6d66"/></pattern></defs>
+  <rect width="960" height="640" fill="#fff"/>
+  <text x="32.0" y="44.0" class="title">Rollout throughput against environment threads</text>
+  <text x="32.0" y="76.0" class="subtitle">rsg_anymal_depth, policy inference and stepping, no learning update</text>
+  <line x1="32" y1="112" x2="56" y2="112" stroke="#2a78d6" stroke-width="2"/>
+  <circle cx="44" cy="112" r="4.5" fill="#2a78d6" stroke="#fff" stroke-width="2"/>
+  <text x="64.0" y="118.0" class="label">teacher (heights)</text>
+  <line x1="278.5" y1="112" x2="302.5" y2="112" stroke="#eb6834" stroke-width="2"/>
+  <circle cx="290.5" cy="112" r="4.5" fill="#eb6834" stroke="#fff" stroke-width="2"/>
+  <text x="310.5" y="118.0" class="label">student (depth)</text>
+  <text x="92.0" y="170.0" class="panel"></text>
+  <line x1="92.0" y1="496.0" x2="936.0" y2="496.0" class="grid"/>
+  <text x="82.0" y="502.0" text-anchor="end" class="tick">0</text>
+  <line x1="92.0" y1="436.0" x2="936.0" y2="436.0" class="grid"/>
+  <text x="82.0" y="442.0" text-anchor="end" class="tick">25</text>
+  <line x1="92.0" y1="376.0" x2="936.0" y2="376.0" class="grid"/>
+  <text x="82.0" y="382.0" text-anchor="end" class="tick">50</text>
+  <line x1="92.0" y1="316.0" x2="936.0" y2="316.0" class="grid"/>
+  <text x="82.0" y="322.0" text-anchor="end" class="tick">75</text>
+  <line x1="92.0" y1="256.0" x2="936.0" y2="256.0" class="grid"/>
+  <text x="82.0" y="262.0" text-anchor="end" class="tick">100</text>
+  <line x1="92.0" y1="196.0" x2="936.0" y2="196.0" class="grid"/>
+  <text x="82.0" y="202.0" text-anchor="end" class="tick">125</text>
+  <line x1="92.0" y1="496" x2="936.0" y2="496" class="axis"/>
+  <text x="157.9" y="522.0" text-anchor="middle" class="tick">1</text>
+  <text x="199.8" y="522.0" text-anchor="middle" class="tick">2</text>
+  <text x="283.6" y="522.0" text-anchor="middle" class="tick">4</text>
+  <text x="451.2" y="522.0" text-anchor="middle" class="tick">8</text>
+  <text x="618.7" y="522.0" text-anchor="middle" class="tick">12</text>
+  <text x="786.3" y="522.0" text-anchor="middle" class="tick">16</text>
+  <text x="912.0" y="522.0" text-anchor="middle" class="tick">19</text>
+  <polyline points="157.9,470.8 199.8,444.7 283.6,400.3 451.2,335.4 618.7,301.3 786.3,239.4 912.0,238.6" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="157.9" cy="470.8" r="4.5" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>, teacher, 1: 10.5k</title></circle>
+  <circle cx="199.8" cy="444.7" r="4.5" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>, teacher, 2: 21.4k</title></circle>
+  <circle cx="283.6" cy="400.3" r="4.5" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>, teacher, 4: 39.9k</title></circle>
+  <circle cx="451.2" cy="335.4" r="4.5" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>, teacher, 8: 66.9k</title></circle>
+  <circle cx="618.7" cy="301.3" r="4.5" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>, teacher, 12: 81.1k</title></circle>
+  <circle cx="786.3" cy="239.4" r="4.5" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>, teacher, 16: 106.9k</title></circle>
+  <circle cx="912.0" cy="238.6" r="4.5" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>, teacher, 19: 107.2k</title></circle>
+  <polyline points="157.9,474.1 199.8,459.1 283.6,439.7 451.2,417.3 618.7,410.8 786.3,403.2 912.0,405.9" fill="none" stroke="#eb6834" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="157.9" cy="474.1" r="4.5" fill="#eb6834" stroke="#fff" stroke-width="2"><title>, student, 1: 9.1k</title></circle>
+  <circle cx="199.8" cy="459.1" r="4.5" fill="#eb6834" stroke="#fff" stroke-width="2"><title>, student, 2: 15.4k</title></circle>
+  <circle cx="283.6" cy="439.7" r="4.5" fill="#eb6834" stroke="#fff" stroke-width="2"><title>, student, 4: 23.4k</title></circle>
+  <circle cx="451.2" cy="417.3" r="4.5" fill="#eb6834" stroke="#fff" stroke-width="2"><title>, student, 8: 32.8k</title></circle>
+  <circle cx="618.7" cy="410.8" r="4.5" fill="#eb6834" stroke="#fff" stroke-width="2"><title>, student, 12: 35.5k</title></circle>
+  <circle cx="786.3" cy="403.2" r="4.5" fill="#eb6834" stroke="#fff" stroke-width="2"><title>, student, 16: 38.7k</title></circle>
+  <circle cx="912.0" cy="405.9" r="4.5" fill="#eb6834" stroke="#fff" stroke-width="2"><title>, student, 19: 37.6k</title></circle>
+  <text x="918.0" y="222.6" text-anchor="end" class="value">107.2k</text>
+  <text x="918.0" y="433.9" text-anchor="end" class="value">37.6k</text>
+  <text x="22" y="346.0" transform="rotate(-90 22 346.0)" text-anchor="middle" class="note">thousand steps per second</text>
+  <text x="514.0" y="556.0" text-anchor="middle" class="note">environment threads (num_threads)</text>
+  <text x="32.0" y="624.0" class="note">Intel Core Ultra 7 265K (8 performance and 12 efficient cores), RTX 5070; built with GCC.</text>
+  <text x="32.0" y="598.0" class="note">Teacher: 1024 environments, terrain heights. Student: 256 environments, depth images at 10 Hz.</text>
+</svg>

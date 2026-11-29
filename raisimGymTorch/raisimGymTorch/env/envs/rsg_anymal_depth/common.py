@@ -1,23 +1,10 @@
 """What runner.py, student.py and check.py share: the configuration, environments and the teacher."""
 import copy
-import importlib.util
 import io
 import os
-import pathlib
-import sys
 
-if sys.platform.startswith('linux'):
-    # Environment threads bound to cores step faster. A module built against LLVM's OpenMP (libomp,
-    # Clang) runs beside torch's libgomp, which binds the main thread to one core first; libomp would
-    # then bind every environment thread to that core, so they stay unbound.
-    module = importlib.util.find_spec('raisimGymTorch.env.bin.rsg_anymal_depth')
-    if module is not None and b'libomp.so' in pathlib.Path(module.origin).read_bytes():
-        print('[RAISIM_GYM] rsg_anymal_depth uses libomp beside torch\'s libgomp: its threads are not bound to cores')
-    else:
-        os.environ.setdefault('OMP_PROC_BIND', 'close')
-        os.environ.setdefault('OMP_PLACES', 'cores')
-os.environ.setdefault('OMP_DYNAMIC', 'FALSE')
-os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
+from raisimGymTorch.env.openmp import configure_threads
+configure_threads('rsg_anymal_depth')
 
 import torch
 import torch.nn as nn

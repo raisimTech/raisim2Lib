@@ -8,15 +8,11 @@ import argparse
 import io
 import os
 import statistics
-import sys
 import tempfile
 import time
 
-if sys.platform.startswith('linux'):
-    os.environ.setdefault('OMP_PROC_BIND', 'close')
-    os.environ.setdefault('OMP_PLACES', 'cores')
-os.environ.setdefault('OMP_DYNAMIC', 'FALSE')
-os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
+from raisimGymTorch.env.openmp import configure_threads
+configure_threads('rsg_anymal')
 
 import numpy as np
 import torch

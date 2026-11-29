@@ -3,17 +3,11 @@ import copy
 import io
 import math
 import os
-import sys
 import time
 
-# libgomp reads these settings when its first worker pool is created. Binding
-# update workers to physical cores improves the policy/value backward passes and
-# setdefault preserves an explicit launch-time choice by the user.
-if sys.platform.startswith('linux'):
-    os.environ.setdefault('OMP_PROC_BIND', 'close')
-    os.environ.setdefault('OMP_PLACES', 'cores')
-os.environ.setdefault('OMP_DYNAMIC', 'FALSE')
-os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
+# Before torch: OpenMP reads these settings when it creates its first thread pool.
+from raisimGymTorch.env.openmp import configure_threads
+configure_threads('rsg_anymal_terrain')
 
 import numpy as np
 import torch

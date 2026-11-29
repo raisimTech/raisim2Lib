@@ -242,7 +242,9 @@ second.addMesh(prop, 2.0)->setPosition(2.0, 0.0, 0.5);
 ```
 
 Articulations share prepared collision meshes and start from the same parsed
-URDF. Each instance has its own joint state, dynamics and sensor buffers.
+URDF. Each instance has its own joint state, dynamics and sensor buffers; its
+depth and segmentation cameras share one table of per-pixel ray directions
+until a camera's properties change.
 The loader also accepts URDF text, a resource directory and a joint order.
 Heightmaps share samples and collision tiles until an instance edits its
 heights. Use `loadPng`, `fromSamples` or `generate` for other terrain inputs.

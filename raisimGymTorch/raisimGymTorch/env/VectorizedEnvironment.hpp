@@ -7,6 +7,7 @@
 #define SRC_RAISIMGYMVECENV_HPP
 
 #include <cstdint>
+#include <cstdlib>
 #include <limits>
 #include <stdexcept>
 #include <thread>
@@ -412,6 +413,12 @@ class VectorizedEnvironment {
 
     THREAD_COUNT = threadCount;
     omp_set_num_threads(THREAD_COUNT);
+#ifdef KMP_VERSION_MAJOR
+    /// LLVM's OpenMP runtime (libomp, used by Clang) may put its threads to sleep as soon as a
+    /// parallel region ends, as it does on hybrid processors, and waking them for every step costs
+    /// more than stepping small environments. Keep them awake for 1 ms, as GCC's libgomp spins briefly.
+    if (!std::getenv("KMP_BLOCKTIME") && !std::getenv("OMP_WAIT_POLICY")) kmp_set_blocktime(1);
+#endif
   }
 
   ////// optional methods //////
