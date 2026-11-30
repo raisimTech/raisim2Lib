@@ -1103,6 +1103,15 @@ The cache lives under `~/.cache/raisim/rayrai/irradiance` on Linux,
 `~/Library/Caches/raisim/rayrai/irradiance` on macOS, and
 `%LOCALAPPDATA%/RaiSim/rayrai/irradiance` on Windows. Rayrai honors
 `XDG_CACHE_HOME` on Unix and `RAYRAI_IRRADIANCE_CACHE_DIR` on all platforms.
+A scene can ship its bake: a `.rirr` file named after the scene and placed beside
+it (`rayrai_city.rirr` for `rayrai_city.rscene`). Rayrai loads that file instead
+of baking while the scene file keeps the bytes it was baked from. This matters in
+a browser, where every visit starts with an empty cache and the bake of a large
+scene takes tens of seconds. `rayrai_scene_irradiance_bake SCENE.rscene...`, built
+with Rayrai, bakes each scene and writes its file; `RayraiWindow::writeSceneIrradiance()`
+writes the irradiance that a window baked or loaded. Rebake after changing the
+scene or its meshes. The scenes in `raisim2Lib/rsc` ship their bakes.
+
 `rayrai_render automaticIrradiance=false` disables the bake for a scene with
 any preset. Use `rayrai_render automaticIrradianceBounces=1` for a shorter
 first bake with one diffuse bounce. Applications that supply their own

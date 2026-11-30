@@ -1,0 +1,3 @@
+# Rayrai keys a scene's shipped irradiance bake (<scene>.rirr) to the scene file's exact bytes.
+*.[rR][sS][cC][eE][nN][eE] text eol=lf
+*.[rR][iI][rR][rR] text eol=lf

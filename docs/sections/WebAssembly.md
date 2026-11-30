@@ -46,7 +46,7 @@ Cached bytes are hashed before use. Corrupt entries are discarded and fetched ag
 
 The simulator requires HTTPS or a trusted local origin such as `localhost`, with the cross-origin isolation headers described below. When storage is denied or full, it downloads the binary without saving it. Clearing site data, private browsing policies, or browser storage eviction can require another download. No storage-permission prompt is displayed. CacheStorage belongs to a browser profile and site, rather than the user's Downloads folder. The UI reports when it uses or saves the local simulator.
 
-The manifest is checked online on each fresh load; this is not a complete offline application. A progress bar shows the simulator download in megabytes, then the compile and scene-building stages. Serve the manifest and bootstrap files (`index.html`, `viewer.mjs`, `viewer-streams.mjs`, `viewer-examples.mjs`, `server-example-worker.mjs`, `server-examples.tsv`, `example.html`, `example.mjs`, `rayrai-examples.tsv`, `fem-workbench.mjs`, `editor.html`, `editor.mjs`, `scene-model.mjs`, `serial-tasks.mjs`, `render-panel.mjs`, `robot-library.mjs`, `tool-ui.mjs`, `touch-input.mjs`, `gpu-check.mjs`, `wasm-cache.mjs`) with `Cache-Control: no-cache`, and publish the bundle together to avoid deployment skew.
+The manifest is checked online on each fresh load; this is not a complete offline application. A progress bar shows the simulator download in megabytes, then the compile and scene-building stages. Serve the manifest and bootstrap files (`index.html`, `viewer.mjs`, `viewer-streams.mjs`, `viewer-examples.mjs`, `server-example-worker.mjs`, `server-examples.tsv`, `example.html`, `example.mjs`, `rayrai-examples.tsv`, `fem-workbench.mjs`, `editor.html`, `editor.mjs`, `scene-model.mjs`, `serial-tasks.mjs`, `render-panel.mjs`, `robot-library.mjs`, `tool-ui.mjs`, `touch-input.mjs`, `gpu-check.mjs`, `wasm-main.mjs`, `wasm-cache.mjs`) with `Cache-Control: no-cache`, and publish the bundle together to avoid deployment skew.
 
 ## Browser profile
 
@@ -142,7 +142,7 @@ The documentation pages, the full-screen tools and worker responses must have th
 
 Set `-DRAISIM_WEB_DOCS_SITE=/path/to/built/site` in a browser-test build to include the Web menu, tool links, light/dark controls, preserved scene state and responsive embeds in its browser checks. These checks also record serial theme-switch timings as informational browser measurements.
 
-Browser validation additionally requires Node.js 22 or newer with a global `WebSocket`, plus local Chrome or Chromium. The documentation site itself retains its existing Node.js 18+ requirement.
+Browser validation additionally requires Node.js 22 or newer with a global `WebSocket`, a Node.js 24 or newer with JSPI (`WebAssembly.Suspending`; Emscripten's own Node counts), plus local Chrome or Chromium. The documentation site itself retains its existing Node.js 18+ requirement.
 
 ```bash
 python3 -B web/test_audit_bundle.py

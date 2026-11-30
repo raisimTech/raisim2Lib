@@ -136,6 +136,7 @@ LinkedIn's [Post Inspector](https://www.linkedin.com/post-inspector/) show the c
 | `graphics.mjs` | Rayrai's WebGPU backend (compiled). |
 | `touch-input.mjs` | Touch gestures reach the program as mouse input; the device pixel ratio is capped at 2. |
 | `gpu-check.mjs` | Before anything downloads, `runRayraiApp()` checks that the browser draws WebGPU on a GPU. When WebGPU is off or runs on a software renderer, the page shows how to let the browser use the GPU and stops. See [Drawing on the GPU](./WebAssembly.md#drawing-on-the-gpu). |
+| `wasm-main.mjs` | Starts `main()` through the program's `raisim_web_main`, which runs it on a stack that Chrome can trace without crashing the tab: Chrome samples the page's memory allocations in some sessions and records each one's call stack. A program that adds JSPI exports of its own runs their code through `raisin::web::runOnPaddedStack()` (`rayrai/WebEntry.hpp`) the same way. |
 | `isolation-worker.js` | A service worker that adds the cross-origin isolation headers for hosts that cannot send them (GitHub Pages). |
 
 The page sets `data-state` on its `<body>`: `loading`, `running`, `closed` when `main()` returns 0, and
@@ -147,8 +148,9 @@ which a host that compresses it (GitHub Pages does) does not state; a page witho
 for it and shows an indeterminate bar when the answer is unknown. Assets that arrive before the program is
 instantiated wait in memory; the rest go straight into its file system. The page copies each file into the
 program's memory at once and writes it from there with `_rayrai_web_write_file`, which
-`rayrai_add_web_app()` exports with `_malloc`, `_free` and `wasmMemory` (a program that sets
-`EXPORTED_FUNCTIONS` or `EXPORTED_RUNTIME_METHODS` itself must keep them): Emscripten's `FS.writeFile`
+`rayrai_add_web_app()` exports with `_main`, `_raisim_web_main`, `_malloc`, `_free` and `wasmMemory` (a
+program that sets `EXPORTED_FUNCTIONS`, `EXPORTED_RUNTIME_METHODS` or `JSPI_EXPORTS` itself must keep them, and
+`raisim_web_main` as its JSPI export): Emscripten's `FS.writeFile`
 copies byte by byte, which took Tank Survival's 110 MB of assets 1.6 s.
 
 Rayrai's WebGPU backend compiles a shader program the first time a frame draws with it, which makes the

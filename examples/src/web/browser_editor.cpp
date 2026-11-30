@@ -9,6 +9,7 @@
 #include <string_view>
 
 #include "EditorWorld.hpp"
+#include "rayrai/WebEntry.hpp"
 #include "rayrai/WebRenderer.hpp"
 
 namespace {
@@ -21,17 +22,19 @@ std::string error, result, renderText;
 
 template <class Action>
 int guarded(Action action) {
-  error.clear();
-  try {
-    action();
-    return 1;
-  } catch (const std::exception& exception) {
-    error = exception.what();
-    return 0;
-  } catch (...) {
-    error = "The editor could not complete this action";
-    return 0;
-  }
+  return raisin::web::runOnPaddedStack([&] {
+    error.clear();
+    try {
+      action();
+      return 1;
+    } catch (const std::exception& exception) {
+      error = exception.what();
+      return 0;
+    } catch (...) {
+      error = "The editor could not complete this action";
+      return 0;
+    }
+  });
 }
 void render(int selected) {
   if (!renderer) throw std::logic_error("Load an editor scene first");
@@ -162,12 +165,15 @@ const char* editor_render_apply(const char* json, size_t length, int preset) {
 }
 const char* editor_error() { return error.c_str(); }
 void editor_dispose() {
-  renderer.reset();
-  editor = raisim::web::EditorWorld();
-  colors.clear();
-  lastSelection = -2;
-  accumulated = 0.;
-  result.clear();
-  error.clear();
+  raisin::web::runOnPaddedStack([] {
+    renderer.reset();
+    editor = raisim::web::EditorWorld();
+    colors.clear();
+    lastSelection = -2;
+    accumulated = 0.;
+    result.clear();
+    error.clear();
+    return 0;
+  });
 }
 }
