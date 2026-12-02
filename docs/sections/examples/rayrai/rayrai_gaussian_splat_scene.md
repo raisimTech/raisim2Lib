@@ -9,6 +9,11 @@ gradient, with view-dependent color. A camera arm orbits the scene with an RGB, 
 depth and a segmentation camera (320 x 240). The main view draws the scene, the
 bodies and the RGB camera's frustum; the **Robot cameras** panel shows what the
 three cameras measure. Splats and meshes hide each other where they overlap in depth.
+The splats also collide: every 3 s a yellow ball is dropped onto the splat box
+and lands on it.
+
+For a captured scene with a robot standing in it, see the
+[Gaussian splat apartment example](./rayrai_gaussian_splat_apartment.md).
 
 ## Target
 
@@ -73,8 +78,9 @@ RAYRAI_EXAMPLE_CAPTURE=gaussian_splat.png ./build-examples/examples/rayrai_gauss
 - Chooses the depth with `RayraiWindow::setGaussianSplatRenderSettings()`
   (`GaussianSplatRenderSettings::depthMode`) and reports the pipeline with
   `gaussianSplatBackend()`.
-- The splats are render only: the robot and the bodies do not collide with them.
-  Give a captured scene collision geometry of its own.
+- Turns the splats into collision with `raisin::addGaussianSplatCollision(world,
+  cloud, pose)`: a static voxel map of 2 cm voxels, hidden from rendering, that
+  the ball lands on (see [Collision](../../rayrai/GaussianSplats.md#collision)).
 
 See [Gaussian splat scenes](../../rayrai/GaussianSplats.md) for the file formats,
 placement, what each camera type sees and the limits.

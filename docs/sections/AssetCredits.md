@@ -104,6 +104,19 @@ the glTF sample model
 [MetalRoughSpheres](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MetalRoughSpheres),
 © 2017 Analytical Graphics, Inc., by Ed Mackey, CC BY 4.0, rendered unchanged.
 
+## Apartment patio scan
+
+Seen in the [Gaussian Splat Apartment example](./examples/rayrai/rayrai_gaussian_splat_apartment.md)
+and its clip in the example gallery. Full notice:
+[rsc/gaussian_splats/apartment/ATTRIBUTION.md](https://github.com/raisimTech/raisim2Lib/blob/HEAD/rsc/gaussian_splats/apartment/ATTRIBUTION.md).
+
+| Work | Author |
+| --- | --- |
+| ["SA3D_R&D_XP47"](https://superspl.at/view?id=cdcec084) | Stephane Agullo ([sa3d.fr](https://sa3d.fr)) |
+
+CC BY 4.0. A 3D Gaussian Splatting capture from the PlayCanvas engine examples,
+converted from SOG to a compressed PLY.
+
 ## TCP viewer icons
 
 The icons of the [TCP viewer](./RayraiTcpViewer.md)'s panels, seen in its

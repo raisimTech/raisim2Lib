@@ -81,7 +81,8 @@
         "rayrai/rayrai_rolling_shutter",
         "rayrai/rayrai_ground_truth",
         "rayrai/rayrai_domain_randomization",
-        "rayrai/rayrai_gaussian_splat_scene"
+        "rayrai/rayrai_gaussian_splat_scene",
+        "rayrai/rayrai_gaussian_splat_apartment"
       ]
     },
     {

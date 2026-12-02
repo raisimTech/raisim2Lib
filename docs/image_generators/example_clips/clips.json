@@ -63,6 +63,7 @@
   "rayrai_rolling_shutter": {"kind": "rayrai", "start": 1.5},
   "rayrai_ground_truth": {"kind": "rayrai", "start": 1.5},
   "rayrai_domain_randomization": {"crop": {"dur": 6.4, "trim": 0.8}, "image": "domain_randomization.png", "kind": "comparison"},
+  "rayrai_gaussian_splat_apartment": {"kind": "rayrai", "load": 90, "seconds": 9, "start": 0.2},
   "rayrai_gaussian_splat_scene": {"crop": {"cx": 0.45}, "kind": "rayrai", "start": 1.5},
   "rayrai_explosion_projectile": {"kind": "rayrai", "seconds": 7, "start": 0.2},
   "rayrai_spherical_joint_friction": {"kind": "rayrai", "seconds": 9, "start": 0.2, "every_frame": true, "fps": 60},

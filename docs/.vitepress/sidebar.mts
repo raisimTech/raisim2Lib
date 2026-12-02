@@ -37,6 +37,7 @@ export const docsSidebar: DefaultTheme.SidebarItem[] = [
               { text: 'Floating on Waves', link: '/sections/examples/rayrai/rayrai_fluid_waves.md' },
               { text: 'Forest', link: '/sections/examples/rayrai/rayrai_forest.md' },
               { text: 'Forest From .rscene', link: '/sections/examples/rayrai/rayrai_forest_from_rscene.md' },
+              { text: 'Gaussian Splat Apartment', link: '/sections/examples/rayrai/rayrai_gaussian_splat_apartment.md' },
               { text: 'Gaussian Splat Scene', link: '/sections/examples/rayrai/rayrai_gaussian_splat_scene.md' },
               { text: 'Ground Truth', link: '/sections/examples/rayrai/rayrai_ground_truth.md' },
               { text: 'Instancing Grid', link: '/sections/examples/rayrai/rayrai_instancing_grid.md' },

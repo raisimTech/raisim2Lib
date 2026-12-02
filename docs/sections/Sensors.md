@@ -1996,6 +1996,8 @@ Current runnable coverage:
   `SensorBatchRenderer`.
 - [Rayrai Gaussian splat scene](./examples/rayrai/rayrai_gaussian_splat_scene.md)
   shows robot cameras seeing a Gaussian-splat scene.
+- [Rayrai Gaussian splat apartment](./examples/rayrai/rayrai_gaussian_splat_apartment.md)
+  shows robot cameras seeing a captured patio that ANYmal C stands in.
 
 Use the package examples above as public reference programs for sensor
 rendering workflows.

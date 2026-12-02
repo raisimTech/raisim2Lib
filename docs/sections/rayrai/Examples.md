@@ -20,12 +20,13 @@ Quick map to the current rayrai-related targets:
   rendering.
 - `rayrai_lens_distortion` / `rayrai_active_stereo_depth` /
   `rayrai_rolling_shutter` / `rayrai_ground_truth` /
-  `rayrai_domain_randomization` / `rayrai_gaussian_splat_scene`: OpenCV lens
-  distortion, a RealSense-style active stereo depth camera, a rolling shutter,
-  normal, optical-flow and bounding-box ground truth with file export,
-  per-environment appearance randomization in `SensorBatchRenderer`, and robot
-  cameras seeing a Gaussian splat scene; see [Sensors](../Sensors.md) and
-  [Gaussian splat scenes](./GaussianSplats.md).
+  `rayrai_domain_randomization` / `rayrai_gaussian_splat_scene` /
+  `rayrai_gaussian_splat_apartment`: OpenCV lens distortion, a RealSense-style
+  active stereo depth camera, a rolling shutter, normal, optical-flow and
+  bounding-box ground truth with file export, per-environment appearance
+  randomization in `SensorBatchRenderer`, robot cameras seeing a Gaussian splat
+  scene, and ANYmal C standing in a captured splat scan it collides with; see
+  [Sensors](../Sensors.md) and [Gaussian splat scenes](./GaussianSplats.md).
 - `rayrai_custom_visuals` / `rayrai_instancing_grid` /
   `rayrai_pointcloud_animation`: visual primitives, instancing, and dynamic
   point-cloud streaming.

@@ -2,7 +2,8 @@
 """Checks that the site obeys the licenses of the third-party assets it shows.
 
 Renders of CC BY 4.0 models (the city cars, the off-road buggy and its venue
-props, the warehouse models, the YCB objects, MetalRoughSpheres) and the TCP
+props, the warehouse models, the YCB objects, MetalRoughSpheres, the apartment
+patio splat scan) and the TCP
 viewer's Flaticon icons must credit their authors: every page that embeds such
 a render links to sections/AssetCredits.md, and so do the example gallery, the
 home page and the README. DamagedHelmet (CC BY-NC 4.0, non-commercial only) and
@@ -22,7 +23,7 @@ CREDITS = SECTIONS / "AssetCredits.md"
 # Media files whose pictures show credited assets.
 CREDITED_MEDIA = re.compile(
     r"rsc/docs/(image|video)/[^ )\"']*(?<![a-z])(city|offroad_buggy|deformable_terrain_(car|loading|suspension)|warehouse|ycb|"
-    r"complete_showcase|visual_asset_support|coacd|pbr_material_grid|tcp_viewer)"
+    r"complete_showcase|visual_asset_support|coacd|pbr_material_grid|tcp_viewer|gaussian_splat_apartment)"
 )
 # Models whose renders cannot be published on a commercial product's site.
 UNPUBLISHABLE = re.compile(r"DamagedHelmet|AntiqueCamera|07_pbr_material_maps")
@@ -51,11 +52,12 @@ class AssetCreditsTest(unittest.TestCase):
             sketchfab = body[body.index("## Sketchfab"):]
             for author in re.findall(r'\) by ([^(]+?) \(https://sketchfab\.com/', sketchfab):
                 self.assertIn(author.strip(), text, f"{notice}: {author}")
-        for name in ("YCB Object and Model Set", "Analytical Graphics", "UIcons by Flaticon"):
+        for name in ("YCB Object and Model Set", "Analytical Graphics", "UIcons by Flaticon",
+                     "Stephane Agullo"):
             self.assertIn(name, text)
 
     def test_cc_by_asset_folders_keep_their_notice(self):
-        for folder in ("city", "offroad_buggy", "warehouse", "ycb"):
+        for folder in ("city", "offroad_buggy", "warehouse", "ycb", "gaussian_splats/apartment"):
             self.assertTrue((LIB / "rsc" / folder / "ATTRIBUTION.md").is_file(), folder)
 
     def test_nothing_published_shows_unlicensed_models(self):

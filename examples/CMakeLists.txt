@@ -332,6 +332,8 @@ create_rayrai_executable(rayrai_instancing_grid src/rayrai/visuals/rayrai_instan
 create_rayrai_executable(rayrai_pointcloud_animation src/rayrai/visuals/rayrai_pointcloud_animation.cpp)
 create_rayrai_executable(rayrai_gaussian_splat_scene src/rayrai/visuals/rayrai_gaussian_splat_scene.cpp)
 target_compile_features(rayrai_gaussian_splat_scene PRIVATE cxx_std_20)
+create_rayrai_executable(rayrai_gaussian_splat_apartment src/rayrai/visuals/rayrai_gaussian_splat_apartment.cpp)
+target_compile_features(rayrai_gaussian_splat_apartment PRIVATE cxx_std_20)
 
 # Dynamics.
 create_rayrai_executable(rayrai_rolling_spinning_friction src/rayrai/dynamics/rayrai_rolling_spinning_friction.cpp)

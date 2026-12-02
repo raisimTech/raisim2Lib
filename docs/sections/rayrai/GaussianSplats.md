@@ -15,7 +15,9 @@ walls, or a mesh reconstructed from the same capture. LiDARs cast against
 collision geometry, so they see that geometry and not the splats.
 
 The [Gaussian splat scene example](../examples/rayrai/rayrai_gaussian_splat_scene.md)
-shows robot cameras seeing a procedural splat scene, or a file of your own.
+shows robot cameras seeing a procedural splat scene, or a file of your own, and
+the [Gaussian splat apartment example](../examples/rayrai/rayrai_gaussian_splat_apartment.md)
+a robot standing in a captured patio that it collides with.
 
 ## Loading a scene
 
@@ -342,10 +344,13 @@ without the server's scene files. Records take the default `sensorMaterial`.
 
 ## Licences
 
-RaiSim ships no captured splat scene; the examples and documentation images use
-the procedural scene. A captured scene keeps the licence of its capture, and
-many public 3DGS scenes are licensed CC BY or CC BY-NC: images that show a
-CC BY scene must credit its author, and NC scenes may not be used commercially.
+RaiSim ships one captured splat scene, the apartment patio of the
+[Gaussian splat apartment example](../examples/rayrai/rayrai_gaussian_splat_apartment.md)
+(`rsc/gaussian_splats/apartment`, CC BY 4.0, see [Asset credits](../AssetCredits.md));
+the other examples and the documentation images use the procedural scene. A
+captured scene keeps the licence of its capture, and many public 3DGS scenes are
+licensed CC BY or CC BY-NC: images that show a CC BY scene must credit its
+author, and NC scenes may not be used commercially.
 
 ## Benchmarks
 
