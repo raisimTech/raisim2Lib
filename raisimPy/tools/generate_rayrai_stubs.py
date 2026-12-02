@@ -113,8 +113,11 @@ for record in records:
         returns.setdefault((owner, name), set()).add(result)
 
 # NumPy adapters replace native buffer/output-reference signatures.
-for name in ('readRgba', 'readSceneColorBgra', 'readLinearDepth'):
+for name in ('readRgba', 'readSceneColorBgra', 'readLinearDepth', 'readReturnStrength', 'readNormals'):
     returns[('Camera', name)] = {'numpy.ndarray'}
+for name in ('depthImage', 'rgbImage'):
+    returns[('SensorBatchRenderer', name)] = {'numpy.ndarray'}
+returns[('', 'countingSortGaussianSplatKeys')] = {'numpy.ndarray'}
 for name in ('readSceneColorRgbaAsync', 'readLinearDepthAsync', 'getRawImage'):
     returns[('Camera', name)] = {'numpy.ndarray | None'}
 returns[('RayraiWindow', 'readRgba')] = {'numpy.ndarray'}
@@ -127,7 +130,8 @@ returns[('assimp', 'loadModelSceneAsync')] = {'ModelLoadFuture'}
 # that return a tuple nanobind cannot describe.
 segmentation_images = 'tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]'
 overload_returns = {('Camera', 'getRawImage', 'sensor: raisimpy.SegmentationCamera'): segmentation_images + ' | None'}
-tuple_returns = {('Camera', 'readSegmentation'): segmentation_images}
+tuple_returns = {('Camera', 'readSegmentation'): segmentation_images,
+                 ('SensorBatchRenderer', 'segmentationImages'): segmentation_images}
 
 root_names = {record['name'].removeprefix('raisin::').split('::')[0]
               for record in records if record['name'].startswith('raisin::') or

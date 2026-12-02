@@ -74,6 +74,91 @@ py::object rgba_texture(unsigned texture, bool flip) {
                        data.begin() + size_t(h - 1 - y) * w * 4);
   return array_copy(data, {size_t(h), size_t(w), 4});
 }
+template <class Group>
+const Group &camera_group(const std::vector<Group> &groups, size_t camera) {
+  for (const auto &group : groups)
+    if (std::find(group.cameras.begin(), group.cameras.end(), camera) != group.cameras.end())
+      return group;
+  throw std::out_of_range("No camera of this kind has that index.");
+}
+void bind_sensor_batch(py::module_ &m) {
+  using Batch = raisin::SensorBatchRenderer;
+  auto batch = bound_class<Handle<Batch>>(m, "SensorBatchRenderer");
+  batch.def(
+      "addWorld",
+      [](Handle<Batch> &s, raisim::World &world) {
+        Guard g(s.state);
+        return s.get().addWorld(world);
+      },
+      py::arg("world"), py::keep_alive<1, 2>(),
+      "Add a World; the renderer keeps it alive. Returns its index.");
+  batch.def(
+      "addDepthCamera",
+      [](Handle<Batch> &s, size_t world, raisim::DepthCamera &camera) {
+        Guard g(s.state);
+        return s.get().addDepthCamera(world, camera);
+      },
+      py::arg("world"), py::arg("camera"), py::keep_alive<1, 3>());
+  batch.def(
+      "addRgbCamera",
+      [](Handle<Batch> &s, size_t world, raisim::RGBCamera &camera) {
+        Guard g(s.state);
+        return s.get().addRgbCamera(world, camera);
+      },
+      py::arg("world"), py::arg("camera"), py::keep_alive<1, 3>());
+  batch.def(
+      "addSegmentationCamera",
+      [](Handle<Batch> &s, size_t world, raisim::SegmentationCamera &camera) {
+        Guard g(s.state);
+        return s.get().addSegmentationCamera(world, camera);
+      },
+      py::arg("world"), py::arg("camera"), py::keep_alive<1, 3>());
+  batch.def(
+      "addSpinningLidar",
+      [](Handle<Batch> &s, size_t world, raisim::SpinningLidar &lidar,
+         const raisim::Object *objectToExclude) {
+        Guard g(s.state);
+        return s.get().addSpinningLidar(world, lidar, objectToExclude);
+      },
+      py::arg("world"), py::arg("lidar"), py::arg("objectToExclude").none() = py::none(),
+      py::keep_alive<1, 3>(), py::keep_alive<1, 4>());
+  batch.def(
+      "depthImage",
+      [](Handle<Batch> &s, size_t camera) {
+        Guard g(s.state);
+        auto &b = s.get();
+        const auto &group = camera_group(b.depthGroups(), camera);
+        const size_t w = size_t(group.width), h = size_t(group.height);
+        const float *image = b.depthImage(camera);
+        return array_copy(std::vector<float>(image, image + w * h), {h, w});
+      },
+      py::arg("camera"), "Copy of the camera's float32 depth image (height, width) from the last render().");
+  batch.def(
+      "rgbImage",
+      [](Handle<Batch> &s, size_t camera) {
+        Guard g(s.state);
+        auto &b = s.get();
+        const auto &group = camera_group(b.rgbGroups(), camera);
+        const size_t w = size_t(group.width), h = size_t(group.height);
+        const unsigned char *image = b.rgbImage(camera);
+        return array_copy(std::vector<unsigned char>(image, image + w * h * 4), {h, w, 4});
+      },
+      py::arg("camera"), "Copy of the camera's uint8 BGRA image (height, width, 4) from the last render().");
+  batch.def(
+      "segmentationImages",
+      [](Handle<Batch> &s, size_t camera) {
+        Guard g(s.state);
+        auto &b = s.get();
+        const auto &group = camera_group(b.segmentationGroups(), camera);
+        const size_t w = size_t(group.width), h = size_t(group.height), pixels = w * h;
+        const int32_t *ids = b.segmentationImages(camera);
+        return py::make_tuple(
+            array_copy(std::vector<int32_t>(ids, ids + pixels), {h, w}),
+            array_copy(std::vector<int32_t>(ids + pixels, ids + 2 * pixels), {h, w}),
+            array_copy(std::vector<int32_t>(ids + 2 * pixels, ids + 3 * pixels), {h, w}));
+      },
+      py::arg("camera"), "Copies of the camera's int32 (objects, bodies, labels) images from the last render().");
+}
 void valid_resolution(int w, int h) {
   gl::GLint max = 0;
   gl::glGetIntegerv(gl::GL_MAX_TEXTURE_SIZE, &max);
@@ -415,7 +500,7 @@ void bind_manual(py::module_ &m) {
       [](Handle<raisin::Camera> &s, bool flip) {
         Guard g(s.state);
         auto &c = s.get();
-        int w = c.rtWidth(), h = c.rtHeight();
+        int w = c.outputWidth(), h = c.outputHeight();
         valid_resolution(w, h);
         std::vector<unsigned char> data(size_t(w) * h * 4);
         c.readSceneColorBgra(reinterpret_cast<char *>(data.data()), data.size(),
@@ -428,7 +513,7 @@ void bind_manual(py::module_ &m) {
       [](Handle<raisin::Camera> &s, bool flip) {
         Guard g(s.state);
         auto &c = s.get();
-        int w = c.rtWidth(), h = c.rtHeight();
+        int w = c.outputWidth(), h = c.outputHeight();
         valid_resolution(w, h);
         std::vector<float> data(size_t(w) * h);
         c.readLinearDepth(data.data(), data.size(), flip);
@@ -442,8 +527,10 @@ void bind_manual(py::module_ &m) {
         std::vector<unsigned char> data;
         if (!s.get().readSceneColorRgbaAsync(data, flip))
           return py::none();
-        return array_copy(
-            data, {size_t(s.get().rtHeight()), size_t(s.get().rtWidth()), 4});
+        const size_t w = size_t(s.get().outputWidth()), h = size_t(s.get().outputHeight());
+        if (data.size() != w * h * 4)
+          throw std::runtime_error("The camera's image size changed while the readback was pending.");
+        return array_copy(data, {h, w, 4});
       },
       py::arg("flipVertical") = true,
       "Return uint8 RGBA or None while the readback ring is pending.");
@@ -454,8 +541,10 @@ void bind_manual(py::module_ &m) {
         std::vector<float> data;
         if (!s.get().readLinearDepthAsync(data, flip))
           return py::none();
-        return array_copy(
-            data, {size_t(s.get().rtHeight()), size_t(s.get().rtWidth())});
+        const size_t w = size_t(s.get().outputWidth()), h = size_t(s.get().outputHeight());
+        if (data.size() != w * h)
+          throw std::runtime_error("The camera's image size changed while the readback was pending.");
+        return array_copy(data, {h, w});
       },
       py::arg("flipVertical") = true,
       "Return float32 depth or None while the readback ring is pending.");
@@ -468,7 +557,7 @@ void bind_manual(py::module_ &m) {
           s.get().getRawImage(sensor, mode, nullptr, 0, flip);
           return py::none();
         }
-        int w = s.get().rtWidth(), h = s.get().rtHeight();
+        int w = s.get().outputWidth(), h = s.get().outputHeight();
         valid_resolution(w, h);
         std::vector<unsigned char> data(size_t(w) * h * 4);
         s.get().getRawImage(sensor, mode, reinterpret_cast<char *>(data.data()),
@@ -487,7 +576,7 @@ void bind_manual(py::module_ &m) {
           s.get().getRawImage(sensor, mode, nullptr, 0, flip);
           return py::none();
         }
-        int w = s.get().rtWidth(), h = s.get().rtHeight();
+        int w = s.get().outputWidth(), h = s.get().outputHeight();
         valid_resolution(w, h);
         std::vector<float> data(size_t(w) * h);
         s.get().getRawImage(sensor, mode, data.data(), data.size(), flip);
@@ -501,7 +590,7 @@ void bind_manual(py::module_ &m) {
       [](Handle<raisin::Camera> &s, bool flip) {
         Guard g(s.state);
         auto &c = s.get();
-        int w = c.rtWidth(), h = c.rtHeight();
+        int w = c.outputWidth(), h = c.outputHeight();
         valid_resolution(w, h);
         const size_t pixels = size_t(w) * h;
         std::vector<int32_t> objects(pixels), bodies(pixels), labels(pixels);
@@ -521,7 +610,7 @@ void bind_manual(py::module_ &m) {
           s.get().getRawImage(sensor, mode, nullptr, nullptr, nullptr, 0, flip);
           return py::none();
         }
-        int w = s.get().rtWidth(), h = s.get().rtHeight();
+        int w = s.get().outputWidth(), h = s.get().outputHeight();
         valid_resolution(w, h);
         const size_t pixels = size_t(w) * h;
         std::vector<int32_t> objects(pixels), bodies(pixels), labels(pixels);
@@ -534,6 +623,32 @@ void bind_manual(py::module_ &m) {
       py::arg("sensor"),
       py::arg("mode") = raisin::Camera::SensorStorageMode::SENSOR_SETTER,
       py::arg("flipVertical") = true);
+  cam.def(
+      "readReturnStrength",
+      [](Handle<raisin::Camera> &s, bool flip) {
+        Guard g(s.state);
+        auto &c = s.get();
+        int w = c.outputWidth(), h = c.outputHeight();
+        valid_resolution(w, h);
+        std::vector<float> data(size_t(w) * h);
+        c.readReturnStrength(data.data(), data.size(), flip);
+        return array_copy(data, {size_t(h), size_t(w)});
+      },
+      py::arg("flipVertical") = true,
+      "Return the float32 return strength of the last active-stereo depth render.");
+  cam.def(
+      "readNormals",
+      [](Handle<raisin::Camera> &s, bool flip) {
+        Guard g(s.state);
+        auto &c = s.get();
+        int w = c.outputWidth(), h = c.outputHeight();
+        valid_resolution(w, h);
+        std::vector<float> data(size_t(w) * h * 3);
+        c.readNormals(data.data(), data.size(), flip);
+        return array_copy(data, {size_t(h), size_t(w), size_t(3)});
+      },
+      py::arg("flipVertical") = true,
+      "Return the float32 (height, width, 3) normals of the last renderNormals().");
   auto inst =
       bound_class<Handle<raisin::InstancedVisuals>>(m, "InstancedVisuals");
   inst.def(
@@ -665,6 +780,58 @@ void bind_manual(py::module_ &m) {
     Guard guard(camera.state);WorldLock lock(camera.state);
     raisin::syncRaisimCameraPose(sensor,camera.get());
   },py::arg("sensorCam"),py::arg("renderCam"));
+  bind_sensor_batch(m);
+  auto chunk = bound_class<raisin::GaussianSplatChunk>(m, "GaussianSplatChunk");
+  chunk.def_prop_rw(
+      "boundsMin",
+      [](const raisin::GaussianSplatChunk &c) {
+        return std::array<float, 3>{c.boundsMin[0], c.boundsMin[1], c.boundsMin[2]};
+      },
+      [](raisin::GaussianSplatChunk &c, const std::array<float, 3> &v) {
+        std::copy(v.begin(), v.end(), c.boundsMin);
+      });
+  chunk.def_prop_rw(
+      "boundsMax",
+      [](const raisin::GaussianSplatChunk &c) {
+        return std::array<float, 3>{c.boundsMax[0], c.boundsMax[1], c.boundsMax[2]};
+      },
+      [](raisin::GaussianSplatChunk &c, const std::array<float, 3> &v) {
+        std::copy(v.begin(), v.end(), c.boundsMax);
+      });
+  m.def(
+      "countingSortGaussianSplatKeys",
+      [](const py::ndarray<const float, py::c_contig, py::device::cpu> &keys) {
+        std::vector<uint32_t> order, histogram;
+        raisin::countingSortGaussianSplatKeys(keys.data(), keys.size(), order, histogram);
+        return array_copy(order, {order.size()});
+      },
+      py::arg("keys"),
+      "Stable uint32 order of the keys in ascending order (16-bit counting sort); non-finite keys last.");
+  m.def(
+      "makeGaussianSplatCollision",
+      [](const raisin::GaussianSplatCloud &cloud, const raisin::GaussianSplatPose &pose,
+         const raisin::GaussianSplatCollisionOptions &options) {
+        raisim::ScopedRaiSimFatalCallback fatal(
+            [] { throw std::runtime_error("Gaussian splat collision rejected its arguments; see the RaiSim error above."); });
+        return raisin::makeGaussianSplatCollision(cloud, pose, options);
+      },
+      py::arg("cloud"), py::arg("pose") = raisin::GaussianSplatPose{},
+      py::arg("options") = raisin::GaussianSplatCollisionOptions{},
+      "Solid voxels of a Gaussian-splat scene placed at pose, in the world frame, as a raisimpy.VoxelMapResource "
+      "for World.addVoxelMap(). Invalid arguments raise RuntimeError.");
+  m.def(
+      "addGaussianSplatCollision",
+      [](raisim::World &world, const raisin::GaussianSplatCloud &cloud, const raisin::GaussianSplatPose &pose,
+         const raisin::GaussianSplatCollisionOptions &options, const std::string &material) {
+        raisim::ScopedRaiSimFatalCallback fatal(
+            [] { throw std::runtime_error("Gaussian splat collision rejected its arguments; see the RaiSim error above."); });
+        return raisin::addGaussianSplatCollision(world, cloud, pose, options, material);
+      },
+      py::arg("world"), py::arg("cloud"), py::arg("pose") = raisin::GaussianSplatPose{},
+      py::arg("options") = raisin::GaussianSplatCollisionOptions{}, py::arg("material") = "default",
+      py::rv_policy::reference, py::keep_alive<0, 1>(),
+      "Add the solid voxels of a Gaussian-splat scene to the world as a static, hidden raisimpy.VoxelMap, which keeps "
+      "the world alive. Invalid arguments raise RuntimeError.");
   m.def("closeAll", &close_all);
   m.attr("__version__") = py::module_::import_("raisimpy").attr("__version__");
 }

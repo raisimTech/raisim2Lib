@@ -17,6 +17,7 @@ py::class_<OpenGLMesh::VertexSummaries>(m.attr("OpenGLMesh"), "VertexSummaries")
 py::class_<Shader::BinaryCacheStats>(m.attr("Shader"), "BinaryCacheStats");
 py::class_<raisin::AdditionalLight>(m, "AdditionalLight");
 py::class_<raisin::BakedIrradianceGrid>(m, "BakedIrradianceGrid");
+py::class_<raisin::BoundingBox3D>(m, "BoundingBox3D");
 py::class_<Handle<raisin::Camera>>(m, "Camera");
 py::class_<Handle<raisin::CameraFrustum>>(m, "CameraFrustum");
 py::enum_<raisin::CloudQuality>(m, "CloudQuality").value("Off", raisin::CloudQuality::Off).value("Texture", raisin::CloudQuality::Texture).value("Volumetric", raisin::CloudQuality::Volumetric);
@@ -28,14 +29,13 @@ py::class_<raisin::FireEffect>(m, "FireEffect");
 py::class_<raisin::FoliageTextureAtlasContext>(m, "FoliageTextureAtlasContext");
 py::class_<raisin::FoliageTextureAtlasOptions>(m, "FoliageTextureAtlasOptions");
 py::class_<raisin::FoliageTextureAtlasResult>(m, "FoliageTextureAtlasResult");
-py::enum_<raisin::GeometryRefractionBackend>(m, "GeometryRefractionBackend").value("Automatic", raisin::GeometryRefractionBackend::Automatic).value("Portable", raisin::GeometryRefractionBackend::Portable).value("VulkanRayQuery", raisin::GeometryRefractionBackend::VulkanRayQuery);
-py::class_<raisin::GeometryRefractionDiagnostics>(m, "GeometryRefractionDiagnostics");
-py::class_<raisin::GeometryRefractionSamplingStatistics>(m, "GeometryRefractionSamplingStatistics");
-py::class_<raisin::GerstnerWave>(m, "GerstnerWave");
-py::enum_<raisin::GlowBlendMode>(m, "GlowBlendMode").value("Additive", raisin::GlowBlendMode::Additive).value("Screen", raisin::GlowBlendMode::Screen).value("Softlight", raisin::GlowBlendMode::Softlight).value("Replace", raisin::GlowBlendMode::Replace).value("Mix", raisin::GlowBlendMode::Mix);
-py::class_<Handle<raisin::InstancedVisuals>>(m, "InstancedVisuals");
-py::class_<raisin::IrradianceVolume>(m, "IrradianceVolume");
-py::class_<Handle<raisin::Light>>(m, "Light");
-py::enum_<raisin::LightType>(m, "LightType").value("DIRECTIONAL", raisin::LightType::DIRECTIONAL).value("POINT", raisin::LightType::POINT).value("SPOT", raisin::LightType::SPOT).value("AREA", raisin::LightType::AREA);
+py::enum_<raisin::GaussianSplatBackend>(m, "GaussianSplatBackend").value("COMPUTE", raisin::GaussianSplatBackend::COMPUTE).value("TRANSFORM_FEEDBACK", raisin::GaussianSplatBackend::TRANSFORM_FEEDBACK);
+py::class_<raisin::GaussianSplatChunk>(m, "GaussianSplatChunk");
+py::class_<raisin::GaussianSplatCloud>(m, "GaussianSplatCloud");
+py::class_<raisin::GaussianSplatCollisionOptions>(m, "GaussianSplatCollisionOptions");
+py::enum_<raisin::GaussianSplatColorMethod>(m, "GaussianSplatColorMethod").value("RASTER", raisin::GaussianSplatColorMethod::RASTER).value("TILES", raisin::GaussianSplatColorMethod::TILES);
+py::enum_<raisin::GaussianSplatDepthMode>(m, "GaussianSplatDepthMode").value("MEDIAN", raisin::GaussianSplatDepthMode::MEDIAN).value("EXPECTED", raisin::GaussianSplatDepthMode::EXPECTED);
+py::enum_<raisin::GaussianSplatFileFormat>(m, "GaussianSplatFileFormat").value("AUTO", raisin::GaussianSplatFileFormat::AUTO).value("PLY", raisin::GaussianSplatFileFormat::PLY).value("COMPRESSED_PLY", raisin::GaussianSplatFileFormat::COMPRESSED_PLY).value("SPZ", raisin::GaussianSplatFileFormat::SPZ).value("SPLAT", raisin::GaussianSplatFileFormat::SPLAT);
+py::class_<raisin::GaussianSplatPose>(m, "GaussianSplatPose");
 }
 }

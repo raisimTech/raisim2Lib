@@ -2,8 +2,34 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void declare_005(py::module_& m) {
+py::class_<raisin::RayraiWindow::ShaderWarmupDiagnostics>(m.attr("RayraiWindow"), "ShaderWarmupDiagnostics");
+py::class_<raisin::RayraiWindow::ShadowAtlasPlan>(m.attr("RayraiWindow"), "ShadowAtlasPlan");
+py::class_<raisin::RayraiWindow::ShadowAtlasTile>(m.attr("RayraiWindow"), "ShadowAtlasTile");
+py::class_<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics");
+py::class_<raisin::RayraiWindow::ShadowDebugOverlaySummary>(m.attr("RayraiWindow"), "ShadowDebugOverlaySummary");
+py::class_<raisin::RayraiWindow::SupersampledCapture>(m.attr("RayraiWindow"), "SupersampledCapture");
+py::class_<Handle<raisin::RayraiWindow::SynchronousMeshLoadingScope>>(m.attr("RayraiWindow"), "SynchronousMeshLoadingScope");
+py::enum_<raisin::RayraiWindow::ThreadingMode>(m.attr("RayraiWindow"), "ThreadingMode").value("SingleThread", raisin::RayraiWindow::ThreadingMode::SingleThread).value("MultiThread", raisin::RayraiWindow::ThreadingMode::MultiThread);
+py::class_<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView");
+py::class_<raisin::RayraiWindow::TransparentDrawItem>(m.attr("RayraiWindow"), "TransparentDrawItem");
+py::class_<Handle<raisin::RayraiWindow::VisualMeshBuilder>>(m.attr("RayraiWindow"), "VisualMeshBuilder");
+py::class_<raisin::RayraiWindow::WeatherSidecarSettings>(m.attr("RayraiWindow"), "WeatherSidecarSettings");
+py::class_<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings");
+py::class_<raisin::RenderQualitySettings::DepthOfFieldSettings>(m.attr("RenderQualitySettings"), "DepthOfFieldSettings");
+py::class_<raisin::RenderQualitySettings::FogSettings>(m.attr("RenderQualitySettings"), "FogSettings");
+py::class_<raisin::RenderQualitySettings::ShadowsSettings>(m.attr("RenderQualitySettings"), "ShadowsSettings");
 py::class_<raisin::RenderQualitySettings::TemporalAaSettings>(m.attr("RenderQualitySettings"), "TemporalAaSettings");
 py::class_<raisin::RenderQualitySettings::ToneMappingSettings>(m.attr("RenderQualitySettings"), "ToneMappingSettings");
+py::class_<raisin::SensorBatchRenderer::AppearanceRandomization>(m.attr("SensorBatchRenderer"), "AppearanceRandomization");
+py::class_<raisin::SensorBatchRenderer::AppearanceSample>(m.attr("SensorBatchRenderer"), "AppearanceSample");
+py::class_<raisin::SensorBatchRenderer::DepthGroup>(m.attr("SensorBatchRenderer"), "DepthGroup");
+py::class_<raisin::SensorBatchRenderer::Distribution>(m.attr("SensorBatchRenderer"), "Distribution");
+py::class_<raisin::SensorBatchRenderer::LidarSweep>(m.attr("SensorBatchRenderer"), "LidarSweep");
+py::class_<raisin::SensorBatchRenderer::NormalGroup>(m.attr("SensorBatchRenderer"), "NormalGroup");
+py::class_<raisin::SensorBatchRenderer::OpticalFlowGroup>(m.attr("SensorBatchRenderer"), "OpticalFlowGroup");
+py::class_<raisin::SensorBatchRenderer::RgbGroup>(m.attr("SensorBatchRenderer"), "RgbGroup");
+py::class_<raisin::SensorBatchRenderer::RgbLighting>(m.attr("SensorBatchRenderer"), "RgbLighting");
+py::class_<raisin::SensorBatchRenderer::SegmentationGroup>(m.attr("SensorBatchRenderer"), "SegmentationGroup");
 py::class_<raisin::Visuals::FrameCacheMaterialState>(m.attr("Visuals"), "FrameCacheMaterialState");
 py::class_<raisin::Visuals::FrameCacheMaterialStateMemo>(m.attr("Visuals"), "FrameCacheMaterialStateMemo");
 py::class_<raisin::Visuals::MaterialSortKeys>(m.attr("Visuals"), "MaterialSortKeys");
@@ -11,6 +37,5 @@ py::enum_<raisin::Visuals::ShadowCastingMode>(m.attr("Visuals"), "ShadowCastingM
 py::enum_<raisin::Visuals::VisibilityRangeFadeMode>(m.attr("Visuals"), "VisibilityRangeFadeMode").value("Disabled", raisin::Visuals::VisibilityRangeFadeMode::Disabled).value("Self", raisin::Visuals::VisibilityRangeFadeMode::Self).value("Dependencies", raisin::Visuals::VisibilityRangeFadeMode::Dependencies);
 py::class_<raisin::assimp::AsyncModelLoadResult>(m.attr("assimp"), "AsyncModelLoadResult");
 py::class_<raisin::assimp::FallbackMaterial>(m.attr("assimp"), "FallbackMaterial");
-py::class_<raisin::assimp::ModelSourceFile>(m.attr("assimp"), "ModelSourceFile");
 }
 }

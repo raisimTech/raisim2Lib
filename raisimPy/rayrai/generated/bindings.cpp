@@ -7,6 +7,7 @@ void declare_002(py::module_&);
 void declare_003(py::module_&);
 void declare_004(py::module_&);
 void declare_005(py::module_&);
+void declare_006(py::module_&);
 void define_000(py::module_&);
 void define_001(py::module_&);
 void define_002(py::module_&);
@@ -66,6 +67,10 @@ void define_055(py::module_&);
 void define_056(py::module_&);
 void define_057(py::module_&);
 void define_058(py::module_&);
+void define_059(py::module_&);
+void define_060(py::module_&);
+void define_061(py::module_&);
+void define_062(py::module_&);
 void declare_generated(py::module_& m){
 declare_000(m);
 declare_001(m);
@@ -73,6 +78,7 @@ declare_002(m);
 declare_003(m);
 declare_004(m);
 declare_005(m);
+declare_006(m);
 m.attr("CaptureFilteredReflectionProbeOptions") = m.attr("RayraiWindow").attr("CaptureFilteredReflectionProbeOptions");
 m.attr("ConservativeOcclusionCullingDiagnostics") = m.attr("RayraiWindow").attr("ConservativeOcclusionCullingDiagnostics");
 m.attr("DebugPassCapture") = m.attr("RayraiWindow").attr("DebugPassCapture");
@@ -198,5 +204,9 @@ define_055(m);
 define_056(m);
 define_057(m);
 define_058(m);
+define_059(m);
+define_060(m);
+define_061(m);
+define_062(m);
 }
 }

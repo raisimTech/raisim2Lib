@@ -2,6 +2,22 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void declare_003(py::module_& m) {
+py::class_<raisin::InstancedVisuals::InstanceSpec>(m.attr("InstancedVisuals"), "InstanceSpec");
+py::class_<raisin::InstancedVisuals::ShadowFoliageLodDiagnostics>(m.attr("InstancedVisuals"), "ShadowFoliageLodDiagnostics");
+py::enum_<raisin::Material::AlphaAntiAliasing>(m.attr("Material"), "AlphaAntiAliasing").value("Off", raisin::Material::AlphaAntiAliasing::Off).value("AlphaToCoverage", raisin::Material::AlphaAntiAliasing::AlphaToCoverage).value("AlphaToCoverageAndToOne", raisin::Material::AlphaAntiAliasing::AlphaToCoverageAndToOne);
+py::enum_<raisin::Material::AlphaMode>(m.attr("Material"), "AlphaMode").value("Opaque", raisin::Material::AlphaMode::Opaque).value("Mask", raisin::Material::AlphaMode::Mask).value("Hash", raisin::Material::AlphaMode::Hash).value("Blend", raisin::Material::AlphaMode::Blend);
+py::class_<raisin::Material::AlphaSettings>(m.attr("Material"), "AlphaSettings");
+py::enum_<raisin::Material::BillboardMode>(m.attr("Material"), "BillboardMode").value("Disabled", raisin::Material::BillboardMode::Disabled).value("Enabled", raisin::Material::BillboardMode::Enabled).value("FixedZ", raisin::Material::BillboardMode::FixedZ).value("Particles", raisin::Material::BillboardMode::Particles);
+py::enum_<raisin::Material::BlendMode>(m.attr("Material"), "BlendMode").value("Mix", raisin::Material::BlendMode::Mix).value("Add", raisin::Material::BlendMode::Add).value("Subtract", raisin::Material::BlendMode::Subtract).value("Multiply", raisin::Material::BlendMode::Multiply).value("PremultipliedAlpha", raisin::Material::BlendMode::PremultipliedAlpha);
+py::enum_<raisin::Material::CullMode>(m.attr("Material"), "CullMode").value("Back", raisin::Material::CullMode::Back).value("Front", raisin::Material::CullMode::Front).value("Disabled", raisin::Material::CullMode::Disabled);
+py::enum_<raisin::Material::DepthState>(m.attr("Material"), "DepthState").value("Inherit", raisin::Material::DepthState::Inherit).value("Enabled", raisin::Material::DepthState::Enabled).value("Disabled", raisin::Material::DepthState::Disabled).value("Inverted", raisin::Material::DepthState::Inverted);
+py::enum_<raisin::Material::DetailBlendMode>(m.attr("Material"), "DetailBlendMode").value("SoftMultiply", raisin::Material::DetailBlendMode::SoftMultiply).value("Mix", raisin::Material::DetailBlendMode::Mix).value("Add", raisin::Material::DetailBlendMode::Add).value("Subtract", raisin::Material::DetailBlendMode::Subtract).value("Multiply", raisin::Material::DetailBlendMode::Multiply);
+py::enum_<raisin::Material::DiffuseMode>(m.attr("Material"), "DiffuseMode").value("Burley", raisin::Material::DiffuseMode::Burley).value("Lambert", raisin::Material::DiffuseMode::Lambert).value("LambertWrap", raisin::Material::DiffuseMode::LambertWrap).value("Toon", raisin::Material::DiffuseMode::Toon);
+py::enum_<raisin::Material::DistanceFadeMode>(m.attr("Material"), "DistanceFadeMode").value("Disabled", raisin::Material::DistanceFadeMode::Disabled).value("PixelAlpha", raisin::Material::DistanceFadeMode::PixelAlpha).value("PixelDither", raisin::Material::DistanceFadeMode::PixelDither).value("ObjectDither", raisin::Material::DistanceFadeMode::ObjectDither);
+py::enum_<raisin::Material::EmissionOperator>(m.attr("Material"), "EmissionOperator").value("Add", raisin::Material::EmissionOperator::Add).value("Multiply", raisin::Material::EmissionOperator::Multiply);
+py::class_<raisin::Material::FoliageSettings>(m.attr("Material"), "FoliageSettings");
+py::enum_<raisin::Material::FoliageType>(m.attr("Material"), "FoliageType").value("None_", raisin::Material::FoliageType::None).value("Grass", raisin::Material::FoliageType::Grass).value("LeafCard", raisin::Material::FoliageType::LeafCard).value("Bush", raisin::Material::FoliageType::Bush).value("Branch", raisin::Material::FoliageType::Branch).value("TreeTrunk", raisin::Material::FoliageType::TreeTrunk).value("Crop", raisin::Material::FoliageType::Crop).value("Vine", raisin::Material::FoliageType::Vine);
+py::enum_<raisin::Material::NormalMapConvention>(m.attr("Material"), "NormalMapConvention").value("OpenGL", raisin::Material::NormalMapConvention::OpenGL).value("DirectX", raisin::Material::NormalMapConvention::DirectX);
 py::class_<raisin::Material::ParallaxSettings>(m.attr("Material"), "ParallaxSettings");
 py::enum_<raisin::Material::ShadingModel>(m.attr("Material"), "ShadingModel").value("Standard", raisin::Material::ShadingModel::Standard).value("Lambert", raisin::Material::ShadingModel::Lambert).value("Toon", raisin::Material::ShadingModel::Toon).value("Unlit", raisin::Material::ShadingModel::Unlit);
 py::enum_<raisin::Material::SpecularMode>(m.attr("Material"), "SpecularMode").value("SchlickGgx", raisin::Material::SpecularMode::SchlickGgx).value("Toon", raisin::Material::SpecularMode::Toon).value("Disabled", raisin::Material::SpecularMode::Disabled);
@@ -21,21 +37,5 @@ py::class_<raisin::PbrEnvironment::LoadOptions>(m.attr("PbrEnvironment"), "LoadO
 py::class_<raisin::RaisimObject::Changes>(m.attr("RaisimObject"), "Changes");
 py::class_<Handle<raisin::RayraiGlobalAsset::MeshLodChain>>(m.attr("RayraiGlobalAsset"), "MeshLodChain");
 py::class_<raisin::RayraiGlobalAsset::SharedGpuAssetStats>(m.attr("RayraiGlobalAsset"), "SharedGpuAssetStats");
-py::class_<raisin::RayraiWindow::CaptureFilteredReflectionProbeOptions>(m.attr("RayraiWindow"), "CaptureFilteredReflectionProbeOptions");
-py::class_<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics");
-py::class_<raisin::RayraiWindow::DebugPassCapture>(m.attr("RayraiWindow"), "DebugPassCapture");
-py::class_<raisin::RayraiWindow::DirectionalShadowCascade>(m.attr("RayraiWindow"), "DirectionalShadowCascade");
-py::class_<raisin::RayraiWindow::DirectionalShadowCascadePlan>(m.attr("RayraiWindow"), "DirectionalShadowCascadePlan");
-py::class_<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation");
-py::class_<raisin::RayraiWindow::EnvironmentBackgroundDiagnostics>(m.attr("RayraiWindow"), "EnvironmentBackgroundDiagnostics");
-py::class_<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings");
-py::class_<raisin::RayraiWindow::ExposureRecommendation>(m.attr("RayraiWindow"), "ExposureRecommendation");
-py::class_<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics");
-py::class_<raisin::RayraiWindow::ImportVisualSceneOptions>(m.attr("RayraiWindow"), "ImportVisualSceneOptions");
-py::class_<raisin::RayraiWindow::MaterialTextureBudgetRecommendation>(m.attr("RayraiWindow"), "MaterialTextureBudgetRecommendation");
-py::class_<raisin::RayraiWindow::ReflectionProbe>(m.attr("RayraiWindow"), "ReflectionProbe");
-py::class_<raisin::RayraiWindow::ReflectionProbeBlend>(m.attr("RayraiWindow"), "ReflectionProbeBlend");
-py::class_<raisin::RayraiWindow::ReflectionProbeCaptureFrame>(m.attr("RayraiWindow"), "ReflectionProbeCaptureFrame");
-py::class_<raisin::RayraiWindow::ReflectionProbeCaptureSettings>(m.attr("RayraiWindow"), "ReflectionProbeCaptureSettings");
 }
 }

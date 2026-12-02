@@ -17,9 +17,14 @@ ROOT=Path(__file__).resolve().parents[2]
 OUT=ROOT/'raisimPy/rayrai/generated'
 records=json.loads((OUT.parent/'api.json').read_text())
 index={r['name']:r for r in records if r['kind'] not in ('FunctionDecl','FunctionTemplate')}
-GPU=set('raisin::RayraiWindow raisin::Camera raisin::Light raisin::Visuals raisin::InstancedVisuals raisin::PointCloud raisin::CoordinateFrame raisin::CameraFrustum OpenGLMesh Shader raisin::RayraiGlobalAsset raisin::RaisimObject raisin::RayraiWindow::SynchronousMeshLoadingScope raisin::RayraiWindow::VisualMeshBuilder'.split())
+GPU=set('raisin::RayraiWindow raisin::Camera raisin::Light raisin::Visuals raisin::InstancedVisuals raisin::PointCloud raisin::CoordinateFrame raisin::CameraFrustum OpenGLMesh Shader raisin::RayraiGlobalAsset raisin::RaisimObject raisin::RayraiWindow::SynchronousMeshLoadingScope raisin::RayraiWindow::VisualMeshBuilder raisin::SensorBatchRenderer'.split())
 # These are renderer implementation components, not the application interface.
 SPAN_ENTRY_POINTS={('raisin::InstancedVisuals','setPreparedMeshLodsFromData')}
+# Members whose native form cannot be exposed safely.
+EXCLUDED_MEMBERS={
+ ('raisin::Camera','lensRemapPlan'):'Internal lens-remap plan of the renderer',
+ ('raisin::SensorBatchRenderer','lidarRangeImage'):'The renderer does not report the image size; read the scan with writeLidarToSensor() and SpinningLidar.getScan()',
+}
 INTERNAL=set('raisin::ScopedTightPixelUnpack raisin::CloudTextures raisin::SkyAtmosphereSystem raisin::WeightedOitSystem raisin::ScreenSpaceRefractionSystem raisin::ScreenSpaceDepthCopySystem raisin::LensDropletCompositeSystem raisin::RayraiWindow::ExternalFrameCache raisin::RayraiWindow::StaticSceneLayerCache'.split())
 def public(r):
  q=r['name']
@@ -74,7 +79,12 @@ def arg_annotation(a,q):
 
 manual={
  'raisin::RayraiWindow':{'createOffscreenGlContext','makeOffscreenContextCurrent','detachOffscreenGlContext','updateSingleChannelTexture','setExternalFont','getExternalFont','debugObjectFor','modelHandle','swapWorld','invalidateExternalFrameCache','setWeatherThunderCallback','setTargetVisual'},
- 'raisin::Camera':{'getRawImage','readSceneColorBgra','readLinearDepth','readSegmentation','readSceneColorRgbaAsync','readLinearDepthAsync'},
+ 'raisin::Camera':{'getRawImage','readSceneColorBgra','readLinearDepth','readSegmentation','readSceneColorRgbaAsync','readLinearDepthAsync','readReturnStrength','readNormals'},
+ 'raisin::SensorBatchRenderer':{'addWorld','addDepthCamera','addRgbCamera','addSegmentationCamera','addSpinningLidar','depthImage','rgbImage','segmentationImages'},
+ 'raisin::GaussianSplatChunk':{'boundsMin','boundsMax'},
+ 'raisin::countingSortGaussianSplatKeys':{'countingSortGaussianSplatKeys'},
+ 'raisin::makeGaussianSplatCollision':{'makeGaussianSplatCollision'},
+ 'raisin::addGaussianSplatCollision':{'addGaussianSplatCollision'},
  'raisin::InstancedVisuals':{'addInstances'},
  'raisin::assimp::loadModelSceneAsync':{'loadModelSceneAsync'},
 }
@@ -120,6 +130,8 @@ def emit_method(q,m,free=False):
  if m.get('deleted') or name.startswith('operator') :
   log(q,m,'excluded','C++ assignment, deleted, or move-only overload');return
  if name in manual.get(q,set()):log(q,m,'manual');return
+ if (q,name) in EXCLUDED_MEMBERS:
+  log(q,m,'excluded',EXCLUDED_MEMBERS[(q,name)]);return
  if (q,name) in SPAN_ENTRY_POINTS:
   log(q,m,'excluded','Pointer/count entry point behind the bound std::span overload');return
  if q in value_names and any(re.search(r'(?<![\w:])'+re.escape(g)+r'(?![\w:])',m.get('resultcanonical','')) for g in GPU):
@@ -198,6 +210,8 @@ for r in classes:
  seen_ctor=set()
  for m in r['members']:
   k=m['kind'];n=m['name'];t=m.get('canonical','')
+  if k=='FieldDecl' and n in manual.get(q,set()):
+   log(q,m,'manual');continue
   if k=='FieldDecl':
    if q=='raisin::RayraiWindow::ImportVisualSceneOptions' and n=='report':
     log(q,m,'excluded','Passed as an explicit report argument to importVisualScene');continue

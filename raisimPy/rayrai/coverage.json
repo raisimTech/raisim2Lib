@@ -2174,6 +2174,69 @@
     "status": "generated"
   },
   {
+    "class": "raisin::BoundingBox3D",
+    "name": "objectId",
+    "kind": "FieldDecl",
+    "signature": "int",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::BoundingBox3D",
+    "name": "bodyId",
+    "kind": "FieldDecl",
+    "signature": "int",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::BoundingBox3D",
+    "name": "label",
+    "kind": "FieldDecl",
+    "signature": "int",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::BoundingBox3D",
+    "name": "localMin",
+    "kind": "FieldDecl",
+    "signature": "std::array<double, 3>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::BoundingBox3D",
+    "name": "localMax",
+    "kind": "FieldDecl",
+    "signature": "std::array<double, 3>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::BoundingBox3D",
+    "name": "worldFromLocal",
+    "kind": "FieldDecl",
+    "signature": "std::array<double, 16>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::BoundingBox3D",
+    "name": "centerCamera",
+    "kind": "FieldDecl",
+    "signature": "std::array<double, 3>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::BoundingBox3D",
+    "name": "sizeCamera",
+    "kind": "FieldDecl",
+    "signature": "std::array<double, 3>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::BoundingBox3D",
+    "name": "quaternionCamera",
+    "kind": "FieldDecl",
+    "signature": "std::array<double, 4>",
+    "status": "generated"
+  },
+  {
     "class": "raisin::Camera",
     "name": "Camera",
     "kind": "CXXConstructor",
@@ -2241,6 +2304,34 @@
     "name": "Camera",
     "kind": "CXXConstructor",
     "signature": "void (const raisim::SegmentationCamera::SegmentationCameraProperties &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "Camera",
+    "kind": "CXXConstructor",
+    "signature": "void (raisim::NormalCamera &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "Camera",
+    "kind": "CXXConstructor",
+    "signature": "void (const raisim::NormalCamera::NormalCameraProperties &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "Camera",
+    "kind": "CXXConstructor",
+    "signature": "void (raisim::OpticalFlowCamera &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "Camera",
+    "kind": "CXXConstructor",
+    "signature": "void (const raisim::OpticalFlowCamera::OpticalFlowCameraProperties &)",
     "status": "generated"
   },
   {
@@ -2357,6 +2448,20 @@
     "name": "setSensorProjection",
     "kind": "CXXMethod",
     "signature": "void (const raisim::SegmentationCamera::SegmentationCameraProperties &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "setSensorProjection",
+    "kind": "CXXMethod",
+    "signature": "void (const raisim::NormalCamera::NormalCameraProperties &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "setSensorProjection",
+    "kind": "CXXMethod",
+    "signature": "void (const raisim::OpticalFlowCamera::OpticalFlowCameraProperties &)",
     "status": "generated"
   },
   {
@@ -2599,6 +2704,20 @@
   },
   {
     "class": "raisin::Camera",
+    "name": "configureSensorLens",
+    "kind": "CXXMethod",
+    "signature": "glm::vec<2, int> (const raisim::CameraLensModel &, double, int, int, int, int)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "setMaxLensSourceSize",
+    "kind": "CXXMethod",
+    "signature": "void (int, int)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
     "name": "getLensModel",
     "kind": "CXXMethod",
     "signature": "const raisim::CameraLensModel &() const",
@@ -2613,16 +2732,108 @@
   },
   {
     "class": "raisin::Camera",
-    "name": "applyFisheyeRemap",
+    "name": "needsLensRemap",
+    "kind": "CXXMethod",
+    "signature": "bool () const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "lensRemapPlan",
+    "kind": "CXXMethod",
+    "signature": "const std::shared_ptr<const raisin::detail::LensRemapPlan> &() const",
+    "status": "excluded",
+    "reason": "Internal lens-remap plan of the renderer"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "viewTangentWindow",
+    "kind": "CXXMethod",
+    "signature": "glm::vec<4, float> () const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "hasTangentWindow",
+    "kind": "CXXMethod",
+    "signature": "bool () const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "copyLensConfiguration",
+    "kind": "CXXMethod",
+    "signature": "void (const raisin::Camera &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "bindActiveStereoLeftTarget",
+    "kind": "CXXMethod",
+    "signature": "void ()",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "bindActiveStereoRightTarget",
+    "kind": "CXXMethod",
+    "signature": "void ()",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "resolveActiveStereo",
+    "kind": "CXXMethod",
+    "signature": "void (Shader &, Shader &, double, double, double)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "readReturnStrength",
+    "kind": "CXXMethod",
+    "signature": "void (float *, unsigned long, bool) const",
+    "status": "manual"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "storeShutterBand",
+    "kind": "CXXMethod",
+    "signature": "void (raisin::Camera::ShutterImage, bool, int, int)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "finishShutterImage",
+    "kind": "CXXMethod",
+    "signature": "void (raisin::Camera::ShutterImage)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "outputWidth",
+    "kind": "CXXMethod",
+    "signature": "int () const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "outputHeight",
+    "kind": "CXXMethod",
+    "signature": "int () const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "applyLensRemap",
     "kind": "CXXMethod",
     "signature": "void (Shader &)",
     "status": "generated"
   },
   {
     "class": "raisin::Camera",
-    "name": "setFisheyeRemapUniforms",
+    "name": "getOutputColorTex",
     "kind": "CXXMethod",
-    "signature": "void (Shader &) const",
+    "signature": "unsigned int () const",
     "status": "generated"
   },
   {
@@ -2721,6 +2932,34 @@
     "name": "ensureSegmentationRenderTarget",
     "kind": "CXXMethod",
     "signature": "void ()",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "ensureNormalRenderTarget",
+    "kind": "CXXMethod",
+    "signature": "void ()",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "ensureOpticalFlowRenderTarget",
+    "kind": "CXXMethod",
+    "signature": "void ()",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "getNormalTexture",
+    "kind": "CXXMethod",
+    "signature": "unsigned int () const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "getOpticalFlowTexture",
+    "kind": "CXXMethod",
+    "signature": "unsigned int () const",
     "status": "generated"
   },
   {
@@ -2851,6 +3090,13 @@
   },
   {
     "class": "raisin::Camera",
+    "name": "finalTextureSize",
+    "kind": "CXXMethod",
+    "signature": "glm::vec<2, int> () const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
     "name": "getSceneColorTex",
     "kind": "CXXMethod",
     "signature": "unsigned int () const",
@@ -2911,6 +3157,41 @@
     "kind": "CXXMethod",
     "signature": "void (raisim::SegmentationCamera &, raisin::Camera::SensorStorageMode, int *, int *, int *, unsigned long, bool) const",
     "status": "manual"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "getRawImage",
+    "kind": "CXXMethod",
+    "signature": "void (raisim::NormalCamera &, raisin::Camera::SensorStorageMode, float *, unsigned long, bool) const",
+    "status": "manual"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "getRawImage",
+    "kind": "CXXMethod",
+    "signature": "void (raisim::OpticalFlowCamera &, raisin::Camera::SensorStorageMode, float *, unsigned char *, unsigned long, bool) const",
+    "status": "manual"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "readNormals",
+    "kind": "CXXMethod",
+    "signature": "void (float *, unsigned long, bool) const",
+    "status": "manual"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "getSensorCaptureTime",
+    "kind": "CXXMethod",
+    "signature": "double (raisin::Camera::ShutterImage) const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "setSensorCaptureTime",
+    "kind": "CXXMethod",
+    "signature": "void (raisin::Camera::ShutterImage, double)",
+    "status": "generated"
   },
   {
     "class": "raisin::Camera",
@@ -3444,6 +3725,266 @@
     "name": "fallbackWarnings",
     "kind": "FieldDecl",
     "signature": "std::vector<std::basic_string<char>>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatChunk",
+    "name": "first",
+    "kind": "FieldDecl",
+    "signature": "unsigned int",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatChunk",
+    "name": "count",
+    "kind": "FieldDecl",
+    "signature": "unsigned int",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatChunk",
+    "name": "boundsMin",
+    "kind": "FieldDecl",
+    "signature": "float[3]",
+    "status": "manual"
+  },
+  {
+    "class": "raisin::GaussianSplatChunk",
+    "name": "boundsMax",
+    "kind": "FieldDecl",
+    "signature": "float[3]",
+    "status": "manual"
+  },
+  {
+    "class": "raisin::GaussianSplatChunk",
+    "name": "maxOpacity",
+    "kind": "FieldDecl",
+    "signature": "float",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatCloud",
+    "name": "count",
+    "kind": "FieldDecl",
+    "signature": "unsigned long",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatCloud",
+    "name": "shDegree",
+    "kind": "FieldDecl",
+    "signature": "int",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatCloud",
+    "name": "antialiased",
+    "kind": "FieldDecl",
+    "signature": "bool",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatCloud",
+    "name": "positions",
+    "kind": "FieldDecl",
+    "signature": "std::vector<float>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatCloud",
+    "name": "rotations",
+    "kind": "FieldDecl",
+    "signature": "std::vector<float>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatCloud",
+    "name": "scales",
+    "kind": "FieldDecl",
+    "signature": "std::vector<float>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatCloud",
+    "name": "opacities",
+    "kind": "FieldDecl",
+    "signature": "std::vector<float>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatCloud",
+    "name": "colorsDc",
+    "kind": "FieldDecl",
+    "signature": "std::vector<float>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatCloud",
+    "name": "shRest",
+    "kind": "FieldDecl",
+    "signature": "std::vector<float>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatCloud",
+    "name": "shRestCount",
+    "kind": "CXXMethod",
+    "signature": "int () const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatCloud",
+    "name": "resize",
+    "kind": "CXXMethod",
+    "signature": "void (unsigned long)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatCloud",
+    "name": "hasConsistentSizes",
+    "kind": "CXXMethod",
+    "signature": "bool () const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatCollisionOptions",
+    "name": "voxelSize",
+    "kind": "FieldDecl",
+    "signature": "double",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatCollisionOptions",
+    "name": "opacityThreshold",
+    "kind": "FieldDecl",
+    "signature": "double",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatCollisionOptions",
+    "name": "maxSplatSize",
+    "kind": "FieldDecl",
+    "signature": "double",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatCollisionOptions",
+    "name": "regionMin",
+    "kind": "FieldDecl",
+    "signature": "glm::vec<3, float>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatCollisionOptions",
+    "name": "regionMax",
+    "kind": "FieldDecl",
+    "signature": "glm::vec<3, float>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatPose",
+    "name": "position",
+    "kind": "FieldDecl",
+    "signature": "glm::vec<3, float>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatPose",
+    "name": "rotation",
+    "kind": "FieldDecl",
+    "signature": "glm::qua<float>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatPose",
+    "name": "scale",
+    "kind": "FieldDecl",
+    "signature": "float",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatReadOptions",
+    "name": "format",
+    "kind": "FieldDecl",
+    "signature": "raisin::GaussianSplatFileFormat",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatReadOptions",
+    "name": "maxShDegree",
+    "kind": "FieldDecl",
+    "signature": "int",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatRenderSettings",
+    "name": "depthMode",
+    "kind": "FieldDecl",
+    "signature": "raisin::GaussianSplatDepthMode",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatRenderSettings",
+    "name": "maxShDegree",
+    "kind": "FieldDecl",
+    "signature": "int",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatRenderSettings",
+    "name": "sensorColorMethod",
+    "kind": "FieldDecl",
+    "signature": "raisin::GaussianSplatColorMethod",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatRenderSettings",
+    "name": "shadowStrength",
+    "kind": "FieldDecl",
+    "signature": "float",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatRenderSettings",
+    "name": "operator==",
+    "kind": "CXXMethod",
+    "signature": "bool (const raisin::GaussianSplatRenderSettings &) const",
+    "status": "excluded",
+    "reason": "C++ assignment, deleted, or move-only overload"
+  },
+  {
+    "class": "raisin::GaussianSplatSceneOptions",
+    "name": "detectable",
+    "kind": "FieldDecl",
+    "signature": "bool",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatSceneOptions",
+    "name": "segmentationIds",
+    "kind": "FieldDecl",
+    "signature": "glm::vec<3, int>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatSceneOptions",
+    "name": "maxShDegree",
+    "kind": "FieldDecl",
+    "signature": "int",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatSceneOptions",
+    "name": "shQuality",
+    "kind": "FieldDecl",
+    "signature": "raisin::GaussianSplatShQuality",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::GaussianSplatSceneOptions",
+    "name": "sensorMaterial",
+    "kind": "FieldDecl",
+    "signature": "raisim::SensorMaterialProperties",
     "status": "generated"
   },
   {
@@ -7277,6 +7818,20 @@
   },
   {
     "class": "raisin::PhysicsLinkPose",
+    "name": "linearVelocity",
+    "kind": "FieldDecl",
+    "signature": "glm::vec<3, float>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::PhysicsLinkPose",
+    "name": "angularVelocity",
+    "kind": "FieldDecl",
+    "signature": "glm::vec<3, float>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::PhysicsLinkPose",
     "name": "operator==",
     "kind": "CXXMethod",
     "signature": "bool (const raisin::PhysicsLinkPose &) const",
@@ -7398,6 +7953,27 @@
   },
   {
     "class": "raisin::PhysicsObjectSnapshot",
+    "name": "pivot",
+    "kind": "FieldDecl",
+    "signature": "glm::vec<3, float>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::PhysicsObjectSnapshot",
+    "name": "linearVelocity",
+    "kind": "FieldDecl",
+    "signature": "glm::vec<3, float>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::PhysicsObjectSnapshot",
+    "name": "angularVelocity",
+    "kind": "FieldDecl",
+    "signature": "glm::vec<3, float>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::PhysicsObjectSnapshot",
     "name": "description",
     "kind": "FieldDecl",
     "signature": "std::shared_ptr<const raisin::PhysicsRenderDescription>",
@@ -7479,6 +8055,28 @@
     "kind": "FieldDecl",
     "signature": "std::vector<int>",
     "status": "generated"
+  },
+  {
+    "class": "raisin::PhysicsSensorMaterials",
+    "name": "columns",
+    "kind": "FieldDecl",
+    "signature": "unsigned long",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::PhysicsSensorMaterials",
+    "name": "materials",
+    "kind": "FieldDecl",
+    "signature": "std::vector<glm::vec<4, float>>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::PhysicsSensorMaterials",
+    "name": "operator==",
+    "kind": "CXXMethod",
+    "signature": "bool (const raisin::PhysicsSensorMaterials &) const",
+    "status": "excluded",
+    "reason": "C++ assignment, deleted, or move-only overload"
   },
   {
     "class": "raisin::PhysicsShapeSnapshot",
@@ -7636,6 +8234,13 @@
     "signature": "std::shared_ptr<const raisim::rscene::Scene>",
     "status": "excluded",
     "reason": "Opaque implementation ownership token"
+  },
+  {
+    "class": "raisin::PhysicsSnapshot",
+    "name": "sensorMaterials",
+    "kind": "FieldDecl",
+    "signature": "std::shared_ptr<const raisin::PhysicsSensorMaterials>",
+    "status": "generated"
   },
   {
     "class": "raisin::PhysicsSnapshotCapture",
@@ -8095,6 +8700,13 @@
     "signature": "void (bool, std::vector<raisin::rayrai_internal::DrawnMesh> &) const",
     "status": "excluded",
     "reason": "Private renderer acceleration interface"
+  },
+  {
+    "class": "raisin::RaisimObject",
+    "name": "bodyFrame",
+    "kind": "CXXMethod",
+    "signature": "glm::mat<4, 4, float> (int) const",
+    "status": "generated"
   },
   {
     "class": "raisin::RaisimObject",
@@ -9849,6 +10461,69 @@
   },
   {
     "class": "raisin::RayraiWindow",
+    "name": "addGaussianSplatScene",
+    "kind": "CXXMethod",
+    "signature": "unsigned long (const raisin::GaussianSplatCloud &, const raisin::GaussianSplatPose &, const raisin::GaussianSplatSceneOptions &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::RayraiWindow",
+    "name": "addGaussianSplatScene",
+    "kind": "CXXMethod",
+    "signature": "unsigned long (raisin::GaussianSplatCloud &&, const raisin::GaussianSplatPose &, const raisin::GaussianSplatSceneOptions &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::RayraiWindow",
+    "name": "removeGaussianSplatScene",
+    "kind": "CXXMethod",
+    "signature": "bool (unsigned long)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::RayraiWindow",
+    "name": "setGaussianSplatScenePose",
+    "kind": "CXXMethod",
+    "signature": "bool (unsigned long, const raisin::GaussianSplatPose &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::RayraiWindow",
+    "name": "clearGaussianSplatScenes",
+    "kind": "CXXMethod",
+    "signature": "void ()",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::RayraiWindow",
+    "name": "gaussianSplatSceneCount",
+    "kind": "CXXMethod",
+    "signature": "unsigned long () const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::RayraiWindow",
+    "name": "setGaussianSplatRenderSettings",
+    "kind": "CXXMethod",
+    "signature": "void (const raisin::GaussianSplatRenderSettings &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::RayraiWindow",
+    "name": "gaussianSplatRenderSettings",
+    "kind": "CXXMethod",
+    "signature": "const raisin::GaussianSplatRenderSettings &() const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::RayraiWindow",
+    "name": "gaussianSplatBackend",
+    "kind": "CXXMethod",
+    "signature": "raisin::GaussianSplatBackend ()",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::RayraiWindow",
     "name": "clearVisualizationObjects",
     "kind": "CXXMethod",
     "signature": "void ()",
@@ -10241,6 +10916,13 @@
   },
   {
     "class": "raisin::RayraiWindow",
+    "name": "renderActiveStereoDepth",
+    "kind": "CXXMethod",
+    "signature": "void (const raisim::DepthCamera::DepthCameraProperties &, raisin::Camera &, bool, bool)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::RayraiWindow",
     "name": "renderSegmentation",
     "kind": "CXXMethod",
     "signature": "void (raisim::SegmentationCamera &, raisin::Camera &, bool, bool)",
@@ -10251,6 +10933,27 @@
     "name": "renderSegmentation",
     "kind": "CXXMethod",
     "signature": "void (raisin::Camera &, bool, bool)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::RayraiWindow",
+    "name": "renderNormals",
+    "kind": "CXXMethod",
+    "signature": "void (raisim::NormalCamera &, raisin::Camera &, bool, bool)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::RayraiWindow",
+    "name": "renderOpticalFlow",
+    "kind": "CXXMethod",
+    "signature": "void (raisim::OpticalFlowCamera &, raisin::Camera &, bool, bool)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::RayraiWindow",
+    "name": "computeBoundingBoxes",
+    "kind": "CXXMethod",
+    "signature": "void (const raisin::Camera &, std::vector<raisim::BoundingBox2D> &, std::vector<raisin::BoundingBox3D> &) const",
     "status": "generated"
   },
   {
@@ -13219,6 +13922,387 @@
     "name": "preset",
     "kind": "CXXMethod",
     "signature": "raisin::RenderQualitySettings (raisin::RenderQualityPreset)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "SensorBatchRenderer",
+    "kind": "CXXConstructor",
+    "signature": "void ()",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "SensorBatchRenderer",
+    "kind": "CXXConstructor",
+    "signature": "void (const raisin::SensorBatchRenderer &)",
+    "status": "excluded",
+    "reason": "Deleted/copy/move constructor"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "operator=",
+    "kind": "CXXMethod",
+    "signature": "raisin::SensorBatchRenderer &(const raisin::SensorBatchRenderer &)",
+    "status": "excluded",
+    "reason": "C++ assignment, deleted, or move-only overload"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "addWorld",
+    "kind": "CXXMethod",
+    "signature": "unsigned long (raisim::World &)",
+    "status": "manual"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "addDepthCamera",
+    "kind": "CXXMethod",
+    "signature": "unsigned long (unsigned long, raisim::DepthCamera &)",
+    "status": "manual"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "addRgbCamera",
+    "kind": "CXXMethod",
+    "signature": "unsigned long (unsigned long, raisim::RGBCamera &)",
+    "status": "manual"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "addSegmentationCamera",
+    "kind": "CXXMethod",
+    "signature": "unsigned long (unsigned long, raisim::SegmentationCamera &)",
+    "status": "manual"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "addNormalCamera",
+    "kind": "CXXMethod",
+    "signature": "unsigned long (unsigned long, raisim::NormalCamera &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "addOpticalFlowCamera",
+    "kind": "CXXMethod",
+    "signature": "unsigned long (unsigned long, raisim::OpticalFlowCamera &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "addSpinningLidar",
+    "kind": "CXXMethod",
+    "signature": "unsigned long (unsigned long, raisim::SpinningLidar &, const raisim::Object *)",
+    "status": "manual"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "capture",
+    "kind": "CXXMethod",
+    "signature": "void (unsigned long)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "render",
+    "kind": "CXXMethod",
+    "signature": "void ()",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "addGaussianSplatScene",
+    "kind": "CXXMethod",
+    "signature": "unsigned long (const raisin::GaussianSplatCloud &, const raisin::GaussianSplatPose &, const raisin::GaussianSplatSceneOptions &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "removeGaussianSplatScene",
+    "kind": "CXXMethod",
+    "signature": "bool (unsigned long)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "setGaussianSplatScenePose",
+    "kind": "CXXMethod",
+    "signature": "bool (unsigned long, const raisin::GaussianSplatPose &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "setGaussianSplatRenderSettings",
+    "kind": "CXXMethod",
+    "signature": "void (const raisin::GaussianSplatRenderSettings &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "gaussianSplatBackend",
+    "kind": "CXXMethod",
+    "signature": "raisin::GaussianSplatBackend ()",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "setRgbLighting",
+    "kind": "CXXMethod",
+    "signature": "void (const raisin::SensorBatchRenderer::RgbLighting &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "setAppearanceRandomization",
+    "kind": "CXXMethod",
+    "signature": "void (const raisin::SensorBatchRenderer::AppearanceRandomization &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "appearanceRandomization",
+    "kind": "CXXMethod",
+    "signature": "const raisin::SensorBatchRenderer::AppearanceRandomization &() const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "randomizeAppearance",
+    "kind": "CXXMethod",
+    "signature": "void (unsigned long, unsigned long)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "clearAppearance",
+    "kind": "CXXMethod",
+    "signature": "void (unsigned long)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "appearance",
+    "kind": "CXXMethod",
+    "signature": "raisin::SensorBatchRenderer::AppearanceSample (unsigned long) const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "rgbLighting",
+    "kind": "CXXMethod",
+    "signature": "const raisin::SensorBatchRenderer::RgbLighting &() const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "worldCount",
+    "kind": "CXXMethod",
+    "signature": "unsigned long () const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "depthCameraCount",
+    "kind": "CXXMethod",
+    "signature": "unsigned long () const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "rgbCameraCount",
+    "kind": "CXXMethod",
+    "signature": "unsigned long () const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "segmentationCameraCount",
+    "kind": "CXXMethod",
+    "signature": "unsigned long () const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "normalCameraCount",
+    "kind": "CXXMethod",
+    "signature": "unsigned long () const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "opticalFlowCameraCount",
+    "kind": "CXXMethod",
+    "signature": "unsigned long () const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "spinningLidarCount",
+    "kind": "CXXMethod",
+    "signature": "unsigned long () const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "depthGroups",
+    "kind": "CXXMethod",
+    "signature": "const std::vector<raisin::SensorBatchRenderer::DepthGroup> &() const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "rgbGroups",
+    "kind": "CXXMethod",
+    "signature": "const std::vector<raisin::SensorBatchRenderer::RgbGroup> &() const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "segmentationGroups",
+    "kind": "CXXMethod",
+    "signature": "const std::vector<raisin::SensorBatchRenderer::SegmentationGroup> &() const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "normalGroups",
+    "kind": "CXXMethod",
+    "signature": "const std::vector<raisin::SensorBatchRenderer::NormalGroup> &() const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "opticalFlowGroups",
+    "kind": "CXXMethod",
+    "signature": "const std::vector<raisin::SensorBatchRenderer::OpticalFlowGroup> &() const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "depthImage",
+    "kind": "CXXMethod",
+    "signature": "const float *(unsigned long) const",
+    "status": "manual"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "rgbImage",
+    "kind": "CXXMethod",
+    "signature": "const unsigned char *(unsigned long) const",
+    "status": "manual"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "segmentationImages",
+    "kind": "CXXMethod",
+    "signature": "const int *(unsigned long) const",
+    "status": "manual"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "normalImage",
+    "kind": "CXXMethod",
+    "signature": "const float *(unsigned long) const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "opticalFlowImage",
+    "kind": "CXXMethod",
+    "signature": "const float *(unsigned long) const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "opticalFlowMask",
+    "kind": "CXXMethod",
+    "signature": "const unsigned char *(unsigned long) const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "lidarRangeImage",
+    "kind": "CXXMethod",
+    "signature": "const float *(unsigned long) const",
+    "status": "excluded",
+    "reason": "The renderer does not report the image size; read the scan with writeLidarToSensor() and SpinningLidar.getScan()"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "lidarSweep",
+    "kind": "CXXMethod",
+    "signature": "raisin::SensorBatchRenderer::LidarSweep (unsigned long) const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "applyDepthNoise",
+    "kind": "CXXMethod",
+    "signature": "void (unsigned long)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "writeDepthToSensor",
+    "kind": "CXXMethod",
+    "signature": "void (unsigned long)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "applyRgbNoise",
+    "kind": "CXXMethod",
+    "signature": "void (unsigned long)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "writeRgbToSensor",
+    "kind": "CXXMethod",
+    "signature": "void (unsigned long)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "writeSegmentationToSensor",
+    "kind": "CXXMethod",
+    "signature": "void (unsigned long)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "writeNormalToSensor",
+    "kind": "CXXMethod",
+    "signature": "void (unsigned long)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "writeOpticalFlowToSensor",
+    "kind": "CXXMethod",
+    "signature": "void (unsigned long)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "segmentationBoundingBoxes",
+    "kind": "CXXMethod",
+    "signature": "void (unsigned long, std::vector<raisim::BoundingBox2D> &, std::vector<raisin::BoundingBox3D> &) const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "writeLidarToSensor",
+    "kind": "CXXMethod",
+    "signature": "void (unsigned long)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "debugLimitTargetExtent",
+    "kind": "CXXMethod",
+    "signature": "void (int)",
     "status": "generated"
   },
   {
@@ -21594,6 +22678,454 @@
     "status": "generated"
   },
   {
+    "class": "raisin::SensorBatchRenderer::AppearanceRandomization",
+    "name": "kMinLightTemperature",
+    "kind": "VarDecl",
+    "signature": "const float",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::AppearanceRandomization",
+    "name": "kMaxLightTemperature",
+    "kind": "VarDecl",
+    "signature": "const float",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::AppearanceRandomization",
+    "name": "seed",
+    "kind": "FieldDecl",
+    "signature": "unsigned long",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::AppearanceRandomization",
+    "name": "lightDirectionMaxAngle",
+    "kind": "FieldDecl",
+    "signature": "float",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::AppearanceRandomization",
+    "name": "lightIntensityScale",
+    "kind": "FieldDecl",
+    "signature": "raisin::SensorBatchRenderer::Distribution",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::AppearanceRandomization",
+    "name": "lightTemperature",
+    "kind": "FieldDecl",
+    "signature": "raisin::SensorBatchRenderer::Distribution",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::AppearanceRandomization",
+    "name": "ambientScale",
+    "kind": "FieldDecl",
+    "signature": "raisin::SensorBatchRenderer::Distribution",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::AppearanceRandomization",
+    "name": "backgroundMix",
+    "kind": "FieldDecl",
+    "signature": "raisin::SensorBatchRenderer::Distribution",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::AppearanceRandomization",
+    "name": "hueShift",
+    "kind": "FieldDecl",
+    "signature": "raisin::SensorBatchRenderer::Distribution",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::AppearanceRandomization",
+    "name": "saturationScale",
+    "kind": "FieldDecl",
+    "signature": "raisin::SensorBatchRenderer::Distribution",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::AppearanceRandomization",
+    "name": "valueScale",
+    "kind": "FieldDecl",
+    "signature": "raisin::SensorBatchRenderer::Distribution",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::AppearanceRandomization",
+    "name": "colorMix",
+    "kind": "FieldDecl",
+    "signature": "raisin::SensorBatchRenderer::Distribution",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::AppearanceSample",
+    "name": "episode",
+    "kind": "FieldDecl",
+    "signature": "unsigned long",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::AppearanceSample",
+    "name": "lighting",
+    "kind": "FieldDecl",
+    "signature": "raisin::SensorBatchRenderer::RgbLighting",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::DepthGroup",
+    "name": "width",
+    "kind": "FieldDecl",
+    "signature": "int",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::DepthGroup",
+    "name": "height",
+    "kind": "FieldDecl",
+    "signature": "int",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::DepthGroup",
+    "name": "fisheye",
+    "kind": "FieldDecl",
+    "signature": "bool",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::DepthGroup",
+    "name": "lensRemap",
+    "kind": "FieldDecl",
+    "signature": "bool",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::DepthGroup",
+    "name": "cameras",
+    "kind": "FieldDecl",
+    "signature": "std::vector<unsigned long>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::DepthGroup",
+    "name": "depth",
+    "kind": "FieldDecl",
+    "signature": "std::vector<float>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::DepthGroup",
+    "name": "activeStereo",
+    "kind": "FieldDecl",
+    "signature": "bool",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::DepthGroup",
+    "name": "returnStrength",
+    "kind": "FieldDecl",
+    "signature": "std::vector<float>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::Distribution",
+    "name": "type",
+    "kind": "FieldDecl",
+    "signature": "raisin::SensorBatchRenderer::Distribution::Type",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::Distribution",
+    "name": "a",
+    "kind": "FieldDecl",
+    "signature": "float",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::Distribution",
+    "name": "b",
+    "kind": "FieldDecl",
+    "signature": "float",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::Distribution",
+    "name": "low",
+    "kind": "FieldDecl",
+    "signature": "float",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::Distribution",
+    "name": "high",
+    "kind": "FieldDecl",
+    "signature": "float",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::Distribution",
+    "name": "constant",
+    "kind": "CXXMethod",
+    "signature": "raisin::SensorBatchRenderer::Distribution (float)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::Distribution",
+    "name": "uniform",
+    "kind": "CXXMethod",
+    "signature": "raisin::SensorBatchRenderer::Distribution (float, float)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::Distribution",
+    "name": "logUniform",
+    "kind": "CXXMethod",
+    "signature": "raisin::SensorBatchRenderer::Distribution (float, float)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::Distribution",
+    "name": "normal",
+    "kind": "CXXMethod",
+    "signature": "raisin::SensorBatchRenderer::Distribution (float, float, float, float)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::LidarSweep",
+    "name": "first",
+    "kind": "FieldDecl",
+    "signature": "int",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::LidarSweep",
+    "name": "count",
+    "kind": "FieldDecl",
+    "signature": "unsigned long",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::LidarSweep",
+    "name": "direction",
+    "kind": "FieldDecl",
+    "signature": "int",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::NormalGroup",
+    "name": "width",
+    "kind": "FieldDecl",
+    "signature": "int",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::NormalGroup",
+    "name": "height",
+    "kind": "FieldDecl",
+    "signature": "int",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::NormalGroup",
+    "name": "fisheye",
+    "kind": "FieldDecl",
+    "signature": "bool",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::NormalGroup",
+    "name": "lensRemap",
+    "kind": "FieldDecl",
+    "signature": "bool",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::NormalGroup",
+    "name": "cameras",
+    "kind": "FieldDecl",
+    "signature": "std::vector<unsigned long>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::NormalGroup",
+    "name": "normals",
+    "kind": "FieldDecl",
+    "signature": "std::vector<float>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::OpticalFlowGroup",
+    "name": "width",
+    "kind": "FieldDecl",
+    "signature": "int",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::OpticalFlowGroup",
+    "name": "height",
+    "kind": "FieldDecl",
+    "signature": "int",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::OpticalFlowGroup",
+    "name": "fisheye",
+    "kind": "FieldDecl",
+    "signature": "bool",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::OpticalFlowGroup",
+    "name": "lensRemap",
+    "kind": "FieldDecl",
+    "signature": "bool",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::OpticalFlowGroup",
+    "name": "cameras",
+    "kind": "FieldDecl",
+    "signature": "std::vector<unsigned long>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::OpticalFlowGroup",
+    "name": "flow",
+    "kind": "FieldDecl",
+    "signature": "std::vector<float>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::OpticalFlowGroup",
+    "name": "mask",
+    "kind": "FieldDecl",
+    "signature": "std::vector<unsigned char>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::RgbGroup",
+    "name": "width",
+    "kind": "FieldDecl",
+    "signature": "int",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::RgbGroup",
+    "name": "height",
+    "kind": "FieldDecl",
+    "signature": "int",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::RgbGroup",
+    "name": "fisheye",
+    "kind": "FieldDecl",
+    "signature": "bool",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::RgbGroup",
+    "name": "lensRemap",
+    "kind": "FieldDecl",
+    "signature": "bool",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::RgbGroup",
+    "name": "cameras",
+    "kind": "FieldDecl",
+    "signature": "std::vector<unsigned long>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::RgbGroup",
+    "name": "bgra",
+    "kind": "FieldDecl",
+    "signature": "std::vector<unsigned char>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::RgbLighting",
+    "name": "lightDirection",
+    "kind": "FieldDecl",
+    "signature": "std::array<float, 3>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::RgbLighting",
+    "name": "lightColor",
+    "kind": "FieldDecl",
+    "signature": "std::array<float, 3>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::RgbLighting",
+    "name": "ambient",
+    "kind": "FieldDecl",
+    "signature": "std::array<float, 3>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::RgbLighting",
+    "name": "background",
+    "kind": "FieldDecl",
+    "signature": "std::array<float, 3>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::RgbLighting",
+    "name": "gamma",
+    "kind": "FieldDecl",
+    "signature": "float",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::SegmentationGroup",
+    "name": "width",
+    "kind": "FieldDecl",
+    "signature": "int",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::SegmentationGroup",
+    "name": "height",
+    "kind": "FieldDecl",
+    "signature": "int",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::SegmentationGroup",
+    "name": "fisheye",
+    "kind": "FieldDecl",
+    "signature": "bool",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::SegmentationGroup",
+    "name": "lensRemap",
+    "kind": "FieldDecl",
+    "signature": "bool",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::SegmentationGroup",
+    "name": "cameras",
+    "kind": "FieldDecl",
+    "signature": "std::vector<unsigned long>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer::SegmentationGroup",
+    "name": "ids",
+    "kind": "FieldDecl",
+    "signature": "std::vector<int>",
+    "status": "generated"
+  },
+  {
     "class": "raisin::Visuals::FrameCacheMaterialState",
     "name": "cacheable",
     "kind": "FieldDecl",
@@ -21903,6 +23435,55 @@
     "name": "applyDisplayGamma",
     "kind": "FunctionDecl",
     "signature": "glm::vec4 (const glm::vec4 &, float)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::readGaussianSplatFile",
+    "name": "readGaussianSplatFile",
+    "kind": "FunctionDecl",
+    "signature": "bool (const std::string &, GaussianSplatCloud &, std::string *, const GaussianSplatReadOptions &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::writeGaussianSplatPly",
+    "name": "writeGaussianSplatPly",
+    "kind": "FunctionDecl",
+    "signature": "bool (const std::string &, const GaussianSplatCloud &, std::string *)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::sortGaussianSplatsMorton",
+    "name": "sortGaussianSplatsMorton",
+    "kind": "FunctionDecl",
+    "signature": "void (GaussianSplatCloud &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::buildGaussianSplatChunks",
+    "name": "buildGaussianSplatChunks",
+    "kind": "FunctionDecl",
+    "signature": "std::vector<GaussianSplatChunk> (const GaussianSplatCloud &, uint32_t)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::countingSortGaussianSplatKeys",
+    "name": "countingSortGaussianSplatKeys",
+    "kind": "FunctionDecl",
+    "signature": "void (const float *, size_t, std::vector<uint32_t> &, std::vector<uint32_t> &)",
+    "status": "manual"
+  },
+  {
+    "class": "raisin::makeProceduralGaussianSplatCloud",
+    "name": "makeProceduralGaussianSplatCloud",
+    "kind": "FunctionDecl",
+    "signature": "GaussianSplatCloud (size_t, int, uint64_t)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::gaussianSplatYDownToZUp",
+    "name": "gaussianSplatYDownToZUp",
+    "kind": "FunctionDecl",
+    "signature": "glm::quat ()",
     "status": "generated"
   },
   {
@@ -22285,5 +23866,19 @@
     "kind": "FunctionDecl",
     "signature": "void (const std::string &, uint32_t, const std::string &)",
     "status": "generated"
+  },
+  {
+    "class": "raisin::makeGaussianSplatCollision",
+    "name": "makeGaussianSplatCollision",
+    "kind": "FunctionDecl",
+    "signature": "raisim::VoxelMapResource (const GaussianSplatCloud &, const GaussianSplatPose &, const GaussianSplatCollisionOptions &)",
+    "status": "manual"
+  },
+  {
+    "class": "raisin::addGaussianSplatCollision",
+    "name": "addGaussianSplatCollision",
+    "kind": "FunctionDecl",
+    "signature": "raisim::VoxelMap *(raisim::World &, const GaussianSplatCloud &, const GaussianSplatPose &, const GaussianSplatCollisionOptions &, const std::string &)",
+    "status": "manual"
   }
 ]

@@ -798,6 +798,343 @@ class ProjectileHit:
     @velocity.setter
     def velocity(self, arg: Annotated[NDArray[numpy.float64], dict(order='C')], /) -> None: ...
 
+class CameraDistortionModel(enum.IntEnum):
+    NONE = 0
+
+    PLUMB_BOB = 1
+
+    RATIONAL_POLYNOMIAL = 2
+
+class CameraPinholeDistortion:
+    """
+    OpenCV distortion of a pinhole lens: k1, k2, p1, p2, k3, k4, k5, k6, s1..s4, tauX, tauY.
+    """
+
+    def __init__(self) -> None: ...
+
+    @property
+    def model(self) -> CameraDistortionModel: ...
+
+    @model.setter
+    def model(self, arg: CameraDistortionModel, /) -> None: ...
+
+    @property
+    def k1(self) -> float: ...
+
+    @k1.setter
+    def k1(self, arg: float, /) -> None: ...
+
+    @property
+    def k2(self) -> float: ...
+
+    @k2.setter
+    def k2(self, arg: float, /) -> None: ...
+
+    @property
+    def p1(self) -> float: ...
+
+    @p1.setter
+    def p1(self, arg: float, /) -> None: ...
+
+    @property
+    def p2(self) -> float: ...
+
+    @p2.setter
+    def p2(self, arg: float, /) -> None: ...
+
+    @property
+    def k3(self) -> float: ...
+
+    @k3.setter
+    def k3(self, arg: float, /) -> None: ...
+
+    @property
+    def k4(self) -> float: ...
+
+    @k4.setter
+    def k4(self, arg: float, /) -> None: ...
+
+    @property
+    def k5(self) -> float: ...
+
+    @k5.setter
+    def k5(self, arg: float, /) -> None: ...
+
+    @property
+    def k6(self) -> float: ...
+
+    @k6.setter
+    def k6(self, arg: float, /) -> None: ...
+
+    @property
+    def s1(self) -> float: ...
+
+    @s1.setter
+    def s1(self, arg: float, /) -> None: ...
+
+    @property
+    def s2(self) -> float: ...
+
+    @s2.setter
+    def s2(self, arg: float, /) -> None: ...
+
+    @property
+    def s3(self) -> float: ...
+
+    @s3.setter
+    def s3(self, arg: float, /) -> None: ...
+
+    @property
+    def s4(self) -> float: ...
+
+    @s4.setter
+    def s4(self, arg: float, /) -> None: ...
+
+    @property
+    def tauX(self) -> float: ...
+
+    @tauX.setter
+    def tauX(self, arg: float, /) -> None: ...
+
+    @property
+    def tauY(self) -> float: ...
+
+    @tauY.setter
+    def tauY(self, arg: float, /) -> None: ...
+
+    def openCvCoefficients(self) -> list[float]:
+        """The 14 coefficients in OpenCV order."""
+
+    def setOpenCvCoefficients(self, values: Sequence[float]) -> None:
+        """
+        Set the coefficients from an OpenCV distCoeffs vector of 0, 4, 5, 8, 12 or 14 values (0: NONE, 4 or 5: PLUMB_BOB, more: RATIONAL_POLYNOMIAL); RuntimeError otherwise.
+        """
+
+    def isIdentity(self) -> bool: ...
+
+def parseCameraLensModelName(name: str) -> tuple[CameraProjectionType, CameraDistortionModel] | None:
+    """
+    (projection, distortion) of a lens model name (case-insensitive), or None if unknown.
+    """
+
+def resolveCameraIntrinsics(lens: CameraLensModel, width: int, height: int, hFOV: float) -> CameraIntrinsics:
+    """
+    Intrinsics with the unset focal lengths and principal point derived from the image size and hFOV.
+    """
+
+def cameraDistortionCoefficients(lens: CameraLensModel) -> list[float]:
+    """Distortion vector D of ROS CameraInfo / OpenCV for the lens."""
+
+def distortNormalizedPoint(distortion: CameraPinholeDistortion, x: float, y: float) -> tuple[float, float]:
+    """Distorted (xd, yd) of normalized coordinates (OpenCV optical frame)."""
+
+def undistortNormalizedPoint(distortion: CameraPinholeDistortion, xd: float, yd: float, guess: Sequence[float] | None = None) -> tuple[float, float] | None:
+    """
+    Undistorted (x, y) of distorted normalized coordinates, or None beyond the lens' fold.
+    """
+
+def undistortFisheyeAngle(fisheye: CameraFisheyeDistortion, thetaD: float) -> float | None:
+    """
+    Ray angle of a distorted fisheye angle, or None if no angle in [0, pi] maps to it.
+    """
+
+def cameraPixelToRay(lens: CameraLensModel, intrinsics: CameraIntrinsics, u: float, v: float) -> Annotated[NDArray[numpy.float64], dict(order='C')] | None:
+    """
+    Unit ray (OpenCV optical frame) of a pixel, or None outside the lens' valid domain.
+    """
+
+def cameraRayToPixel(lens: CameraLensModel, intrinsics: CameraIntrinsics, ray: Sequence[float]) -> tuple[float, float] | None:
+    """
+    Pixel (u, v) of a direction in the OpenCV optical frame, or None if it cannot be imaged.
+    """
+
+def fisheyeMaxRayAngle(hFOV: float) -> float:
+    """Largest ray angle from the optical axis that a fisheye camera images."""
+
+class CameraLensInverse:
+    """
+    A lens prepared once for many inverse queries; each method returns what the free function of the same name returns for the lens.
+    """
+
+    def __init__(self, lens: CameraLensModel) -> None: ...
+
+    def undistort(self, xd: float, yd: float, guess: Sequence[float] | None = None) -> tuple[float, float] | None:
+        """undistortNormalizedPoint() with the lens's distortion."""
+
+    def undistortFisheyeAngle(self, thetaD: float) -> float | None:
+        """undistortFisheyeAngle() with the lens's fisheye coefficients."""
+
+    def pixelToRay(self, intrinsics: CameraIntrinsics, u: float, v: float) -> Annotated[NDArray[numpy.float64], dict(order='C')] | None:
+        """cameraPixelToRay() with the lens."""
+
+    def rayToPixel(self, intrinsics: CameraIntrinsics, ray: Sequence[float]) -> tuple[float, float] | None:
+        """cameraRayToPixel() with the lens."""
+
+    def foldLimit(self) -> float:
+        """
+        Squared normalized radius (pinhole) or ray angle (fisheye) where the lens stops increasing monotonically; inf if it never does.
+        """
+
+class CameraShutter:
+    """Global or rolling shutter of a camera."""
+
+    def __init__(self) -> None: ...
+
+    class Type(enum.IntEnum):
+        GLOBAL = 0
+
+        ROLLING = 1
+
+    class ReadoutDirection(enum.IntEnum):
+        TOP_TO_BOTTOM = 0
+
+        BOTTOM_TO_TOP = 1
+
+        LEFT_TO_RIGHT = 2
+
+        RIGHT_TO_LEFT = 3
+
+    @property
+    def type(self) -> CameraShutter.Type: ...
+
+    @type.setter
+    def type(self, arg: CameraShutter.Type, /) -> None: ...
+
+    @property
+    def readoutTime(self) -> float: ...
+
+    @readoutTime.setter
+    def readoutTime(self, arg: float, /) -> None: ...
+
+    @property
+    def readoutDirection(self) -> CameraShutter.ReadoutDirection: ...
+
+    @readoutDirection.setter
+    def readoutDirection(self, arg: CameraShutter.ReadoutDirection, /) -> None: ...
+
+    @property
+    def bands(self) -> int: ...
+
+    @bands.setter
+    def bands(self, arg: int, /) -> None: ...
+
+    def isRolling(self) -> bool: ...
+
+    def pixelTimeOffset(self, column: int, row: int, width: int, height: int) -> float:
+        """
+        Exposure start of a pixel relative to the capture time stamp, in seconds.
+        """
+
+    @staticmethod
+    def parseType(name: str) -> CameraShutter.Type | None:
+        """Type of "global" or "rolling", or None."""
+
+    @staticmethod
+    def parseReadoutDirection(name: str) -> CameraShutter.ReadoutDirection | None:
+        """Readout direction of a name such as "top_to_bottom", or None."""
+
+class SensorMaterialProperties:
+    """
+    How active sensors (active-stereo depth cameras, LiDARs) see a physics material.
+    """
+
+    def __init__(self) -> None: ...
+
+    @property
+    def nirReflectance(self) -> float: ...
+
+    @nirReflectance.setter
+    def nirReflectance(self, arg: float, /) -> None: ...
+
+    @property
+    def retroreflectivity(self) -> float: ...
+
+    @retroreflectivity.setter
+    def retroreflectivity(self, arg: float, /) -> None: ...
+
+    @property
+    def transmission(self) -> float: ...
+
+    @transmission.setter
+    def transmission(self, arg: float, /) -> None: ...
+
+    @property
+    def specularity(self) -> float: ...
+
+    @specularity.setter
+    def specularity(self, arg: float, /) -> None: ...
+
+    def passesThrough(self, incidence: float, glintAngle: float) -> bool: ...
+
+    def blocksWithoutReturn(self, incidence: float, glintAngle: float) -> bool: ...
+
+    def effectiveReflectance(self, incidence: float, glintAngle: float) -> float: ...
+
+    def isValid(self) -> bool: ...
+
+class SensorReturnDetection:
+    """
+    Detection probability of an active-sensor return from its strength and range.
+    """
+
+    def __init__(self) -> None: ...
+
+    @property
+    def minReflectance(self) -> float: ...
+
+    @minReflectance.setter
+    def minReflectance(self, arg: float, /) -> None: ...
+
+    @property
+    def minReflectanceRange(self) -> float: ...
+
+    @minReflectanceRange.setter
+    def minReflectanceRange(self, arg: float, /) -> None: ...
+
+    @property
+    def detectionSoftness(self) -> float: ...
+
+    @detectionSoftness.setter
+    def detectionSoftness(self, arg: float, /) -> None: ...
+
+    @property
+    def glintAngle(self) -> float: ...
+
+    @glintAngle.setter
+    def glintAngle(self, arg: float, /) -> None: ...
+
+    def detectionProbability(self, strength: float, range: float) -> float: ...
+
+    def isValid(self) -> bool: ...
+
+class SensorSurfaceSample:
+    """
+    Surface at which an active-sensor ray ended: |cos| of the incidence and its sensor material.
+    """
+
+    @overload
+    def __init__(self) -> None: ...
+
+    @overload
+    def __init__(self, cosIncidence: float, material: SensorMaterialProperties) -> None: ...
+
+    @property
+    def cosIncidence(self) -> float: ...
+
+    @cosIncidence.setter
+    def cosIncidence(self, arg: float, /) -> None: ...
+
+    @property
+    def material(self) -> SensorMaterialProperties: ...
+
+    @material.setter
+    def material(self, arg: SensorMaterialProperties, /) -> None: ...
+
+def lidarReflectivityByte(rhoEff: float) -> int:
+    """
+    Velodyne / Ouster calibrated reflectivity byte of an effective reflectance.
+    """
+
 class SensorType(enum.IntEnum):
     UNKNOWN = 0
 
@@ -814,6 +1151,10 @@ class SensorType(enum.IntEnum):
     TACTILE = 6
 
     SEGMENTATION = 7
+
+    NORMAL = 8
+
+    OPTICAL_FLOW = 9
 
 class SensorMeasurementSource(enum.IntEnum):
     RAISIM = 0
@@ -848,6 +1189,14 @@ class Sensor:
     def getUpdateRate(self) -> float: ...
 
     def getUpdateTimeStamp(self) -> float: ...
+
+    def getAcquisitionTimeStamp(self) -> float:
+        """
+        Acquisition time of the newest measurement or capture, delivered or not.
+        """
+
+    def capturesDelayed(self) -> bool:
+        """True for a camera or lidar with a positive latency or latencyJitter."""
 
     def setUpdateRate(self, arg: float, /) -> None: ...
 
@@ -964,7 +1313,25 @@ class CameraLensModel:
     @fisheye.setter
     def fisheye(self, arg: CameraFisheyeDistortion, /) -> None: ...
 
+    @property
+    def distortion(self) -> CameraPinholeDistortion: ...
+
+    @distortion.setter
+    def distortion(self, arg: CameraPinholeDistortion, /) -> None: ...
+
     def isFisheye(self) -> bool: ...
+
+    def isIdealPinhole(self) -> bool: ...
+
+    def setModel(self, name: str) -> None:
+        """
+        Select the projection and distortion model by name (RuntimeError if unknown).
+        """
+
+    def setOpenCvPinhole(self, fx: float, fy: float, cx: float, cy: float, coefficients: Sequence[float] = []) -> None:
+        """
+        Pinhole projection from an OpenCV camera matrix and distortion vector (0, 4, 5, 8, 12 or 14 values).
+        """
 
     def projectionName(self) -> str: ...
 
@@ -1084,6 +1451,24 @@ class RGBCameraProperties:
     @format.setter
     def format(self, arg: str, /) -> None: ...
 
+    @property
+    def shutter(self) -> CameraShutter: ...
+
+    @shutter.setter
+    def shutter(self, arg: CameraShutter, /) -> None: ...
+
+    @property
+    def latency(self) -> float: ...
+
+    @latency.setter
+    def latency(self, arg: float, /) -> None: ...
+
+    @property
+    def latencyJitter(self) -> float: ...
+
+    @latencyJitter.setter
+    def latencyJitter(self, arg: float, /) -> None: ...
+
     @staticmethod
     def stringToNoiseType(arg: str, /) -> RGBCameraNoiseType: ...
 
@@ -1107,6 +1492,32 @@ class RGBCamera(Sensor):
     @overload
     def setImageBuffer(self, arg: bytes, /) -> None: ...
 
+    def getCaptureImageBuffer(self) -> bytes:
+        """
+        Copy of the BGRA image of the next capture (the delivered image without latency).
+        """
+
+    def setCaptureImageBuffer(self, image: bytes) -> None:
+        """
+        Write the BGRA image of the next capture; then applyNoise() and commitCapture().
+        """
+
+    def commitCapture(self, acquisitionTime: float) -> None:
+        """
+        Commit the capture written with the setCapture...() methods as acquired at this world time; with a latency it is delivered later (in World.integrate()).
+        """
+
+    def getDeliveryTimeStamp(self) -> float:
+        """
+        World time at which the delivered capture was delivered; negative before the first.
+        """
+
+    def getDroppedCaptureCount(self) -> int:
+        """Captures dropped because the latency queue was full."""
+
+    def getPendingCaptureCount(self) -> int:
+        """Captures waiting for delivery."""
+
 class DepthCameraNoiseType(enum.IntEnum):
     GAUSSIAN = 0
 
@@ -1120,6 +1531,64 @@ class DepthCameraFrame(enum.IntEnum):
     ROOT_FRAME = 1
 
     WORLD_FRAME = 2
+
+class DepthCameraDepthModel(enum.IntEnum):
+    IDEAL = 0
+
+    ACTIVE_STEREO = 1
+
+class DepthCameraActiveStereo:
+    """Parameters of the ACTIVE_STEREO depth model."""
+
+    def __init__(self) -> None: ...
+
+    @property
+    def baseline(self) -> float: ...
+
+    @baseline.setter
+    def baseline(self, arg: float, /) -> None: ...
+
+    @property
+    def maxDisparity(self) -> float: ...
+
+    @maxDisparity.setter
+    def maxDisparity(self, arg: float, /) -> None: ...
+
+    @property
+    def subpixelNoiseStd(self) -> float: ...
+
+    @subpixelNoiseStd.setter
+    def subpixelNoiseStd(self, arg: float, /) -> None: ...
+
+    @property
+    def disparityResolution(self) -> float: ...
+
+    @disparityResolution.setter
+    def disparityResolution(self, arg: float, /) -> None: ...
+
+    @property
+    def noiseCorrelationLength(self) -> float: ...
+
+    @noiseCorrelationLength.setter
+    def noiseCorrelationLength(self, arg: float, /) -> None: ...
+
+    @property
+    def edgeShiftStd(self) -> float: ...
+
+    @edgeShiftStd.setter
+    def edgeShiftStd(self, arg: float, /) -> None: ...
+
+    @property
+    def edgeFatteningPixels(self) -> int: ...
+
+    @edgeFatteningPixels.setter
+    def edgeFatteningPixels(self, arg: int, /) -> None: ...
+
+    @property
+    def detection(self) -> SensorReturnDetection: ...
+
+    @detection.setter
+    def detection(self, arg: SensorReturnDetection, /) -> None: ...
 
 class DepthCameraProperties:
     def __init__(self) -> None: ...
@@ -1232,8 +1701,54 @@ class DepthCameraProperties:
     @format.setter
     def format(self, arg: str, /) -> None: ...
 
+    @property
+    def shutter(self) -> CameraShutter: ...
+
+    @shutter.setter
+    def shutter(self, arg: CameraShutter, /) -> None: ...
+
+    @property
+    def latency(self) -> float: ...
+
+    @latency.setter
+    def latency(self, arg: float, /) -> None: ...
+
+    @property
+    def latencyJitter(self) -> float: ...
+
+    @latencyJitter.setter
+    def latencyJitter(self, arg: float, /) -> None: ...
+
+    @property
+    def depthModel(self) -> DepthCameraDepthModel: ...
+
+    @depthModel.setter
+    def depthModel(self, arg: DepthCameraDepthModel, /) -> None: ...
+
+    @property
+    def activeStereo(self) -> DepthCameraActiveStereo: ...
+
+    @activeStereo.setter
+    def activeStereo(self, arg: DepthCameraActiveStereo, /) -> None: ...
+
     @staticmethod
     def stringToNoiseType(arg: str, /) -> DepthCameraNoiseType: ...
+
+    @staticmethod
+    def stringToDepthModel(name: str) -> DepthCameraDepthModel:
+        """Depth model of "ideal" or "active_stereo" (RuntimeError otherwise)."""
+
+    @staticmethod
+    def realSenseD435() -> DepthCameraProperties:
+        """
+        Intel RealSense D435 depth stream at 848x480 with the ACTIVE_STEREO model.
+        """
+
+    @staticmethod
+    def realSenseD415() -> DepthCameraProperties:
+        """
+        Intel RealSense D415 depth stream at 1280x720 with the ACTIVE_STEREO model.
+        """
 
 class DepthCamera(Sensor):
     @staticmethod
@@ -1244,6 +1759,11 @@ class DepthCamera(Sensor):
     def resetNoise(self) -> None: ...
 
     def updateRayDirections(self) -> None: ...
+
+    def update(self, world: World) -> None:
+        """
+        Ray-cast one depth image (what the RAISIM measurement source does at its update rate).
+        """
 
     def getDepthArray(self) -> list[float]: ...
 
@@ -1258,6 +1778,51 @@ class DepthCamera(Sensor):
     def depthToPointCloud(self, depthArray: Sequence[float], isInSensorFrame: bool = False) -> Annotated[NDArray[numpy.float64], dict(order='C')]: ...
 
     def getPrecomputedRayDir(self) -> Annotated[NDArray[numpy.float64], dict(order='C')]: ...
+
+    def getReturnStrengthArray(self) -> Annotated[NDArray[numpy.float32], dict(order='C')] | None:
+        """
+        Return strength (height, width) of the delivered ACTIVE_STEREO capture; None for IDEAL.
+        """
+
+    def getCaptureDepthArray(self) -> Annotated[NDArray[numpy.float32], dict(order='C')]:
+        """
+        Copy of the depth image of the next capture (the delivered image without latency).
+        """
+
+    def setCaptureDepthArray(self, depth: Annotated[NDArray[numpy.float32], dict(order='C', device='cpu', writable=False)]) -> None:
+        """
+        Write the depth image of the next capture; then applyNoise() and commitCapture().
+        """
+
+    def getCaptureReturnStrengthArray(self) -> Annotated[NDArray[numpy.float32], dict(order='C')] | None:
+        """Copy of the return strength of the next capture; None for IDEAL."""
+
+    def setCaptureReturnStrengthArray(self, strength: Annotated[NDArray[numpy.float32], dict(order='C', device='cpu', writable=False)]) -> None:
+        """
+        Write the return strength of the next ACTIVE_STEREO capture (before applyNoise()).
+        """
+
+    def getCapture3DPoints(self) -> Annotated[NDArray[numpy.float64], dict(order='C')]:
+        """Copy of the 3D points (N, 3) of the next capture."""
+
+    def setCapture3DPoints(self, points: Annotated[NDArray[numpy.float64], dict(order='C')]) -> None:
+        """Write the 3D points of the next capture (one per pixel)."""
+
+    def commitCapture(self, acquisitionTime: float) -> None:
+        """
+        Commit the capture written with the setCapture...() methods as acquired at this world time; with a latency it is delivered later (in World.integrate()).
+        """
+
+    def getDeliveryTimeStamp(self) -> float:
+        """
+        World time at which the delivered capture was delivered; negative before the first.
+        """
+
+    def getDroppedCaptureCount(self) -> int:
+        """Captures dropped because the latency queue was full."""
+
+    def getPendingCaptureCount(self) -> int:
+        """Captures waiting for delivery."""
 
 class ImuNoiseType(enum.IntEnum):
     GAUSSIAN = 0
@@ -1405,6 +1970,11 @@ class InertialMeasurementUnit(Sensor):
 
     def getProperties(self) -> ImuProperties: ...
 
+class SpinningLidarReturnModel(enum.IntEnum):
+    IDEAL = 0
+
+    REFLECTANCE = 1
+
 class SpinningLidarProperties:
     def __init__(self) -> None: ...
 
@@ -1504,7 +2074,58 @@ class SpinningLidarProperties:
     @seed.setter
     def seed(self, arg: int, /) -> None: ...
 
+    @property
+    def latency(self) -> float: ...
+
+    @latency.setter
+    def latency(self, arg: float, /) -> None: ...
+
+    @property
+    def latencyJitter(self) -> float: ...
+
+    @latencyJitter.setter
+    def latencyJitter(self, arg: float, /) -> None: ...
+
+    @property
+    def returnModel(self) -> SpinningLidarReturnModel: ...
+
+    @returnModel.setter
+    def returnModel(self, arg: SpinningLidarReturnModel, /) -> None: ...
+
+    @property
+    def detection(self) -> SensorReturnDetection: ...
+
+    @detection.setter
+    def detection(self, arg: SensorReturnDetection, /) -> None: ...
+
+    @staticmethod
+    def stringToReturnModel(name: str) -> SpinningLidarReturnModel:
+        """Return model of "ideal" or "reflectance" (RuntimeError otherwise)."""
+
 class SpinningLidar(Sensor):
+    class Sweep:
+        """Yaw columns swept by one update."""
+
+        def __init__(self) -> None: ...
+
+        @property
+        def first(self) -> int: ...
+
+        @first.setter
+        def first(self, arg: int, /) -> None: ...
+
+        @property
+        def count(self) -> int: ...
+
+        @count.setter
+        def count(self, arg: int, /) -> None: ...
+
+        @property
+        def direction(self) -> int: ...
+
+        @direction.setter
+        def direction(self, arg: int, /) -> None: ...
+
     @staticmethod
     def getStaticType() -> SensorType: ...
 
@@ -1520,11 +2141,57 @@ class SpinningLidar(Sensor):
 
     def setScan(self, arg: Annotated[NDArray[numpy.float64], dict(order='C')], /) -> None: ...
 
+    def update(self, world: World) -> None:
+        """
+        Advance the head and cast the swept rays (what the RAISIM measurement source does).
+        """
+
     def getTimeStamp(self) -> float: ...
 
     def setTimeStamp(self, arg: float, /) -> None: ...
 
     def getCurrentYaw(self) -> float: ...
+
+    def getReflectivity(self) -> Annotated[NDArray[numpy.uint8], dict(order='C')]:
+        """
+        Reflectivity byte (uint8) of every point of getScan() for the REFLECTANCE model; empty for IDEAL.
+        """
+
+    def setCaptureScan(self, scan: Annotated[NDArray[numpy.float64], dict(order='C')]) -> None:
+        """
+        Start a capture with these points (N, 3) in the sensor frame; then applyReturnModel() (REFLECTANCE), applyNoise() and commitCapture().
+        """
+
+    def advanceSweep(self, worldTime: float) -> SpinningLidar.Sweep:
+        """Advance the head to worldTime; returns the yaw columns swept."""
+
+    @overload
+    def applyReturnModel(self, surfaces: Sequence[SensorSurfaceSample]) -> None:
+        """
+        REFLECTANCE return stage on the capture scan: one SensorSurfaceSample per point.
+        """
+
+    @overload
+    def applyReturnModel(self, cosIncidence: Annotated[NDArray[numpy.float64], dict(order='C', device='cpu', writable=False)], materials: Sequence[SensorMaterialProperties]) -> None:
+        """
+        REFLECTANCE return stage from per-point |cos(incidence)| and sensor materials.
+        """
+
+    def commitCapture(self, acquisitionTime: float) -> None:
+        """
+        Commit the capture written with the setCapture...() methods as acquired at this world time; with a latency it is delivered later (in World.integrate()).
+        """
+
+    def getDeliveryTimeStamp(self) -> float:
+        """
+        World time at which the delivered capture was delivered; negative before the first.
+        """
+
+    def getDroppedCaptureCount(self) -> int:
+        """Captures dropped because the latency queue was full."""
+
+    def getPendingCaptureCount(self) -> int:
+        """Captures waiting for delivery."""
 
 class WrenchSensorModel:
     def __init__(self) -> None: ...
@@ -1792,6 +2459,24 @@ class SegmentationCameraProperties:
     @segmentationType.setter
     def segmentationType(self, arg: SegmentationType, /) -> None: ...
 
+    @property
+    def shutter(self) -> CameraShutter: ...
+
+    @shutter.setter
+    def shutter(self, arg: CameraShutter, /) -> None: ...
+
+    @property
+    def latency(self) -> float: ...
+
+    @latency.setter
+    def latency(self, arg: float, /) -> None: ...
+
+    @property
+    def latencyJitter(self) -> float: ...
+
+    @latencyJitter.setter
+    def latencyJitter(self, arg: float, /) -> None: ...
+
     @staticmethod
     def stringToSegmentationType(arg: str, /) -> SegmentationType: ...
 
@@ -1844,9 +2529,575 @@ class SegmentationCamera(Sensor):
         RGBA uint8 colors of an id image (shape + (4,)); negative ids get background.
         """
 
+    def getCaptureObjectImage(self) -> Annotated[NDArray[numpy.int32], dict(order='C')] | None:
+        """Copy of the object image of the next capture; None for SEMANTIC."""
+
+    def getCaptureBodyImage(self) -> Annotated[NDArray[numpy.int32], dict(order='C')] | None:
+        """Copy of the body image of the next capture; None for SEMANTIC."""
+
+    def getCaptureLabelImage(self) -> Annotated[NDArray[numpy.int32], dict(order='C')] | None:
+        """Copy of the label image of the next capture; None for INSTANCE."""
+
+    def setCaptureObjectImage(self, image: Annotated[NDArray[numpy.int32], dict(order='C', device='cpu', writable=False)]) -> None: ...
+
+    def setCaptureBodyImage(self, image: Annotated[NDArray[numpy.int32], dict(order='C', device='cpu', writable=False)]) -> None: ...
+
+    def setCaptureLabelImage(self, image: Annotated[NDArray[numpy.int32], dict(order='C', device='cpu', writable=False)]) -> None: ...
+
+    def resetNoise(self) -> None:
+        """Restart the latency-jitter stream."""
+
+    def commitCapture(self, acquisitionTime: float) -> None:
+        """
+        Commit the capture written with the setCapture...() methods as acquired at this world time; with a latency it is delivered later (in World.integrate()).
+        """
+
+    def getDeliveryTimeStamp(self) -> float:
+        """
+        World time at which the delivered capture was delivered; negative before the first.
+        """
+
+    def getDroppedCaptureCount(self) -> int:
+        """Captures dropped because the latency queue was full."""
+
+    def getPendingCaptureCount(self) -> int:
+        """Captures waiting for delivery."""
+
     BACKGROUND: int = -1
 
     NOT_WORLD_OBJECT: int = -2
+
+class NormalCameraFrame(enum.IntEnum):
+    WORLD = 0
+
+    CAMERA = 1
+
+class NormalCameraProperties:
+    def __init__(self) -> None: ...
+
+    @property
+    def name(self) -> str: ...
+
+    @name.setter
+    def name(self, arg: str, /) -> None: ...
+
+    @property
+    def full_name(self) -> str: ...
+
+    @full_name.setter
+    def full_name(self, arg: str, /) -> None: ...
+
+    @property
+    def width(self) -> int: ...
+
+    @width.setter
+    def width(self, arg: int, /) -> None: ...
+
+    @property
+    def height(self) -> int: ...
+
+    @height.setter
+    def height(self, arg: int, /) -> None: ...
+
+    @property
+    def xOffset(self) -> int: ...
+
+    @xOffset.setter
+    def xOffset(self, arg: int, /) -> None: ...
+
+    @property
+    def yOffset(self) -> int: ...
+
+    @yOffset.setter
+    def yOffset(self, arg: int, /) -> None: ...
+
+    @property
+    def clipNear(self) -> float: ...
+
+    @clipNear.setter
+    def clipNear(self, arg: float, /) -> None: ...
+
+    @property
+    def clipFar(self) -> float: ...
+
+    @clipFar.setter
+    def clipFar(self, arg: float, /) -> None: ...
+
+    @property
+    def hFOV(self) -> float: ...
+
+    @hFOV.setter
+    def hFOV(self, arg: float, /) -> None: ...
+
+    @property
+    def lens(self) -> CameraLensModel: ...
+
+    @lens.setter
+    def lens(self, arg: CameraLensModel, /) -> None: ...
+
+    @property
+    def shutter(self) -> CameraShutter: ...
+
+    @shutter.setter
+    def shutter(self, arg: CameraShutter, /) -> None: ...
+
+    @property
+    def latency(self) -> float: ...
+
+    @latency.setter
+    def latency(self, arg: float, /) -> None: ...
+
+    @property
+    def latencyJitter(self) -> float: ...
+
+    @latencyJitter.setter
+    def latencyJitter(self, arg: float, /) -> None: ...
+
+    @property
+    def frame(self) -> NormalCameraFrame: ...
+
+    @frame.setter
+    def frame(self, arg: NormalCameraFrame, /) -> None: ...
+
+    @staticmethod
+    def stringToFrame(name: str) -> NormalCameraFrame:
+        """Frame of "world" or "camera" (RuntimeError otherwise)."""
+
+class NormalCamera(Sensor):
+    """Unit surface normal seen in each pixel (ground truth)."""
+
+    @staticmethod
+    def getStaticType() -> SensorType: ...
+
+    def getProperties(self) -> NormalCameraProperties: ...
+
+    def setProperties(self, properties: NormalCameraProperties) -> None:
+        """Replace the properties (RuntimeError for invalid ones)."""
+
+    def getNormalArray(self) -> Annotated[NDArray[numpy.float32], dict(order='C')]:
+        """
+        Copy of the delivered normals, float32 (height, width, 3); (0, 0, 0) where nothing was hit.
+        """
+
+    def setNormalArray(self, normals: Annotated[NDArray[numpy.float32], dict(order='C', device='cpu', writable=False)]) -> None:
+        """Replace the delivered normals directly, without latency."""
+
+    def getCaptureNormalArray(self) -> Annotated[NDArray[numpy.float32], dict(order='C')]:
+        """
+        Copy of the normals of the next capture (the delivered image without latency).
+        """
+
+    def setCaptureNormalArray(self, normals: Annotated[NDArray[numpy.float32], dict(order='C', device='cpu', writable=False)]) -> None:
+        """Write the normals of the next capture; then commitCapture()."""
+
+    def resetNoise(self) -> None:
+        """Restart the latency-jitter stream."""
+
+    def update(self, world: World) -> None:
+        """Ray-cast the image against the collision geometry (RAISIM source)."""
+
+    def getRayDirections(self) -> Annotated[NDArray[numpy.float64], dict(order='C')]:
+        """Ray direction of every pixel in the sensor frame (N, 3)."""
+
+    def commitCapture(self, acquisitionTime: float) -> None:
+        """
+        Commit the capture written with the setCapture...() methods as acquired at this world time; with a latency it is delivered later (in World.integrate()).
+        """
+
+    def getDeliveryTimeStamp(self) -> float:
+        """
+        World time at which the delivered capture was delivered; negative before the first.
+        """
+
+    def getDroppedCaptureCount(self) -> int:
+        """Captures dropped because the latency queue was full."""
+
+    def getPendingCaptureCount(self) -> int:
+        """Captures waiting for delivery."""
+
+class OpticalFlowCameraProperties:
+    def __init__(self) -> None: ...
+
+    @property
+    def name(self) -> str: ...
+
+    @name.setter
+    def name(self, arg: str, /) -> None: ...
+
+    @property
+    def full_name(self) -> str: ...
+
+    @full_name.setter
+    def full_name(self, arg: str, /) -> None: ...
+
+    @property
+    def width(self) -> int: ...
+
+    @width.setter
+    def width(self, arg: int, /) -> None: ...
+
+    @property
+    def height(self) -> int: ...
+
+    @height.setter
+    def height(self, arg: int, /) -> None: ...
+
+    @property
+    def xOffset(self) -> int: ...
+
+    @xOffset.setter
+    def xOffset(self, arg: int, /) -> None: ...
+
+    @property
+    def yOffset(self) -> int: ...
+
+    @yOffset.setter
+    def yOffset(self, arg: int, /) -> None: ...
+
+    @property
+    def clipNear(self) -> float: ...
+
+    @clipNear.setter
+    def clipNear(self, arg: float, /) -> None: ...
+
+    @property
+    def clipFar(self) -> float: ...
+
+    @clipFar.setter
+    def clipFar(self, arg: float, /) -> None: ...
+
+    @property
+    def hFOV(self) -> float: ...
+
+    @hFOV.setter
+    def hFOV(self, arg: float, /) -> None: ...
+
+    @property
+    def lens(self) -> CameraLensModel: ...
+
+    @lens.setter
+    def lens(self, arg: CameraLensModel, /) -> None: ...
+
+    @property
+    def shutter(self) -> CameraShutter: ...
+
+    @shutter.setter
+    def shutter(self, arg: CameraShutter, /) -> None: ...
+
+    @property
+    def latency(self) -> float: ...
+
+    @latency.setter
+    def latency(self, arg: float, /) -> None: ...
+
+    @property
+    def latencyJitter(self) -> float: ...
+
+    @latencyJitter.setter
+    def latencyJitter(self, arg: float, /) -> None: ...
+
+class OpticalFlowCamera(Sensor):
+    """
+    Backward optical flow between two captures of this camera (ground truth).
+    """
+
+    @staticmethod
+    def getStaticType() -> SensorType: ...
+
+    def getProperties(self) -> OpticalFlowCameraProperties: ...
+
+    def setProperties(self, properties: OpticalFlowCameraProperties) -> None:
+        """Replace the properties (RuntimeError for invalid ones)."""
+
+    def getFlowArray(self) -> Annotated[NDArray[numpy.float32], dict(order='C')]:
+        """
+        Copy of the delivered flow, float32 (height, width, 2): previous pixel minus pixel.
+        """
+
+    def getMaskArray(self) -> Annotated[NDArray[numpy.uint8], dict(order='C')]:
+        """
+        Copy of the delivered mask bits, uint8 (height, width): HIT, HAS_HISTORY, IN_FRAME, VISIBLE.
+        """
+
+    def setFlowArray(self, flow: Annotated[NDArray[numpy.float32], dict(order='C', device='cpu', writable=False)]) -> None:
+        """Replace the delivered flow directly, without latency."""
+
+    def setMaskArray(self, mask: Annotated[NDArray[numpy.uint8], dict(order='C', device='cpu', writable=False)]) -> None:
+        """Replace the delivered mask directly, without latency."""
+
+    def getCaptureFlowArray(self) -> Annotated[NDArray[numpy.float32], dict(order='C')]:
+        """
+        Copy of the flow of the next capture (the delivered image without latency).
+        """
+
+    def getCaptureMaskArray(self) -> Annotated[NDArray[numpy.uint8], dict(order='C')]:
+        """Copy of the mask of the next capture."""
+
+    def setCaptureFlowArray(self, flow: Annotated[NDArray[numpy.float32], dict(order='C', device='cpu', writable=False)]) -> None:
+        """Write the flow of the next capture; then commitCapture()."""
+
+    def setCaptureMaskArray(self, mask: Annotated[NDArray[numpy.uint8], dict(order='C', device='cpu', writable=False)]) -> None:
+        """Write the mask of the next capture; then commitCapture()."""
+
+    def resetNoise(self) -> None:
+        """Restart the latency-jitter stream."""
+
+    def resetHistory(self) -> None:
+        """Forget the previous capture; the next one has no history."""
+
+    def hasHistory(self) -> bool: ...
+
+    def update(self, world: World) -> None:
+        """Ray-cast the flow against the collision geometry (RAISIM source)."""
+
+    def getRayDirections(self) -> Annotated[NDArray[numpy.float64], dict(order='C')]:
+        """Ray direction of every pixel in the sensor frame (N, 3)."""
+
+    def commitCapture(self, acquisitionTime: float) -> None:
+        """
+        Commit the capture written with the setCapture...() methods as acquired at this world time; with a latency it is delivered later (in World.integrate()).
+        """
+
+    def getDeliveryTimeStamp(self) -> float:
+        """
+        World time at which the delivered capture was delivered; negative before the first.
+        """
+
+    def getDroppedCaptureCount(self) -> int:
+        """Captures dropped because the latency queue was full."""
+
+    def getPendingCaptureCount(self) -> int:
+        """Captures waiting for delivery."""
+
+    HIT: int = 1
+
+    HAS_HISTORY: int = 2
+
+    IN_FRAME: int = 4
+
+    VISIBLE: int = 8
+
+class BoundingBox2D:
+    """2D box of one instance (object, body) in a camera image."""
+
+    def __init__(self) -> None: ...
+
+    @property
+    def objectId(self) -> int: ...
+
+    @objectId.setter
+    def objectId(self, arg: int, /) -> None: ...
+
+    @property
+    def bodyId(self) -> int: ...
+
+    @bodyId.setter
+    def bodyId(self, arg: int, /) -> None: ...
+
+    @property
+    def label(self) -> int: ...
+
+    @label.setter
+    def label(self, arg: int, /) -> None: ...
+
+    @property
+    def xMin(self) -> int: ...
+
+    @xMin.setter
+    def xMin(self, arg: int, /) -> None: ...
+
+    @property
+    def yMin(self) -> int: ...
+
+    @yMin.setter
+    def yMin(self, arg: int, /) -> None: ...
+
+    @property
+    def xMax(self) -> int: ...
+
+    @xMax.setter
+    def xMax(self, arg: int, /) -> None: ...
+
+    @property
+    def yMax(self) -> int: ...
+
+    @yMax.setter
+    def yMax(self, arg: int, /) -> None: ...
+
+    @property
+    def visiblePixels(self) -> int: ...
+
+    @visiblePixels.setter
+    def visiblePixels(self, arg: int, /) -> None: ...
+
+    @property
+    def looseXMin(self) -> float: ...
+
+    @looseXMin.setter
+    def looseXMin(self, arg: float, /) -> None: ...
+
+    @property
+    def looseYMin(self) -> float: ...
+
+    @looseYMin.setter
+    def looseYMin(self, arg: float, /) -> None: ...
+
+    @property
+    def looseXMax(self) -> float: ...
+
+    @looseXMax.setter
+    def looseXMax(self, arg: float, /) -> None: ...
+
+    @property
+    def looseYMax(self) -> float: ...
+
+    @looseYMax.setter
+    def looseYMax(self, arg: float, /) -> None: ...
+
+    @property
+    def truncation(self) -> float: ...
+
+    @truncation.setter
+    def truncation(self, arg: float, /) -> None: ...
+
+    @property
+    def occlusionRatio(self) -> float: ...
+
+    @occlusionRatio.setter
+    def occlusionRatio(self, arg: float, /) -> None: ...
+
+@overload
+def computeBoundingBoxes2D(objectImage: Annotated[NDArray[numpy.int32], dict(order='C', device='cpu', writable=False)], bodyImage: Annotated[NDArray[numpy.int32], dict(order='C', device='cpu', writable=False)], labelImage: Annotated[NDArray[numpy.int32], dict(order='C', device='cpu', writable=False)] | None = None) -> list[BoundingBox2D]:
+    """
+    Tight boxes of the instances in (height, width) int32 id images, sorted by (objectId, bodyId).
+    """
+
+@overload
+def computeBoundingBoxes2D(camera: SegmentationCamera) -> list[BoundingBox2D]:
+    """Tight boxes of the instances in a segmentation camera's images."""
+
+def writeMiddleburyFlow(path: str, flow: Annotated[NDArray[numpy.float32], dict(order='C', device='cpu', writable=False)]) -> None:
+    """Write a (height, width, 2) flow image as a .flo file."""
+
+def readMiddleburyFlow(path: str) -> Annotated[NDArray[numpy.float32], dict(order='C')]:
+    """Read a .flo file as a float32 (height, width, 2) array."""
+
+def writeKittiFlowPng(path: str, flow: Annotated[NDArray[numpy.float32], dict(order='C', device='cpu', writable=False)], mask: Annotated[NDArray[numpy.uint8], dict(order='C', device='cpu', writable=False)], requiredBits: int = 7) -> None:
+    """
+    Write a flow image as a KITTI 16-bit flow PNG; valid where the mask has requiredBits.
+    """
+
+def readKittiFlowPng(path: str) -> tuple[Annotated[NDArray[numpy.float32], dict(order='C')], Annotated[NDArray[numpy.uint8], dict(order='C')]]:
+    """
+    Read a KITTI flow PNG as (flow (height, width, 2), valid (height, width)).
+    """
+
+def writeNormalPng(path: str, normals: Annotated[NDArray[numpy.float32], dict(order='C', device='cpu', writable=False)]) -> None:
+    """
+    Write a (height, width, 3) normal image as a 16-bit PNG of (n + 1) / 2.
+    """
+
+def readNormalPng(path: str) -> Annotated[NDArray[numpy.float32], dict(order='C')]:
+    """Read a normal PNG as a float32 (height, width, 3) array."""
+
+class CocoRle:
+    """Uncompressed COCO run-length encoding of a binary mask."""
+
+    def __init__(self) -> None: ...
+
+    @property
+    def height(self) -> int: ...
+
+    @height.setter
+    def height(self, arg: int, /) -> None: ...
+
+    @property
+    def width(self) -> int: ...
+
+    @width.setter
+    def width(self, arg: int, /) -> None: ...
+
+    @property
+    def counts(self) -> list[int]: ...
+
+    @counts.setter
+    def counts(self, arg: Sequence[int], /) -> None: ...
+
+def encodeCocoRle(mask: Annotated[NDArray[numpy.uint8], dict(order='C', device='cpu', writable=False)]) -> CocoRle:
+    """Encode a (height, width) uint8 mask (nonzero inside) as COCO RLE."""
+
+def decodeCocoRle(rle: CocoRle) -> Annotated[NDArray[numpy.uint8], dict(order='C')]:
+    """Decode a COCO RLE into a (height, width) uint8 mask."""
+
+class CocoCategory:
+    def __init__(self) -> None: ...
+
+    @property
+    def id(self) -> int: ...
+
+    @id.setter
+    def id(self, arg: int, /) -> None: ...
+
+    @property
+    def name(self) -> str: ...
+
+    @name.setter
+    def name(self, arg: str, /) -> None: ...
+
+class CocoImage:
+    """One image of a COCO detection file with its annotations."""
+
+    def __init__(self) -> None: ...
+
+    @property
+    def id(self) -> int: ...
+
+    @id.setter
+    def id(self, arg: int, /) -> None: ...
+
+    @property
+    def fileName(self) -> str: ...
+
+    @fileName.setter
+    def fileName(self, arg: str, /) -> None: ...
+
+    @property
+    def width(self) -> int: ...
+
+    @width.setter
+    def width(self, arg: int, /) -> None: ...
+
+    @property
+    def height(self) -> int: ...
+
+    @height.setter
+    def height(self, arg: int, /) -> None: ...
+
+    @property
+    def boxes(self) -> list[BoundingBox2D]: ...
+
+    @boxes.setter
+    def boxes(self, arg: Sequence[BoundingBox2D], /) -> None: ...
+
+    @property
+    def masks(self) -> list[CocoRle]: ...
+
+    @masks.setter
+    def masks(self, arg: Sequence[CocoRle], /) -> None: ...
+
+def makeCocoImage(camera: SegmentationCamera, id: int, fileName: str) -> CocoImage:
+    """
+    Boxes and instance masks of a segmentation camera's images as a COCO image.
+    """
+
+def cocoDetectionJson(images: Sequence[CocoImage], categories: Sequence[CocoCategory] = []) -> str:
+    """COCO detection JSON text."""
+
+def writeCocoDetectionJson(path: str, images: Sequence[CocoImage], categories: Sequence[CocoCategory] = []) -> None:
+    """Write cocoDetectionJson() to a file."""
+
+def readCocoDetectionJson(path: str) -> tuple[list[CocoImage], list[CocoCategory]]:
+    """Read a COCO detection JSON file as (images, categories)."""
 
 class ObjectType(enum.IntEnum):
     SPHERE = 0
@@ -4737,7 +5988,9 @@ class GripperDefinition:
 
     @property
     def padSamples(self) -> list[int]:
-        """MAGNETIC only: the number of samples along the pad's x and y sides (default [1, 1], a point)"""
+        """
+        MAGNETIC only: the number of samples along the pad's x and y sides (default [1, 1], a point)
+        """
 
     @padSamples.setter
     def padSamples(self, arg: Sequence[int], /) -> None: ...
@@ -7956,6 +9209,118 @@ class World:
         """
 
     def isMagneticMaterial(self, material: str) -> bool: ...
+
+    class SensorRayHit:
+        """Surface found by World.rayTestSensor()."""
+
+        def __init__(self) -> None: ...
+
+        @property
+        def position(self) -> Annotated[NDArray[numpy.float64], dict(order='C')]: ...
+
+        @property
+        def normal(self) -> Annotated[NDArray[numpy.float64], dict(order='C')]: ...
+
+        @property
+        def distance(self) -> float: ...
+
+        @property
+        def cosIncidence(self) -> float: ...
+
+        @property
+        def object(self) -> Object: ...
+
+        @property
+        def localIdx(self) -> int: ...
+
+        @property
+        def material(self) -> SensorMaterialProperties: ...
+
+        @property
+        def returns(self) -> bool: ...
+
+    class RayCastBody:
+        """Collision body as ray tests see it (World.getRayCastBodies())."""
+
+        @property
+        def position(self) -> Annotated[NDArray[numpy.float64], dict(order='C')]: ...
+
+        @property
+        def rotation(self) -> Annotated[NDArray[numpy.float64], dict(order='C')]: ...
+
+        @property
+        def object(self) -> Object: ...
+
+        @property
+        def localIdx(self) -> int: ...
+
+        @property
+        def collisionGroup(self) -> int: ...
+
+        @property
+        def collisionMask(self) -> int: ...
+
+        @property
+        def sensorMaterial(self) -> SensorMaterialProperties: ...
+
+    class BodySensorMaterial:
+        """
+        Sensor material of one collision body (World.getBodySensorMaterials()).
+        """
+
+        @property
+        def object(self) -> Object: ...
+
+        @property
+        def localIdx(self) -> int: ...
+
+        @property
+        def material(self) -> SensorMaterialProperties: ...
+
+    def setSensorMaterial(self, physicsMaterialName: str, properties: SensorMaterialProperties) -> None:
+        """
+        Register how active sensors see a physics material (RuntimeError for an empty name or invalid properties).
+        """
+
+    def removeSensorMaterial(self, physicsMaterialName: str) -> bool: ...
+
+    def getSensorMaterial(self, physicsMaterialName: str) -> SensorMaterialProperties: ...
+
+    def getSensorMaterials(self) -> list[tuple[str, SensorMaterialProperties]]:
+        """
+        Registered (physics material name, sensor material) pairs, sorted by name.
+        """
+
+    def getSensorMaterialOfBody(self, object: Object, localIdx: int = 0) -> SensorMaterialProperties:
+        """Sensor material of the first collision body of (object, localIdx)."""
+
+    def getBodySensorMaterials(self) -> list[World.BodySensorMaterial]:
+        """
+        Sensor materials of all collision bodies in one pass, in collision-body order. Like getObject(), each row's object belongs to the World: use it only while the World holds it.
+        """
+
+    def getSensorMaterialOfHit(self, hit: RayCollisionItem) -> SensorMaterialProperties:
+        """Sensor material of the collision body a rayTest() hit."""
+
+    def rayTestSensor(self, start: Annotated[NDArray[numpy.float64], dict(shape=(3), order='C')], direction: Annotated[NDArray[numpy.float64], dict(shape=(3), order='C')], length: float, glintAngle: float, objectId: int = 18446744073709551606, localId: int = 18446744073709551606, collisionMask: int = 18446744073709551615) -> World.SensorRayHit | None:
+        """
+        Cast a ray as an active sensor sees the world (through transparent surfaces); the hit or None.
+        """
+
+    @overload
+    def rayTestLidar(self, rot: Annotated[NDArray[numpy.float64], dict(order='C')], pos: Annotated[NDArray[numpy.float64], dict(order='C')], yawStartAngle: float, yawIncrement: float, yawCount: int, pitchStartAngle: float, pitchIncrement: float, pitchCount: int, rangeMin: float, rangeMax: float, objectId: int = 18446744073709551606, localId: int = 18446744073709551606, collisionMask: int = 18446744073709551615) -> Annotated[NDArray[numpy.float64], dict(order='C')]:
+        """Cast a lidar sweep; returns the hit points (N, 3) in the sensor frame."""
+
+    @overload
+    def rayTestLidar(self, rot: Annotated[NDArray[numpy.float64], dict(order='C')], pos: Annotated[NDArray[numpy.float64], dict(order='C')], yawStartAngle: float, yawIncrement: float, yawCount: int, pitchStartAngle: float, pitchIncrement: float, pitchCount: int, rangeMin: float, rangeMax: float, objectId: int = 18446744073709551606, localId: int = 18446744073709551606, collisionMask: int = 18446744073709551615, *, glintAngle: float) -> tuple[Annotated[NDArray[numpy.float64], dict(order='C')], list]:
+        """
+        Cast a lidar sweep through transparent surfaces (REFLECTANCE model, selected by the keyword glintAngle); returns the hit points (N, 3) and one SensorSurfaceSample per point, whose materials are copies.
+        """
+
+    def getRayCastBodies(self) -> list[World.RayCastBody]:
+        """
+        Collision bodies as ray tests see them, with their poses and sensor materials. Like getObject(), each body's object belongs to the World: use it only while the World holds it.
+        """
 
     @overload
     def addVoxelMap(self, voxel_size: float, min_key: Sequence[int], size: Sequence[int], material: str = 'default', collision_group: int = 9223372036854775808, collision_mask: int = 18446744073709551615) -> VoxelMap: ...

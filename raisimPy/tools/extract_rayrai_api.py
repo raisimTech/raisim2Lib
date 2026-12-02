@@ -1,13 +1,13 @@
 """Extract public C++ declarations with libclang (maintainer tool, not needed to build)."""
 import ctypes as C, json, pathlib, re, argparse, ctypes.util, tempfile, hashlib
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--libclang', default=ctypes.util.find_library('clang-23'))
+parser.add_argument('--libclang', default=ctypes.util.find_library('clang-20'))
 parser.add_argument('--gcc-install-dir', default='/usr/lib/gcc/x86_64-linux-gnu/15')
 options = parser.parse_args()
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / 'raisimPy/rayrai/api.json'
 unit = tempfile.NamedTemporaryFile(mode='w', suffix='.cpp')
-unit.write('#include "rayrai/RayraiWindow.hpp"\n#include "rayrai/MeshPreprocessCache.hpp"\n')
+unit.write('#include "rayrai/RayraiWindow.hpp"\n#include "rayrai/MeshPreprocessCache.hpp"\n#include "rayrai/SensorBatchRenderer.hpp"\n#include "rayrai/GaussianSplatCollision.hpp"\n')
 unit.flush()
 lib=C.CDLL(options.libclang)
 class Cursor(C.Structure):

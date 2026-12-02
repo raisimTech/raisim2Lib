@@ -8379,12 +8379,17 @@ class RayraiWindow:
            *
            * This is intended for documentation screenshots. It is opt-in and uses an internal temporary
            * camera, so it does not resize or otherwise mutate @p externalCam. Temporal AA and viewer
-           * upscaling are disabled for the capture.
+           * upscaling are disabled for the capture. The off-axis window of a pinhole with explicit
+           * intrinsics (Camera::configureSensorLens()) spans the same pixel edges at every scale, so each
+           * output pixel averages the samples inside it. A camera with a lens remap (a fisheye or
+           * distorted lens, Camera::needsLensRemap()) is refused: its remap maps output pixels, not
+           * render-target pixels, so render it with renderWithExternalCamera() instead.
            *
            * @param externalCam Camera whose pose, projection and render-target size define the output.
            * @param scale Supersampling factor per axis, clamped to [1, 4].
            * @param ov Render overrides, as for renderWithExternalCamera().
            * @return Downsampled RGBA8 image at the camera's render-target size.
+           * @throws std::invalid_argument if @p externalCam needs a lens remap.
            */
         C++: SupersampledCapture (const Camera &, int, const RenderOverrides &)
         """
@@ -9330,6 +9335,91 @@ class RayraiWindow:
         C++: void (const std::string &)
         """
 
+    @overload
+    def addGaussianSplatScene(self, cloud: GaussianSplatCloud, pose: GaussianSplatPose = ..., options: GaussianSplatSceneOptions = ...) -> int:
+        """
+        /**
+           * @brief Add a Gaussian-splat scene: a captured 3D Gaussian Splatting backdrop drawn with the
+           * meshes (render only; give physics separate collision geometry).
+           *
+           * The splats are sorted per view and blended front to back, depth-tested against the meshes, and
+           * composited in display space after tone mapping (their colours are display referred, so
+           * lighting, exposure and tone mapping do not apply to them). The viewer draws every scene; sensor
+           * renders (raisim cameras, external cameras, renderDepthPlaneDistance(), renderSegmentation())
+           * draw scenes marked GaussianSplatSceneOptions::detectable. Depth cameras see the median depth
+           * by default (GaussianSplatRenderSettings::depthMode); segmentation reports the scene's ids
+           * where its splats win a pixel. Without compute shaders (macOS) depth cameras get the expected
+           * depth (see GaussianSplatBackend::TRANSFORM_FEEDBACK). Active-stereo depth cameras see the
+           * splats in both imagers with GaussianSplatSceneOptions::sensorMaterial. With linear HDR
+           * rendering (setLinearHdrRenderingEnabled()), the splats are also composited, in display space,
+           * over the scene colour that colour sensors read back (Camera::getRawImage()).
+           * @param cloud Splats in the file frame (see readGaussianSplatFile()); fatal (RSFATAL) if invalid.
+           * @param pose Placement of the file frame in the world.
+           * @param options Detectability, segmentation ids, spherical-harmonics storage and sensor
+           * material.
+           * @return The scene's id.
+           */
+        C++: GaussianSplatSceneId (const GaussianSplatCloud &, const GaussianSplatPose &, const GaussianSplatSceneOptions &)
+        """
+
+    @overload
+    def addGaussianSplatScene(self, cloud: GaussianSplatCloud, pose: GaussianSplatPose = ..., options: GaussianSplatSceneOptions = ...) -> int:
+        """
+        /// As addGaussianSplatScene(const GaussianSplatCloud&, ...), reusing the cloud's storage.
+        C++: GaussianSplatSceneId (GaussianSplatCloud &&, const GaussianSplatPose &, const GaussianSplatSceneOptions &)
+        """
+
+    def removeGaussianSplatScene(self, id: int) -> bool:
+        """
+        /**
+           * @brief Remove a Gaussian-splat scene.
+           * @param id Id from addGaussianSplatScene().
+           * @return false if no scene has the id.
+           */
+        C++: bool (GaussianSplatSceneId)
+        """
+
+    def setGaussianSplatScenePose(self, id: int, pose: GaussianSplatPose) -> bool:
+        """
+        /**
+           * @brief Move a Gaussian-splat scene.
+           * @param id Id from addGaussianSplatScene().
+           * @param pose New placement; fatal (RSFATAL) for a non-positive scale or zero rotation.
+           * @return false if no scene has the id.
+           */
+        C++: bool (GaussianSplatSceneId, const GaussianSplatPose &)
+        """
+
+    def clearGaussianSplatScenes(self) -> None:
+        """
+        /// Remove every Gaussian-splat scene. Ids are never reused: later scenes get new ones.
+        C++: void ()
+        """
+
+    def gaussianSplatSceneCount(self) -> int:
+        """
+        /// @return Number of Gaussian-splat scenes.
+        C++: size_t () const
+        """
+
+    def setGaussianSplatRenderSettings(self, settings: GaussianSplatRenderSettings) -> None:
+        """
+        /// Set the depth mode, spherical-harmonics degree and sensor colour method of Gaussian splats.
+        C++: void (const GaussianSplatRenderSettings &)
+        """
+
+    def gaussianSplatRenderSettings(self) -> GaussianSplatRenderSettings:
+        """
+        /// @return The Gaussian-splat settings.
+        C++: const GaussianSplatRenderSettings &() const
+        """
+
+    def gaussianSplatBackend(self) -> GaussianSplatBackend:
+        """
+        /// @return The pipeline that draws Gaussian splats in this window's OpenGL context.
+        C++: GaussianSplatBackend ()
+        """
+
     def clearVisualizationObjects(self) -> None:
         """
         /**
@@ -9757,7 +9847,7 @@ class RayraiWindow:
            * @brief Create a camera frustum visualization.
            *
            * Adds a line-mesh custom visual named @p name (remove it with
-           * removeVisualObject()); duplicate names are fatal.
+           * removeVisualObject()); duplicate names are fatal. The frustum casts no shadow.
            * @param name Visual name.
            * @param color Frustum color.
            * @return Shared pointer to the frustum helper used to update its shape and pose.
@@ -9992,6 +10082,42 @@ class RayraiWindow:
         C++: void (Camera &, Shader *, bool, bool)
         """
 
+    def renderActiveStereoDepth(self, properties: raisimpy.DepthCameraProperties, cam: Camera, drawVisualizationObjects: bool = False, visualizationObjectsMustBeDetectable: bool = True) -> None:
+        """
+        /**
+           * @brief Render the depth and return strength of an ACTIVE_STEREO depth camera described by its
+           * properties, at the pose of @p cam, without a raisim sensor (e.g. a camera of a remote world).
+           *
+           * renderDepthPlaneDistance(raisim::DepthCamera&, Camera&, ...) calls it for an ACTIVE_STEREO
+           * camera after copying the sensor's pose. The left imager is @p cam, the right one is
+           * properties.activeStereo.baseline to its right. Writes the optical depth of the left imager into
+           * @p cam's linear-depth target (0 where nothing was hit) and the return strength of the surface
+           * seen (rho_eff * cos(incidence), -1 where the right imager does not see the point) into its
+           * return-strength target; read them with Camera::readLinearDepth() and
+           * Camera::readReturnStrength() (or Camera::getRawImage() with an ACTIVE_STEREO DepthCamera).
+           * The sensor material of a world object's body (raisim::World::getSensorMaterialOfBody()) comes
+           * from the frame drawn: the copy of the bound World or the applied PhysicsSnapshot
+           * (PhysicsSnapshot::sensorMaterials); every other surface, including visualization objects, uses
+           * the default raisim::SensorMaterialProperties. A World whose object count or largest
+           * articulated-system body count exceeds GL_MAX_TEXTURE_SIZE while it sets sensor materials is a
+           * fatal error. The right imager sees a point unless its own depth image, at the pixel the point
+           * projects to, is nearer by more than 2% of the depth plus 1 cm (rasterized depths are compared,
+           * not rays): a blocker that close in front of the point does not hide it, where the CPU's
+           * segment test does. The shutter in @p properties is not
+           * applied (the camera is rendered at one pose). Requires this renderer's GL context.
+           * @param properties Depth-camera properties; depthModel must be ACTIVE_STEREO and width and height
+           *        must equal @p cam's image size (Camera::outputWidth(), Camera::outputHeight()); fatal
+           *        error otherwise.
+           * @param cam Render camera configured for @p properties (constructed from them,
+           *        Camera::setSensorProjection() or Camera::configureSensorLens()) and placed at the left
+           *        imager; receives the depth and return-strength images.
+           * @param drawVisualizationObjects Include custom and instanced visuals.
+           * @param visualizationObjectsMustBeDetectable When true, include only visualization objects
+           *        marked detectable; when false, include all visualization objects.
+           */
+        C++: void (const raisim::DepthCamera::DepthCameraProperties &, Camera &, bool, bool)
+        """
+
     @overload
     def renderSegmentation(self, sensorCam: raisimpy.SegmentationCamera, cam: Camera, drawVisualizationObjects: bool = False, visualizationObjectsMustBeDetectable: bool = True) -> None:
         """
@@ -10030,6 +10156,112 @@ class RayraiWindow:
         C++: void (Camera &, bool, bool)
         """
 
+    def renderNormals(self, sensorCam: raisimpy.NormalCamera, cam: Camera, drawVisualizationObjects: bool = False, visualizationObjectsMustBeDetectable: bool = True) -> None:
+        """
+        /**
+           * @brief Render the surface normals of a raisim normal camera (ground truth).
+           *
+           * Copies the sensor's pose into @p cam (as renderWithExternalCamera() does) and draws the
+           * geometry of renderDepthPlaneDistance() into @p cam's normal target: the interpolated vertex
+           * normals of the visual meshes, transformed by the inverse transpose of their model matrices,
+           * turned to face the camera and expressed in the sensor's NormalCamera::Frame (world, or the
+           * camera's OpenCV optical frame). Read them with Camera::getRawImage(raisim::NormalCamera&);
+           * pixels without a surface hold (0, 0, 0). A remapped lens resamples the nearest pixel of its
+           * pinhole source; a rolling shutter renders band by band. Gaussian splat scenes are not drawn.
+           * Requires this renderer's GL context.
+           * @param sensorCam Raisim normal camera; its pose is updated and copied.
+           * @param cam Render camera, constructed from the sensor (Camera(raisim::NormalCamera&)).
+           * @param drawVisualizationObjects Include custom and instanced visuals.
+           * @param visualizationObjectsMustBeDetectable When true, include only visualization objects
+           *        marked detectable; when false, include all visualization objects.
+           */
+        C++: void (raisim::NormalCamera &, Camera &, bool, bool)
+        """
+
+    def renderOpticalFlow(self, sensorCam: raisimpy.OpticalFlowCamera, cam: Camera, drawVisualizationObjects: bool = False, visualizationObjectsMustBeDetectable: bool = True) -> None:
+        """
+        /**
+           * @brief Render the optical flow of a raisim optical-flow camera (ground truth).
+           *
+           * Copies the sensor's pose into @p cam and draws the geometry of renderDepthPlaneDistance(): every
+           * pixel gets the position its surface point had at the previous capture of this camera, from the
+           * body's pose then (bodies are matched by object id and body index), in the camera's pose then.
+           * The flow p_prev - p, the mask bits and the visibility test against the previous capture's depth
+           * are then computed on the CPU with RaiSim's lens model, as raisim::OpticalFlowCamera::update()
+           * does (see that class for the conventions). Pixels without a surface get the flow of the camera
+           * rotation. Read the result with Camera::getRawImage(raisim::OpticalFlowCamera&).
+           *
+           * @p cam keeps the history: the camera pose, the body poses (per band for a rolling shutter) and
+           * the depth image of its previous capture. The first capture, a capture of another sensor, an
+           * earlier world time, and OpticalFlowCamera::resetHistory() or setProperties() start a new history.
+           * With a rolling shutter a pixel's previous point and the visibility test use the previous
+           * exposure of the pixel's own band, so a point that moved into another band since is off by its
+           * motion over the time between the two bands' exposures.
+           * Visualization objects, deformable and granular objects have no previous pose (kHasHistory
+           * clear). Gaussian splat scenes are not drawn. Requires this renderer's GL context.
+           * @param sensorCam Raisim optical-flow camera; its pose is updated and copied.
+           * @param cam Render camera, constructed from the sensor (Camera(raisim::OpticalFlowCamera&)).
+           * @param drawVisualizationObjects Include custom and instanced visuals.
+           * @param visualizationObjectsMustBeDetectable When true, include only visualization objects
+           *        marked detectable; when false, include all visualization objects.
+           */
+        C++: void (raisim::OpticalFlowCamera &, Camera &, bool, bool)
+        """
+
+    def computeBoundingBoxes(self, cam: Camera) -> tuple:
+        """
+        /**
+           * @brief Loose 2D boxes and 3D boxes of the world-object instances a segmentation render of
+           * @p cam shows or hides, to complete the tight boxes of its image.
+           *
+           * An instance is one body of one world object, with the ids of the segmentation images (world
+           * index, body index). Its geometry is what renderSegmentation() draws for it (visual meshes, or
+           * collision meshes while collision bodies are shown), in the state of the last render (no new
+           * capture of the World; for a rolling-shutter render, the state and camera pose at the capture
+           * time), bounded by the meshes' vertices (GPU vertex displacement and billboard materials are not
+           * followed). Custom and instanced visuals, and ground planes (unbounded), get no box.
+           *
+           * The loose box is the image extent of the whole instance including its occluded parts,
+           * clipped to the image: the oriented bounding box of each of the instance's meshes is clipped at
+           * the near and far planes and projected through the camera's lens (raisim::cameraRayToPixel()
+           * for a fisheye or distorted lens, which images an edge whose projected end points are d pixels
+           * apart at ceil(d / 16) points, at most 32). Through an undistorted pinhole it contains the image
+           * of every point of the geometry between the planes and equals the exact extent for box-shaped
+           * meshes; through a distorted lens it is approximate, since an edge's curved image can bow out
+           * between its samples. A round shape's box is larger than its silhouette. Coordinates are
+           * continuous pixels in the frame of the tight box: pixel
+           * (column i, row j) covers [i, i + 1) x [j, j + 1), so the image spans [0, width] x [0, height].
+           * The truncation is 1 - (area of the extent inside the image) / (area of the whole extent).
+           * occlusionRatio is not computed (-1), since it needs an amodal pixel count per instance.
+           *
+           * An instance is in view when the extent of one of its meshes between the near and far planes
+           * overlaps the image. Every instance in view gets its loose fields and a 3D box, including
+           * instances no pixel shows (fully occluded), which are added to @p boxes2D with zero visible
+           * pixels and an empty tight box (0, 0, 0, 0), as Replicator's loose boxes include them.
+           *
+           * @code
+           *   renderer.renderSegmentation(segmentationCamera, cam);
+           *   cam.getRawImage(segmentationCamera);  // INSTANCE or PANOPTIC, without latency
+           *   std::vector<raisim::BoundingBox2D> boxes;
+           *   std::vector<raisin::BoundingBox3D> boxes3D;
+           *   raisim::computeBoundingBoxes2D(segmentationCamera, boxes);  // tight boxes
+           *   renderer.computeBoundingBoxes(cam, boxes, boxes3D);       // loose boxes, 3D boxes
+           * @endcode
+           *
+           * @param cam The camera of the segmentation render: a perspective camera with the image size,
+           *        lens and pose of that render (a sensor camera configured from the segmentation
+           *        camera's properties); fatal error for an orthographic camera.
+           * @param[in,out] boxes2D On input, tight boxes of the render's image
+           *        (raisim::computeBoundingBoxes2D(), or empty). On output, the same boxes with the loose
+           *        fields and truncation of every instance in view (a box whose instance is not in view or
+           *        has no geometry keeps NaN and -1), a label taken from the instance where a box had none
+           *        (-1), and a box for each instance in view without one, sorted by (objectId, bodyId).
+           * @param[out] boxes3D One box per instance in view, sorted by (objectId, bodyId).
+           */
+        C++: void (const Camera &, std::vector<raisim::BoundingBox2D> &, std::vector<BoundingBox3D> &) const
+        Returns a tuple containing the native result (when present) followed by output parameters.
+        """
+
     def getDepthPlaneTexture(self) -> int:
         """
         /**
@@ -10050,13 +10282,20 @@ class RayraiWindow:
            * Advances the head with SpinningLidar::advanceSweep() (the sweep state is shared with
            * SpinningLidar::update(), so the two can alternate) and casts the swept yaw columns
            * against the world's collision bodies
-           * (World::getRayCastBodies()), stores the hits in the sensor frame with
-           * lidar.setScan() and stamps the world time. The scan reproduces
+           * (World::getRayCastBodies()), stores the hits in the sensor frame in
+           * lidar.getCaptureScan(), applies the noise model and commits the scan at the world time
+           * (SpinningLidar::commitCapture(), which delays it by the lidar's latency). The scan reproduces
            * SpinningLidar::update(): the same columns and point order, exact intersections
            * with primitives, heightmaps, meshes and voxel maps, rays starting at rangeMin, and the
            * sensor's own body ignored. Ranges agree to float precision (about 1e-5 of the
            * range); a ray grazing a silhouette within that tolerance may differ. Pitch rows
-           * beyond the vertical (|pitch| > pi/2) may miss hits on the GPU.
+           * beyond the vertical (|pitch| > pi/2) may miss hits on the GPU. With the REFLECTANCE return
+           * model, rays continue through transparent bodies met outside the glint angle, as on the CPU,
+           * and SpinningLidar::applyReturnModel() runs on the surfaces hit (incidence and sensor material)
+           * before the noise, so the kept points, their reflectivity and the random draws are those of
+           * SpinningLidar::update() for the same hits. The glint test compares single-precision cosines,
+           * which cannot resolve incidence angles below about 5e-4 rad: a ray that close to a surface
+           * normal glints even with a smaller glint angle, where the CPU ray can pass through.
            * Requires this renderer's GL context.
            *
            * @param lidar Raisim spinning lidar to update.
@@ -13211,6 +13450,63 @@ class BakedIrradianceGrid:
         C++: void () const
         """
 
+class BoundingBox3D:
+    def __init__(self) -> None: ...
+
+    @property
+    def objectId(self) -> int: ...
+
+    @objectId.setter
+    def objectId(self, arg: int, /) -> None: ...
+
+    @property
+    def bodyId(self) -> int: ...
+
+    @bodyId.setter
+    def bodyId(self, arg: int, /) -> None: ...
+
+    @property
+    def label(self) -> int: ...
+
+    @label.setter
+    def label(self, arg: int, /) -> None: ...
+
+    @property
+    def localMin(self) -> list[float]: ...
+
+    @localMin.setter
+    def localMin(self, arg: Sequence[float], /) -> None: ...
+
+    @property
+    def localMax(self) -> list[float]: ...
+
+    @localMax.setter
+    def localMax(self, arg: Sequence[float], /) -> None: ...
+
+    @property
+    def worldFromLocal(self) -> list[float]: ...
+
+    @worldFromLocal.setter
+    def worldFromLocal(self, arg: Sequence[float], /) -> None: ...
+
+    @property
+    def centerCamera(self) -> list[float]: ...
+
+    @centerCamera.setter
+    def centerCamera(self, arg: Sequence[float], /) -> None: ...
+
+    @property
+    def sizeCamera(self) -> list[float]: ...
+
+    @sizeCamera.setter
+    def sizeCamera(self, arg: Sequence[float], /) -> None: ...
+
+    @property
+    def quaternionCamera(self) -> list[float]: ...
+
+    @quaternionCamera.setter
+    def quaternionCamera(self, arg: Sequence[float], /) -> None: ...
+
 class Camera:
     @overload
     def __init__(self, viewer: RayraiWindow, position: numpy.ndarray = ..., up: numpy.ndarray = ..., yaw: float = -135.0, pitch: float = -30.0) -> None: ...
@@ -13241,6 +13537,18 @@ class Camera:
 
     @overload
     def __init__(self, viewer: RayraiWindow, properties: raisimpy.SegmentationCameraProperties) -> None: ...
+
+    @overload
+    def __init__(self, viewer: RayraiWindow, normalCam: raisimpy.NormalCamera) -> None: ...
+
+    @overload
+    def __init__(self, viewer: RayraiWindow, properties: raisimpy.NormalCameraProperties) -> None: ...
+
+    @overload
+    def __init__(self, viewer: RayraiWindow, flowCam: raisimpy.OpticalFlowCamera) -> None: ...
+
+    @overload
+    def __init__(self, viewer: RayraiWindow, properties: raisimpy.OpticalFlowCameraProperties) -> None: ...
 
     class ProjectionMode(enum.Enum):
         PERSPECTIVE = 0
@@ -13351,6 +13659,19 @@ class Camera:
 
         CUSTOM_BUFFER = 1
 
+    class ShutterImage(enum.Enum):
+        COLOR = 0
+
+        LINEAR_DEPTH = 1
+
+        SEGMENTATION = 2
+
+        RETURN_STRENGTH = 3
+
+        NORMAL = 4
+
+        OPTICAL_FLOW = 5
+
     def instanceId(self) -> int:
         """
         /// @return Process-unique id assigned at construction (never reused).
@@ -13435,7 +13756,9 @@ class Camera:
            * shows: getProjectionMatrix() becomes an off-axis projection, and a fisheye lens remaps with
            * its principal point moved by the same number of pixels. A fisheye pixel whose ray leaves the
            * pinhole source image renders as outside the lens. The constructors from sensor properties
-           * set (xOffset / width, yOffset / height).
+           * set (xOffset / width, yOffset / height). A lens remap or explicit intrinsics keep the window
+           * they were configured with: to shift those, pass the offsets to configureSensorLens() or
+           * setSensorProjection() instead.
            * @param fraction Shift in image widths (x, to the right) and image heights (y, down).
            */
         C++: void (const glm::vec2 &)
@@ -13468,6 +13791,22 @@ class Camera:
         /// @brief Project as a segmentation camera with @p properties, without allocating render targets.
           /// @param properties Segmentation camera calibration.
         C++: void (const raisim::SegmentationCamera::SegmentationCameraProperties &)
+        """
+
+    @overload
+    def setSensorProjection(self, properties: raisimpy.NormalCameraProperties) -> None:
+        """
+        /// @brief Project as a normal camera with @p properties, without allocating render targets.
+          /// @param properties Normal camera calibration.
+        C++: void (const raisim::NormalCamera::NormalCameraProperties &)
+        """
+
+    @overload
+    def setSensorProjection(self, properties: raisimpy.OpticalFlowCameraProperties) -> None:
+        """
+        /// @brief Project as an optical-flow camera with @p properties, without allocating render targets.
+          /// @param properties Optical-flow camera calibration.
+        C++: void (const raisim::OpticalFlowCamera::OpticalFlowCameraProperties &)
         """
 
     def imageWindowOffset(self) -> numpy.ndarray:
@@ -13716,13 +14055,51 @@ class Camera:
     def setLensModel(self, lens: raisimpy.CameraLensModel, hFovRad: float) -> None:
         """
         /**
-           * @brief Configure the camera lens model used for sensor rendering.
+           * @brief Store the lens model and #horizontalFovRad without changing the projection.
            *
-           * Only stores the lens and #horizontalFovRad; it does not change #zoom.
-           * @param lens Lens model (pinhole or fisheye).
+           * configureSensorLens() also sets up the projection and the lens remap.
+           * @param lens Lens model.
            * @param hFovRad Horizontal field of view in radians.
            */
         C++: void (const raisim::CameraLensModel &, double)
+        """
+
+    def configureSensorLens(self, lens: raisimpy.CameraLensModel, hFovRad: float, width: int, height: int, xOffset: int, yOffset: int) -> numpy.ndarray:
+        """
+        /**
+           * @brief Configure the projection of a sensor camera from its lens, image size and window offset.
+           *
+           * A pinhole without explicit intrinsics keeps the symmetric perspective of #zoom. A pinhole with
+           * explicit fx, fy, cx, cy projects through the off-axis frustum they define (OpenCV pixel
+           * convention). A fisheye or distorted pinhole lens renders an off-axis pinhole source image that
+           * covers every ray of the lens and remaps it through a lookup table built from RaiSim's
+           * pixel-to-ray mapping (raisim::cameraPixelToRay()), so rendered images agree with RaiSim's CPU
+           * rays. That source may be larger than the image (up to 3 times per axis, to keep the densest part
+           * of the lens sampled at least once per output pixel); outputWidth() and outputHeight() remain
+           * the image size. Sets #aspect, #zoom and the image window offset. Needs no GL context.
+           * @param lens Lens model.
+           * @param hFovRad Horizontal field of view in radians.
+           * @param width Image width in pixels.
+           * @param height Image height in pixels.
+           * @param xOffset Image window offset in pixels (column i shows pixel i + xOffset).
+           * @param yOffset Image window offset in pixels (row j shows pixel j + yOffset).
+           * @return The render-target size: the source size for a remapped lens, else (width, height).
+           */
+        C++: glm::ivec2 (const raisim::CameraLensModel &, double, int, int, int, int)
+        """
+
+    def setMaxLensSourceSize(self, width: int, height: int) -> None:
+        """
+        /**
+           * @brief Limit the source image of a remapped lens, for render targets that cannot hold more
+           *        (default 4096 x 4096). A source held below the lens's sampling density undersamples its
+           *        densest part. A limit below the image size is raised to the image size, so the source
+           *        may exceed a limit smaller than the image. Applies to later configureSensorLens() /
+           *        setSensorProjection() calls.
+           * @param width Largest source width in pixels (positive).
+           * @param height Largest source height in pixels (positive).
+           */
+        C++: void (int, int)
         """
 
     def getLensModel(self) -> raisimpy.CameraLensModel:
@@ -13742,28 +14119,129 @@ class Camera:
         C++: bool () const
         """
 
-    def applyFisheyeRemap(self, fisheyeShader: Shader) -> None:
+    def needsLensRemap(self) -> bool:
         """
         /**
-           * @brief Resample scene color through the fisheye lens model.
+           * @return True when images are rendered through a lens remap (a fisheye or distorted pinhole
+           * lens configured with configureSensorLens()).
+           */
+        C++: bool () const
+        """
+
+    def viewTangentWindow(self) -> numpy.ndarray:
+        """
+        /**
+           * @return The perspective view window as tangents at unit distance in view space (x right, y up):
+           * (left, right, bottom, top), including the image window offset and any explicit intrinsics or
+           * lens remap source window.
+           */
+        C++: glm::vec4 () const
+        """
+
+    def hasTangentWindow(self) -> bool:
+        """
+        /// @return True when the projection is an off-axis window from explicit intrinsics or a lens
+          /// remap (see configureSensorLens()) rather than the symmetric #zoom perspective.
+        C++: bool () const
+        """
+
+    def copyLensConfiguration(self, other: Camera) -> None:
+        """
+        /**
+           * @brief Copy the lens configuration (lens model, field of view, window offset, remap plan and
+           * off-axis window) of another camera, so this camera projects like @p other.
+           * @param other Camera to copy from.
+           */
+        C++: void (const Camera &)
+        """
+
+    def bindActiveStereoLeftTarget(self) -> None:
+        """
+        /**
+           * @brief Internal (active-stereo depth): bind the left imager's target at the render size, with
+           * the optical depth in attachment 0 and the return strength in attachment 1, cleared to 0. The
+           * caller enables every color channel of both draw buffers through the resolve
+           * (RayraiWindow::renderActiveStereoDepth() does).
+           */
+        C++: void ()
+        """
+
+    def bindActiveStereoRightTarget(self) -> None:
+        """
+        /// @brief Internal: bind the right imager's depth target at the render size, cleared to 0.
+        C++: void ()
+        """
+
+    def resolveActiveStereo(self, checkShader: Shader, remapShader: Shader, baseline: float, focalPixels: float, maxDisparity: float) -> None:
+        """
+        /**
+           * @brief Internal: keep the strength of left pixels the right imager sees (else -1), then write
+           * the left depth into the linear-depth target and the strength into the return-strength target,
+           * through the lens remap when there is one.
+           * @param checkShader ACTIVE_STEREO_CHECK_FRAGMENT_SHADER program.
+           * @param remapShader Lens depth remap program (LENS_REMAP_DEPTH_FRAGMENT_MAIN).
+           * @param baseline Distance to the right imager along the image x axis, in meters.
+           * @param focalPixels Horizontal focal length of the output image, in pixels.
+           * @param maxDisparity Largest disparity the matcher searches, in pixels (0: no limit).
+           */
+        C++: void (Shader &, Shader &, double, double, double)
+        """
+
+    def storeShutterBand(self, image: Camera.ShutterImage, columns: bool, first: int, count: int) -> None:
+        """
+        /**
+           * @brief Internal (RayraiWindow rolling shutter): copy lines [first, first + count) of the image
+           * just rendered into the shutter accumulation.
+           * @param image Image kind.
+           * @param columns Lines are columns from the left (else rows from the top).
+           * @param first First line.
+           * @param count Number of lines.
+           */
+        C++: void (ShutterImage, bool, int, int)
+        """
+
+    def finishShutterImage(self, image: Camera.ShutterImage) -> None:
+        """
+        /**
+           * @brief Internal: replace the image by its shutter accumulation, once every band is stored.
+           * @param image Image kind.
+           */
+        C++: void (ShutterImage)
+        """
+
+    def outputWidth(self) -> int:
+        """
+        /// @return The image width: outputs (depth, segmentation, the remapped color) have this size.
+        C++: int () const
+        """
+
+    def outputHeight(self) -> int:
+        """
+        /// @return The image height (see outputWidth()).
+        C++: int () const
+        """
+
+    def applyLensRemap(self, remapShader: Shader) -> None:
+        """
+        /**
+           * @brief Resample the scene color through the lens into the output color target, and the
+           * post-process color, if post-processing ran since the last scene bind, into a display target.
            *
-           * No-op unless isFisheyeLens() and scene targets exist. Renders into the
-           * post target and blits the result back into the scene color texture.
-           * @param fisheyeShader Fisheye remap shader (bound here).
+           * No-op unless needsLensRemap() and scene targets exist. getRawImage() and getOutputColorTex()
+           * then read the remapped scene color, like a pinhole camera's sensor readback reads the scene
+           * color; getFinalTexture() shows the remapped post-process color.
+           * @param remapShader Lens color remap shader (LENS_REMAP_COLOR_FRAGMENT_MAIN; bound here).
            */
         C++: void (Shader &)
         """
 
-    def setFisheyeRemapUniforms(self, fisheyeShader: Shader) -> None:
+    def getOutputColorTex(self) -> int:
         """
         /**
-           * @brief Set the lens uniforms of a fisheye remap shader (FISHEYE_REMAP_FRAGMENT_COMMON).
-           *
-           * Sets uResolution, uTanHalfFov, uIntrinsics, uDistortion and uMaxTheta for this camera's
-           * render-target size, lens and image window offset. The shader must be in use.
-           * @param fisheyeShader Fisheye remap shader.
+           * @return The texture holding the sensor color image: the remapped scene color for a remapped
+           * lens, else the scene color texture.
            */
-        C++: void (Shader &) const
+        C++: unsigned int () const
         """
 
     def getTargetPosition(self) -> numpy.ndarray:
@@ -13873,7 +14351,8 @@ class Camera:
         /**
            * @brief Bind the scene framebuffer for rendering.
            *
-           * Binds the MSAA framebuffer when MSAA is enabled, allocating targets on demand.
+           * Binds the MSAA framebuffer when MSAA is enabled, allocating targets on demand. The capture time
+           * of an earlier render no longer belongs to the color image (see getSensorCaptureTime()).
            */
         C++: void ()
         """
@@ -13889,7 +14368,9 @@ class Camera:
     def bindLinearDepthFbo(self) -> None:
         """
         /**
-           * @brief Bind the linear-depth framebuffer for rendering.
+           * @brief Bind the linear-depth framebuffer for rendering. The return strength and the capture
+           * time of an earlier render no longer belong to the depth image (see getRawImage() and
+           * getSensorCaptureTime()).
            */
         C++: void ()
         """
@@ -13900,6 +14381,36 @@ class Camera:
            * @brief Ensure the segmentation render target (RGBA32I color + depth24) exists.
            */
         C++: void ()
+        """
+
+    def ensureNormalRenderTarget(self) -> None:
+        """
+        /**
+           * @brief Ensure the normal render target (RG32F octahedral normals + depth24) exists at the output
+           * size.
+           */
+        C++: void ()
+        """
+
+    def ensureOpticalFlowRenderTarget(self) -> None:
+        """
+        /**
+           * @brief Ensure the optical-flow render target (RGBA32F: previous point and depth + depth24)
+           * exists at the output size.
+           */
+        C++: void ()
+        """
+
+    def getNormalTexture(self) -> int:
+        """
+        /// @return The normal texture (RG32F octahedral encoding, see RayraiWindow::renderNormals()), or 0.
+        C++: unsigned int () const
+        """
+
+    def getOpticalFlowTexture(self) -> int:
+        """
+        /// @return The optical-flow texture (RGBA32F, see RayraiWindow::renderOpticalFlow()), or 0.
+        C++: unsigned int () const
         """
 
     @staticmethod
@@ -14072,11 +14583,21 @@ class Camera:
         """
         /**
            * @brief Get the final texture to display (post or debug).
-           * @return Pick texture when setDebugShowPick(true), else the post-process
-           *         color if post-processing ran since the last scene bind, else the
-           *         scene color texture.
+           * @return Pick texture when setDebugShowPick(true), else, for a lens remap (see
+           *         configureSensorLens()), the remapped post-process color if post-processing ran since
+           *         the last scene bind and the remapped scene color otherwise, else the post-process
+           *         color if post-processing ran since the last scene bind, else the scene color texture.
+           *         After a rolling-shutter render the post-process color is that of the last band; the
+           *         sensor readback (getRawImage()) is the image assembled from every band.
            */
         C++: unsigned int () const
+        """
+
+    def finalTextureSize(self) -> numpy.ndarray:
+        """
+        /// @return Width and height of getFinalTexture(): the output size for a remapped image, else the
+          /// render-target size.
+        C++: glm::ivec2 () const
         """
 
     def getSceneColorTex(self) -> int:
@@ -14134,6 +14655,36 @@ class Camera:
            * @return One entry per target (scene, MSAA, post, temporal, bloom, picking, linear depth, ...).
            */
         C++: std::vector<RenderTargetDiagnostics> () const
+        """
+
+    def getSensorCaptureTime(self, image: Camera.ShutterImage) -> float:
+        """
+        /**
+           * @brief World time of the snapshot that the last sensor render of @p image drew into this
+           * camera.
+           *
+           * RayraiWindow's sensor overloads set it for the image they render: renderWithExternalCamera(
+           * sensor, ...) the COLOR time, renderDepthPlaneDistance(sensor, ...) the LINEAR_DEPTH time (which
+           * RETURN_STRENGTH shares), renderSegmentation(sensor, ...), renderNormals() and
+           * renderOpticalFlow() theirs; renders without a sensor, and a reallocation of the image's
+           * render target, clear it to NaN. getRawImage() with SENSOR_SETTER writes the sensor's capture
+           * buffers and commits the capture at the time of the image it reads (raisim sensors'
+           * commitCapture(), which also delays it by the sensor's latency),
+           * so a camera that renders several images keeps each one's time. Without it, a sensor with a
+           * capture latency is a fatal error and a sensor without one keeps its time stamps.
+           * @param image Image kind.
+           * @return World time in seconds, or NaN.
+           */
+        C++: double (ShutterImage) const
+        """
+
+    def setSensorCaptureTime(self, image: Camera.ShutterImage, time: float) -> None:
+        """
+        /// @brief Set the time getRawImage() commits sensor captures of @p image with (see
+          /// getSensorCaptureTime()).
+          /// @param image Image kind.
+          /// @param time World time in seconds, or NaN.
+        C++: void (ShutterImage, double)
         """
 
     def setAsyncReadbackEnabled(self, enabled: bool, ringSize: int = 3) -> None:
@@ -14311,6 +14862,16 @@ class Camera:
     def readSegmentation(self, flipVertical: bool = True) -> tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]:
         """
         Return int32 (objects, bodies, labels) images of the last renderSegmentation().
+        """
+
+    def readReturnStrength(self, flipVertical: bool = True) -> numpy.ndarray:
+        """
+        Return the float32 return strength of the last active-stereo depth render.
+        """
+
+    def readNormals(self, flipVertical: bool = True) -> numpy.ndarray:
+        """
+        Return the float32 (height, width, 3) normals of the last renderNormals().
         """
 
 class CameraFrustum:
@@ -14727,6 +15288,274 @@ class FoliageTextureAtlasResult:
 
     @fallbackWarnings.setter
     def fallbackWarnings(self, arg: Sequence[str], /) -> None: ...
+
+class GaussianSplatBackend(enum.Enum):
+    COMPUTE = 0
+
+    TRANSFORM_FEEDBACK = 1
+
+class GaussianSplatChunk:
+    def __init__(self) -> None: ...
+
+    @property
+    def first(self) -> int: ...
+
+    @first.setter
+    def first(self, arg: int, /) -> None: ...
+
+    @property
+    def count(self) -> int: ...
+
+    @count.setter
+    def count(self, arg: int, /) -> None: ...
+
+    @property
+    def maxOpacity(self) -> float: ...
+
+    @maxOpacity.setter
+    def maxOpacity(self, arg: float, /) -> None: ...
+
+    @property
+    def boundsMin(self) -> list[float]: ...
+
+    @boundsMin.setter
+    def boundsMin(self, arg: Sequence[float], /) -> None: ...
+
+    @property
+    def boundsMax(self) -> list[float]: ...
+
+    @boundsMax.setter
+    def boundsMax(self, arg: Sequence[float], /) -> None: ...
+
+class GaussianSplatCloud:
+    def __init__(self) -> None: ...
+
+    @property
+    def count(self) -> int: ...
+
+    @count.setter
+    def count(self, arg: int, /) -> None: ...
+
+    @property
+    def shDegree(self) -> int: ...
+
+    @shDegree.setter
+    def shDegree(self, arg: int, /) -> None: ...
+
+    @property
+    def antialiased(self) -> bool: ...
+
+    @antialiased.setter
+    def antialiased(self, arg: bool, /) -> None: ...
+
+    @property
+    def positions(self) -> list[float]: ...
+
+    @positions.setter
+    def positions(self, arg: Sequence[float], /) -> None: ...
+
+    @property
+    def rotations(self) -> list[float]: ...
+
+    @rotations.setter
+    def rotations(self, arg: Sequence[float], /) -> None: ...
+
+    @property
+    def scales(self) -> list[float]: ...
+
+    @scales.setter
+    def scales(self, arg: Sequence[float], /) -> None: ...
+
+    @property
+    def opacities(self) -> list[float]: ...
+
+    @opacities.setter
+    def opacities(self, arg: Sequence[float], /) -> None: ...
+
+    @property
+    def colorsDc(self) -> list[float]: ...
+
+    @colorsDc.setter
+    def colorsDc(self, arg: Sequence[float], /) -> None: ...
+
+    @property
+    def shRest(self) -> list[float]: ...
+
+    @shRest.setter
+    def shRest(self, arg: Sequence[float], /) -> None: ...
+
+    def shRestCount(self) -> int:
+        """
+        /// @return (shDegree + 1)^2 - 1, the number of higher-order coefficients per channel.
+        C++: int () const
+        """
+
+    def resize(self, n: int) -> None:
+        """
+        /// Resize every array for n splats of the current shDegree (contents unspecified).
+        C++: void (size_t)
+        """
+
+    def hasConsistentSizes(self) -> bool:
+        """
+        /// @return true if every array has the size count and shDegree require.
+        C++: bool () const
+        """
+
+class GaussianSplatCollisionOptions:
+    def __init__(self) -> None: ...
+
+    @property
+    def voxelSize(self) -> float: ...
+
+    @voxelSize.setter
+    def voxelSize(self, arg: float, /) -> None: ...
+
+    @property
+    def opacityThreshold(self) -> float: ...
+
+    @opacityThreshold.setter
+    def opacityThreshold(self, arg: float, /) -> None: ...
+
+    @property
+    def maxSplatSize(self) -> float: ...
+
+    @maxSplatSize.setter
+    def maxSplatSize(self, arg: float, /) -> None: ...
+
+    @property
+    def regionMin(self) -> numpy.ndarray: ...
+
+    @regionMin.setter
+    def regionMin(self, arg: numpy.ndarray, /) -> None: ...
+
+    @property
+    def regionMax(self) -> numpy.ndarray: ...
+
+    @regionMax.setter
+    def regionMax(self, arg: numpy.ndarray, /) -> None: ...
+
+class GaussianSplatColorMethod(enum.Enum):
+    RASTER = 0
+
+    TILES = 1
+
+class GaussianSplatDepthMode(enum.Enum):
+    MEDIAN = 0
+
+    EXPECTED = 1
+
+class GaussianSplatFileFormat(enum.Enum):
+    AUTO = 0
+
+    PLY = 1
+
+    COMPRESSED_PLY = 2
+
+    SPZ = 3
+
+    SPLAT = 4
+
+class GaussianSplatPose:
+    def __init__(self) -> None: ...
+
+    @property
+    def position(self) -> numpy.ndarray: ...
+
+    @position.setter
+    def position(self, arg: numpy.ndarray, /) -> None: ...
+
+    @property
+    def rotation(self) -> numpy.ndarray: ...
+
+    @rotation.setter
+    def rotation(self, arg: numpy.ndarray, /) -> None: ...
+
+    @property
+    def scale(self) -> float: ...
+
+    @scale.setter
+    def scale(self, arg: float, /) -> None: ...
+
+class GaussianSplatReadOptions:
+    def __init__(self) -> None: ...
+
+    @property
+    def format(self) -> GaussianSplatFileFormat: ...
+
+    @format.setter
+    def format(self, arg: GaussianSplatFileFormat, /) -> None: ...
+
+    @property
+    def maxShDegree(self) -> int: ...
+
+    @maxShDegree.setter
+    def maxShDegree(self, arg: int, /) -> None: ...
+
+class GaussianSplatRenderSettings:
+    def __init__(self) -> None: ...
+
+    @property
+    def depthMode(self) -> GaussianSplatDepthMode: ...
+
+    @depthMode.setter
+    def depthMode(self, arg: GaussianSplatDepthMode, /) -> None: ...
+
+    @property
+    def maxShDegree(self) -> int: ...
+
+    @maxShDegree.setter
+    def maxShDegree(self, arg: int, /) -> None: ...
+
+    @property
+    def sensorColorMethod(self) -> GaussianSplatColorMethod: ...
+
+    @sensorColorMethod.setter
+    def sensorColorMethod(self, arg: GaussianSplatColorMethod, /) -> None: ...
+
+    @property
+    def shadowStrength(self) -> float: ...
+
+    @shadowStrength.setter
+    def shadowStrength(self, arg: float, /) -> None: ...
+
+class GaussianSplatSceneOptions:
+    def __init__(self) -> None: ...
+
+    @property
+    def detectable(self) -> bool: ...
+
+    @detectable.setter
+    def detectable(self, arg: bool, /) -> None: ...
+
+    @property
+    def segmentationIds(self) -> numpy.ndarray: ...
+
+    @segmentationIds.setter
+    def segmentationIds(self, arg: numpy.ndarray, /) -> None: ...
+
+    @property
+    def maxShDegree(self) -> int: ...
+
+    @maxShDegree.setter
+    def maxShDegree(self, arg: int, /) -> None: ...
+
+    @property
+    def shQuality(self) -> GaussianSplatShQuality: ...
+
+    @shQuality.setter
+    def shQuality(self, arg: GaussianSplatShQuality, /) -> None: ...
+
+    @property
+    def sensorMaterial(self) -> raisimpy.SensorMaterialProperties: ...
+
+    @sensorMaterial.setter
+    def sensorMaterial(self, arg: raisimpy.SensorMaterialProperties, /) -> None: ...
+
+class GaussianSplatShQuality(enum.Enum):
+    STANDARD = 0
+
+    HIGH = 1
 
 class GeometryRefractionBackend(enum.Enum):
     Automatic = 0
@@ -19594,6 +20423,18 @@ class PhysicsLinkPose:
     @rotation.setter
     def rotation(self, arg: numpy.ndarray, /) -> None: ...
 
+    @property
+    def linearVelocity(self) -> numpy.ndarray: ...
+
+    @linearVelocity.setter
+    def linearVelocity(self, arg: numpy.ndarray, /) -> None: ...
+
+    @property
+    def angularVelocity(self) -> numpy.ndarray: ...
+
+    @angularVelocity.setter
+    def angularVelocity(self, arg: numpy.ndarray, /) -> None: ...
+
 class PhysicsMeshSnapshot:
     def __init__(self) -> None: ...
 
@@ -19685,6 +20526,24 @@ class PhysicsObjectSnapshot:
     def rotation(self, arg: numpy.ndarray, /) -> None: ...
 
     @property
+    def pivot(self) -> numpy.ndarray: ...
+
+    @pivot.setter
+    def pivot(self, arg: numpy.ndarray, /) -> None: ...
+
+    @property
+    def linearVelocity(self) -> numpy.ndarray: ...
+
+    @linearVelocity.setter
+    def linearVelocity(self, arg: numpy.ndarray, /) -> None: ...
+
+    @property
+    def angularVelocity(self) -> numpy.ndarray: ...
+
+    @angularVelocity.setter
+    def angularVelocity(self, arg: numpy.ndarray, /) -> None: ...
+
+    @property
     def description(self) -> PhysicsRenderDescription: ...
 
     @description.setter
@@ -19755,6 +20614,21 @@ class PhysicsRenderDescription:
 
     @segmentationLabels.setter
     def segmentationLabels(self, arg: Sequence[int], /) -> None: ...
+
+class PhysicsSensorMaterials:
+    def __init__(self) -> None: ...
+
+    @property
+    def columns(self) -> int: ...
+
+    @columns.setter
+    def columns(self, arg: int, /) -> None: ...
+
+    @property
+    def materials(self) -> list[numpy.ndarray]: ...
+
+    @materials.setter
+    def materials(self, arg: Sequence[numpy.ndarray], /) -> None: ...
 
 class PhysicsShapeSnapshot:
     def __init__(self) -> None: ...
@@ -19875,6 +20749,12 @@ class PhysicsSnapshot:
 
     @wind.setter
     def wind(self, arg: numpy.ndarray, /) -> None: ...
+
+    @property
+    def sensorMaterials(self) -> PhysicsSensorMaterials: ...
+
+    @sensorMaterials.setter
+    def sensorMaterials(self, arg: PhysicsSensorMaterials, /) -> None: ...
 
 class PhysicsSnapshotCapture:
     def __init__(self) -> None: ...
@@ -20360,6 +21240,18 @@ class RaisimObject:
            * @param mode Which material passes of each mesh to draw.
            */
         C++: void (Shader &, bool, OpenGLMesh::RenderMode)
+        """
+
+    def bodyFrame(self, body: int) -> numpy.ndarray:
+        """
+        /**
+           * @brief Internal (bounding boxes): world pose of the frame of a body in the applied snapshot.
+           * @param body Body index of a drawn mesh (the y component of DrawnMesh::segmentationId).
+           * @return The link frame of an articulated system, the object frame of other objects, and the
+           *         identity for a deformable object (its vertices are in the world frame).
+           * @throws std::out_of_range for a body index the articulated system does not have.
+           */
+        C++: glm::mat4 (int32_t) const
         """
 
     def hasPbrMeshes(self) -> bool:
@@ -23560,6 +24452,819 @@ class RenderQualitySettings:
            * @return Struct defaults with the preset's overrides applied.
            */
         C++: RenderQualitySettings (RenderQualityPreset)
+        """
+
+class SensorBatchRenderer:
+    def __init__(self, viewer: RayraiWindow) -> None: ...
+
+    class AppearanceRandomization:
+        def __init__(self) -> None: ...
+
+        kMinLightTemperature: float = 1667.0
+
+        kMaxLightTemperature: float = 25000.0
+
+        @property
+        def seed(self) -> int: ...
+
+        @seed.setter
+        def seed(self, arg: int, /) -> None: ...
+
+        @property
+        def lightDirectionMaxAngle(self) -> float: ...
+
+        @lightDirectionMaxAngle.setter
+        def lightDirectionMaxAngle(self, arg: float, /) -> None: ...
+
+        @property
+        def lightIntensityScale(self) -> SensorBatchRenderer.Distribution: ...
+
+        @lightIntensityScale.setter
+        def lightIntensityScale(self, arg: SensorBatchRenderer.Distribution, /) -> None: ...
+
+        @property
+        def lightTemperature(self) -> SensorBatchRenderer.Distribution: ...
+
+        @lightTemperature.setter
+        def lightTemperature(self, arg: SensorBatchRenderer.Distribution, /) -> None: ...
+
+        @property
+        def ambientScale(self) -> SensorBatchRenderer.Distribution: ...
+
+        @ambientScale.setter
+        def ambientScale(self, arg: SensorBatchRenderer.Distribution, /) -> None: ...
+
+        @property
+        def backgroundMix(self) -> SensorBatchRenderer.Distribution: ...
+
+        @backgroundMix.setter
+        def backgroundMix(self, arg: SensorBatchRenderer.Distribution, /) -> None: ...
+
+        @property
+        def hueShift(self) -> SensorBatchRenderer.Distribution: ...
+
+        @hueShift.setter
+        def hueShift(self, arg: SensorBatchRenderer.Distribution, /) -> None: ...
+
+        @property
+        def saturationScale(self) -> SensorBatchRenderer.Distribution: ...
+
+        @saturationScale.setter
+        def saturationScale(self, arg: SensorBatchRenderer.Distribution, /) -> None: ...
+
+        @property
+        def valueScale(self) -> SensorBatchRenderer.Distribution: ...
+
+        @valueScale.setter
+        def valueScale(self, arg: SensorBatchRenderer.Distribution, /) -> None: ...
+
+        @property
+        def colorMix(self) -> SensorBatchRenderer.Distribution: ...
+
+        @colorMix.setter
+        def colorMix(self, arg: SensorBatchRenderer.Distribution, /) -> None: ...
+
+    class AppearanceSample:
+        def __init__(self) -> None: ...
+
+        @property
+        def episode(self) -> int: ...
+
+        @episode.setter
+        def episode(self, arg: int, /) -> None: ...
+
+        @property
+        def lighting(self) -> SensorBatchRenderer.RgbLighting: ...
+
+        @lighting.setter
+        def lighting(self, arg: SensorBatchRenderer.RgbLighting, /) -> None: ...
+
+    class DepthGroup:
+        def __init__(self) -> None: ...
+
+        @property
+        def width(self) -> int: ...
+
+        @width.setter
+        def width(self, arg: int, /) -> None: ...
+
+        @property
+        def height(self) -> int: ...
+
+        @height.setter
+        def height(self, arg: int, /) -> None: ...
+
+        @property
+        def fisheye(self) -> bool: ...
+
+        @fisheye.setter
+        def fisheye(self, arg: bool, /) -> None: ...
+
+        @property
+        def lensRemap(self) -> bool: ...
+
+        @lensRemap.setter
+        def lensRemap(self, arg: bool, /) -> None: ...
+
+        @property
+        def cameras(self) -> list[int]: ...
+
+        @cameras.setter
+        def cameras(self, arg: Sequence[int], /) -> None: ...
+
+        @property
+        def depth(self) -> list[float]: ...
+
+        @depth.setter
+        def depth(self, arg: Sequence[float], /) -> None: ...
+
+        @property
+        def activeStereo(self) -> bool: ...
+
+        @activeStereo.setter
+        def activeStereo(self, arg: bool, /) -> None: ...
+
+        @property
+        def returnStrength(self) -> list[float]: ...
+
+        @returnStrength.setter
+        def returnStrength(self, arg: Sequence[float], /) -> None: ...
+
+    class Distribution:
+        def __init__(self) -> None: ...
+
+        class Type(enum.Enum):
+            CONSTANT = 0
+
+            UNIFORM = 1
+
+            LOG_UNIFORM = 2
+
+            NORMAL = 3
+
+        @property
+        def type(self) -> SensorBatchRenderer.Distribution.Type: ...
+
+        @type.setter
+        def type(self, arg: SensorBatchRenderer.Distribution.Type, /) -> None: ...
+
+        @property
+        def a(self) -> float: ...
+
+        @a.setter
+        def a(self, arg: float, /) -> None: ...
+
+        @property
+        def b(self) -> float: ...
+
+        @b.setter
+        def b(self, arg: float, /) -> None: ...
+
+        @property
+        def low(self) -> float: ...
+
+        @low.setter
+        def low(self, arg: float, /) -> None: ...
+
+        @property
+        def high(self) -> float: ...
+
+        @high.setter
+        def high(self, arg: float, /) -> None: ...
+
+        @staticmethod
+        def constant(value: float) -> SensorBatchRenderer.Distribution:
+            """
+            /// @return CONSTANT value.
+            C++: Distribution (float)
+            """
+
+        @staticmethod
+        def uniform(lower: float, upper: float) -> SensorBatchRenderer.Distribution:
+            """
+            /// @return UNIFORM in [lower, upper].
+            C++: Distribution (float, float)
+            """
+
+        @staticmethod
+        def logUniform(lower: float, upper: float) -> SensorBatchRenderer.Distribution:
+            """
+            /// @return LOG_UNIFORM in [lower, upper] (both positive).
+            C++: Distribution (float, float)
+            """
+
+        @staticmethod
+        def normal(mean: float, standardDeviation: float, lower: float = float('-inf'), upper: float = float('inf')) -> SensorBatchRenderer.Distribution:
+            """
+            /// @return NORMAL(mean, standardDeviation) clamped to [lower, upper].
+            C++: Distribution (float, float, float, float)
+            """
+
+    class LidarSweep:
+        def __init__(self) -> None: ...
+
+        @property
+        def first(self) -> int: ...
+
+        @first.setter
+        def first(self, arg: int, /) -> None: ...
+
+        @property
+        def count(self) -> int: ...
+
+        @count.setter
+        def count(self, arg: int, /) -> None: ...
+
+        @property
+        def direction(self) -> int: ...
+
+        @direction.setter
+        def direction(self, arg: int, /) -> None: ...
+
+    class NormalGroup:
+        def __init__(self) -> None: ...
+
+        @property
+        def width(self) -> int: ...
+
+        @width.setter
+        def width(self, arg: int, /) -> None: ...
+
+        @property
+        def height(self) -> int: ...
+
+        @height.setter
+        def height(self, arg: int, /) -> None: ...
+
+        @property
+        def fisheye(self) -> bool: ...
+
+        @fisheye.setter
+        def fisheye(self, arg: bool, /) -> None: ...
+
+        @property
+        def lensRemap(self) -> bool: ...
+
+        @lensRemap.setter
+        def lensRemap(self, arg: bool, /) -> None: ...
+
+        @property
+        def cameras(self) -> list[int]: ...
+
+        @cameras.setter
+        def cameras(self, arg: Sequence[int], /) -> None: ...
+
+        @property
+        def normals(self) -> list[float]: ...
+
+        @normals.setter
+        def normals(self, arg: Sequence[float], /) -> None: ...
+
+    class OpticalFlowGroup:
+        def __init__(self) -> None: ...
+
+        @property
+        def width(self) -> int: ...
+
+        @width.setter
+        def width(self, arg: int, /) -> None: ...
+
+        @property
+        def height(self) -> int: ...
+
+        @height.setter
+        def height(self, arg: int, /) -> None: ...
+
+        @property
+        def fisheye(self) -> bool: ...
+
+        @fisheye.setter
+        def fisheye(self, arg: bool, /) -> None: ...
+
+        @property
+        def lensRemap(self) -> bool: ...
+
+        @lensRemap.setter
+        def lensRemap(self, arg: bool, /) -> None: ...
+
+        @property
+        def cameras(self) -> list[int]: ...
+
+        @cameras.setter
+        def cameras(self, arg: Sequence[int], /) -> None: ...
+
+        @property
+        def flow(self) -> list[float]: ...
+
+        @flow.setter
+        def flow(self, arg: Sequence[float], /) -> None: ...
+
+        @property
+        def mask(self) -> list[int]: ...
+
+        @mask.setter
+        def mask(self, arg: Sequence[int], /) -> None: ...
+
+    class RgbGroup:
+        def __init__(self) -> None: ...
+
+        @property
+        def width(self) -> int: ...
+
+        @width.setter
+        def width(self, arg: int, /) -> None: ...
+
+        @property
+        def height(self) -> int: ...
+
+        @height.setter
+        def height(self, arg: int, /) -> None: ...
+
+        @property
+        def fisheye(self) -> bool: ...
+
+        @fisheye.setter
+        def fisheye(self, arg: bool, /) -> None: ...
+
+        @property
+        def lensRemap(self) -> bool: ...
+
+        @lensRemap.setter
+        def lensRemap(self, arg: bool, /) -> None: ...
+
+        @property
+        def cameras(self) -> list[int]: ...
+
+        @cameras.setter
+        def cameras(self, arg: Sequence[int], /) -> None: ...
+
+        @property
+        def bgra(self) -> list[int]: ...
+
+        @bgra.setter
+        def bgra(self, arg: Sequence[int], /) -> None: ...
+
+    class RgbLighting:
+        def __init__(self) -> None: ...
+
+        @property
+        def lightDirection(self) -> list[float]: ...
+
+        @lightDirection.setter
+        def lightDirection(self, arg: Sequence[float], /) -> None: ...
+
+        @property
+        def lightColor(self) -> list[float]: ...
+
+        @lightColor.setter
+        def lightColor(self, arg: Sequence[float], /) -> None: ...
+
+        @property
+        def ambient(self) -> list[float]: ...
+
+        @ambient.setter
+        def ambient(self, arg: Sequence[float], /) -> None: ...
+
+        @property
+        def background(self) -> list[float]: ...
+
+        @background.setter
+        def background(self, arg: Sequence[float], /) -> None: ...
+
+        @property
+        def gamma(self) -> float: ...
+
+        @gamma.setter
+        def gamma(self, arg: float, /) -> None: ...
+
+    class SegmentationGroup:
+        def __init__(self) -> None: ...
+
+        @property
+        def width(self) -> int: ...
+
+        @width.setter
+        def width(self, arg: int, /) -> None: ...
+
+        @property
+        def height(self) -> int: ...
+
+        @height.setter
+        def height(self, arg: int, /) -> None: ...
+
+        @property
+        def fisheye(self) -> bool: ...
+
+        @fisheye.setter
+        def fisheye(self, arg: bool, /) -> None: ...
+
+        @property
+        def lensRemap(self) -> bool: ...
+
+        @lensRemap.setter
+        def lensRemap(self, arg: bool, /) -> None: ...
+
+        @property
+        def cameras(self) -> list[int]: ...
+
+        @cameras.setter
+        def cameras(self, arg: Sequence[int], /) -> None: ...
+
+        @property
+        def ids(self) -> list[int]: ...
+
+        @ids.setter
+        def ids(self, arg: Sequence[int], /) -> None: ...
+
+    def addNormalCamera(self, world: int, camera: raisimpy.NormalCamera) -> int:
+        """
+        /**
+           * @brief Add a normal camera of a World (see addDepthCamera()). Its frame (world or camera) is
+           * copied with its other properties.
+           * @return Index of the camera among the normal cameras.
+           */
+        C++: size_t (size_t, raisim::NormalCamera &)
+        """
+
+    def addOpticalFlowCamera(self, world: int, camera: raisimpy.OpticalFlowCamera) -> int:
+        """
+        /**
+           * @brief Add an optical-flow camera of a World (see addDepthCamera()). The renderer keeps the
+           * camera's history; the first render(), OpticalFlowCamera::resetHistory() and a World time before
+           * the previous render() start a new one.
+           * @return Index of the camera among the optical-flow cameras.
+           */
+        C++: size_t (size_t, raisim::OpticalFlowCamera &)
+        """
+
+    def capture(self, world: int) -> None:
+        """
+        /**
+           * @brief Capture the render state of a World and the poses of its sensors (no OpenGL).
+           *
+           * Call after the World stepped and before render(). Calls updatePose() of the World's sensors
+           * and advances the heads of its lidars to the World time. A World that was not captured since
+           * the previous render() is rendered as captured then, and its lidars cast nothing; columns a
+           * lidar swept in a capture() that no render() followed are not cast.
+           * @param world Index from addWorld().
+           */
+        C++: void (size_t)
+        """
+
+    def render(self) -> None:
+        """
+        /**
+           * @brief Render every camera and lidar and read the results into the groups and range images.
+           *
+           * Uploads what changed in the captured Worlds, then draws and reads back each group and the
+           * lidar tiles. Results are noise-free; see the apply*Noise() and write*ToSensor() calls.
+           * Active-stereo cameras see the sensor materials of the bodies as capture() copied them.
+           * @throws std::runtime_error if a World with active-stereo cameras sets sensor materials and has
+           *         more objects (or an articulated system more bodies) than GL_MAX_TEXTURE_SIZE.
+           */
+        C++: void ()
+        """
+
+    def addGaussianSplatScene(self, cloud: GaussianSplatCloud, pose: GaussianSplatPose = ..., options: GaussianSplatSceneOptions = ...) -> int:
+        """
+        /**
+           * @brief Add a Gaussian-splat scene that the cameras of every World see: one scene shared by all
+           * environments, placed in each World's frame (render only).
+           *
+           * Every camera sorts the splats for its own view, and the splats are composited over the
+           * camera's meshes as RayraiWindow composites them: colour cameras blend them in display space
+           * over the gamma-encoded image, depth cameras get the median (or expected) depth of
+           * GaussianSplatRenderSettings::depthMode, and segmentation cameras the scene's ids where its
+           * splats win a pixel. Only scenes marked GaussianSplatSceneOptions::detectable are drawn.
+           * Active-stereo depth cameras see the splats in both imagers with
+           * GaussianSplatSceneOptions::sensorMaterial, and a rolling-shutter camera sorts and draws them
+           * once per band, from the band's pose.
+           * Without compute shaders (OpenGL 3.3 and 4.1), every camera sorts its splats on the CPU, which
+           * makes large batches slow, and depth cameras get the expected depth.
+           * @param cloud Splats in the file frame; fatal (RSFATAL) if invalid.
+           * @param pose Placement of the file frame in each World.
+           * @param options Detectability, segmentation ids, spherical-harmonics storage and sensor
+           * material.
+           * @return The scene's id.
+           */
+        C++: GaussianSplatSceneId (const GaussianSplatCloud &, const GaussianSplatPose &, const GaussianSplatSceneOptions &)
+        """
+
+    def removeGaussianSplatScene(self, id: int) -> bool:
+        """
+        /// @return false if no scene has the id.
+        C++: bool (GaussianSplatSceneId)
+        """
+
+    def setGaussianSplatScenePose(self, id: int, pose: GaussianSplatPose) -> bool:
+        """
+        /// Move a scene; @return false if no scene has the id.
+        C++: bool (GaussianSplatSceneId, const GaussianSplatPose &)
+        """
+
+    def setGaussianSplatRenderSettings(self, settings: GaussianSplatRenderSettings) -> None:
+        """
+        /// Set the depth mode, spherical-harmonics degree and colour method of Gaussian splats.
+        C++: void (const GaussianSplatRenderSettings &)
+        """
+
+    def gaussianSplatBackend(self) -> GaussianSplatBackend:
+        """
+        /// @return The pipeline that draws Gaussian splats in this renderer's OpenGL context.
+        C++: GaussianSplatBackend ()
+        """
+
+    def setRgbLighting(self, lighting: SensorBatchRenderer.RgbLighting) -> None:
+        """
+        /// Set the lighting of the RGB cameras, used from the next render().
+          /// @throws std::invalid_argument for a zero or non-finite light direction or a gamma <= 0.
+        C++: void (const RgbLighting &)
+        """
+
+    def setAppearanceRandomization(self, randomization: SensorBatchRenderer.AppearanceRandomization) -> None:
+        """
+        /**
+           * @brief Set the appearance randomization; Worlds already randomized are drawn again with their
+           * current episode.
+           * @param randomization Distributions and seed.
+           * @throws std::invalid_argument for a LOG_UNIFORM bound that is not positive, a temperature
+           *         that can leave [AppearanceRandomization::kMinLightTemperature,
+           *         AppearanceRandomization::kMaxLightTemperature] or a non-finite parameter.
+           */
+        C++: void (const AppearanceRandomization &)
+        """
+
+    def appearanceRandomization(self) -> SensorBatchRenderer.AppearanceRandomization:
+        """
+        /// @return The appearance randomization.
+        C++: const AppearanceRandomization &() const
+        """
+
+    def randomizeAppearance(self, world: int, episode: int) -> None:
+        """
+        /**
+           * @brief Draw a new appearance for one World, usually when its environment resets.
+           * @param world Index from addWorld().
+           * @param episode Episode number; the same (seed, world, episode) gives the same appearance.
+           */
+        C++: void (size_t, uint64_t)
+        """
+
+    def clearAppearance(self, world: int) -> None:
+        """
+        /**
+           * @brief Return a World to the base RgbLighting and unmodified colours.
+           * @param world Index from addWorld().
+           */
+        C++: void (size_t)
+        """
+
+    def appearance(self, world: int) -> SensorBatchRenderer.AppearanceSample:
+        """
+        /**
+           * @param world Index from addWorld().
+           * @return The appearance the World's RGB cameras use (the base lighting if not randomized).
+           */
+        C++: AppearanceSample (size_t) const
+        """
+
+    def rgbLighting(self) -> SensorBatchRenderer.RgbLighting:
+        """C++: const RgbLighting &() const"""
+
+    def worldCount(self) -> int:
+        """C++: size_t () const"""
+
+    def depthCameraCount(self) -> int:
+        """C++: size_t () const"""
+
+    def rgbCameraCount(self) -> int:
+        """C++: size_t () const"""
+
+    def segmentationCameraCount(self) -> int:
+        """C++: size_t () const"""
+
+    def normalCameraCount(self) -> int:
+        """
+        /// @return The number of normal cameras added.
+        C++: size_t () const
+        """
+
+    def opticalFlowCameraCount(self) -> int:
+        """
+        /// @return The number of optical-flow cameras added.
+        C++: size_t () const
+        """
+
+    def spinningLidarCount(self) -> int:
+        """C++: size_t () const"""
+
+    def depthGroups(self) -> list[SensorBatchRenderer.DepthGroup]:
+        """
+        /// @return The groups, in the order of the first camera of each resolution and lens type.
+        C++: const std::vector<DepthGroup> &() const
+        """
+
+    def rgbGroups(self) -> list[SensorBatchRenderer.RgbGroup]:
+        """C++: const std::vector<RgbGroup> &() const"""
+
+    def segmentationGroups(self) -> list[SensorBatchRenderer.SegmentationGroup]:
+        """C++: const std::vector<SegmentationGroup> &() const"""
+
+    def normalGroups(self) -> list[SensorBatchRenderer.NormalGroup]:
+        """
+        /// @return The normal camera groups, in the order of the first camera of each resolution and
+          ///         lens.
+        C++: const std::vector<NormalGroup> &() const
+        """
+
+    def opticalFlowGroups(self) -> list[SensorBatchRenderer.OpticalFlowGroup]:
+        """
+        /// @return The optical-flow camera groups, in the order of the first camera of each resolution
+          ///         and lens.
+        C++: const std::vector<OpticalFlowGroup> &() const
+        """
+
+    def normalImage(self, camera: int) -> float | None:
+        """
+        /**
+           * @param camera Index from addNormalCamera().
+           * @return The camera's image in its group's NormalGroup::normals, of width * height * 3 floats.
+           */
+        C++: const float *(size_t) const
+        """
+
+    def opticalFlowImage(self, camera: int) -> float | None:
+        """
+        /**
+           * @param camera Index from addOpticalFlowCamera().
+           * @return The camera's flow in its group's OpticalFlowGroup::flow, of width * height * 2 floats.
+           */
+        C++: const float *(size_t) const
+        """
+
+    def opticalFlowMask(self, camera: int) -> int | None:
+        """
+        /**
+           * @param camera Index from addOpticalFlowCamera().
+           * @return The camera's mask in its group's OpticalFlowGroup::mask, of width * height bytes.
+           */
+        C++: const uint8_t *(size_t) const
+        """
+
+    def lidarSweep(self, lidar: int) -> SensorBatchRenderer.LidarSweep:
+        """
+        /// @return The yaw columns the latest render() cast for the lidar (count 0 for none).
+        C++: LidarSweep (size_t) const
+        """
+
+    def applyDepthNoise(self, camera: int) -> None:
+        """
+        /**
+           * @brief Apply the camera's noise model (DepthCamera::applyNoise()) to its image in place.
+           *
+           * writeDepthToSensor() applies the noise model too, so call one of them per render(). For an
+           * ACTIVE_STEREO camera, the stereo stage reads the return strengths of this render
+           * (DepthGroup::returnStrength); the camera's own capture and delivered arrays stay unchanged.
+           * @param camera Index from addDepthCamera().
+           * @throws std::logic_error if the camera's resolution changed after it was added (as do the
+           *         other apply*Noise() and write*ToSensor() calls of cameras).
+           */
+        C++: void (size_t)
+        """
+
+    def writeDepthToSensor(self, camera: int) -> None:
+        """
+        /**
+           * @brief Copy the camera's image into DepthCamera::getCaptureDepthArray(), apply its noise model
+           *        and commit the capture at the world time of capture() (DepthCamera::commitCapture(),
+           *        which delays it by the camera's latency), as Camera::getRawImage() with
+           *        SensorStorageMode::SENSOR_SETTER does.
+           * @param camera Index from addDepthCamera().
+           */
+        C++: void (size_t)
+        """
+
+    def applyRgbNoise(self, camera: int) -> None:
+        """
+        /**
+           * @brief Apply the camera's noise model (RGBCamera::applyNoise()) to its image in place;
+           *        writeRgbToSensor() applies it too, so call one of them per render().
+           * @param camera Index from addRgbCamera().
+           */
+        C++: void (size_t)
+        """
+
+    def writeRgbToSensor(self, camera: int) -> None:
+        """
+        /**
+           * @brief Copy the camera's image into RGBCamera::getCaptureImageBuffer() (BGRA), apply its noise
+           *        model and commit the capture at the world time of capture(), as Camera::getRawImage()
+           *        with SensorStorageMode::SENSOR_SETTER does.
+           * @param camera Index from addRgbCamera().
+           */
+        C++: void (size_t)
+        """
+
+    def writeSegmentationToSensor(self, camera: int) -> None:
+        """
+        /**
+           * @brief Copy the images the camera's SegmentationType selects into the SegmentationCamera's
+           *        capture images and commit the capture at the world time of capture().
+           * @param camera Index from addSegmentationCamera().
+           */
+        C++: void (size_t)
+        """
+
+    def writeNormalToSensor(self, camera: int) -> None:
+        """
+        /**
+           * @brief Copy the camera's normals into NormalCamera::getCaptureNormalArray() and commit the
+           *        capture at the world time of capture().
+           * @param camera Index from addNormalCamera().
+           */
+        C++: void (size_t)
+        """
+
+    def writeOpticalFlowToSensor(self, camera: int) -> None:
+        """
+        /**
+           * @brief Copy the camera's flow and mask into OpticalFlowCamera::getCaptureFlowArray() and
+           *        getCaptureMaskArray() and commit the capture at the world time of capture().
+           * @param camera Index from addOpticalFlowCamera().
+           */
+        C++: void (size_t)
+        """
+
+    def segmentationBoundingBoxes(self, camera: int) -> tuple:
+        """
+        /**
+           * @brief Tight, loose and 3D bounding boxes of the instances the segmentation camera's latest
+           *        image shows or hides, as RayraiWindow::computeBoundingBoxes() gives them for a camera
+           *        rendered by a RayraiWindow (see there for the loose box, truncation and 3D box).
+           *
+           * The tight boxes and visible-pixel counts come from the camera's images
+           * (raisim::computeBoundingBoxes2D() of its object, body and label images, so every box has the
+           * label of its pixels); the loose and 3D boxes from the World state and camera pose that render()
+           * drew (for a rolling shutter, at the capture time). Call it after render() and before the next
+           * capture() of the camera's World, on one thread at a time (the meshes, which Worlds share, cache
+           * their bounds). Ids are those of the segmentation images.
+           * @param camera Index from addSegmentationCamera().
+           * @param[out] boxes2D One box per instance with visible pixels or in view, sorted by
+           *        (objectId, bodyId).
+           * @param[out] boxes3D One box per instance in view, sorted by (objectId, bodyId).
+           * @throws std::logic_error if the camera's World was not rendered or the camera's resolution
+           *         changed after it was added.
+           */
+        C++: void (size_t, std::vector<raisim::BoundingBox2D> &, std::vector<BoundingBox3D> &) const
+        Returns a tuple containing the native result (when present) followed by output parameters.
+        """
+
+    def writeLidarToSensor(self, lidar: int) -> None:
+        """
+        /**
+           * @brief Store the hits of the yaw columns the latest render() cast as the lidar's capture scan
+           *        (SpinningLidar::getCaptureScan(), in SpinningLidar::update() order), apply its return
+           *        model (REFLECTANCE: SpinningLidar::applyReturnModel() with the surfaces hit) and noise
+           *        model and commit it at the sweep time of capture(), as
+           *        RayraiWindow::measureSpinningLidarSingleDrawGPU() does.
+           * @param lidar Index from addSpinningLidar().
+           * @throws std::logic_error if the lidar was switched to the REFLECTANCE return model after the
+           *         render() of its columns.
+           */
+        C++: void (size_t)
+        """
+
+    def debugLimitTargetExtent(self, extent: int) -> None:
+        """
+        /// Internal (tests): render into targets of at most @p extent pixels a side, so groups need
+          /// several tile columns and pages. Throws std::logic_error after a camera or lidar was added.
+        C++: void (int)
+        """
+
+    def addWorld(self, world: raisimpy.World) -> int:
+        """Add a World; the renderer keeps it alive. Returns its index."""
+
+    def addDepthCamera(self, world: int, camera: raisimpy.DepthCamera) -> int: ...
+
+    def addRgbCamera(self, world: int, camera: raisimpy.RGBCamera) -> int: ...
+
+    def addSegmentationCamera(self, world: int, camera: raisimpy.SegmentationCamera) -> int: ...
+
+    def addSpinningLidar(self, world: int, lidar: raisimpy.SpinningLidar, objectToExclude: raisimpy.Object | None = None) -> int: ...
+
+    def depthImage(self, camera: int) -> numpy.ndarray:
+        """
+        Copy of the camera's float32 depth image (height, width) from the last render().
+        """
+
+    def rgbImage(self, camera: int) -> numpy.ndarray:
+        """
+        Copy of the camera's uint8 BGRA image (height, width, 4) from the last render().
+        """
+
+    def segmentationImages(self, camera: int) -> tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]:
+        """
+        Copies of the camera's int32 (objects, bodies, labels) images from the last render().
         """
 
 class SkyVisibilityGrid:
@@ -30194,6 +31899,32 @@ def buildFoliageTextureAtlasForMeshes(meshes: Sequence[OpenGLMesh], options: Fol
     C++: FoliageTextureAtlasResult (const std::shared_ptr<std::vector<std::shared_ptr<OpenGLMesh>>> &, const FoliageTextureAtlasOptions &)
     """
 
+def readGaussianSplatFile(path: str, cloud: GaussianSplatCloud, options: GaussianSplatReadOptions = ...) -> tuple:
+    """
+    C++: bool (const std::string &, GaussianSplatCloud &, std::string *, const GaussianSplatReadOptions &)
+    Returns a tuple containing the native result (when present) followed by output parameters.
+    """
+
+def writeGaussianSplatPly(path: str, cloud: GaussianSplatCloud) -> tuple:
+    """
+    C++: bool (const std::string &, const GaussianSplatCloud &, std::string *)
+    Returns a tuple containing the native result (when present) followed by output parameters.
+    """
+
+def sortGaussianSplatsMorton(cloud: GaussianSplatCloud) -> None:
+    """C++: void (GaussianSplatCloud &)"""
+
+def buildGaussianSplatChunks(cloud: GaussianSplatCloud, chunkSize: int = 256) -> list[GaussianSplatChunk]:
+    """
+    C++: std::vector<GaussianSplatChunk> (const GaussianSplatCloud &, uint32_t)
+    """
+
+def makeProceduralGaussianSplatCloud(count: int, shDegree: int, seed: int) -> GaussianSplatCloud:
+    """C++: GaussianSplatCloud (size_t, int, uint64_t)"""
+
+def gaussianSplatYDownToZUp() -> numpy.ndarray:
+    """C++: glm::quat ()"""
+
 @overload
 def toGlm(v: "raisim::Mat<3ul, 1ul>") -> numpy.ndarray:
     """C++: glm::dvec3 (const raisim::Vec<3> &)"""
@@ -30357,5 +32088,20 @@ def syncRaisimCameraPose(sensorCam: raisimpy.RGBCamera, renderCam: Camera) -> No
 
 @overload
 def syncRaisimCameraPose(sensorCam: raisimpy.DepthCamera, renderCam: Camera) -> None: ...
+
+def countingSortGaussianSplatKeys(keys: Annotated[NDArray[numpy.float32], dict(order='C', device='cpu', writable=False)]) -> numpy.ndarray:
+    """
+    Stable uint32 order of the keys in ascending order (16-bit counting sort); non-finite keys last.
+    """
+
+def makeGaussianSplatCollision(cloud: GaussianSplatCloud, pose: GaussianSplatPose = ..., options: GaussianSplatCollisionOptions = ...) -> raisimpy.VoxelMapResource:
+    """
+    Solid voxels of a Gaussian-splat scene placed at pose, in the world frame, as a raisimpy.VoxelMapResource for World.addVoxelMap(). Invalid arguments raise RuntimeError.
+    """
+
+def addGaussianSplatCollision(world: raisimpy.World, cloud: GaussianSplatCloud, pose: GaussianSplatPose = ..., options: GaussianSplatCollisionOptions = ..., material: str = 'default') -> raisimpy.VoxelMap:
+    """
+    Add the solid voxels of a Gaussian-splat scene to the world as a static, hidden raisimpy.VoxelMap, which keeps the world alive. Invalid arguments raise RuntimeError.
+    """
 
 def closeAll() -> None: ...

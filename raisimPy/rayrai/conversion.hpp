@@ -1,5 +1,7 @@
 #pragma once
+#include "rayrai/GaussianSplatCollision.hpp"
 #include "rayrai/MeshPreprocessCache.hpp"
+#include "rayrai/SensorBatchRenderer.hpp"
 #include "runtime.hpp"
 #include "values.hpp"
 #include <span>

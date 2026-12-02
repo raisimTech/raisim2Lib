@@ -16,6 +16,40 @@ import numpy as np
 import raisimpy as raisim
 
 ROOT = Path(__file__).resolve().parents[2]
+SHADER_CACHE = '/tmp/raisimpy-rayrai-test-shaders'
+
+
+def sensor_mount_urdf(width=32, height=24):
+    """A fixed link 3 m above the origin with downward-looking cameras."""
+    camera = ("<camera horizontal_fov='1.2'><image width='%d' height='%d'/>"
+              "<clip near='0.1' far='10'/>%%s</camera>" % (width, height))
+
+    def sensor(name, kind, extra='', data=''):
+        return ("<sensor name='%s' type='%s' update_rate='100'>%s"
+                "<origin rpy='0 1.5707963267948966 0'/>" % (name, kind, data)
+                + camera % extra + "</sensor>")
+
+    coordinates = "<data type='coordinates'/>"
+    sensors = (sensor('depth', 'depth', data=coordinates)
+               + sensor('stereo', 'depth', data=coordinates,
+                        extra="<depth_model type='active_stereo' preset='realsense_d435'/>")
+               + sensor('rgb', 'rgb')
+               + sensor('seg', 'segmentation', extra="<segmentation type='instance'/>")
+               + sensor('normal', 'normal', extra="<normal frame='world'/>"))
+    return ("<robot name='mount'><link name='world'/><link name='mount'><inertial><mass value='1'/>"
+            "<inertia ixx='0.1' iyy='0.1' izz='0.1' ixy='0' ixz='0' iyz='0'/></inertial>"
+            + sensors + "</link><joint name='fixed' type='fixed'><origin xyz='0 0 3'/>"
+            "<parent link='world'/><child link='mount'/></joint></robot>")
+
+
+def sensor_world(floor_reflectance=0.2):
+    world = raisim.World()
+    ground = world.addGround(0., 'floor')
+    floor = raisim.SensorMaterialProperties()
+    floor.nirReflectance = floor_reflectance
+    world.setSensorMaterial('floor', floor)
+    mount = world.addArticulatedSystem(sensor_mount_urdf())
+    return world, ground, mount.getSensorSet('mount')
 
 
 @unittest.skipUnless(raisim.hasRayrai, "Rayrai backend disabled at build time")
@@ -169,6 +203,106 @@ else:
         self.assertEqual(returns[('getRawImage', 'raisimpy.DepthCamera')], 'numpy.ndarray | None')
         self.assertEqual(returns[('getRawImage', 'raisimpy.SegmentationCamera')], images + ' | None')
         self.assertEqual(returns[('readSegmentation', None)], images)
+
+    def test_stub_new_readback_returns(self):
+        tree = ast.parse((ROOT / 'raisimPy/typings/raisimpy_rayrai/__init__.pyi').read_text())
+        returns = {}
+        for node in tree.body:
+            if isinstance(node, ast.ClassDef) and node.name in ('Camera', 'SensorBatchRenderer'):
+                for method in node.body:
+                    if isinstance(method, ast.FunctionDef):
+                        returns[(node.name, method.name)] = ast.unparse(method.returns)
+        self.assertEqual(returns[('Camera', 'readReturnStrength')], 'numpy.ndarray')
+        self.assertEqual(returns[('Camera', 'readNormals')], 'numpy.ndarray')
+        self.assertEqual(returns[('SensorBatchRenderer', 'depthImage')], 'numpy.ndarray')
+        self.assertEqual(returns[('SensorBatchRenderer', 'rgbImage')], 'numpy.ndarray')
+        self.assertEqual(returns[('SensorBatchRenderer', 'segmentationImages')],
+                         'tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]')
+
+    def test_sensor_batch_value_types(self):
+        batch = self.rr.SensorBatchRenderer
+        uniform = batch.Distribution.uniform(.5, 2.)
+        self.assertEqual(uniform.type, batch.Distribution.Type.UNIFORM)
+        self.assertEqual((uniform.a, uniform.b), (.5, 2.))
+        self.assertTrue(np.isinf(batch.Distribution.normal(1., .1).high))
+        self.assertEqual(batch.Distribution.logUniform(.5, 2.).type, batch.Distribution.Type.LOG_UNIFORM)
+        randomization = batch.AppearanceRandomization()
+        self.assertEqual(randomization.lightIntensityScale.type, batch.Distribution.Type.CONSTANT)
+        randomization.hueShift = batch.Distribution.uniform(-.1, .1)
+        randomization.seed = 11
+        self.assertEqual(randomization.hueShift.type, batch.Distribution.Type.UNIFORM)
+        self.assertEqual(randomization.seed, 11)
+        group = batch.DepthGroup()
+        self.assertFalse(group.activeStereo)
+        self.assertEqual(group.returnStrength, [])
+        self.assertAlmostEqual(batch.RgbLighting().gamma, 2.2, places=6)
+        self.assertEqual(batch.AppearanceSample().episode, 0)
+
+    def test_gaussian_splat_values(self):
+        rr = self.rr
+        cloud = rr.makeProceduralGaussianSplatCloud(64, 1, 7)
+        self.assertEqual((cloud.count, cloud.shDegree, cloud.shRestCount()), (64, 1, 3))
+        self.assertTrue(cloud.hasConsistentSizes())
+        self.assertEqual(len(cloud.positions), 3 * 64)
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, 'cloud.ply')
+            ok, error = rr.writeGaussianSplatPly(path, cloud)
+            self.assertTrue(ok, error)
+            loaded = rr.GaussianSplatCloud()
+            ok, error = rr.readGaussianSplatFile(path, loaded)
+            self.assertTrue(ok, error)
+            self.assertEqual(loaded.count, 64)
+            ok, error = rr.readGaussianSplatFile(os.path.join(directory, 'missing.ply'), loaded)
+            self.assertFalse(ok)
+            self.assertTrue(error)
+        chunks = rr.buildGaussianSplatChunks(cloud, 16)
+        self.assertEqual(len(chunks), 4)
+        self.assertEqual(sum(chunk.count for chunk in chunks), 64)
+        for chunk in chunks:
+            self.assertEqual(len(chunk.boundsMin), 3)
+            self.assertTrue(all(low <= high for low, high in zip(chunk.boundsMin, chunk.boundsMax)))
+        chunks[0].boundsMin = [1., 2., 3.]
+        self.assertEqual(chunks[0].boundsMin, [1., 2., 3.])
+        keys = np.array([3., 1., np.nan, 2.], dtype=np.float32)
+        np.testing.assert_array_equal(rr.countingSortGaussianSplatKeys(keys), [1, 3, 0, 2])
+        pose = rr.GaussianSplatPose()
+        pose.rotation = rr.gaussianSplatYDownToZUp()
+        np.testing.assert_allclose(pose.rotation, [.70710678, -.70710678, 0., 0.], atol=1e-6)
+        options = rr.GaussianSplatSceneOptions()
+        self.assertTrue(options.detectable)
+        np.testing.assert_array_equal(options.segmentationIds, [-2, -2, 0])
+        self.assertEqual(rr.GaussianSplatRenderSettings().depthMode, rr.GaussianSplatDepthMode.MEDIAN)
+        self.assertEqual(rr.GaussianSplatReadOptions().format, rr.GaussianSplatFileFormat.AUTO)
+
+    def test_gaussian_splat_collision(self):
+        rr = self.rr
+        options = rr.GaussianSplatCollisionOptions()
+        self.assertEqual((options.voxelSize, options.opacityThreshold, options.maxSplatSize), (0.02, 0.2, 0.3))
+        self.assertTrue(np.all(np.isinf(options.regionMin)))
+        cloud = rr.makeProceduralGaussianSplatCloud(20000, 0, 7)
+        pose = rr.GaussianSplatPose()
+        pose.position = [0., 0., 0.45]
+        world = raisim.World()
+        references = sys.getrefcount(world)
+        voxels = rr.addGaussianSplatCollision(world, cloud, pose)
+        self.assertEqual(sys.getrefcount(world), references + 1)
+        self.assertIsInstance(voxels, raisim.VoxelMap)
+        self.assertEqual(voxels.getAppearance(), 'hidden')
+        self.assertGreater(voxels.getOccupiedCount(), 1000)
+        hit = world.rayTest(np.array([-0.65, 0., 2.]), np.array([0., 0., -1.]), 3.)
+        self.assertEqual(len(hit), 1)
+        self.assertAlmostEqual(hit[0].getPosition()[2], 0.72, delta=0.021)
+        options.regionMax = [10., 10., 0.5]
+        shared = rr.makeGaussianSplatCollision(cloud, pose, options)
+        self.assertLess(world.addVoxelMap(shared).getOccupiedCount(), voxels.getOccupiedCount())
+        orphan = rr.addGaussianSplatCollision(raisim.World(), cloud, pose)
+        gc.collect()
+        self.assertEqual(orphan.getOccupiedCount(), voxels.getOccupiedCount())
+        options.voxelSize = 0.
+        with self.assertRaises(RuntimeError):
+            rr.makeGaussianSplatCollision(cloud, pose, options)
+        with self.assertRaises(RuntimeError):
+            rr.addGaussianSplatCollision(world, cloud, pose, options)
 
     def test_stub_annotation_names(self):
         for path in (ROOT / 'raisimPy/typings/raisimpy_rayrai').glob('*.pyi'):
@@ -544,6 +678,122 @@ class RayraiRenderTests(unittest.TestCase):
             sensor.update(world)
             self.assertEqual(sensor.getObjectImage()[6, 8], objects[6, 8])
             self.assertEqual(sensor.getLabelImage()[6, 8], labels[6, 8])
+
+    def test_lens_remap_and_active_stereo_readback(self):
+        rr = self.rr
+        world, _, sensors = sensor_world()
+        depth, stereo = sensors.getSensor('depth'), sensors.getSensor('stereo')
+        depth.getProperties().lens.setOpenCvPinhole(20., 20., 15.5, 11.5, [-.3, .08, 0., 0., 0.])
+        depth.updateRayDirections()
+        with rr.RayraiWindow(world, 32, 24, visible=False, shaderBinaryCacheDirectory=SHADER_CACHE) as viewer:
+            camera = rr.Camera(viewer, depth)
+            viewer.renderDepthPlaneDistance(depth, camera)
+            self.assertTrue(camera.needsLensRemap())
+            self.assertEqual((camera.outputWidth(), camera.outputHeight()), (32, 24))
+            self.assertEqual(camera.readLinearDepth().shape, (24, 32))
+            image = camera.getRawImage(depth, rr.Camera.SensorStorageMode.CUSTOM_BUFFER)
+            self.assertEqual(image.shape, (24, 32))
+            self.assertAlmostEqual(float(image[12, 16]), 3., delta=.01)
+
+            stereoCamera = rr.Camera(viewer, stereo)
+            viewer.renderDepthPlaneDistance(stereo, stereoCamera)
+            strength = stereoCamera.readReturnStrength()
+            self.assertEqual(strength.shape, (24, 32))
+            self.assertEqual(strength.dtype, np.float32)
+            self.assertAlmostEqual(float(strength[12, 16]), .2, delta=.02)
+            self.assertIsNone(stereoCamera.getRawImage(stereo))
+            np.testing.assert_allclose(stereo.getReturnStrengthArray(), strength, atol=1e-6)
+
+    def test_capture_times_and_normals(self):
+        rr = self.rr
+        world, _, sensors = sensor_world()
+        depth, normal = sensors.getSensor('depth'), sensors.getSensor('normal')
+        image = rr.Camera.ShutterImage
+        with rr.RayraiWindow(world, 32, 24, visible=False, shaderBinaryCacheDirectory=SHADER_CACHE) as viewer:
+            camera = rr.Camera(viewer, depth)
+            world.integrate()
+            viewer.renderDepthPlaneDistance(depth, camera)
+            self.assertEqual(camera.getSensorCaptureTime(image.LINEAR_DEPTH), world.getWorldTime())
+            self.assertEqual(camera.getSensorCaptureTime(image.RETURN_STRENGTH), world.getWorldTime())
+            self.assertTrue(np.isnan(camera.getSensorCaptureTime(image.SEGMENTATION)))
+            camera.setSensorCaptureTime(image.LINEAR_DEPTH, 0.5)
+            self.assertEqual(camera.getSensorCaptureTime(image.LINEAR_DEPTH), 0.5)
+
+            normalCamera = rr.Camera(viewer, normal)
+            viewer.renderNormals(normal, normalCamera)
+            self.assertEqual(normalCamera.getSensorCaptureTime(image.NORMAL), world.getWorldTime())
+            normals = normalCamera.readNormals()
+            self.assertEqual(normals.shape, (24, 32, 3))
+            self.assertEqual(normals.dtype, np.float32)
+            np.testing.assert_allclose(normals[12, 16], [0., 0., 1.], atol=1e-4)
+
+    def test_sensor_batch_renderer(self):
+        rr = self.rr
+        world, ground, sensors = sensor_world()
+        with rr.RayraiWindow(world, 32, 24, visible=False, shaderBinaryCacheDirectory=SHADER_CACHE) as viewer:
+            batch = rr.SensorBatchRenderer(viewer)
+            index = batch.addWorld(world)
+            depthIndex = batch.addDepthCamera(index, sensors.getSensor('depth'))
+            batch.addDepthCamera(index, sensors.getSensor('stereo'))
+            rgbIndex = batch.addRgbCamera(index, sensors.getSensor('rgb'))
+            segIndex = batch.addSegmentationCamera(index, sensors.getSensor('seg'))
+            with self.assertRaises(ValueError):
+                batch.addWorld(world)
+            randomization = rr.SensorBatchRenderer.AppearanceRandomization()
+            randomization.seed = 7
+            randomization.lightIntensityScale = rr.SensorBatchRenderer.Distribution.uniform(.5, 1.5)
+            batch.setAppearanceRandomization(randomization)
+            self.assertEqual(batch.appearanceRandomization().seed, 7)
+            batch.randomizeAppearance(index, 3)
+            first = batch.appearance(index)
+            self.assertEqual(first.episode, 3)
+            batch.randomizeAppearance(index, 3)
+            np.testing.assert_array_equal(batch.appearance(index).lighting.lightColor,
+                                          first.lighting.lightColor)
+            batch.capture(index)
+            batch.render()
+            depth = batch.depthImage(depthIndex)
+            self.assertEqual(depth.shape, (24, 32))
+            self.assertAlmostEqual(float(depth[12, 16]), 3., delta=.01)
+            self.assertEqual(batch.rgbImage(rgbIndex).shape, (24, 32, 4))
+            objects, bodies, labels = batch.segmentationImages(segIndex)
+            self.assertEqual(objects.shape, (24, 32))
+            self.assertEqual(objects[12, 16], ground.getIndexInWorld())
+            stereoGroups = [group for group in batch.depthGroups() if group.activeStereo]
+            self.assertEqual(len(stereoGroups), 1)
+            self.assertEqual(len(stereoGroups[0].returnStrength), 24 * 32)
+            batch.writeDepthToSensor(depthIndex)
+            np.testing.assert_allclose(np.asarray(sensors.getSensor('depth').getDepthArray()),
+                                       depth.ravel(), atol=1e-6)
+            batch.clearAppearance(index)
+            cloud = rr.makeProceduralGaussianSplatCloud(256, 0, 1)
+            scene = batch.addGaussianSplatScene(cloud)
+            self.assertIn(batch.gaussianSplatBackend(),
+                          (rr.GaussianSplatBackend.COMPUTE, rr.GaussianSplatBackend.TRANSFORM_FEEDBACK))
+            self.assertTrue(batch.setGaussianSplatScenePose(scene, rr.GaussianSplatPose()))
+            batch.capture(index)
+            batch.render()
+            self.assertTrue(batch.removeGaussianSplatScene(scene))
+            self.assertFalse(batch.removeGaussianSplatScene(scene))
+
+    def test_viewer_gaussian_splat_scene(self):
+        rr, v = self.rr, self.viewer
+        pose = rr.GaussianSplatPose()
+        pose.position = [0., 0., 1.]
+        pose.scale = .5
+        options = rr.GaussianSplatSceneOptions()
+        options.detectable = False
+        scene = v.addGaussianSplatScene(rr.makeProceduralGaussianSplatCloud(512, 1, 3), pose, options)
+        self.assertEqual(v.gaussianSplatSceneCount(), 1)
+        self.assertTrue(v.render())
+        self.assertTrue(v.setGaussianSplatScenePose(scene, rr.GaussianSplatPose()))
+        settings = rr.GaussianSplatRenderSettings()
+        settings.depthMode = rr.GaussianSplatDepthMode.EXPECTED
+        v.setGaussianSplatRenderSettings(settings)
+        self.assertEqual(v.gaussianSplatRenderSettings().depthMode, rr.GaussianSplatDepthMode.EXPECTED)
+        self.assertTrue(v.removeGaussianSplatScene(scene))
+        self.assertEqual(v.gaussianSplatSceneCount(), 0)
+        v.setGaussianSplatRenderSettings(rr.GaussianSplatRenderSettings())
 
     def test_sync_rgb_and_depth_sensor_pose(self):
         world=raisim.World()

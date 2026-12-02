@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <array>
 #include <optional>
+#include <stdexcept>
+#include <string>
 #include <vector>
 
 #include <nanobind/stl/array.h>
@@ -11,27 +13,27 @@
 #include "raisim/World.hpp"
 #include "raisim/sensors/SegmentationSensor.hpp"
 
+#include "sensor_bindings.hpp"
+
 namespace py = nanobind;
 
 namespace {
 
 using raisim::SegmentationCamera;
-using IdImage = py::ndarray<py::numpy, int32_t, py::c_contig>;
-using IdInput = py::ndarray<const int32_t, py::c_contig, py::device::cpu>;
-using ColorImage = py::ndarray<py::numpy, uint8_t, py::c_contig>;
-
-template <class T, class Array>
-Array ownedArray(const std::vector<T>& values, const std::vector<size_t>& shape) {
-  auto* data = new T[values.size()];
-  std::copy(values.begin(), values.end(), data);
-  py::capsule owner(data, [](void* p) noexcept { delete[] static_cast<T*>(p); });
-  return Array(data, shape.size(), shape.data(), owner);
-}
+using IdImage = raisimpy::OwnedArray<int32_t>;
+using IdInput = raisimpy::InputArray<int32_t>;
+using ColorImage = raisimpy::OwnedArray<uint8_t>;
 
 std::optional<IdImage> idImage(const SegmentationCamera& camera, const std::vector<int32_t>& ids) {
   if (ids.empty()) return std::nullopt;
   const auto& properties = camera.getProperties();
-  return ownedArray<int32_t, IdImage>(ids, {size_t(properties.height), size_t(properties.width)});
+  return raisimpy::ownedArray(ids, {size_t(properties.height), size_t(properties.width)});
+}
+
+void setCaptureImage(const IdInput& image, std::vector<int32_t>& capture, const char* what) {
+  if (capture.empty())
+    throw std::invalid_argument(std::string("this segmentation type has no ") + what);
+  raisimpy::copyCapture(image, capture, what);
 }
 
 std::vector<int32_t> idVector(const IdInput& image) {
@@ -61,6 +63,9 @@ void init_segmentation(py::module_& m) {
       .def_rw("hFOV", &Properties::hFOV)
       .def_rw("lens", &Properties::lens)
       .def_rw("segmentationType", &Properties::segmentationType)
+      .def_rw("shutter", &Properties::shutter)
+      .def_rw("latency", &Properties::latency)
+      .def_rw("latencyJitter", &Properties::latencyJitter)
       .def_static("stringToSegmentationType", &Properties::stringToSegmentationType);
 
   py::class_<SegmentationCamera, raisim::Sensor> camera(m, "SegmentationCamera");
@@ -95,9 +100,30 @@ void init_segmentation(py::module_& m) {
         SegmentationCamera::colorize(idVector(ids), rgba, background);
         std::vector<size_t> shape(ids.shape_ptr(), ids.shape_ptr() + ids.ndim());
         shape.push_back(4);
-        return ownedArray<unsigned char, ColorImage>(rgba, shape);
+        return raisimpy::ownedArray(rgba, shape);
       }, py::arg("ids"), py::arg("background") = std::array<unsigned char, 4>{0, 0, 0, 0},
       "RGBA uint8 colors of an id image (shape + (4,)); negative ids get background.");
+  camera.def("getCaptureObjectImage", [](SegmentationCamera& self) {
+        return idImage(self, self.getCaptureObjectImage());
+      }, "Copy of the object image of the next capture; None for SEMANTIC.")
+      .def("getCaptureBodyImage", [](SegmentationCamera& self) {
+        return idImage(self, self.getCaptureBodyImage());
+      }, "Copy of the body image of the next capture; None for SEMANTIC.")
+      .def("getCaptureLabelImage", [](SegmentationCamera& self) {
+        return idImage(self, self.getCaptureLabelImage());
+      }, "Copy of the label image of the next capture; None for INSTANCE.")
+      .def("setCaptureObjectImage", [](SegmentationCamera& self, const IdInput& image) {
+        setCaptureImage(image, self.getCaptureObjectImage(), "object image");
+      }, py::arg("image"))
+      .def("setCaptureBodyImage", [](SegmentationCamera& self, const IdInput& image) {
+        setCaptureImage(image, self.getCaptureBodyImage(), "body image");
+      }, py::arg("image"))
+      .def("setCaptureLabelImage", [](SegmentationCamera& self, const IdInput& image) {
+        setCaptureImage(image, self.getCaptureLabelImage(), "label image");
+      }, py::arg("image"))
+      .def("resetNoise", &SegmentationCamera::resetNoise,
+           "Restart the latency-jitter stream.");
+  raisimpy::bindCaptureDelivery(camera);
   camera.attr("BACKGROUND") = SegmentationCamera::kBackground;
   camera.attr("NOT_WORLD_OBJECT") = SegmentationCamera::kNotWorldObject;
 }

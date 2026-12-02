@@ -2,6 +2,21 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void declare_002(py::module_& m) {
+py::class_<raisin::RenderQualitySettings>(m, "RenderQualitySettings");
+py::class_<Handle<raisin::SensorBatchRenderer>>(m, "SensorBatchRenderer");
+py::class_<raisin::SkyVisibilityGrid>(m, "SkyVisibilityGrid");
+py::enum_<raisin::TemporalAaMethod>(m, "TemporalAaMethod").value("Legacy", raisin::TemporalAaMethod::Legacy).value("Reprojected", raisin::TemporalAaMethod::Reprojected);
+py::enum_<raisin::ViewerColorMode>(m, "ViewerColorMode").value("FastLinear", raisin::ViewerColorMode::FastLinear).value("AcesApprox", raisin::ViewerColorMode::AcesApprox).value("UnrealPreviewApprox", raisin::ViewerColorMode::UnrealPreviewApprox).value("FilmicApprox", raisin::ViewerColorMode::FilmicApprox).value("AgXApprox", raisin::ViewerColorMode::AgXApprox);
+py::enum_<raisin::ViewerUpscaleFilter>(m, "ViewerUpscaleFilter").value("Linear", raisin::ViewerUpscaleFilter::Linear).value("Mitchell", raisin::ViewerUpscaleFilter::Mitchell).value("Temporal", raisin::ViewerUpscaleFilter::Temporal);
+py::enum_<raisin::VisualCategory>(m, "VisualCategory").value("NotDetectable", raisin::VisualCategory::NotDetectable).value("Detectable", raisin::VisualCategory::Detectable);
+py::class_<Handle<raisin::Visuals>>(m, "Visuals");
+py::class_<raisin::WaterBody>(m, "WaterBody");
+py::enum_<raisin::WaterBodyShape>(m, "WaterBodyShape").value("Ocean", raisin::WaterBodyShape::Ocean).value("Rectangle", raisin::WaterBodyShape::Rectangle);
+py::class_<raisin::WaterDiagnostics>(m, "WaterDiagnostics");
+py::class_<raisin::WaterFlow>(m, "WaterFlow");
+py::enum_<raisin::WaterFlowEdges>(m, "WaterFlowEdges").value("Open", raisin::WaterFlowEdges::Open).value("Closed", raisin::WaterFlowEdges::Closed);
+py::class_<raisin::WaterFlowSample>(m, "WaterFlowSample");
+py::class_<raisin::WaterFlowSource>(m, "WaterFlowSource");
 py::enum_<raisin::WaterPreset>(m, "WaterPreset").value("Ocean", raisin::WaterPreset::Ocean).value("CalmLake", raisin::WaterPreset::CalmLake).value("Pool", raisin::WaterPreset::Pool).value("MurkyPond", raisin::WaterPreset::MurkyPond);
 py::class_<raisin::WaterSurfaceSample>(m, "WaterSurfaceSample");
 py::class_<raisin::WaterWaveSpectrum>(m, "WaterWaveSpectrum");
@@ -13,6 +28,7 @@ py::class_<raisin::WeatherSkyEnvironment>(m, "WeatherSkyEnvironment");
 py::enum_<raisin::Camera::ProjectionMode>(m.attr("Camera"), "ProjectionMode").value("PERSPECTIVE", raisin::Camera::ProjectionMode::PERSPECTIVE).value("ORTHOGRAPHIC", raisin::Camera::ProjectionMode::ORTHOGRAPHIC);
 py::class_<raisin::Camera::RenderTargetDiagnostics>(m.attr("Camera"), "RenderTargetDiagnostics");
 py::enum_<raisin::Camera::SensorStorageMode>(m.attr("Camera"), "SensorStorageMode").value("SENSOR_SETTER", raisin::Camera::SensorStorageMode::SENSOR_SETTER).value("CUSTOM_BUFFER", raisin::Camera::SensorStorageMode::CUSTOM_BUFFER);
+py::enum_<raisin::Camera::ShutterImage>(m.attr("Camera"), "ShutterImage").value("COLOR", raisin::Camera::ShutterImage::COLOR).value("LINEAR_DEPTH", raisin::Camera::ShutterImage::LINEAR_DEPTH).value("SEGMENTATION", raisin::Camera::ShutterImage::SEGMENTATION).value("RETURN_STRENGTH", raisin::Camera::ShutterImage::RETURN_STRENGTH).value("NORMAL", raisin::Camera::ShutterImage::NORMAL).value("OPTICAL_FLOW", raisin::Camera::ShutterImage::OPTICAL_FLOW);
 py::class_<raisin::CoordinateFrame::Pose>(m.attr("CoordinateFrame"), "Pose");
 py::class_<raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics>(m.attr("InstancedVisuals"), "AsyncFoliageClusterPrepDiagnostics");
 py::class_<raisin::InstancedVisuals::FoliageBatchSupport>(m.attr("InstancedVisuals"), "FoliageBatchSupport");
@@ -21,21 +37,5 @@ py::class_<raisin::InstancedVisuals::FoliageWindDiagnostics>(m.attr("InstancedVi
 py::class_<raisin::InstancedVisuals::GpuHizOcclusionConfig>(m.attr("InstancedVisuals"), "GpuHizOcclusionConfig");
 py::class_<raisin::InstancedVisuals::GrassPatchDiagnostics>(m.attr("InstancedVisuals"), "GrassPatchDiagnostics");
 py::class_<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics");
-py::class_<raisin::InstancedVisuals::InstanceSpec>(m.attr("InstancedVisuals"), "InstanceSpec");
-py::class_<raisin::InstancedVisuals::ShadowFoliageLodDiagnostics>(m.attr("InstancedVisuals"), "ShadowFoliageLodDiagnostics");
-py::enum_<raisin::Material::AlphaAntiAliasing>(m.attr("Material"), "AlphaAntiAliasing").value("Off", raisin::Material::AlphaAntiAliasing::Off).value("AlphaToCoverage", raisin::Material::AlphaAntiAliasing::AlphaToCoverage).value("AlphaToCoverageAndToOne", raisin::Material::AlphaAntiAliasing::AlphaToCoverageAndToOne);
-py::enum_<raisin::Material::AlphaMode>(m.attr("Material"), "AlphaMode").value("Opaque", raisin::Material::AlphaMode::Opaque).value("Mask", raisin::Material::AlphaMode::Mask).value("Hash", raisin::Material::AlphaMode::Hash).value("Blend", raisin::Material::AlphaMode::Blend);
-py::class_<raisin::Material::AlphaSettings>(m.attr("Material"), "AlphaSettings");
-py::enum_<raisin::Material::BillboardMode>(m.attr("Material"), "BillboardMode").value("Disabled", raisin::Material::BillboardMode::Disabled).value("Enabled", raisin::Material::BillboardMode::Enabled).value("FixedZ", raisin::Material::BillboardMode::FixedZ).value("Particles", raisin::Material::BillboardMode::Particles);
-py::enum_<raisin::Material::BlendMode>(m.attr("Material"), "BlendMode").value("Mix", raisin::Material::BlendMode::Mix).value("Add", raisin::Material::BlendMode::Add).value("Subtract", raisin::Material::BlendMode::Subtract).value("Multiply", raisin::Material::BlendMode::Multiply).value("PremultipliedAlpha", raisin::Material::BlendMode::PremultipliedAlpha);
-py::enum_<raisin::Material::CullMode>(m.attr("Material"), "CullMode").value("Back", raisin::Material::CullMode::Back).value("Front", raisin::Material::CullMode::Front).value("Disabled", raisin::Material::CullMode::Disabled);
-py::enum_<raisin::Material::DepthState>(m.attr("Material"), "DepthState").value("Inherit", raisin::Material::DepthState::Inherit).value("Enabled", raisin::Material::DepthState::Enabled).value("Disabled", raisin::Material::DepthState::Disabled).value("Inverted", raisin::Material::DepthState::Inverted);
-py::enum_<raisin::Material::DetailBlendMode>(m.attr("Material"), "DetailBlendMode").value("SoftMultiply", raisin::Material::DetailBlendMode::SoftMultiply).value("Mix", raisin::Material::DetailBlendMode::Mix).value("Add", raisin::Material::DetailBlendMode::Add).value("Subtract", raisin::Material::DetailBlendMode::Subtract).value("Multiply", raisin::Material::DetailBlendMode::Multiply);
-py::enum_<raisin::Material::DiffuseMode>(m.attr("Material"), "DiffuseMode").value("Burley", raisin::Material::DiffuseMode::Burley).value("Lambert", raisin::Material::DiffuseMode::Lambert).value("LambertWrap", raisin::Material::DiffuseMode::LambertWrap).value("Toon", raisin::Material::DiffuseMode::Toon);
-py::enum_<raisin::Material::DistanceFadeMode>(m.attr("Material"), "DistanceFadeMode").value("Disabled", raisin::Material::DistanceFadeMode::Disabled).value("PixelAlpha", raisin::Material::DistanceFadeMode::PixelAlpha).value("PixelDither", raisin::Material::DistanceFadeMode::PixelDither).value("ObjectDither", raisin::Material::DistanceFadeMode::ObjectDither);
-py::enum_<raisin::Material::EmissionOperator>(m.attr("Material"), "EmissionOperator").value("Add", raisin::Material::EmissionOperator::Add).value("Multiply", raisin::Material::EmissionOperator::Multiply);
-py::class_<raisin::Material::FoliageSettings>(m.attr("Material"), "FoliageSettings");
-py::enum_<raisin::Material::FoliageType>(m.attr("Material"), "FoliageType").value("None_", raisin::Material::FoliageType::None).value("Grass", raisin::Material::FoliageType::Grass).value("LeafCard", raisin::Material::FoliageType::LeafCard).value("Bush", raisin::Material::FoliageType::Bush).value("Branch", raisin::Material::FoliageType::Branch).value("TreeTrunk", raisin::Material::FoliageType::TreeTrunk).value("Crop", raisin::Material::FoliageType::Crop).value("Vine", raisin::Material::FoliageType::Vine);
-py::enum_<raisin::Material::NormalMapConvention>(m.attr("Material"), "NormalMapConvention").value("OpenGL", raisin::Material::NormalMapConvention::OpenGL).value("DirectX", raisin::Material::NormalMapConvention::DirectX);
 }
 }

@@ -2,6 +2,19 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void declare_001(py::module_& m) {
+py::class_<raisin::GaussianSplatReadOptions>(m, "GaussianSplatReadOptions");
+py::class_<raisin::GaussianSplatRenderSettings>(m, "GaussianSplatRenderSettings");
+py::class_<raisin::GaussianSplatSceneOptions>(m, "GaussianSplatSceneOptions");
+py::enum_<raisin::GaussianSplatShQuality>(m, "GaussianSplatShQuality").value("STANDARD", raisin::GaussianSplatShQuality::STANDARD).value("HIGH", raisin::GaussianSplatShQuality::HIGH);
+py::enum_<raisin::GeometryRefractionBackend>(m, "GeometryRefractionBackend").value("Automatic", raisin::GeometryRefractionBackend::Automatic).value("Portable", raisin::GeometryRefractionBackend::Portable).value("VulkanRayQuery", raisin::GeometryRefractionBackend::VulkanRayQuery);
+py::class_<raisin::GeometryRefractionDiagnostics>(m, "GeometryRefractionDiagnostics");
+py::class_<raisin::GeometryRefractionSamplingStatistics>(m, "GeometryRefractionSamplingStatistics");
+py::class_<raisin::GerstnerWave>(m, "GerstnerWave");
+py::enum_<raisin::GlowBlendMode>(m, "GlowBlendMode").value("Additive", raisin::GlowBlendMode::Additive).value("Screen", raisin::GlowBlendMode::Screen).value("Softlight", raisin::GlowBlendMode::Softlight).value("Replace", raisin::GlowBlendMode::Replace).value("Mix", raisin::GlowBlendMode::Mix);
+py::class_<Handle<raisin::InstancedVisuals>>(m, "InstancedVisuals");
+py::class_<raisin::IrradianceVolume>(m, "IrradianceVolume");
+py::class_<Handle<raisin::Light>>(m, "Light");
+py::enum_<raisin::LightType>(m, "LightType").value("DIRECTIONAL", raisin::LightType::DIRECTIONAL).value("POINT", raisin::LightType::POINT).value("SPOT", raisin::LightType::SPOT).value("AREA", raisin::LightType::AREA);
 py::class_<raisin::LocalFogVolume>(m, "LocalFogVolume");
 py::class_<raisin::Material>(m, "Material");
 py::class_<raisin::MeshPreprocessCacheStats>(m, "MeshPreprocessCacheStats");
@@ -12,6 +25,7 @@ py::class_<raisin::PhysicsLinkPose>(m, "PhysicsLinkPose");
 py::class_<raisin::PhysicsMeshSnapshot>(m, "PhysicsMeshSnapshot");
 py::class_<raisin::PhysicsObjectSnapshot>(m, "PhysicsObjectSnapshot");
 py::class_<raisin::PhysicsRenderDescription>(m, "PhysicsRenderDescription");
+py::class_<raisin::PhysicsSensorMaterials>(m, "PhysicsSensorMaterials");
 py::class_<raisin::PhysicsShapeSnapshot>(m, "PhysicsShapeSnapshot");
 py::class_<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot");
 py::class_<raisin::PhysicsSnapshotCapture>(m, "PhysicsSnapshotCapture");
@@ -23,19 +37,5 @@ py::class_<raisin::ProjectedDecal>(m, "ProjectedDecal");
 py::class_<Handle<raisin::RaisimObject>>(m, "RaisimObject");
 py::class_<Handle<raisin::RayraiGlobalAsset>>(m, "RayraiGlobalAsset");
 py::enum_<raisin::RenderQualityPreset>(m, "RenderQualityPreset").value("Fast", raisin::RenderQualityPreset::Fast).value("Balanced", raisin::RenderQualityPreset::Balanced).value("High", raisin::RenderQualityPreset::High).value("Ultra", raisin::RenderQualityPreset::Ultra).value("Custom", raisin::RenderQualityPreset::Custom);
-py::class_<raisin::RenderQualitySettings>(m, "RenderQualitySettings");
-py::class_<raisin::SkyVisibilityGrid>(m, "SkyVisibilityGrid");
-py::enum_<raisin::TemporalAaMethod>(m, "TemporalAaMethod").value("Legacy", raisin::TemporalAaMethod::Legacy).value("Reprojected", raisin::TemporalAaMethod::Reprojected);
-py::enum_<raisin::ViewerColorMode>(m, "ViewerColorMode").value("FastLinear", raisin::ViewerColorMode::FastLinear).value("AcesApprox", raisin::ViewerColorMode::AcesApprox).value("UnrealPreviewApprox", raisin::ViewerColorMode::UnrealPreviewApprox).value("FilmicApprox", raisin::ViewerColorMode::FilmicApprox).value("AgXApprox", raisin::ViewerColorMode::AgXApprox);
-py::enum_<raisin::ViewerUpscaleFilter>(m, "ViewerUpscaleFilter").value("Linear", raisin::ViewerUpscaleFilter::Linear).value("Mitchell", raisin::ViewerUpscaleFilter::Mitchell).value("Temporal", raisin::ViewerUpscaleFilter::Temporal);
-py::enum_<raisin::VisualCategory>(m, "VisualCategory").value("NotDetectable", raisin::VisualCategory::NotDetectable).value("Detectable", raisin::VisualCategory::Detectable);
-py::class_<Handle<raisin::Visuals>>(m, "Visuals");
-py::class_<raisin::WaterBody>(m, "WaterBody");
-py::enum_<raisin::WaterBodyShape>(m, "WaterBodyShape").value("Ocean", raisin::WaterBodyShape::Ocean).value("Rectangle", raisin::WaterBodyShape::Rectangle);
-py::class_<raisin::WaterDiagnostics>(m, "WaterDiagnostics");
-py::class_<raisin::WaterFlow>(m, "WaterFlow");
-py::enum_<raisin::WaterFlowEdges>(m, "WaterFlowEdges").value("Open", raisin::WaterFlowEdges::Open).value("Closed", raisin::WaterFlowEdges::Closed);
-py::class_<raisin::WaterFlowSample>(m, "WaterFlowSample");
-py::class_<raisin::WaterFlowSource>(m, "WaterFlowSource");
 }
 }

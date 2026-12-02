@@ -2,6 +2,22 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void declare_004(py::module_& m) {
+py::class_<raisin::RayraiWindow::CaptureFilteredReflectionProbeOptions>(m.attr("RayraiWindow"), "CaptureFilteredReflectionProbeOptions");
+py::class_<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics");
+py::class_<raisin::RayraiWindow::DebugPassCapture>(m.attr("RayraiWindow"), "DebugPassCapture");
+py::class_<raisin::RayraiWindow::DirectionalShadowCascade>(m.attr("RayraiWindow"), "DirectionalShadowCascade");
+py::class_<raisin::RayraiWindow::DirectionalShadowCascadePlan>(m.attr("RayraiWindow"), "DirectionalShadowCascadePlan");
+py::class_<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation");
+py::class_<raisin::RayraiWindow::EnvironmentBackgroundDiagnostics>(m.attr("RayraiWindow"), "EnvironmentBackgroundDiagnostics");
+py::class_<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings");
+py::class_<raisin::RayraiWindow::ExposureRecommendation>(m.attr("RayraiWindow"), "ExposureRecommendation");
+py::class_<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics");
+py::class_<raisin::RayraiWindow::ImportVisualSceneOptions>(m.attr("RayraiWindow"), "ImportVisualSceneOptions");
+py::class_<raisin::RayraiWindow::MaterialTextureBudgetRecommendation>(m.attr("RayraiWindow"), "MaterialTextureBudgetRecommendation");
+py::class_<raisin::RayraiWindow::ReflectionProbe>(m.attr("RayraiWindow"), "ReflectionProbe");
+py::class_<raisin::RayraiWindow::ReflectionProbeBlend>(m.attr("RayraiWindow"), "ReflectionProbeBlend");
+py::class_<raisin::RayraiWindow::ReflectionProbeCaptureFrame>(m.attr("RayraiWindow"), "ReflectionProbeCaptureFrame");
+py::class_<raisin::RayraiWindow::ReflectionProbeCaptureSettings>(m.attr("RayraiWindow"), "ReflectionProbeCaptureSettings");
 py::class_<raisin::RayraiWindow::ReflectionProbeDebugItem>(m.attr("RayraiWindow"), "ReflectionProbeDebugItem");
 py::class_<raisin::RayraiWindow::ReflectionProbeDebugOverlaySummary>(m.attr("RayraiWindow"), "ReflectionProbeDebugOverlaySummary");
 py::class_<raisin::RayraiWindow::ReflectionProbeDebugView>(m.attr("RayraiWindow"), "ReflectionProbeDebugView");
@@ -21,21 +37,5 @@ py::class_<raisin::RayraiWindow::RgbaLuminanceHistogram>(m.attr("RayraiWindow"),
 py::class_<raisin::RayraiWindow::RgbaLuminanceMetrics>(m.attr("RayraiWindow"), "RgbaLuminanceMetrics");
 py::class_<raisin::RayraiWindow::RgbaOutputTransform>(m.attr("RayraiWindow"), "RgbaOutputTransform");
 py::class_<raisin::RayraiWindow::SceneImportReport>(m.attr("RayraiWindow"), "SceneImportReport");
-py::class_<raisin::RayraiWindow::ShaderWarmupDiagnostics>(m.attr("RayraiWindow"), "ShaderWarmupDiagnostics");
-py::class_<raisin::RayraiWindow::ShadowAtlasPlan>(m.attr("RayraiWindow"), "ShadowAtlasPlan");
-py::class_<raisin::RayraiWindow::ShadowAtlasTile>(m.attr("RayraiWindow"), "ShadowAtlasTile");
-py::class_<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics");
-py::class_<raisin::RayraiWindow::ShadowDebugOverlaySummary>(m.attr("RayraiWindow"), "ShadowDebugOverlaySummary");
-py::class_<raisin::RayraiWindow::SupersampledCapture>(m.attr("RayraiWindow"), "SupersampledCapture");
-py::class_<Handle<raisin::RayraiWindow::SynchronousMeshLoadingScope>>(m.attr("RayraiWindow"), "SynchronousMeshLoadingScope");
-py::enum_<raisin::RayraiWindow::ThreadingMode>(m.attr("RayraiWindow"), "ThreadingMode").value("SingleThread", raisin::RayraiWindow::ThreadingMode::SingleThread).value("MultiThread", raisin::RayraiWindow::ThreadingMode::MultiThread);
-py::class_<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView");
-py::class_<raisin::RayraiWindow::TransparentDrawItem>(m.attr("RayraiWindow"), "TransparentDrawItem");
-py::class_<Handle<raisin::RayraiWindow::VisualMeshBuilder>>(m.attr("RayraiWindow"), "VisualMeshBuilder");
-py::class_<raisin::RayraiWindow::WeatherSidecarSettings>(m.attr("RayraiWindow"), "WeatherSidecarSettings");
-py::class_<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings");
-py::class_<raisin::RenderQualitySettings::DepthOfFieldSettings>(m.attr("RenderQualitySettings"), "DepthOfFieldSettings");
-py::class_<raisin::RenderQualitySettings::FogSettings>(m.attr("RenderQualitySettings"), "FogSettings");
-py::class_<raisin::RenderQualitySettings::ShadowsSettings>(m.attr("RenderQualitySettings"), "ShadowsSettings");
 }
 }
