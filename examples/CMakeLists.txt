@@ -254,6 +254,16 @@ create_rayrai_executable(rayrai_segmentation_camera src/rayrai/sensors/rayrai_se
 target_compile_features(rayrai_segmentation_camera PRIVATE cxx_std_20)
 create_rayrai_executable(rayrai_sensor_noise src/rayrai/sensors/rayrai_sensor_noise.cpp)
 target_compile_features(rayrai_sensor_noise PRIVATE cxx_std_20)
+create_rayrai_executable(rayrai_lens_distortion src/rayrai/sensors/rayrai_lens_distortion.cpp)
+create_rayrai_executable(rayrai_active_stereo_depth src/rayrai/sensors/rayrai_active_stereo_depth.cpp)
+create_rayrai_executable(rayrai_rolling_shutter src/rayrai/sensors/rayrai_rolling_shutter.cpp)
+create_rayrai_executable(rayrai_ground_truth src/rayrai/sensors/rayrai_ground_truth.cpp)
+# SensorBatchRenderer needs desktop OpenGL, so this one renders offscreen and writes a PNG.
+create_rayrai_executable(rayrai_domain_randomization src/rayrai/sensors/rayrai_domain_randomization.cpp)
+set_target_properties(rayrai_lens_distortion rayrai_active_stereo_depth rayrai_rolling_shutter
+    rayrai_ground_truth rayrai_domain_randomization PROPERTIES
+    CXX_STANDARD 20
+    CXX_STANDARD_REQUIRED ON)
 
 create_rayrai_executable(rayrai_deformable_terrain src/rayrai/physics/rayrai_deformable_terrain.cpp)
 
@@ -320,6 +330,8 @@ set_target_properties(rayrai_inverse_kinematics PROPERTIES
 create_rayrai_executable(rayrai_custom_visuals src/rayrai/visuals/rayrai_custom_visuals.cpp)
 create_rayrai_executable(rayrai_instancing_grid src/rayrai/visuals/rayrai_instancing_grid.cpp)
 create_rayrai_executable(rayrai_pointcloud_animation src/rayrai/visuals/rayrai_pointcloud_animation.cpp)
+create_rayrai_executable(rayrai_gaussian_splat_scene src/rayrai/visuals/rayrai_gaussian_splat_scene.cpp)
+target_compile_features(rayrai_gaussian_splat_scene PRIVATE cxx_std_20)
 
 # Dynamics.
 create_rayrai_executable(rayrai_rolling_spinning_friction src/rayrai/dynamics/rayrai_rolling_spinning_friction.cpp)

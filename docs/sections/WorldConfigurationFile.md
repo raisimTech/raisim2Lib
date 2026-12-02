@@ -46,6 +46,14 @@ the process working directory.
             1e-3) `static_friction_velocity_threshold` [float\]
          8. \<attribute> (optional, default = 0) `rolling_friction` [float\]
          9. \<attribute> (optional, default = 0) `spinning_friction` [float\]
+      3. \<child> (optional, multiple) `sensor_material`: how active depth
+         cameras and LiDARs see the bodies of a material. See
+         [Sensor materials](./Sensors.md#sensor-materials).
+         1. \<attribute> `name` [string\]: the physics material name
+         2. \<attribute> (optional, default = 0.5) `nir_reflectance` [float\]
+         3. \<attribute> (optional, default = 0) `retroreflectivity` [float\]
+         4. \<attribute> (optional, default = 0) `transmission` [float\]
+         5. \<attribute> (optional, default = 0) `specularity` [float\]
    3. \<child> (optional) `gravity`
       1. \<attribute> `value` [Vec<3>\]: default = `0, 0, -9.81`, or the
          gravity of an included file
@@ -298,7 +306,11 @@ with `exportToXml`.
   articulated systems (`kp`, `kd`, `qref`, `uref`, and `feedforward`
   are then required).
 - `sensors` and `actuators` children of an articulated system. See
-  [Sensors](./Sensors.md) and [Actuators](./Actuators.md).
+  [Sensors](./Sensors.md) and [Actuators](./Actuators.md). Cameras keep their
+  lens, shutter, latency and depth model, and LiDARs their latency and return
+  model. A pinhole camera that RaiSim 2.19.0 exported with fisheye
+  coefficients `k1` ... `k4` loads with a warning and without them; they never
+  changed its image (see [Lenses in URDF and sensor XML](./Sensors.md#lenses-in-urdf-and-sensor-xml)).
 
 ## Fluids
 

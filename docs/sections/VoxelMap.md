@@ -120,7 +120,8 @@ for every voxel that has an empty neighbor; voxels enclosed on all six sides can
 not drawn. It receives the occupancy through the `PROTOCOL_FEATURE_VOXEL_MAPS` feature (see
 [RaisimServer](./RaisimServer.md)); the server sends it again only after the map changes. rayrai
 windows that draw a `World` directly show the map's surface as one mesh. `setAppearance()` takes a
-color.
+color; with `"hidden"` neither viewer draws the map, and rayrai builds no mesh for it until it is
+shown, as for the collision of a [Gaussian splat scene](./rayrai/GaussianSplats.md#collision).
 
 ## Python
 

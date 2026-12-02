@@ -37,6 +37,7 @@ point is `raisin::RayraiWindow`.
 - [Capture, diagnostics, and headless rendering](./rayrai/Capture.md)
 - [Physics snapshots](./rayrai/PhysicsSnapshots.md)
 - [Sensors and depth/LiDAR](./rayrai/Sensors.md)
+- [Gaussian splat scenes](./rayrai/GaussianSplats.md)
 - [Example targets](./rayrai/Examples.md)
 - [Performance notes and the C++ API reference](./rayrai/Performance.md)
 
@@ -308,6 +309,7 @@ int main() {
 - Add oceans, pools and underwater views — [Water](./rayrai/Water.md)
 - Run headlessly, capture screenshots, and run diagnostics — [Capture, diagnostics, and headless rendering](./rayrai/Capture.md)
 - Align to RGB/depth/LiDAR sensors and pick objects — [Sensors and depth/LiDAR](./rayrai/Sensors.md)
+- Show captured 3D Gaussian Splatting scenes to robot cameras — [Gaussian splat scenes](./rayrai/GaussianSplats.md)
 - Write a custom TCP client — [Rayrai TCP Viewer](./RayraiTcpViewer.md)
 - List of shipped example targets — [Example targets](./rayrai/Examples.md)
 - Check OpenGL requirements and macOS limits — [Platform support](#platform-support)

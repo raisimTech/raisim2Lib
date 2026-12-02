@@ -9,10 +9,22 @@ RaiSim supports these sensor workflows:
   observations. When rayrai is available, use in-process rayrai rendering with
   `Sensor::MeasurementSource::MANUAL` for camera sensor buffers. This is
   the recommended path for rendered images, screenshots, and dataset generation.
+- **Ground-truth cameras** for datasets: surface normals
+  ([normal camera](#normal-camera)), optical flow
+  ([optical-flow camera](#optical-flow-camera)) and 2D bounding boxes
+  ([bounding boxes](#bounding-boxes)), with writers for the common file formats
+  ([ground-truth files](#ground-truth-files)).
 - **World-level CPU depth-camera capture** only as a deterministic headless
   fallback. `World::captureDepthCamera` casts CPU rays from an arbitrary camera
   pose and returns depth, object segmentation, optional hit points, and a
   timestamp without requiring a renderer.
+
+Cameras model real lenses with OpenCV distortion ([lens models](#camera-lens-models)),
+a [rolling shutter](#rolling-shutter) and a [delivery latency](#capture-latency).
+Depth cameras can model an Intel RealSense-style
+[active stereo camera](#active-stereo-depth-cameras), and LiDARs can drop returns by
+[material and range](#lidar-returns-from-materials); both see the world through
+[sensor materials](#sensor-materials).
 
 The CPU ray-query paths are single-threaded and deterministic. Use in-process
 rayrai rendering for RGB/depth images when it is available. A connected TCP
@@ -30,6 +42,228 @@ Camera and LiDAR sensors use the RaiSim sensor-frame convention:
 Camera depth is the distance along the camera `+X` axis, not the Euclidean ray
 length. This matches the existing `DepthCamera` convention and is convenient for
 pinhole camera models.
+
+### OpenCV optical frame and pixel coordinates
+
+Lens parameters, normals in the camera frame and the images themselves follow
+OpenCV and ROS (the `*_optical_frame` of a ROS camera driver):
+
+- the **optical frame** has `x` to the right, `y` down and `z` forward, along
+  the optical axis. A vector in the sensor frame converts as
+  $x_{\mathrm{cv}} = -y_s$, $y_{\mathrm{cv}} = -z_s$, $z_{\mathrm{cv}} = x_s$;
+  ROS publishes this rotation as the fixed transform from `camera_link` to
+  `camera_optical_frame` (roll $-\pi/2$, pitch 0, yaw $-\pi/2$);
+- **pixel coordinates** $(u, v)$ have `u` to the right and `v` down, and the
+  integer coordinate $(i, j)$ is the *centre* of the pixel in column `i` and row
+  `j`. Row 0 is the top row of every image buffer, and column `i` of an image
+  looks along the ray of $u = i + \mathrm{xOffset}$, row `j` along
+  $v = j + \mathrm{yOffset}$ (the camera's image offset).
+
+An ideal pinhole camera images a point $(x, y, z)$ of the optical frame at
+$u = f_x x/z + c_x$, $v = f_y y/z + c_y$. A camera without explicit intrinsics
+uses $f_x = f_y = \tfrac{W}{2} / \tan(\mathrm{hFOV}/2)$ (pinhole) or
+$\tfrac{W}{2} / (\mathrm{hFOV}/2)$ (fisheye) for an image $W$ pixels wide and
+$H$ high, and the image centre $c_x = (W-1)/2$, $c_y = (H-1)/2$ as principal
+point. Explicit `fx`, `fy`, `cx` and `cy` (see [lens models](#camera-lens-models))
+are used by the CPU rays and by rayrai alike; a pinhole camera with an
+off-centre principal point renders through the matching off-axis frustum.
+
+::: info Behaviour change
+Explicit `cx` and `cy` are OpenCV pixel coordinates. Earlier versions read them
+with the image centre at $(W/2, H/2)$, half a pixel from the OpenCV value, and
+only fisheye cameras used them for their rays. Subtract 0.5 from the `cx` and
+`cy` of a fisheye camera calibrated for an earlier version to keep its rays;
+values from an OpenCV, Kalibr or ROS calibration can be used as they are.
+Cameras without explicit intrinsics see exactly what they saw before.
+:::
+
+## Camera lens models
+
+Every camera (RGB, depth, segmentation, normal and optical flow) has a `lens`
+property of type `raisim::CameraLensModel` (`raisim/sensors/CameraLens.hpp`):
+a projection, optional intrinsics and the distortion coefficients of the
+projection. The models are those of OpenCV's `calib3d` module, so a camera
+calibrated with OpenCV, Kalibr, COLMAP or a ROS camera driver can be simulated
+with its calibration file:
+
+| Model | `projection` | Coefficients | Also known as |
+| --- | --- | --- | --- |
+| Ideal pinhole | `PINHOLE`, distortion `NONE` | none | `pinhole`, `perspective`, `rectilinear`, `simple_pinhole` |
+| Brown-Conrady | `PINHOLE`, distortion `PLUMB_BOB` | $k_1, k_2, p_1, p_2, k_3$ | ROS `plumb_bob`, Kalibr `radtan`, COLMAP `OPENCV`, `brown_conrady`, `opencv` |
+| Rational polynomial | `PINHOLE`, distortion `RATIONAL_POLYNOMIAL` | $k_1, k_2, p_1, p_2, k_3, k_4, k_5, k_6, s_1, s_2, s_3, s_4, \tau_x, \tau_y$ | ROS `rational_polynomial`, COLMAP `FULL_OPENCV`, `opencv_pinhole` |
+| Equidistant fisheye | `FISHEYE_EQUIDISTANT` | $k_1, k_2, k_3, k_4$ | ROS and Kalibr `equidistant`, OpenCV `fisheye`, `kannala_brandt`, `equi` |
+
+Model names are case-insensitive. An unknown name is a fatal error (earlier
+versions read it as an ideal pinhole without a warning).
+
+**Pinhole distortion.** A point of the optical frame has the normalized
+coordinates $x = X/Z$, $y = Y/Z$ and $r^2 = x^2 + y^2$. The lens moves it to
+
+$$
+\begin{aligned}
+x_d &= x\,\frac{1 + k_1 r^2 + k_2 r^4 + k_3 r^6}{1 + k_4 r^2 + k_5 r^4 + k_6 r^6}
+  + 2 p_1 x y + p_2 (r^2 + 2x^2) + s_1 r^2 + s_2 r^4, \\
+y_d &= y\,\frac{1 + k_1 r^2 + k_2 r^4 + k_3 r^6}{1 + k_4 r^2 + k_5 r^4 + k_6 r^6}
+  + p_1 (r^2 + 2y^2) + 2 p_2 x y + s_3 r^2 + s_4 r^4,
+\end{aligned}
+$$
+
+tilts the sensor plane by $\tau_x$ and $\tau_y$ (OpenCV's tilted-sensor model),
+and images it at $u = f_x x_d + c_x$, $v = f_y y_d + c_y$. Negative $k_1$ gives
+barrel distortion, positive $k_1$ pincushion distortion. `PLUMB_BOB` uses
+$k_1, k_2, p_1, p_2, k_3$ only.
+
+**Fisheye.** A ray at the angle $\theta$ from the optical axis lands at the
+image radius $f\,\theta_d$ with
+$\theta_d = \theta (1 + k_1\theta^2 + k_2\theta^4 + k_3\theta^6 + k_4\theta^8)$,
+in the direction of the ray around the axis. A fisheye camera sees rays up to
+half its horizontal field of view from the axis, and at most 89.5°: its image
+is a circle of diameter `hFOV` (at most 179°), and pixels outside the circle
+have no return.
+
+**Pixels without a ray.** RaiSim maps every pixel back to its ray by inverting
+the model numerically. A strong distortion can fold over: beyond some radius,
+further pixels would map to rays nearer the axis. Pixels beyond the fold, and
+pixels outside a fisheye's image circle, have no ray. They hold no return in
+every image: `NaN` depth, background ids (-1) in segmentation, a zero normal,
+and zero flow with an empty mask. They are black in rendered colour images.
+CPU ray casts and rayrai images use the same inverse and agree pixel for pixel.
+
+::: info Behaviour change
+CPU depth and segmentation cameras with a fisheye lens now apply the `k1`
+to `k4` coefficients (earlier versions applied them in rayrai only), and their
+pixels outside the image circle have no return instead of a ray past the
+field of view.
+:::
+
+### Setting a lens in C++
+
+`setOpenCvPinhole()` takes the camera matrix and distortion vector of an OpenCV
+calibration or of a ROS `CameraInfo` (`K` and `D`); `D` may have 0, 4, 5, 8, 12 or
+14 values in OpenCV order, and its length selects the model (4 or 5:
+`PLUMB_BOB`, more: `RATIONAL_POLYNOMIAL`, none: `NONE`). `setOpenCvFisheye()`
+takes the four fisheye coefficients:
+
+```cpp
+auto& p = depth->getProperties();
+p.lens.setOpenCvPinhole(615.2, 615.7, 323.1, 238.4,             // fx, fy, cx, cy (pixels)
+                        {-0.28, 0.074, 0.0019, -0.0011, 0.0});  // k1 k2 p1 p2 k3
+depth->updateRayDirections();
+
+auto rgbProperties = rgb->getProperties();
+rgbProperties.lens.setOpenCvFisheye(285.0, 285.0, 424.5, 400.5,  // fx, fy, cx, cy
+                                    -0.0063, 0.0405, -0.0369, 0.0062);  // k1..k4
+rgbProperties.hFOV = 2.8;                                         // image circle, radians
+rgb->setProperties(rgbProperties);
+```
+
+`setModel(name)` selects a model by name and keeps the coefficients.
+`cameraMatrix(lens, width, height, hFOV)` returns `K` (row-major) with the
+derived values filled in, `cameraDistortionCoefficients(lens)` returns `D` as a
+ROS `CameraInfo` stores it, and `lens.distortionModel()` its
+`distortion_model` string (`plumb_bob`, `rational_polynomial`, `equidistant`
+or `none`).
+
+### Mapping pixels and rays
+
+`cameraPixelToRay(lens, intrinsics, u, v, ray)` gives the unit direction of
+the ray through the pixel $(u, v)$ in the optical frame, and
+`cameraRayToPixel(lens, intrinsics, ray, u, v)` the pixel at which the lens
+images a direction, for example to project known points into an image.
+`intrinsics` are the camera's resolved intrinsics,
+`resolveCameraIntrinsics(lens, width, height, hFOV)`. Both use the model the
+sensors use, and both return `false` where the lens has no answer:
+
+- a pixel beyond the fold of a strong distortion has no ray;
+- a direction at or beyond the fold has no pixel. The lens would image it on a
+  pixel that belongs to another direction, nearer the axis, so a point outside
+  the field of view would appear inside the image;
+- a direction on or behind the image plane of a pinhole camera has no pixel,
+  and neither has the direction opposite a fisheye's axis.
+
+The fold is where the image radius stops growing with the angle of the ray
+from the axis. For a pinhole lens it is the normalized radius $r$ at which the
+radial profile
+$r\,(1 + k_1 r^2 + k_2 r^4 + k_3 r^6)/(1 + k_4 r^2 + k_5 r^4 + k_6 r^6)$ stops
+increasing, or at which its denominator reaches zero; for a fisheye it is the
+angle at which $\theta_d(\theta)$ stops increasing. A lens without distortion
+does not fold. The image circle of a fisheye is a property of the camera, set
+by its `hFOV` (`fisheyeMaxRayAngle(hFOV)`), not of the lens: these functions
+also map pixels and directions outside it, where the camera itself has no ray.
+
+Each of these calls prepares the inverse of the lens anew. To map many points
+through one lens, build a `raisim::CameraLensInverse` once. It finds where the
+lens folds and how far its distorted image reaches, and then gives the results
+of `cameraPixelToRay()` (`pixelToRay()`), `cameraRayToPixel()`
+(`rayToPixel()`), `undistortNormalizedPoint()` (`undistort()`) and
+`undistortFisheyeAngle()` without that work per point. `foldLimit()` returns
+the fold: the squared normalized radius $x^2 + y^2$ for a pinhole lens, the ray
+angle for a fisheye, and infinity for a lens that does not fold. The CPU ray
+tables and rayrai's lens remap are built this way.
+
+```cpp
+const auto& p = camera->getProperties();
+const raisim::CameraIntrinsics k =
+    raisim::resolveCameraIntrinsics(p.lens, p.width, p.height, p.hFOV);
+const raisim::CameraLensInverse lens(p.lens);
+for (const std::array<double, 3>& point : pointsInOpticalFrame) {  // x right, y down, z forward
+  double u = 0., v = 0.;
+  if (!lens.rayToPixel(k, point, u, v)) continue;  // behind the camera or beyond the fold
+  const double column = u - p.xOffset, row = v - p.yOffset;
+  // inside the image if column and row lie in [-0.5, width - 0.5) and [-0.5, height - 0.5)
+}
+```
+
+### Lenses in URDF and sensor XML
+
+A camera element takes the model as a `projection` (or `lens`, or
+`distortion_model`) attribute, and the intrinsics and coefficients in a
+`<lens>`, `<intrinsics>` or `<distortion>` child, each optional, read in that
+order. A child can name the model too, as `type` (or `projection`, or
+`distortion_model`); the last name read wins. Coefficients are named attributes (`k1` ... `k6`, `p1`, `p2`, `s1` ...
+`s4`, `tau_x`, `tau_y`) or one `d` list in OpenCV order:
+
+```xml
+<camera horizontal_fov="1.2" projection="plumb_bob">
+  <image width="640" height="480"/>
+  <clip near="0.1" far="20"/>
+  <intrinsics fx="615.2" fy="615.7" cx="323.1" cy="238.4"/>
+  <distortion d="-0.28 0.074 0.0019 -0.0011 0.0"/>
+</camera>
+
+<camera horizontal_fov="2.8">
+  <image width="848" height="800"/>
+  <clip near="0.05" far="20"/>
+  <lens type="equidistant" fx="285" fy="285" cx="424.5" cy="400.5"
+        k1="-0.0063" k2="0.0405" k3="-0.0369" k4="0.0062"/>
+</camera>
+```
+
+Without a model name, named pinhole coefficients select `PLUMB_BOB` if only
+$k_1, k_2, p_1, p_2, k_3$ are nonzero, and `RATIONAL_POLYNOMIAL` if any other is.
+A `d` list selects the model by its length, as `setOpenCvPinhole()` does. A
+fisheye takes `k1` to `k4` only. Giving both `d` and named coefficients, a `d`
+of another length, `PLUMB_BOB` with rational, prism or tilt terms, or a camera
+named undistorted (`none`, `pinhole`, `perspective`, `rectilinear`) with a `d`
+list or nonzero coefficients other than `k1` to `k4` is an error. World XML files written by
+`World::exportToXml()` store the model as `distortion` (0: none, 1: plumb_bob,
+2: rational_polynomial) and the coefficients as `distortion_k1` ...
+`distortion_tau_y`.
+
+::: info Behaviour change
+RaiSim 2.19.0 stored the `k1` to `k4` of every lens element as fisheye
+coefficients, so they had no effect on a pinhole camera. A camera without a
+model name whose `<lens>`, `<intrinsics>` or `<distortion>` element has nonzero
+`k1`, `k2` or `k3` is now distorted as `PLUMB_BOB`, and one with a nonzero `k4`
+as `RATIONAL_POLYNOMIAL`, where $k_4$ is a coefficient of the denominator; name
+a model to make the intent explicit. A camera named undistorted (for example
+`projection="pinhole"`) whose only nonzero coefficients are `k1` to `k4` is
+read as 2.19.0 read it: the coefficients are ignored with a warning naming the
+camera. World XML files
+that 2.19.0 exported kept such coefficients as fisheye `k1` ... `k4` of a
+pinhole camera; they also load with a warning and without those coefficients,
+so the camera sees what it saw before. Export the world again to drop them.
+:::
 
 ## How to attach a sensor to a link
 
@@ -66,10 +300,13 @@ The update method is selected with `raisim::Sensor::setMeasurementSource`:
   (see [Update timing](#update-timing)). This is the default for IMU
   and spinning LiDAR sensors. `DepthCamera` and `SegmentationCamera` support
   RaiSim-side CPU ray updates, but use this for headless fallback rather than
-  for rendered camera images when rayrai is available. `RGBCamera` cannot use it.
-- `MANUAL`: user code writes the buffers. This is the default for RGB, depth
-  and segmentation cameras. Use it for in-process rayrai rendering or real
-  hardware integration.
+  for rendered camera images when rayrai is available. `NormalCamera` and
+  `OpticalFlowCamera` support it too. `RGBCamera` cannot use it, and neither can
+  a camera with a [rolling shutter](#rolling-shutter): a ray cast sees the world at
+  one instant, so selecting `RAISIM` for it is a fatal error.
+- `MANUAL`: user code writes the buffers. This is the default for RGB, depth,
+  segmentation, normal and optical-flow cameras. Use it for in-process rayrai
+  rendering or real hardware integration.
 
 ### Update timing
 
@@ -99,7 +336,7 @@ as physics time. A spinning LiDAR's head still turns
 by the world time between its updates (see [Spinning LiDAR](#spinning-lidar)).
 Force and tactile sensors keep their own acquisition clock.
 
-`MANUAL` RGB, depth and segmentation cameras also retain a nominal sample grid when scheduled
+`MANUAL` cameras also retain a nominal sample grid when scheduled
 through `Sensor::isUpdateDue(worldTime)` and `setUpdateTimeStamp(acquisitionTime)`.
 The first acknowledged image anchors the grid. Later images retain the remainder
 after their deadlines: at 1000 Hz, a 30 Hz camera uses 34, 33, 33, ... step
@@ -163,6 +400,154 @@ When reading sensor buffers from another user-managed thread, use
 }
 ```
 
+## Rolling shutter
+
+A camera's `shutter` property (`raisim::CameraShutter`, in
+`raisim/sensors/SensorModels.hpp`) selects a global or a rolling shutter. A
+global shutter exposes every pixel at the capture time. A rolling shutter, as
+in most CMOS cameras, starts the exposure of one row after the other: the
+capture's timestamp is the exposure start of the **first** row (the Kalibr
+convention), and with $H$ rows read in the readout time $T_r$, row $r$ starts
+$r\,T_r/(H-1)$ later:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `type` | `GLOBAL` | `GLOBAL` or `ROLLING`. |
+| `readoutTime` | 0 | $T_r$ in seconds, from the first row's exposure start to the last row's. A rolling shutter with $T_r = 0$ acts as a global one. |
+| `readoutDirection` | `TOP_TO_BOTTOM` | `TOP_TO_BOTTOM`, `BOTTOM_TO_TOP`, `LEFT_TO_RIGHT` or `RIGHT_TO_LEFT`; the last two read columns instead of rows. |
+| `bands` | 0 | Number of bands a renderer splits the image into: 16 when 0, at most one per row (or column). |
+
+`CameraShutter::pixelTimeOffset(column, row, width, height)` gives the exposure
+start of a pixel relative to the timestamp.
+
+While the camera or the scene moves, the rows see different instants: a camera
+yawing at $\omega$ shifts each row by $\omega f_x T_r/(H-1)$ pixels against the one
+above, so vertical edges lean, and a fast object is skewed by its own image
+speed. rayrai renders rolling-shutter RGB, depth (active stereo included),
+segmentation, normal and optical-flow cameras in bands (see
+[rolling shutter in rayrai](./rayrai/Sensors.md#rolling-shutter)). Each band
+shows the scene at the exposure time of its middle row, so a row is timed up to
+half a band's readout time off, $T_r/(2N)$ with $N$ bands: 0.94 ms for a 30 ms
+readout in 16 bands. The `RAISIM` ray-cast source sees the world at one instant
+and rejects a rolling-shutter camera, and the TCP viewer does not render one
+(see [RaisimServer](./RaisimServer.md#sensor-measurements)).
+
+In URDF or sensor XML, a `<shutter>` child of `<camera>` configures it. Kalibr's
+`line_delay` (the delay between consecutive rows, $T_r/(H-1)$) may replace
+`readout_time`; giving both is an error:
+
+```xml
+<camera horizontal_fov="1.2">
+  <image width="640" height="480"/>
+  <clip near="0.1" far="20"/>
+  <shutter type="rolling" readout_time="0.03" readout_direction="top_to_bottom"/>
+</camera>
+```
+
+World XML files store the fields as `shutter` (0: global, 1: rolling),
+`readout_time`, `readout_direction` (0 to 3, in the order above) and
+`shutter_bands`.
+
+## Capture latency
+
+A real camera or LiDAR delivers a measurement some time after it was taken.
+RGB, depth, segmentation, normal and optical-flow cameras and spinning LiDARs
+have two properties for this, as the IMU and the load sensors have:
+
+- `latency`: the constant delay $L$ from acquisition to delivery, in seconds;
+- `latencyJitter`: the width $J$ of an extra delay drawn uniformly from
+  $[0, J)$ for every capture.
+
+Both default to zero, and together they may not exceed 60 s. A capture taken
+at world time $t_i$ is delivered at the first physics step whose world time
+reaches
+
+$$
+t^{\mathrm{d}}_i = \max\left(t^{\mathrm{d}}_{i-1},\; t_i + L + J u_i\right),
+\qquad u_i \sim \mathcal U(0, 1),
+$$
+
+so captures arrive in the order they were taken even with jitter, and latency
+is rounded up to whole physics steps. When several captures fall due at one
+step, the newest is delivered. Deliveries happen in `World::integrate()` for
+the sensors of every articulated system of the world, whatever their
+measurement source, so a capture rendered by rayrai and committed now reaches
+`getDepthArray()` a few steps later. The visual articulated systems of a
+`RaisimServer` are not part of the world, and `World::integrate()` does not
+step them; the server delivers their captures against the world time, in
+`integrateWorldThreadSafe()` and in every frame it sends, so an image the TCP
+viewer renders for such a camera also arrives after the latency. The jitter comes from a stream derived from
+the sensor's noise seed, so it is reproducible and does not change the noise
+draws.
+
+| Accessor | Meaning |
+| --- | --- |
+| `getDepthArray()`, `getImageBuffer()`, `getObjectImage()`, `getScan()`, ... | The delivered capture. Until the first delivery they keep what they held before (zeros for a new sensor). |
+| `getUpdateTimeStamp()` | Acquisition time of the delivered capture; negative before the first delivery. (`SpinningLidar::getTimeStamp()`, the time of its delivered scan, starts at 0, so use `getUpdateTimeStamp()` or `getDeliveryTimeStamp()` to tell whether a scan has arrived.) |
+| `getDeliveryTimeStamp()` | World time at which the delivered capture arrived. |
+| `getAcquisitionTimeStamp()` | Acquisition time of the newest capture, delivered or not. The `MANUAL` sample grid (`isUpdateDue()`) follows it. |
+| `getPendingCaptureCount()` | Captures on their way. |
+| `getDroppedCaptureCount()` | Captures dropped because 256 were already on their way. A warning is printed at the first drop; reduce the latency or the update rate. |
+| `capturesDelayed()` | Whether the sensor has a latency or jitter. |
+
+Setting the world time back before the newest acquisition (a new episode)
+discards the captures on their way. Changing the properties resets the queue,
+the drop counter and the jitter stream. World checkpoints save the captures on
+their way, and a restored world delivers them at the same steps.
+
+Every writer of a capture, the CPU `update()`, rayrai and `RaisimServer`, fills
+the sensor's capture buffers and commits them with the acquisition time:
+
+```cpp
+auto& depth = depthCamera->getCaptureDepthArray();  // the delivered image if there is no latency
+std::copy(myDepth.begin(), myDepth.end(), depth.begin());
+depthCamera->applyNoise();                           // noise model (and active stereo stage)
+depthCamera->commitCapture(world.getWorldTime());    // queued, delivered after the latency
+```
+
+The capture buffers are `getCaptureImageBuffer()` (RGB),
+`getCaptureDepthArray()`, `getCaptureReturnStrengthArray()` and
+`getCapture3DPoints()` (depth), `getCaptureObjectImage()`,
+`getCaptureBodyImage()` and `getCaptureLabelImage()` (segmentation),
+`getCaptureNormalArray()`, `getCaptureFlowArray()`, `getCaptureMaskArray()` and
+`getCaptureScan()` (LiDAR). Without latency they are the delivered buffers
+themselves, so committing copies nothing and the sensor behaves exactly as
+before. A capture needs a finite acquisition time once the sensor has a
+latency. The manual setters (`setDepthArray()`, `setImageBuffer()`,
+`setScan()`, ...) still replace the delivered data at once, for hardware data
+and playback.
+
+::: info Behaviour change
+rayrai commits the captures it writes into a sensor: `Camera::getRawImage(sensor)`
+with `SensorStorageMode::SENSOR_SETTER` after one of `RayraiWindow`'s sensor
+overloads (`renderWithExternalCamera(sensor, ...)`,
+`renderDepthPlaneDistance(sensor, ...)`, `renderSegmentation(sensor, ...)`,
+`renderNormals()`, `renderOpticalFlow()`),
+`SensorBatchRenderer`'s `write*ToSensor()` calls and the GPU LiDAR now set
+`getUpdateTimeStamp()` to the world time of the rendered scene and acknowledge
+the sample on the `MANUAL` sample grid; applications no longer need to call
+`setUpdateTimeStamp()` after a readback. A sensor with a latency must be
+rendered with a sensor overload, since its capture needs that time; a readback
+after a render without the sensor is then a fatal error, while one into a
+sensor without latency keeps its timestamps.
+:::
+
+In URDF or sensor XML, `latency` and `latency_jitter` are attributes of the
+`<sensor>` element, in seconds; World XML uses the same names:
+
+```xml
+<sensor name="depth" type="depth" update_rate="30" latency="0.033" latency_jitter="0.004">
+  <data/>
+  <camera horizontal_fov="1.2">
+    <image width="640" height="480"/>
+    <clip near="0.1" far="20"/>
+  </camera>
+</sensor>
+<sensor name="lidar" type="spinning_lidar" update_rate="10" latency="0.05">
+  <!-- yaw, pitch, range, spin and model elements as usual -->
+</sensor>
+```
+
 ## Depth camera
 
 `raisim::DepthCamera` stores a float array with `width * height` entries.
@@ -197,8 +582,151 @@ depth->depthToPointCloud(depth->getDepthArray(), pointsSensor, true);
 ```
 
 The camera intrinsics are defined by width, height, horizontal field of view
-(`hFOV`), and optional pixel offsets. If you modify camera properties after
-loading, call `updateRayDirections()` before the next update.
+(`hFOV`), optional pixel offsets and the [lens](#camera-lens-models). If you
+modify camera properties after loading, call `updateRayDirections()` before the
+next update.
+
+### Active stereo depth cameras
+
+The default depth model (`depthModel = IDEAL`) reports the exact optical depth
+of every surface, plus the optional [noise](#sensor-noise-models). With
+`depthModel = ACTIVE_STEREO`, a depth camera behaves like an Intel RealSense
+D400 camera: an infrared projector paints a dot pattern, and the camera finds
+each pixel of its left infrared imager in the image of a right imager a
+`baseline` $B$ away. The disparity $d$ of a match gives the depth
+$z = f_x B / d$. The depth image is aligned with the left imager, which is the
+sensor frame; the right imager sits at $(0, -B, 0)$, to the right in the image.
+The model reproduces the artifacts that follow from this:
+
+- **Stereo shadows.** A point the right imager does not see has no depth: a
+  nearer surface hides it, or it is outside the right imager's image. Since the
+  right imager is to the right, the holes lie along the left side of
+  foreground objects, and a band about $f_x B / z$ pixels wide along the left
+  edge of the image has no depth, as in real RealSense images.
+- **Minimum range.** The matcher searches disparities up to `maxDisparity`
+  pixels, so surfaces closer than $z_{\min} = f_x B / d_{\max}$ have no depth.
+- **Depth noise that grows with distance.** The disparity has an error of
+  standard deviation $\sigma_d$ (`subpixelNoiseStd`, Intel's "subpixel RMS"), so
+  the depth error grows with the square of the distance,
+  $\sigma_z \approx z^2 \sigma_d / (f_x B)$, and the disparity is rounded to
+  `disparityResolution` pixels, which gives depth steps that also grow as $z^2$.
+  The error is white, or correlated over `noiseCorrelationLength` pixels.
+- **Edges.** Depth edges jitter sideways by `edgeShiftStd` pixels, and the
+  depth of a foreground surface spreads up to `edgeFatteningPixels` pixels over
+  the background, as the matching window of a real camera does.
+- **Material holes.** The projector's light must come back strong enough. A
+  surface at depth $z$ returns the strength
+  $S = \rho_{\mathrm{eff}} \cos\theta / z^2$, with $\rho_{\mathrm{eff}}$ its
+  effective near-infrared reflectance ([sensor materials](#sensor-materials))
+  and $\theta$ the angle between the ray and its normal. The camera's
+  specification states that a Lambertian target of reflectance
+  $\rho_{\min}$ (`minReflectance`) at the range $r_{\min}$
+  (`minReflectanceRange`) is detected with probability 0.9, which sets the
+  threshold $S_{\mathrm{th}} = \rho_{\min}/r_{\min}^2$; the detection law is
+  below. Dark surfaces, far surfaces and surfaces seen at grazing angles lose
+  their depth first. Glass is seen through, so the camera measures what is
+  behind it, and a mirror gives no depth, unless either faces the camera within
+  the glint angle.
+
+A pixel whose surface returns the strength $S$ is detected with probability
+
+$$
+P(S) = \frac{1}{1 + \exp\left(-\dfrac{\ln (S/S_{\mathrm{th}})}{\sigma_s} - \ln 9\right)},
+$$
+
+where $\sigma_s$ is `detectionSoftness`, the width of the transition in
+$\ln S$. With $\sigma_s = 0$, a pixel is detected exactly when
+$S \ge S_{\mathrm{th}}$. The probability is 0.9 at the specified threshold,
+so with $\sigma_s > 0$ a target slightly weaker than specified is still often
+seen, and much weaker ones rarely.
+
+The geometric part (depths, which surfaces each imager sees, return
+strengths) comes from the CPU ray cast (`update()` with the `RAISIM` source) or
+from rayrai ([active stereo in rayrai](./rayrai/Sensors.md#active-stereo-depth)).
+Both give the right imager the camera's lens and image: it sees a point when
+the lens images the point, before its fold, on a pixel of the image that has a
+ray and nothing nearer hides it, so the invalid band at the left edge follows
+a distorted or fisheye lens.
+It fills `getReturnStrengthArray()`, one float per pixel next to the depth:
+$\rho_{\mathrm{eff}} \cos\theta$ of the surface seen, or a negative value where
+the right imager does not see it. `applyNoise()` then turns the capture into a
+measurement: it removes the stereo shadows, draws the detections, moves the
+edges and adds the disparity noise. Its draws are keyed by the capture and the
+pixel, so a pixel's noise does not depend on the others. The ordinary noise
+fields (`mean`, `std`, `stdDepthSquared`, `resolution`, `dropoutProbability`)
+apply afterwards; leave them off unless you want both.
+
+| Property | XML attribute | Meaning |
+| --- | --- | --- |
+| `depthModel` | `type` | `IDEAL` (default) or `ACTIVE_STEREO`. |
+| `activeStereo.baseline` | `baseline` | Distance from the left to the right imager, m. |
+| `activeStereo.maxDisparity` | `max_disparity` | Largest disparity searched, px; 0 disables the minimum range. |
+| `activeStereo.subpixelNoiseStd` | `subpixel_noise_std` | Disparity noise $\sigma_d$, px. |
+| `activeStereo.disparityResolution` | `disparity_resolution` | Disparity step, px; 0 disables rounding. |
+| `activeStereo.noiseCorrelationLength` | `noise_correlation_length` | Correlation length of the disparity noise, px; up to 1 is white noise. |
+| `activeStereo.edgeShiftStd` | `edge_shift_std` | Sideways jitter of depth edges, px. |
+| `activeStereo.edgeFatteningPixels` | `edge_fattening_pixels` | Spread of foreground depth over the background, px. |
+| `activeStereo.detection.minReflectance` | `min_reflectance` | $\rho_{\min}$ of the detection specification, 0 to 1. |
+| `activeStereo.detection.minReflectanceRange` | `min_reflectance_range` | $r_{\min}$ of the detection specification, m. |
+| `activeStereo.detection.detectionSoftness` | `detection_softness` | $\sigma_s$; 0 is a hard threshold. |
+| `activeStereo.detection.glintAngle` | `glint_angle` | Angle from the normal within which glass and mirrors return a glint, rad (default 0.035). |
+
+Two presets set the camera to a RealSense depth stream. Values not given in a
+data sheet are stated as such:
+
+| Field | `realSenseD435()` | `realSenseD415()` | Source |
+| --- | --- | --- | --- |
+| Image | 848 x 480 | 1280 x 720 | Depth stream resolution with the lowest minimum range. |
+| `fx`, `fy` | 430.1 px | 920 px | Calibrated imagers shipped with SAPIEN's RealSense presets; `hFOV` follows, 89.2° and 69.6° (data sheet: 87° and 65° nominal). The principal point is the image centre. |
+| `baseline` | 50 mm | 55 mm | Intel RealSense D400 series data sheet. |
+| `clipNear` | 0.195 m | 0.45 m | Data sheet minimum depth (Min-Z) at this resolution. |
+| `maxDisparity` | 110 px | 112 px | $f_x B / z_{\min}$: the minimum depth is the disparity search limit. |
+| `clipFar` | 10 m | 10 m | SAPIEN's maximum depth; the data sheet only states more than 3 m. |
+| `subpixelNoiseStd` | 0.08 px | 0.08 px | Keselman et al. 2017 (R200, static); Intel quotes 0.05 to 0.1 px. At 2 m this gives $\sigma_z$ = 15 mm (D435, 0.74 %, as measured in arXiv 2501.07421) and 6 mm (D415). |
+| `disparityResolution` | 1/32 px | 1/32 px | Five subpixel bits of the R200; not published for the D400 series. |
+| `noiseCorrelationLength` | 0 | 0 | White noise; the spatial correlation is not published. |
+| `edgeShiftStd` | 0.25 px | 0.25 px | Edge jitter of the Habitat (Redwood) and BlenderProc (Azure Kinect) noise models. |
+| `edgeFatteningPixels` | 3 | 3 | Half of a 7 x 7 matching window. |
+| `minReflectance` | 0.15 | 0.15 | Lower end of the 15–95 % reflectivity over which Microsoft specifies the Azure Kinect's range; Intel publishes none. |
+| `minReflectanceRange` | 3 m | 4 m | Data sheet range ("0.2 m to over 3 m", "0.3 m to over 4 m"). |
+| `detectionSoftness`, `glintAngle` | 0, 0.035 rad | 0, 0.035 rad | No published values. |
+| `shutter` | global | rolling, `readoutTime` 0 | Data sheet imager shutters; Intel does not publish the D415 readout time, so set it to simulate one. |
+
+The presets have no latency; Intel states only that the depth latency is
+about one frame, so set `latency` to the frame time (1/30 s at 30 fps) to model
+it. Apply a preset in C++ and keep the sensor's names:
+
+```cpp
+auto& p = depth->getProperties();
+const std::string name = p.name, fullName = p.full_name;
+p = raisim::DepthCamera::DepthCameraProperties::realSenseD435();
+p.name = name;
+p.full_name = fullName;
+depth->updateRayDirections();
+```
+
+In URDF or sensor XML, a `<depth_model>` child of `<camera>` selects the model.
+Its `preset` (`realsense_d435` or `realsense_d415`) sets the active-stereo
+parameters only; the image size, field of view, intrinsics and clip planes come
+from the camera element as usual. Attributes override the preset:
+
+```xml
+<sensor name="depth" type="depth" update_rate="30" latency="0.033">
+  <data/>
+  <camera horizontal_fov="1.5565">
+    <image width="848" height="480"/>
+    <clip near="0.195" far="10"/>
+    <intrinsics fx="430.1" fy="430.1"/>
+    <depth_model preset="realsense_d435" min_reflectance="0.2"/>
+  </camera>
+</sensor>
+```
+
+`type="active_stereo"` without a preset starts from the defaults of the
+properties: a 0.05 m baseline, 0.08 px disparity noise, detection of a 10 %
+target at 10 m, and no minimum range, rounding, edge effects or correlation.
+World XML stores the model as `depth_model` (0: ideal, 1: active stereo) next
+to the attributes above.
 
 ## RGB camera
 
@@ -288,7 +816,8 @@ shows both modes beside the RGB image.
 ### URDF, XML and .rscene
 
 A URDF link declares a segmentation camera like a depth camera, with an
-optional `<segmentation type="...">` (`semantic`, `instance` or `panoptic`):
+optional `<segmentation type="...">` (`semantic`, `instance` or `panoptic`)
+inside its `<camera>` element:
 
 ```xml
 <sensor name="segmentation" type="segmentation" update_rate="30">
@@ -296,12 +825,15 @@ optional `<segmentation type="...">` (`semantic`, `instance` or `panoptic`):
   <camera horizontal_fov="1.2">
     <image width="640" height="480"/>
     <clip near="0.05" far="20"/>
+    <segmentation type="panoptic"/>
   </camera>
-  <segmentation type="panoptic"/>
 </sensor>
 ```
 
-The `projection` and lens attributes of depth cameras apply as well. In a world
+A `<segmentation>` element placed next to `<camera>` instead of inside it is
+not read, and the camera keeps the default type, `panoptic`. The
+[lens](#lenses-in-urdf-and-sensor-xml), [shutter](#rolling-shutter) and
+[latency](#capture-latency) settings of the other cameras apply as well. In a world
 XML file, an object takes `segmentation_label="4"` or `segmentation_class="box"`
 (one of the two), an articulated system also takes per-body labels, and
 `<segmentation_classes>` names labels:
@@ -327,8 +859,8 @@ labels it with that class.
 
 With rayrai, render the camera and read the images back. The images agree pixel
 for pixel with `renderDepthPlaneDistance()` from the same camera, without
-antialiasing, blending, weather or post-processing; a fisheye lens is resampled
-at the nearest pixel:
+antialiasing, blending, weather or post-processing; a fisheye or distorted lens
+is resampled at the nearest pixel:
 
 ```cpp
 auto* camera = robot->getSensorSet("head")->getSensor<raisim::SegmentationCamera>("segmentation");
@@ -348,8 +880,8 @@ A connected `rayrai_tcp_viewer` renders the `MANUAL` segmentation cameras of a
 With the `RAISIM` source, `update(world)` casts one ray per pixel from the near
 to the far plane against the collision bodies of the world, ignoring the body
 the camera is attached to. Rayrai draws visual meshes, so the two differ where a
-body's visual and collision shapes differ. Fisheye distortion coefficients are
-applied by rayrai only, as for depth cameras.
+body's visual and collision shapes differ. Both follow the camera's lens,
+including its distortion, with the same pixel rays.
 
 In Python, `getObjectImage()`, `getBodyImage()` and `getLabelImage()` return
 `(height, width)` `int32` arrays, or `None` for images the type does not
@@ -370,6 +902,203 @@ objects = camera.getObjectImage()  # (H, W) int32, -1 for background
 labels = camera.getLabelImage()
 colors = raisim.SegmentationCamera.colorize(labels)  # (H, W, 4) uint8
 mask = objects == table.getIndexInWorld()
+```
+
+## Normal camera
+
+`raisim::NormalCamera` (`raisim/sensors/NormalSensor.hpp`, sensor type
+`normal`) reports the unit normal of the surface each pixel sees, as ground
+truth for training and evaluating normal estimation. Its image holds
+`width * height * 3` floats, row-major from the top-left pixel
+(`(row * width + column) * 3 + axis`). Every normal faces the camera (a
+surface seen from behind reports its flipped normal), and pixels that see
+nothing between the clip planes hold $(0, 0, 0)$.
+
+The `frame` property selects the frame of the normals: `WORLD` (the default)
+or `CAMERA`, the [OpenCV optical frame](#opencv-optical-frame-and-pixel-coordinates)
+of the camera, in which a surface facing the camera has a negative `z`
+component. The camera has the geometry of the other cameras: image size and
+offset, clip planes, field of view, [lens](#camera-lens-models),
+[shutter](#rolling-shutter) and [latency](#capture-latency).
+
+With the `RAISIM` source, `update(world)` casts one ray per pixel against the
+collision geometry of the world (ignoring the body the camera is mounted on)
+and stores the geometric normal of the shape it hits: the face normal of a
+mesh, the exact normal of a primitive or height map. With `MANUAL` (the
+default) a renderer writes the image, which then holds the normals of the
+visual meshes (see
+[normal and optical-flow images in rayrai](./rayrai/Sensors.md#normal-and-optical-flow-images)).
+The TCP viewer does not render normal cameras; `RaisimServer` leaves them out
+of the frames it sends and warns once for each `MANUAL` one.
+
+```xml
+<sensor name="normals" type="normal" update_rate="30">
+  <camera horizontal_fov="1.2">
+    <image width="640" height="480"/>
+    <clip near="0.1" far="20"/>
+    <normal frame="camera"/>
+  </camera>
+</sensor>
+```
+
+```cpp
+auto* normals = robot->getSensorSet("head")->getSensor<raisim::NormalCamera>("normals");
+normals->setMeasurementSource(raisim::Sensor::MeasurementSource::RAISIM);
+world.integrate();                                      // updates at the camera's rate
+const std::vector<float>& n = normals->getNormalArray(); // n[(row * width + col) * 3 + axis]
+```
+
+## Optical-flow camera
+
+`raisim::OpticalFlowCamera` (`raisim/sensors/OpticalFlowSensor.hpp`, sensor
+type `optical_flow`) reports how far each pixel's surface point moved in the
+image since the camera's previous capture. The flow is **backward** and
+**causal**: for the point seen at pixel $\boldsymbol{p}$ now, the flow is
+$\boldsymbol{p}_{\mathrm{prev}} - \boldsymbol{p}$, where
+$\boldsymbol{p}_{\mathrm{prev}}$ is where the same material point was imaged in
+the previous capture of this camera, through the same lens. Both components are
+in pixels: $\Delta u$ to the right and $\Delta v$ down. A point on a rigid body
+moves with that body, so the flow contains the motion of the camera and of
+every body, including articulated links. This is the convention of the motion
+vectors of Isaac Lab and Omniverse Replicator and the backward flow of
+BlenderProc; datasets such as KITTI and Sintel store forward flow, from a frame
+to the next, which differs not only in sign but in the pixel it is stored at.
+
+The flow image holds `width * height * 2` floats
+(`(row * width + column) * 2 + {0: du, 1: dv}`), and a mask image holds one
+byte of flags per pixel:
+
+| Flag | Value | Set when |
+| --- | --- | --- |
+| `kHit` | 1 | The pixel sees a surface between the clip planes. |
+| `kHasHistory` | 2 | There is a previous capture, and the surface's body existed then. |
+| `kInFrame` | 4 | The lens images the point at $\boldsymbol{p}_{\mathrm{prev}}$ (in front of a pinhole camera, before the fold of the lens), and $\boldsymbol{p}_{\mathrm{prev}}$ lies inside the image on a pixel that has a ray (inside a fisheye's image circle). |
+| `kVisible` | 8 | The point was not hidden at the previous capture: its previous depth matches the previous depth image at $\boldsymbol{p}_{\mathrm{prev}}$ within 1 % + 1 cm. |
+
+KITTI's "occ" ground truth corresponds to `kHit | kHasHistory | kInFrame`
+(7), and its "noc" ground truth to all four flags (15). A point that a
+strongly distorted lens could image only beyond its fold, or that a fisheye
+would image outside its image circle, was outside the field of view at the
+previous capture: its pixel lacks `kInFrame`, so the KITTI writer marks it
+invalid. A pixel that sees
+nothing reports the flow of a point at infinity, which only the camera's
+rotation moves, with `kHit` clear. Without a previous capture the flow is zero.
+
+The camera keeps the history it needs: its own pose, the poses of the bodies
+in the world (by stable object id and body index) and the depth image of its
+previous capture. The history starts again at the first capture, after
+`resetHistory()` or `setProperties()`, and when the world time moves before
+the previous capture. A body moved with a setter between two captures, for
+example by an environment reset, appears to have moved: call
+`resetHistory()` after a reset. Deformable and granular objects have no rigid
+history, so their pixels lack `kHasHistory`. With a [latency](#capture-latency),
+each capture's flow is relative to the previous *acquired* capture, delivered
+or not.
+
+```cpp
+auto* flow = robot->getSensorSet("head")->getSensor<raisim::OpticalFlowCamera>("flow");
+flow->setMeasurementSource(raisim::Sensor::MeasurementSource::RAISIM);
+world.integrate();
+const auto& uv = flow->getFlowArray();   // uv[(row * width + col) * 2 + {0, 1}], pixels
+const auto& mask = flow->getMaskArray(); // flags per pixel
+```
+
+With the `RAISIM` source, `update(world)` ray-casts the collision geometry of
+the world, as the depth camera does. With `MANUAL` (the default) a renderer
+writes both images (`getCaptureFlowArray()`, `getCaptureMaskArray()`) and
+commits them; rayrai computes them with the same lens functions and flags
+([normal and optical-flow images in rayrai](./rayrai/Sensors.md#normal-and-optical-flow-images)).
+The TCP viewer does not render optical-flow cameras; `RaisimServer` leaves them
+out of the frames it sends and warns once for each `MANUAL` one.
+
+## Bounding boxes
+
+`raisim::computeBoundingBoxes2D()` (`raisim/sensors/BoundingBoxes.hpp`) finds
+the 2D box of every instance in the images of an `INSTANCE` or `PANOPTIC`
+[segmentation camera](#segmentation-camera), in one pass over the image. An
+instance is one body of one object, so a robot gives one box per link:
+
+```cpp
+std::vector<raisim::BoundingBox2D> boxes;
+raisim::computeBoundingBoxes2D(*segmentation, boxes);  // sorted by object, then body
+for (const auto& box : boxes) {
+  // box.objectId, box.bodyId, box.label (-1 for an INSTANCE camera)
+  // columns [box.xMin, box.xMax) and rows [box.yMin, box.yMax) hold box.visiblePixels pixels
+}
+```
+
+The box is **tight**: it encloses the visible pixels of the instance.
+`xMin` and `yMin` are the first column and row that show the instance,
+`xMax` and `yMax` one past the last, so the box spans
+`xMax - xMin` by `yMax - yMin` pixels. Background pixels and visuals that are
+not world objects (negative object ids) belong to no box. An overload takes raw
+object, body and label images. A `SEMANTIC` camera has no instance images and
+is a fatal error.
+
+The other fields of `BoundingBox2D` describe the full extent of the instance
+including its hidden parts: the loose box (`looseXMin` ... `looseYMax`, in
+continuous pixel coordinates), `truncation` (the fraction of that extent
+outside the image, as in KITTI) and `occlusionRatio` (the fraction of the
+instance's pixels hidden by other objects). They need the instance's geometry,
+which a segmentation image does not have, so `computeBoundingBoxes2D()` leaves
+them `NaN` and -1. rayrai, which knows the geometry, fills the loose box and the
+truncation and adds 3D boxes
+([bounding boxes in rayrai](./rayrai/Sensors.md#bounding-boxes)); it leaves
+`occlusionRatio` at -1.
+
+## Ground-truth files
+
+`raisim/sensors/GroundTruthIo.hpp` writes and reads the files that optical-flow,
+normal-estimation and detection tools expect. Writers throw
+`std::runtime_error` when a file cannot be written, and readers when a file is
+missing or malformed.
+
+| Function | Format |
+| --- | --- |
+| `writeMiddleburyFlow()`, `readMiddleburyFlow()` | Middlebury `.flo`: the tag 202021.25, the width and the height as 32-bit little-endian values, then the $(\Delta u, \Delta v)$ float pairs row by row from the top. |
+| `writeKittiFlowPng()`, `readKittiFlowPng()` | KITTI flow PNG: 16-bit RGB with R = $64\,\Delta u + 2^{15}$, G = $64\,\Delta v + 2^{15}$ (clamped to 16 bits) and B = 1 where the flow is valid, 0 elsewhere. A pixel is valid when its mask has all of `requiredBits` (default 7, KITTI's "occ"; pass 15 for "noc"). |
+| `writeNormalPng()`, `readNormalPng()` | 16-bit RGB PNG with $\mathrm{round}((n + 1)/2 \cdot 65535)$ per axis, as Kubric writes normals. The frame is the camera's `frame`; background pixels, $(0, 0, 0)$, become mid grey. |
+| `cocoDetectionJson()`, `writeCocoDetectionJson()`, `readCocoDetectionJson()` | COCO detection JSON with `images`, `annotations` and `categories`. |
+| `encodeCocoRle()`, `decodeCocoRle()` | Uncompressed COCO run-length encoding of a mask. |
+
+The `.flo` and KITTI writers store the camera's backward flow as it is; files
+from those datasets hold forward flow (see
+[optical-flow camera](#optical-flow-camera)).
+
+The readers check a file before they allocate its images: a `.flo` file must be
+exactly $12 + 8\,w\,h$ bytes, a PNG must decode to at most 1 GiB and end with
+its `IEND` chunk, and COCO `id` and `image_id` values must be exact 64-bit
+integers. Otherwise they throw `std::runtime_error`. The writers throw when the
+data cannot be written, including when it fails only while the file is
+flushed or closed (a full disk).
+
+`makeCocoImage(segmentation, id, fileName)` turns a segmentation camera's
+images into one COCO image with one annotation per instance:
+
+- `bbox` is `[xMin, yMin, xMax - xMin, yMax - yMin]`. COCO measures boxes in
+  pixel-edge coordinates, where pixel `i` covers $[i, i + 1)$, so this is the
+  tight box exactly (in the OpenCV pixel-centre convention the box spans
+  $[x_{\min} - 0.5, x_{\max} - 0.5]$);
+- `area` is the number of visible pixels, not the box area;
+- `category_id` is the semantic label, `iscrowd` is 0, and the extra fields
+  `raisim_object_id` and `raisim_body_id` name the instance;
+- `segmentation` is the instance's mask as uncompressed RLE
+  (`{"counts": [...], "size": [height, width]}`, runs down the columns).
+
+Annotation ids count from 1 over all images. Without a category list, label `n`
+becomes the category `label_<n>`; pass the world's class names to name them:
+
+```cpp
+std::vector<raisim::CocoCategory> categories;
+const auto& names = world.getSegmentationClassNames();
+for (size_t label = 1; label < names.size(); ++label)
+  if (!names[label].empty()) categories.push_back({int32_t(label), names[label]});
+
+std::vector<raisim::CocoImage> images = {raisim::makeCocoImage(*segmentation, 1, "000001.png")};
+raisim::writeCocoDetectionJson("instances.json", images, categories);
+raisim::writeKittiFlowPng("000001_flow.png", width, height, flow->getFlowArray(),
+                          flow->getMaskArray());
+raisim::writeNormalPng("000001_normal.png", width, height, normals->getNormalArray());
 ```
 
 ## Spinning LiDAR
@@ -416,8 +1145,145 @@ the LiDAR is mounted on (a link fixed to its parent is part of the parent's body
 so a LiDAR inside its link's housing sees past it. Another ray tracer can
 call `advanceSweep()` itself, cast the columns against
 `World::getRayCastBodies()` (the collision bodies the ray tests see, with
-their world poses) and store the points with `setScan()`. rayrai's GPU LiDAR
-does exactly this and returns the same points as `update()`.
+their world poses), store the points in `getCaptureScan()`, call
+`applyNoise()` and commit them with `commitCapture(worldTime)`; a scan stored
+with `setScan()` instead bypasses the noise and the
+[latency](#capture-latency). rayrai's GPU LiDAR does exactly this and returns
+the same points as `update()`.
+
+### LiDAR returns from materials
+
+With the default return model (`returnModel = IDEAL`), every ray that hits a
+surface within range returns a point. With `returnModel = REFLECTANCE`, the
+LiDAR detects surfaces the way a time-of-flight sensor does, by the light that
+comes back:
+
+- rays pass through glass (transparent [sensor materials](#sensor-materials))
+  and return the surface behind it, and mirrors return nothing, unless the
+  beam meets them within the glint angle of their normal;
+- a surface at range $r$ with effective reflectance $\rho_{\mathrm{eff}}$,
+  hit at the angle $\theta$ from its normal, returns the strength
+  $S = \rho_{\mathrm{eff}} \cos\theta / r^2$, and is detected with the
+  probability $P(S)$ of the [active stereo cameras](#active-stereo-depth-cameras):
+  a target of reflectance `minReflectance` at `minReflectanceRange` is detected
+  with probability 0.9, and with a hard threshold (`detectionSoftness = 0`) the
+  largest range at which a surface is seen is
+  $r_{\max} = r_{\min} \sqrt{\rho_{\mathrm{eff}} \cos\theta / \rho_{\min}}$.
+
+Data sheets state the detection range in this form; for an Ouster OS1, 90 m for
+a 10 % Lambertian target (`minReflectance = 0.1`, `minReflectanceRange = 90`).
+Undetected points are left out of the scan, as rays without a hit are. Each kept
+point also gets a calibrated reflectivity byte, `getReflectivity()`, parallel to
+`getScan()`, in the convention of Velodyne and Ouster sensors: 1 to 100 is
+$\rho_{\mathrm{eff}}$ in percent, and 101 to 255 encodes retroreflectors,
+$100 + 155 \log_2 \rho_{\mathrm{eff}} / \log_2 864$, saturating at 864 times a
+white Lambertian target. `getReflectivity()` is empty with the `IDEAL` model
+and after `setScan()`. The range and angle [noise](#sensor-noise-models) applies
+to the kept points afterwards.
+
+```xml
+<sensor name="lidar" type="spinning_lidar" update_rate="10">
+  <!-- yaw, pitch, range, spin and model elements as usual -->
+  <return_model type="reflectance" min_reflectance="0.1" min_reflectance_range="90"
+                detection_softness="0.2" glint_angle="0.003"/>
+</sensor>
+```
+
+In C++, set `returnModel` and the `detection` fields of
+`SpinningLidarProperties` and apply them with `setProperties()`. A ray tracer of
+its own casts the swept rays through passing surfaces
+(`SensorMaterialProperties::passesThrough()`), stores the hits in
+`getCaptureScan()` and calls `applyReturnModel()` with one
+`SensorSurfaceSample` (the absolute cosine of the incidence angle and the
+surface's sensor material) per point before `applyNoise()`; the overload of
+`World::rayTestLidar()` with a glint angle returns these samples next to the
+points. The CPU `update()` and rayrai's GPU LiDAR share this return stage, so
+the same hits give the same returns. Each point draws one number from the
+LiDAR's random stream, in scan order. World XML stores the model as
+`return_model` (0: ideal, 1: reflectance) with the attributes above.
+
+## Sensor materials
+
+Active sensors light the scene themselves, in the near infrared, and see it in a
+way the colour of a surface does not describe: black plastic can reflect more
+infrared light than its colour suggests, and glass that a camera shows clearly
+is invisible to them.
+`raisim::SensorMaterialProperties` (`raisim/sensors/SensorModels.hpp`) describes
+how [active stereo cameras](#active-stereo-depth-cameras) and
+[LiDARs with material returns](#lidar-returns-from-materials) see a surface:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `nirReflectance` | 0.5 | Diffuse (Lambertian) reflectance at the sensors' wavelength (850 to 905 nm), 0 to 1. |
+| `retroreflectivity` | 0 | Retroreflection in multiples of a white Lambertian target (road signs, reflective tape), returned toward the sensor at any incidence. |
+| `transmission` | 0 | Fraction of the light transmitted (glass, clear plastic), 0 to 1. |
+| `specularity` | 0 | Fraction of the light reflected like a mirror (polished metal), 0 to 1. |
+
+They are assigned to **physics material names**, the names that collision
+bodies carry for contact properties (the `material` argument of
+`World::addBox()` and the other add functions, or a URDF `<material name>`):
+
+```cpp
+world.setSensorMaterial("glass", {0.5, 0.0, 0.9, 0.0});   // seen through
+world.setSensorMaterial("mirror", {0.5, 0.0, 0.0, 0.95}); // no return
+world.setSensorMaterial("rubber", {0.03, 0.0, 0.0, 0.0}); // dark: holes at range
+world.setSensorMaterial("sign", {0.8, 300.0, 0.0, 0.0});  // retroreflector
+auto* pane = world.addBox(0.01, 1.0, 1.0, 1.0, "glass");
+```
+
+A ray meets a surface at the angle $\theta$ from its normal. With the sensor's
+glint angle $\theta_g$ (`glintAngle`, 0.035 rad by default):
+
+- a surface with `transmission` of 0.5 or more and $\theta > \theta_g$ lets the
+  ray pass; the sensor sees what is behind it, and no point appears on the
+  glass;
+- otherwise, a surface with `specularity` of 0.5 or more and $\theta > \theta_g$
+  reflects the light away and returns nothing;
+- otherwise the surface returns light with the effective reflectance
+
+$$
+\rho_{\mathrm{eff}} = \rho_{\mathrm{nir}} (1 - s)(1 - t) + \rho_{\mathrm{retro}}
+  + \begin{cases} \max(s,\ 0.04\,t) & \theta \le \theta_g, \\
+                  0 & \theta > \theta_g, \end{cases}
+$$
+
+where $s$ is `specularity`, $t$ `transmission`, and 0.04 the Fresnel
+reflectance of glass at normal incidence. The sensor receives the strength
+$\rho_{\mathrm{eff}} \cos\theta$ divided by the square of the surface's depth
+(active stereo cameras) or range (LiDARs). Seen head-on, glass and mirrors return a
+bright glint, like the saturated spots of real sensors. A retroreflector sends
+its light back toward the emitter whatever the incidence, so it returns far
+more than a white wall at any angle; only its shrinking projected area,
+$\cos\theta$, weakens the return at grazing incidence. The camera's projector
+and the LiDAR's emitter sit next to their receivers, so they see that light.
+
+Typical diffuse reflectances in the near infrared, from Hesai's reflectivity
+table: black cloth 0.02–0.03, black plastic 0.15, wood 0.2, newspaper 0.55,
+white cardboard 0.9. Materials without sensor properties use the defaults.
+`getSensorMaterial(name)` returns them, `removeSensorMaterial(name)` forgets
+them, and `getSensorMaterials()` lists them. Invalid values (outside the ranges
+above, or not finite) are a fatal error. World XML files and checkpoints keep
+them; in a world XML file they are `sensor_material` children of `material`:
+
+```xml
+<material>
+  <sensor_material name="glass" nir_reflectance="0.5" transmission="0.9"/>
+  <sensor_material name="sign" nir_reflectance="0.8" retroreflectivity="300"/>
+</material>
+```
+
+rayrai draws visual meshes and gives each the sensor material of the first
+collision body of its object and body (`World::getSensorMaterialOfBody()`);
+visuals that are not world objects use the defaults, and a Gaussian splat scene
+has a sensor material of its own
+([Gaussian splat scenes](./rayrai/GaussianSplats.md#what-cameras-see)).
+`World::getBodySensorMaterials()` lists the sensor material of every collision
+body in one pass, in collision-body order, so the first entry of a body is what
+`getSensorMaterialOfBody()` returns for it; renderers copy the materials this
+way with each frame they draw.
+`World::getSensorMaterialOfHit()` returns the sensor material of a
+`rayTest()` hit, and `World::rayTestSensor()` casts a single ray as an active
+sensor sees the world, through glass and stopping without a return at mirrors.
 
 <a id="sensor-noise-models"></a>
 
@@ -470,8 +1336,13 @@ RGB `shotNoise` is a high photon-count Gaussian approximation in the **rendered
 intensity space**, rather than a calibrated photon/electron simulation. It does
 not model low-light Poisson statistics or an image signal processor. LiDAR angle
 noise perturbs a hit's reported direction; it does not widen the beam or cast a
-second ray. These models do not add rolling shutter, motion distortion, multipath,
-material-dependent return probabilities, or camera/LiDAR latency.
+second ray. These noise models do not depend on the scene: they add no multipath
+or motion blur. Effects that do are separate models: the
+[rolling shutter](#rolling-shutter), the [capture latency](#capture-latency),
+[active stereo depth](#active-stereo-depth-cameras) with stereo shadows and
+material holes, and [material-dependent LiDAR returns](#lidar-returns-from-materials).
+The shutter, active stereo and LiDAR returns shape a capture before these noise
+models, and the latency delays the noisy capture.
 
 Noise is reproducible on the same platform and build when the scene, capture
 order, properties and seed match. Floating-point Gaussian transforms may differ
@@ -554,13 +1425,17 @@ fisheye optical depth.
 Manual setters such as `setImageBuffer()`, `setDepthArray()`, and `setScan()`
 keep hardware/playback data unchanged. Call `applyNoise()` explicitly after a
 manual setter to synthesize one measurement. Do not call it again after an
-automatic capture. Raw `Camera` readbacks without a RaiSim sensor remain clean.
+automatic capture. `applyNoise()` acts on the capture buffers, which are the
+delivered buffers only without a [latency](#capture-latency); with one, write the
+capture buffers, apply the noise and commit them instead. Raw `Camera` readbacks without a RaiSim sensor remain clean.
 Asynchronous raw readbacks can be processed explicitly with the sensor's
 `applyNoise(pointer, size)` overload when the returned frame is consumed.
 
 For TCP cameras, the visualizer sends clean pixels and RaiSim applies the model
-when it commits the received image. The protocol is unchanged; the visualizer's
-preview remains clean while the sensor buffer contains the noisy measurement.
+when it commits the received image; an active stereo camera's reply also carries
+its return strengths, so the stereo stage runs on the server as well. The
+visualizer's preview remains clean while the sensor buffer contains the noisy
+measurement.
 There are no per-pixel allocations; all-disabled models return before processing
 pixels. Rendering resolution, materials, lighting, and shadow quality are unchanged.
 
@@ -1105,6 +1980,22 @@ Current runnable coverage:
   side by side, colored by semantic class or by object.
 - [Rayrai ArUco marker](./examples/rayrai/rayrai_aruco_marker.md) covers
   marker rendering and camera-facing visual output.
+- [Rayrai lens distortion](./examples/rayrai/rayrai_lens_distortion.md)
+  renders one scene through an ideal pinhole, a Brown-Conrady and a fisheye
+  lens and marks where the CPU lens model projects known points.
+- [Rayrai active stereo depth](./examples/rayrai/rayrai_active_stereo_depth.md)
+  compares ideal depth with a RealSense D435 model on glass, a mirror and dark
+  objects.
+- [Rayrai rolling shutter](./examples/rayrai/rayrai_rolling_shutter.md) shows a
+  yawing camera with a global and a rolling shutter side by side.
+- [Rayrai ground truth](./examples/rayrai/rayrai_ground_truth.md) shows
+  normals, optical flow and 2D boxes and writes them as `.flo`, KITTI and COCO
+  files.
+- [Rayrai domain randomization](./examples/rayrai/rayrai_domain_randomization.md)
+  randomizes the appearance of many environments in one
+  `SensorBatchRenderer`.
+- [Rayrai Gaussian splat scene](./examples/rayrai/rayrai_gaussian_splat_scene.md)
+  shows robot cameras seeing a Gaussian-splat scene.
 
 Use the package examples above as public reference programs for sensor
 rendering workflows.
@@ -1195,6 +2086,10 @@ viewer->measureSpinningLidarSingleDrawGPU(*lidar, posW, rotW);
   combines RGB/depth cameras, LiDAR visualization, and custom visuals.
 - `World::captureDepthCamera` supports depth, segmentation, optional hit
   points, and timestamps without a visualizer, but it is the CPU fallback path.
+- The lens distortion, active stereo depth, rolling shutter, ground truth,
+  domain randomization and Gaussian splat examples listed in
+  [Using sensors with rayrai](#using-sensors-with-rayrai) cover the camera models
+  of this page.
 
 ## Parent Class API
 
@@ -1211,6 +2106,20 @@ viewer->measureSpinningLidarSingleDrawGPU(*lidar, posW, rotW);
 ## RGB Camera API
 
 - [`raisim::RGBCamera`](/api/raisim/RGBCamera.md)
+
+## Ground-Truth Camera API
+
+- [`raisim::NormalCamera`](/api/raisim/NormalCamera.md)
+- [`raisim::OpticalFlowCamera`](/api/raisim/OpticalFlowCamera.md)
+- [`raisim::BoundingBox2D`](/api/raisim/BoundingBox2D.md)
+
+## Camera Model API
+
+- [`raisim::CameraLensModel`](/api/raisim/CameraLensModel.md)
+- [`raisim::CameraLensInverse`](/api/raisim/CameraLensInverse.md)
+- [`raisim::CameraShutter`](/api/raisim/CameraShutter.md)
+- [`raisim::SensorMaterialProperties`](/api/raisim/SensorMaterialProperties.md)
+- [`raisim::SensorReturnDetection`](/api/raisim/SensorReturnDetection.md)
 
 ## Inertial Measurement Unit API
 

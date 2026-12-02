@@ -380,7 +380,7 @@ older Engine 2 inside a project may need to be saved again (see
 
 To copy a scene, `raisim::rscene::referencedFiles(scene)` lists every file
 RaiSim or rayrai reads for it, as sorted absolute paths: the scene file; each
-existing file a record references; the visual and collision meshes of
+existing file a record references (Gaussian splat files included); the visual and collision meshes of
 `.rasset` descriptors; the buffers and images a glTF, GLB, OBJ (through its
 `.mtl` files) or COLLADA mesh references; and the images in a mesh's
 `textures`, `materials` and `materials/textures` folders, which rayrai
@@ -446,6 +446,7 @@ batches draw ground plants from plain glTF files that have no colliders.
 | `articulated` | An articulated system from a URDF, MJCF or RaiSim XML source (see [articulated record](#articulated-record)). | Drawn from the world. |
 | `sensor` | Nothing (see [sensor record](#sensor-record)). |  |
 | `instanced_visual` | Stored (enabled batches only). | One instanced batch each. |
+| `gaussian_splat` | Stored (enabled scenes only). | A Gaussian splat scene each (see [gaussian_splat record](#gaussian-splat-record)). |
 | `light` | Stored (visible lights only). | The main light and additional lights. |
 | `local_fog` | Stored (enabled volumes only). | Local fog volumes. |
 | `reflection_probe` | Stored (enabled probes only). | Reflection probes. |
@@ -882,6 +883,36 @@ skipped.
 viewport. `id` and `parentGroupId` follow [Conventions](#conventions). See
 [Foliage and forest rendering](./rayrai/Foliage.md) for the level-of-detail and wind settings.
 
+### gaussian_splat record
+
+`gaussian_splat <path> file=<splat file> key=value ...`: a captured 3D Gaussian
+Splatting scene that **rayrai** draws with the meshes, in the viewer and in
+sensor images (`RayraiWindow::addGaussianSplatScene`). It is render-only and
+creates nothing in the RaiSim world: give the robot collision geometry with
+other records. A record with `enabled=false` is skipped. See
+[Gaussian splat scenes](./rayrai/GaussianSplats.md).
+
+| Field | Type | Default | Use (**rayrai**) |
+| --- | --- | --- | --- |
+| `#0` path | text | empty | Scene node path; the only positional field. |
+| `file` | text (path) | required | Inria 3DGS `.ply`, compressed `.ply`, `.spz` (versions 2 and 3) or `.splat` file, resolved like a mesh path. |
+| `position` | vec3 (m) | `0,0,0` | Position of the file's origin in the world. |
+| `quaternion` | list (`w,x,y,z`) | identity | Rotation from the file frame to the world frame; normalized, must not be zero. `0.7071068,-0.7071068,0,0` turns a y-down capture z-up. |
+| `scale` | number | `1` | Uniform scale from file units to metres; must be positive. |
+| `detectable` | flag | `true` | Seen by sensor images. |
+| `segmentation` | list (`object,body,label`) | `-2,-2,0` | Segmentation ids where the scene wins a pixel; integers. |
+| `maxShDegree` | integer | `3` | Highest view-dependent colour degree loaded, 0 to 3. |
+| `shQuality` | name | `standard` | `standard` (8-bit) or `high` (16-bit) storage of the view-dependent terms. |
+
+The splat file is one of the scene's referenced files, so
+`referencedFiles()` lists it and `RaisimServer` shares it with a remote TCP
+viewer. A splat file that rayrai cannot read or hold, such as an empty file or
+one with more splats than the renderer's limits (see
+[Gaussian splat scenes](./rayrai/GaussianSplats.md#limits)), and a `position`
+or `scale` beyond the range of a 32-bit float, are errors of the scene (see
+[Rejected content](#rejected-content)). Active stereo depth cameras see the
+splats with the default sensor material.
+
 ### light record
 
 `light <path> <dx> <dy> <dz> <intensity> key=value ...`. A scene may contain
@@ -1179,6 +1210,11 @@ While applying to rayrai (`RayraiWindow` and `rsceneRenderSettings`):
 - a missing texture (terrain layer, material blend texture, light projector
   or visual environment map) or a missing mesh (visual-only object, `.rasset`
   visual, instanced visual or foliage layer);
+- a `gaussian_splat` file that is missing, cannot be read or holds no splats,
+  splats beyond what the renderer holds (16,776,960 in all scenes together,
+  fewer where the OpenGL context's storage buffers or buffer textures are
+  smaller), or a `gaussian_splat` position or scale beyond the range of a
+  32-bit float;
 - an unknown material mode, `visualShadowCasting` or `visualRangeFade`
   name, or a material that `visualMaterialOverlay` or `materialRemaps`
   names but the scene does not define;

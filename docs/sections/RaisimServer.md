@@ -69,12 +69,35 @@ object is destroyed.
 ## Sensor measurements
 
 `RaisimServer` can have the connected rayrai TCP viewer render the images of
-RGB and depth cameras. When a `MeasurementSource::MANUAL` camera reaches its
+RGB, depth and segmentation cameras. When a `MeasurementSource::MANUAL` camera reaches its
 next sampling deadline, the regular scene reply includes its pose, lens model,
 resolution and clipping range. The viewer renders the camera image and returns
-BGRA pixels or metric depth values in a `REQUEST_SENSOR_UPDATE` frame. The
-server validates every entry before it replaces sensor buffers and updates
-timestamps.
+BGRA pixels, metric depth values or segmentation ids in a
+`REQUEST_SENSOR_UPDATE` frame. The server validates every entry before it
+writes the camera's capture and commits it at the acquisition time, so a camera
+with a [latency](./Sensors.md#capture-latency) delivers the image later.
+
+The server does not ask the viewer for a `MANUAL` camera it cannot render:
+
+- normal and optical-flow cameras, which it leaves out of the frames;
+- rolling-shutter cameras (`shutter.isRolling()`: a `ROLLING` shutter with a
+  positive `readoutTime`): the viewer has no body velocities to sweep the rows
+  with and renders every camera with a global shutter, so it also refuses such
+  a request itself;
+- for a viewer without `PROTOCOL_FEATURE_CAMERA_MODELS` (an older build),
+  `ACTIVE_STEREO` depth cameras and pinhole cameras with a non-zero
+  `plumb_bob` or `rational_polynomial` distortion, which it would render as
+  ideal depth or without the distortion.
+
+It warns once per camera, reason and client, and drops a reply that arrives for
+such a camera anyway. It also drops a reply rendered for a request that is no
+longer current: for a camera the last frame did not ask for, or whose
+properties or measurement source changed after the request (a new baseline or
+lens, a switch to `RAISIM`, or a restored `World` checkpoint). Render these cameras in the process with rayrai. The
+`RAISIM` measurement source is an alternative only for global-shutter depth,
+segmentation, normal and optical-flow cameras: RGB cameras have no CPU source,
+and a rolling-shutter camera cannot use it. Fisheye lenses, which every viewer
+renders, are asked for as before.
 
 Requests retain a nominal grid counted in physics time, including cameras on
 visual-only articulated systems. A 30 Hz camera at 1000 Hz therefore uses mixed
@@ -82,7 +105,10 @@ visual-only articulated systems. A 30 Hz camera at 1000 Hz therefore uses mixed
 with each request. Late replies leave future deadlines on the same grid; missed
 slots are skipped when a later acquisition is acknowledged. Repeated `needsSensorUpdate()` calls do not consume a deadline. See
 [Update timing](./Sensors.md#update-timing) for clock edits, rate changes and
-manual scheduling outside the server.
+manual scheduling outside the server. `World::integrate()` delivers the delayed
+captures of the world's robots; it does not step visual articulated systems,
+so the server delivers theirs itself, against the world time, in
+`integrateWorldThreadSafe()` and in every frame it sends.
 
 IMU and spinning LiDAR measurements are always computed by RaiSim; their
 metadata is streamed for inspection, but the viewer does not return samples
@@ -225,8 +251,27 @@ bits are:
   completely empty and completely full 4 x 4 x 4 blocks sent as bits, on the
   first record and again after the map is edited; the viewer builds the
   surface from it.
+- `PROTOCOL_FEATURE_CAMERA_MODELS`: the description of every RGB, depth and
+  segmentation camera carries its camera models after the image offset: the
+  OpenCV distortion model (`int32`) and its 14 coefficients ($k_1, k_2, p_1,
+  p_2, k_3, k_4, k_5, k_6, s_1, s_2, s_3, s_4, \tau_x, \tau_y$, doubles), then the
+  shutter (`int32` type, `double` readout time, `int32` readout direction,
+  `int32` bands). A depth camera adds its depth model (`int32`) and the
+  [active stereo](./Sensors.md#active-stereo-depth-cameras) parameters (baseline,
+  maximum disparity, subpixel noise, disparity resolution, noise correlation
+  length and edge shift as doubles, edge fattening as `int32`, and the four
+  detection parameters as doubles). The viewer renders the distortion of the
+  lens, and a depth reply carries the depth model it was rendered with, followed,
+  for an active stereo camera, by one `float` return strength per pixel after
+  the depths, from which the server runs the camera's stochastic stage. Sensor
+  materials are not sent: the viewer renders every surface with the default
+  material, so glass and mirrors return like matte surfaces in its images.
+  Normal and optical-flow cameras are never sent to viewers, rolling-shutter
+  cameras are never requested, and a viewer without this bit is asked for no
+  active stereo camera and no camera with pinhole distortion (see
+  [Sensor measurements](#sensor-measurements)).
 
-The rayrai TCP viewer negotiates all fourteen bits automatically.
+The rayrai TCP viewer negotiates all fifteen bits automatically.
 `sendUpdateRequest()` in `rayrai/RaisimTcpCommon.hpp` advertises every bit
 the client build supports; a custom client that writes its own request frames
 may advertise any subset (see [Rayrai TCP Viewer](./RayraiTcpViewer.md)).

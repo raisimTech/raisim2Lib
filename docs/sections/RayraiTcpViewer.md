@@ -1048,12 +1048,29 @@ streams segmentation cameras only to viewers that negotiate `kProtocolFeatureSeg
 
 Important details:
 
-- The viewer renders and returns only manual RGB/depth cameras. IMU and
+- The viewer renders and returns only manual RGB, depth and segmentation
+  cameras. IMU and
   spinning LiDAR measurements are computed by RaiSim on the server; only their
   metadata appears in the sensor tab.
 - The render uses the camera's streamed lens model, including fisheye
-  intrinsics. RGB returns four bytes per pixel in the server-compatible BGRA
-  layout; depth returns one metric `float` per pixel.
+  intrinsics and, with `kProtocolFeatureCameraModels`, OpenCV pinhole distortion
+  ([lens models](./Sensors.md#camera-lens-models)). RGB returns four bytes per
+  pixel in the server-compatible BGRA layout; depth returns one metric `float`
+  per pixel, and an [active stereo](./Sensors.md#active-stereo-depth-cameras)
+  depth camera also one return-strength `float` per pixel, from which the server
+  makes the stereo holes and noise. The viewer does not receive the server's
+  [sensor materials](./Sensors.md#sensor-materials), so its return strengths
+  are those of the default material on every surface: glass and mirrors
+  return like matte surfaces.
+- The server does not ask the viewer for cameras it cannot render, and warns
+  once per camera and client instead: normal and optical-flow cameras, which
+  are not sent to the viewer at all; rolling-shutter cameras, since the viewer
+  renders every image with a global shutter; and, for a viewer built without
+  `kProtocolFeatureCameraModels`, active stereo depth cameras and cameras with
+  pinhole distortion. A reply for such a camera is dropped. Render such a
+  camera in process with rayrai, or compute it on the server with the `RAISIM`
+  source, which takes neither RGB cameras nor rolling shutters (see
+  [Sensor measurements](./RaisimServer.md#sensor-measurements)).
 - Streamed world geometry, including spatial tendons, appears in these renders;
   viewer-only helpers such as frustums and contact markers do not.
 - The server checks parent tag, full sensor name, type, dimensions, payload
@@ -1159,12 +1176,17 @@ version match. Every request starts with the protocol version and the client's
 feature bits; `RaisimServer` logs a warning and closes the connection when
 the version differs or a feature bit is unknown. The viewer likewise rejects a
 server frame of another protocol version, or with feature bits it does not
-know, instead of trying to parse an incompatible stream.
+know, instead of trying to parse an incompatible stream. A server from RaiSim
+2.17 to 2.19 shares the protocol version but not the camera-models bit: when a
+server closes the connection before its first reply, the viewer reconnects once
+with the feature bits those versions accept (`kProtocolFallbackFeatures`) and
+then renders cameras without the camera models.
 
 The feature bits cover the explicit header, deformable delta streaming, sim
 control, contact object tags, actuator state, scene files, body-frame offsets,
-fluid volumes, application controls, wrench sensors, segmentation cameras and
-visual articulated system records. With deformable delta
+fluid volumes, application controls, wrench sensors, segmentation cameras,
+visual articulated system records, sensor image offsets, voxel maps and camera
+models. With deformable delta
 streaming, deformable objects send their mesh topology only at initialization
 or when it changes; ordinary update frames send vertex positions only. This
 keeps cloth and soft-body streaming cheap without compressing the stream.
@@ -1181,8 +1203,8 @@ The protocol constants are declared in `rayrai/TcpProtocolReader.hpp`, which
   `kProtocolFeatureBodyFrameOffsets`, `kProtocolFeatureFluidVolumes`,
   `kProtocolFeatureControls`, `kProtocolFeatureWrenchSensors`,
   `kProtocolFeatureSegmentation`, `kProtocolFeatureVisualArticulatedType`,
-  `kProtocolFeatureSensorImageOffset` and `kProtocolFeatureVoxelMaps`: the
-  feature bits, described in
+  `kProtocolFeatureSensorImageOffset`, `kProtocolFeatureVoxelMaps` and
+  `kProtocolFeatureCameraModels`: the feature bits, described in
   [RaisimServer](./RaisimServer.md).
   `kProtocolSupportedFeatures` is the OR of all bits this build understands.
 - `kMaxMessageBytes`: the largest message the client accepts (64 MiB by

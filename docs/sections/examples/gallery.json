@@ -72,6 +72,19 @@
       ]
     },
     {
+      "id": "sensorsim",
+      "title": "Sensor sim",
+      "description": "Lens distortion, rolling shutter, active stereo depth, ground truth, domain randomization and Gaussian splat scenes.",
+      "examples": [
+        "rayrai/rayrai_lens_distortion",
+        "rayrai/rayrai_active_stereo_depth",
+        "rayrai/rayrai_rolling_shutter",
+        "rayrai/rayrai_ground_truth",
+        "rayrai/rayrai_domain_randomization",
+        "rayrai/rayrai_gaussian_splat_scene"
+      ]
+    },
+    {
       "id": "bodies",
       "title": "Bodies",
       "description": "Creating primitives, compound bodies and mesh objects, and inspecting convex collision shapes.",

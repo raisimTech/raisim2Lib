@@ -15,6 +15,8 @@ export const exampleCategoryIcons: Record<string, string[]> = {
   rendering: [circle(12, 10.5, 7), 'M8.6 8.6a4.2 4.2 0 0 1 3.4-2.4', 'M6 20.5h12'],
   // A scanner and the arcs of its rays.
   sensors: [circle(5, 12, 1.8), 'M8.5 8.5a5 5 0 0 1 0 7', 'M11.4 5.6a9 9 0 0 1 0 12.8', 'M14.2 2.8a13 13 0 0 1 0 18.4'],
+  // A camera and its lens.
+  sensorsim: ['M4.5 7.5h2.8l1.6-2.5h6.2l1.6 2.5h2.8A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V9a1.5 1.5 0 0 1 1.5-1.5z', circle(12, 13.5, 3.6), circle(12, 13.5, 1.2)],
   // A solid box and a sphere.
   bodies: ['M3 7l5-3 5 3v6l-5 3-5-3V7z', 'M3 7l5 3 5-3', 'M8 10v6', circle(16.5, 16, 4.5)],
   // A rotating body and an orbital arrow.

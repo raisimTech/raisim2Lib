@@ -1,9 +1,16 @@
 # Sensors and depth/LiDAR
 
-This page covers aligning rayrai to RaiSim camera sensors, fisheye lenses,
-CPU readback, rendering depth and LiDAR data, and the TCP viewer protocol. For
-the general camera control and picking APIs (free-fly, orbit, picking from the
-viewer) see [Capture, diagnostics, and headless rendering](./Capture.md).
+This page covers aligning rayrai to RaiSim camera sensors, lens distortion and
+fisheye lenses, rolling shutters, active stereo depth, capture times, CPU
+readback, normal and optical-flow images, bounding boxes, rendering depth and
+LiDAR data, appearance randomization of many environments, and the TCP viewer
+protocol. The camera models themselves (lens
+equations, shutter timing, the active stereo and material models, latency) are
+described in [Sensors](../Sensors.md); this page covers how rayrai renders them.
+For the general camera control and picking APIs (free-fly, orbit, picking from
+the viewer) see [Capture, diagnostics, and headless rendering](./Capture.md).
+Captured 3D Gaussian Splatting scenes that sensors can see are described in
+[Gaussian splat scenes](./GaussianSplats.md).
 
 For physics and camera rendering on separate threads, use
 [Physics snapshots](./PhysicsSnapshots.md). It captures the physics scene under the World mutex
@@ -15,16 +22,23 @@ time and require the source World to be protected.
 ## Sensor alignment
 
 rayrai can align rendering to RaiSim camera sensors. Constructing a
-`raisin::Camera` from a RaiSim `RGBCamera`, `DepthCamera` or `SegmentationCamera` copies the
+`raisin::Camera` from a RaiSim `RGBCamera`, `DepthCamera`, `SegmentationCamera`,
+`NormalCamera` or `OpticalFlowCamera` copies the
 sensor's resolution, clip planes, horizontal field of view, and lens model (a GL
-context must be current). The sensor overloads of `renderWithExternalCamera`
-`renderDepthPlaneDistance` and `renderSegmentation` then copy the sensor's world pose into that
-camera on every call; `syncRaisimCameraPose` does the same for other render
-paths. RaiSim sensor rendering is world-object-only: custom visuals, instanced
+context must be current), and sets up the [lens remap](#lens-models) a
+distorted lens needs. The sensor overloads of `renderWithExternalCamera`,
+`renderDepthPlaneDistance` and `renderSegmentation`, and `renderNormals` and
+`renderOpticalFlow`, then copy the sensor's world pose into that
+camera on every call, render a [rolling shutter](#rolling-shutter) band by band
+and an [active stereo](#active-stereo-depth) depth camera with both imagers, and
+record the [capture time](#capture-times); `syncRaisimCameraPose` copies the pose
+for other render paths. RaiSim sensor rendering is world-object-only: custom visuals, instanced
 visuals, point clouds, coordinate frames, and other viewer-only helpers are
 excluded from RGB, depth, and LiDAR data-generation passes. Use generic
 external-camera rendering only when you intentionally want a viewer render that
-includes visualization objects.
+includes visualization objects. [Gaussian splat scenes](./GaussianSplats.md) are
+the exception: those marked detectable (the default) are part of the scene that
+sensors see.
 Note: `syncRaisimCameraPose` updates `Camera::position/front/up/right` directly;
 avoid calling `Camera::update()` immediately afterward unless you also update
 `yaw`/`pitch`.
@@ -73,7 +87,8 @@ rasterizer-discard and color-logic state.
 You can read back the camera buffers on CPU. `getRawImage` reads the scene
 color target as 8-bit BGRA (`width * height * 4` bytes), each channel clamped
 to [0, 1] and rounded to the nearest 8-bit value; the sensor resolution must
-match the camera's render target. Hardware and unrecognized renderers convert
+match the camera's image size (`outputWidth()` x `outputHeight()`, the render
+target unless a [lens remap](#lens-models) resamples it). Hardware and unrecognized renderers convert
 the image to 8 bits and, with `flipVertical`, put it in top-to-bottom row order
 on the GPU, so the readback is a plain copy (about 0.12 ms for a 640x480 RGB or
 depth image on an RTX 5070).
@@ -105,10 +120,12 @@ copied or moved because it owns GL handles.
 
 The `RGBCamera`/`DepthCamera` overloads of `renderWithExternalCamera`
 always render without MSAA, temporal AA, or viewer upscaling, whatever the
-quality preset. They do run the built-in postprocessing unless
-`RenderOverrides::postProcess` is `false`, so enabling
-`setLinearHdrRenderingEnabled(true)` (see [Capture, diagnostics, and headless rendering](./Capture.md)) also changes RGB
-sensor images; pass `postProcess = false` to keep the previous output.
+quality preset. They run the built-in postprocessing unless
+`RenderOverrides::postProcess` is `false`, but `getRawImage(rgbCamera)` reads
+the scene color before it, so postprocessing and
+`setLinearHdrRenderingEnabled(true)` (see [Capture, diagnostics, and headless rendering](./Capture.md))
+change only the camera's display output (`getFinalTexture()`), not RGB sensor
+images.
 
 ## Sensor noise
 
@@ -191,6 +208,8 @@ batch.writeLidarToSensor(0);  // optional: SpinningLidar::getScan() as the CPU c
 | `DepthCamera` | `renderDepthPlaneDistance()`: depth along the optical axis, 0 where nothing was hit | `DepthGroup::depth`, `float` |
 | `SegmentationCamera` | `renderSegmentation()`: object, body and label ids, -1 where nothing was hit | `SegmentationGroup::ids`, three `int32_t` images per camera |
 | `RGBCamera` | simplified shading (below) | `RgbGroup::bgra`, 4 bytes per pixel, as `Camera::getRawImage()` writes |
+| `NormalCamera` | `renderNormals()`: unit normals facing the camera, in the camera's frame, $(0, 0, 0)$ where nothing was hit | `NormalGroup::normals`, three `float` per pixel |
+| `OpticalFlowCamera` | `renderOpticalFlow()`: backward flow to the camera's previous render and the mask flags | `OpticalFlowGroup::flow`, two `float` per pixel, and `OpticalFlowGroup::mask`, one byte per pixel |
 | `SpinningLidar` | `measureSpinningLidarSingleDrawGPU()`: the same scan, point for point | `lidarRangeImage()`, `float` per ray; `writeLidarToSensor()` |
 
 - `capture(world)` copies the render state of one World and the poses of its
@@ -198,22 +217,46 @@ batch.writeLidarToSensor(0);  // optional: SpinningLidar::getScan() as the CPU c
   time, so each environment's worker can call it right after stepping its
   World. Different Worlds may be captured concurrently, but not while
   `render()` runs.
-- Cameras of the same kind, resolution and lens type form one group, whose
-  array is contiguous, ready to wrap as a NumPy or tensor view. Adding a camera
+- Cameras of the same kind, resolution and lens form one group, whose
+  array is contiguous, ready to wrap as a NumPy or tensor view; cameras with a
+  distorted lens share a group only with cameras of the same lens (the same
+  lookup table). Adding a camera
   resizes it, so take views after the last `add*Camera()`. Field of view, clip
   planes and image offset may differ within a group. A segmentation camera may
   be at most a third of a render target (4096 pixels) tall, since its three id
   images are arranged on the GPU before they are read.
-- Fisheye cameras render a pinhole image of their field of view and resample
-  it through the lens as `RayraiWindow` does (see [Fisheye lenses](#fisheye-lenses)),
-  except that colors are filtered from the 8-bit image.
+- Fisheye and distorted cameras render a pinhole source image of their rays
+  and resample it through the lens as `RayraiWindow` does (see
+  [Lens models](#lens-models)), except that colors are filtered from the 8-bit
+  image. A group's `lensRemap` flag marks them. Their source is limited to the
+  batch's render target: 4096 pixels per side, or less where the GPU's
+  texture, renderbuffer or viewport limit is smaller, and a third of that in
+  height for segmentation cameras, whose three id images share a tile.
+- Rolling-shutter cameras are drawn band by band, each band with the World's
+  bodies and the camera moved with their constant twists to the band's time, as in
+  [Rolling shutter](#rolling-shutter). Active stereo depth cameras render both
+  imagers; their groups hold the return strengths (`DepthGroup::returnStrength`)
+  that the camera's stochastic stage reads ([Active stereo depth](#active-stereo-depth)),
+  and they see the sensor materials of the bodies as `capture()` copied them. A
+  World with active stereo cameras that sets sensor materials and has more
+  objects, or an articulated system with more bodies, than the GPU's largest
+  texture side (`GL_MAX_TEXTURE_SIZE`) makes `render()` throw
+  `std::runtime_error`.
 - Images are noise-free. `applyDepthNoise()` and `applyRgbNoise()` apply the
-  sensor's noise model in place; `writeDepthToSensor()`, `writeRgbToSensor()`
-  and `writeSegmentationToSensor()` copy the image into the sensor (and apply
-  its noise model), as `Camera::getRawImage()` does, so call either the
-  `apply` or the `write` call of a camera, not both. They may run for different
+  sensor's noise model in place (for an active stereo camera, with the group's
+  return strengths); `writeDepthToSensor()`, `writeRgbToSensor()`
+  and `writeSegmentationToSensor()` copy the image into the sensor's capture
+  buffers, apply its noise model and commit the capture at the time of the
+  World's `capture()` ([capture times](#capture-times)), as `Camera::getRawImage()`
+  does, so call either the `apply` or the `write` call of a camera, not both.
+  `writeNormalToSensor()` and `writeOpticalFlowToSensor()` copy and commit
+  normal and flow images, which have no noise model. They may run for different
   sensors in parallel, but not during `capture()` of their World. A camera whose
   resolution changed after it was added throws there.
+- An optical-flow camera's history (its pose, the poses of the bodies and its
+  depth image at the previous render) lives in the batch; the first `render()`,
+  `OpticalFlowCamera::resetHistory()` and a World time before the previous
+  render start a new one.
 - Each camera skips the meshes outside its view one by one, so a camera mounted
   on a robot does not draw the robot's meshes outside its view. Height maps are split into
   chunks of 32 x 32 cells for this, so a camera draws only the terrain around
@@ -232,8 +275,9 @@ batch.writeLidarToSensor(0);  // optional: SpinningLidar::getScan() as the CPU c
   surface (object or mesh color, vertex colors, albedo texture) lit by an
   ambient term and one directional light, without shadows, reflections, fog or
   post-processing, gamma encoded, on a uniform background (`setRgbLighting()`
-  sets the light, the background and the gamma; vary them for domain
-  randomization). Transparent surfaces are drawn opaque. RGB, depth and
+  sets the light, the background and the gamma). Per-World
+  [appearance randomization](#appearance-randomization) varies them and the
+  colours of the objects. Transparent surfaces are drawn opaque. RGB, depth and
   segmentation images of one pose cover the same pixels.
 - LiDARs must use the `MANUAL` measurement source, or `World::integrate()`
   would advance and cast them on the CPU as well. `render()` casts the yaw
@@ -279,23 +323,237 @@ the simpler shading as much as the batching. LiDAR casting itself dominates its
 time, so batching saves little beyond one synchronization per LiDAR; the same
 scans cast on the CPU take 11.5, 46.4 and 190 ms on one thread.
 
-## Fisheye lenses
+### Appearance randomization
 
-A RaiSim camera whose `lens` property is an equidistant fisheye model
-(`raisim::CameraLensModel::setOpenCvFisheye(fx, fy, cx, cy, k1, k2, k3, k4)`)
-is honored by `raisin::Camera`. The `RGBCamera` and `DepthCamera`
-constructors copy the lens, `isFisheyeLens()` reports it, and
-`renderWithExternalCamera` resamples the rendered color image through the
-OpenCV/ROS equidistant model with `k1`–`k4` distortion. The source view is
-rasterized with a horizontal field of view of at most 179°. The linear depth of
-`renderDepthPlaneDistance` and the ids of `renderSegmentation` are remapped
-the same way at the nearest source pixel, so depth, segmentation and RGB of one
-fisheye camera line up and a fisheye `DepthCamera`'s `depthToPointCloud()`
-gets the depth its rays expect. Pixels beyond half the horizontal field of view
-from the optical axis hold no depth (0) and background ids (-1), as the color
-image is black there. For a camera that is not built from a RaiSim sensor, call
-`Camera::setLensModel(lens, hFovRad)` and set `zoom` (the vertical field of
-view of the rasterized source view) yourself.
+Domain randomization trains a policy on images whose lighting and colours vary
+from episode to episode, so that it learns to ignore them.
+`SensorBatchRenderer::setAppearanceRandomization()` gives every World its own
+appearance for the RGB cameras, drawn when `randomizeAppearance(world, episode)`
+is called, usually when the World's environment resets:
+
+```cpp
+raisin::SensorBatchRenderer::AppearanceRandomization r;
+using Distribution = raisin::SensorBatchRenderer::Distribution;
+r.seed = 7;
+r.lightDirectionMaxAngle = 0.6f;                         // radians
+r.lightIntensityScale = Distribution::logUniform(0.5f, 2.f);
+r.lightTemperature = Distribution::uniform(3000.f, 9000.f);  // kelvin
+r.ambientScale = Distribution::uniform(0.5f, 1.5f);
+r.backgroundMix = Distribution::uniform(0.f, 1.f);
+r.hueShift = Distribution::uniform(-0.1f, 0.1f);         // turns
+r.saturationScale = Distribution::uniform(0.6f, 1.4f);
+r.valueScale = Distribution::uniform(0.7f, 1.3f);
+r.colorMix = Distribution::uniform(0.f, 0.3f);
+batch.setAppearanceRandomization(r);
+
+// When environment i resets for its n-th episode:
+batch.randomizeAppearance(i, n);
+const auto sample = batch.appearance(i);  // the lighting it drew, for logging
+```
+
+| Parameter | Effect |
+| --- | --- |
+| `lightDirectionMaxAngle` | Turns the light direction by an angle uniform in [0, `lightDirectionMaxAngle`] radians about a uniformly random axis. |
+| `lightIntensityScale` | Factor on the light colour. |
+| `lightTemperature` | Colour temperature of the light in kelvin, from 1667 to 25000 K (`AppearanceRandomization::kMinLightTemperature` and `kMaxLightTemperature`, the range of the blackbody colour fit), which replaces the light's hue and keeps its luminance; the constant 0 (default) keeps the colour. Clamp a `normal` distribution to this range. |
+| `ambientScale` | Factor on the ambient light. |
+| `backgroundMix` | Weight of a uniformly random background colour against the base background, mixed in display (gamma-encoded) space, the space of `RgbLighting::background`. |
+| `hueShift`, `saturationScale`, `valueScale` | Hue shift (in turns), saturation and brightness factors of every object's albedo, its texture included. |
+| `colorMix` | Weight of a uniformly random colour against every object's albedo. |
+
+Each parameter takes a `Distribution`: `constant(v)`, `uniform(a, b)`,
+`logUniform(a, b)` (for factors; both bounds positive) or
+`normal(mean, std, low, high)`, clamped. The defaults change nothing. Colour
+parameters are drawn per object and articulated-system link, so the links of a
+robot get different colours. Every draw is a function of the seed, the World
+index, the episode, the parameter and the object and body only, so a World's
+appearance does not depend on the number of Worlds, the order of the calls or
+threads, and `randomizeAppearance(i, n)` with the same `(seed, i, n)` reproduces
+it. `clearAppearance(world)` returns a World to the base lighting, and
+`appearance(world)` returns the lighting it uses. Setting a new randomization
+redraws the Worlds already randomized with their current episodes.
+
+Randomization changes the RGB images only: depth, segmentation, return
+strengths and LiDAR scans stay the same, and no material is copied per World.
+Gaussian splat scenes keep their captured colours. Invalid distributions (a
+`logUniform` bound that is not positive, a temperature distribution that can
+leave 1667 to 25000 K, a negative standard deviation, a non-finite value)
+throw `std::invalid_argument`. The
+[domain randomization example](../examples/rayrai/rayrai_domain_randomization.md)
+renders a grid of randomized environments.
+
+## Lens models {#lens-models}
+
+<a id="fisheye-lenses"></a>
+
+A `raisin::Camera` built from a RaiSim camera renders its
+[lens](../Sensors.md#camera-lens-models): an ideal pinhole with or without
+explicit intrinsics, OpenCV `plumb_bob` and `rational_polynomial` distortion,
+and the equidistant fisheye with `k1` to `k4`. Every image the camera produces
+(colour, depth, segmentation, return strength, normals, flow) uses the same pixel rays as
+RaiSim's CPU cameras, so the CPU and rendered images of a camera line up pixel
+for pixel:
+
+- An **ideal pinhole** renders directly. With explicit `fx`, `fy`, `cx`, `cy`
+  it renders through the off-axis frustum they define, so an off-centre
+  principal point shifts the image as it does on the CPU.
+- A **distorted pinhole or fisheye lens** renders an undistorted pinhole image
+  (the source) that covers every ray of the lens, and then fills each output
+  pixel from the source through a lookup table. The table comes from RaiSim's
+  own pixel-to-ray mapping (`raisim::cameraPixelToRay()`), so it is exact for
+  every model. Colour is filtered bilinearly; depth, segmentation ids, return
+  strengths, normals and flow take the nearest source pixel, so they never mix
+  two surfaces.
+  Pixels without a ray (beyond a strong lens's fold, or outside a fisheye's
+  image circle) are black, hold depth 0 and background ids (-1).
+
+The source is an off-axis pinhole window around the valid rays. Its pixel
+density follows the lens, fisheye and distorted pinhole alike: where
+neighbouring image pixels look along the closest rays (the centre of a barrel
+or fisheye lens), the source still has at least one pixel per image pixel. The
+source may therefore be larger than the image, up to three times per axis and
+at most 4096 pixels per side. A lens that would need more gets an evenly lower
+density, which undersamples its densest part. `Camera::setMaxLensSourceSize(width, height)`
+lowers the 4096-pixel limit of later `configureSensorLens()` calls for render
+targets that cannot hold more, and `SensorBatchRenderer` limits the source to
+its tile capacity ([Many environments](#rayrai-sensor-batch)).
+`Camera::rtWidth()` and `rtHeight()` give the render size, `outputWidth()` and
+`outputHeight()` the image size that readbacks and sensors use. A fisheye
+renders rays up to 89.5° from the axis, an image circle of at most 179°.
+Cameras with the same lens, image size, offset and source limits share one
+table, and `SensorBatchRenderer` groups them; configuring a camera again with an
+unchanged lens keeps its table.
+
+A remapped camera keeps the source and the lens image apart:
+
+- the scene colour (`getSceneColorTex()`, `bindSceneFbo()`) holds the pinhole
+  **source**, `rtWidth()` x `rtHeight()` pixels;
+- the images the camera produces have its image size, `outputWidth()` x
+  `outputHeight()`: depth, segmentation, return strength, normals and flow are
+  resampled into targets of that size. An RGB sensor readback (`getRawImage()`)
+  reads the scene colour before post-processing, resampled through the lens
+  (`getOutputColorTex()`), as the readback of a pinhole camera reads its scene
+  colour, so post-processing changes neither. `getFinalTexture()` shows the
+  post-processed colour resampled through the lens, for display, and the
+  remapped scene colour when post-processing did not run.
+
+The colour render of a remapped camera leaves out screen-space reflections and
+screen-space ambient occlusion (GTAO), as the fisheye cameras of earlier
+versions did.
+
+For a camera that is not built from a RaiSim sensor, call
+`Camera::configureSensorLens(lens, hFovRad, width, height, xOffset, yOffset)`,
+which sets the projection and returns the render size to allocate.
+`Camera::needsLensRemap()` reports whether a camera renders through a table.
+Viewer render scaling (`viewerRenderScale` below 1) keeps the remap.
+`RayraiWindow::captureSupersampledRgba()` keeps the off-axis window of explicit
+pinhole intrinsics, so each output pixel averages the samples inside it, and
+throws `std::invalid_argument` for a remapped camera, whose table maps image
+pixels rather than render pixels; render such a camera with
+`renderWithExternalCamera()`.
+
+## Rolling shutter
+
+A camera whose [shutter](../Sensors.md#rolling-shutter) is rolling is rendered
+by `RayraiWindow`'s sensor overloads (`renderWithExternalCamera(sensor, ...)`,
+`renderDepthPlaneDistance(sensor, ...)` for ideal and active stereo depth,
+`renderSegmentation(sensor, ...)`, `renderNormals()`, `renderOpticalFlow()`) and by
+`SensorBatchRenderer` in bands of rows (or columns). Each band is rendered at
+the readout time of its middle row, $\Delta t$ after the capture: every body
+and the camera move from their pose at the capture with a constant twist,
+their linear and angular velocity at the capture, and the band's rows are
+kept. A body whose pivot $\boldsymbol{c}$ moves at $\boldsymbol{v}$ while it
+turns at $\boldsymbol{\omega}$ carries each of its points $\boldsymbol{x}$ to
+
+$$
+\boldsymbol{c} + \boldsymbol{v}\,\Delta t
+  + \boldsymbol{R}(\boldsymbol{\omega}\,\Delta t)\,(\boldsymbol{x} - \boldsymbol{c}),
+$$
+
+where $\boldsymbol{R}(\boldsymbol{\omega}\,\Delta t)$ turns by the angle
+$\lVert\boldsymbol{\omega}\rVert\,\Delta t$ about $\boldsymbol{\omega}$. The pivot
+of a single body is its centre of mass, so a mesh or compound whose centre of
+mass lies away from its origin spins about the centre of mass, as it does in
+the simulation; the pivot of an articulated-system link is its frame origin,
+moving with that point's velocity. Static bodies and terrain stay in place.
+The image therefore shows the skew of a camera turning or moving during the
+readout and the distortion of fast or spinning objects, exactly while the
+velocities stay constant over the readout. The capture keeps the time of the
+first row.
+
+`shutter.bands` sets the number of bands, 16 when it is 0, and at most one per
+row. A band's rows share one instant, so the timing error of a row is at most
+half a band, $T_r / (2N)$ with $N$ bands; with 16 bands and a 30 ms readout,
+under 1 ms. Each band is a full render of the camera, so the cost grows with
+the number of bands. Gaussian splat scenes are static and stay in place; each
+band sees them from the camera's pose at its time. A
+rolling-shutter camera needs the sensor overloads, which know the camera's
+velocity; the render calls without a sensor draw it with a global shutter.
+
+## Active stereo depth
+
+A depth camera with `depthModel = ACTIVE_STEREO`
+([active stereo depth cameras](../Sensors.md#active-stereo-depth-cameras)) is
+rendered by `renderDepthPlaneDistance(sensor, camera)` with both imagers: the
+left imager's depth and return strength, the right imager's depth from its own
+pose, and the check of which left pixels the right imager sees. The right
+imager has the camera's lens and image, as on the CPU: with a distorted or
+fisheye lens, a point counts as seen only where the lens images it, before its
+fold, on a pixel of the image that has a ray, so the invalid band at the left
+edge and the stereo shadows follow the lens. The return
+strength of every surface comes from the
+[sensor material](../Sensors.md#sensor-materials) of its object and body,
+looked up from the first collision body of that body; glass is seen through and
+mirrors give no return outside the glint angle, as in the CPU ray cast.
+The materials are those of the frame drawn, the window's copy of the bound
+World or the applied [physics snapshot](./PhysicsSnapshots.md), which carries
+them (`PhysicsSnapshot::sensorMaterials`), so a render from a snapshot does not
+read the live World. Visualization objects use the default material. A World
+that sets sensor materials and has more objects, or an articulated system with
+more bodies, than the GPU's largest texture side (`GL_MAX_TEXTURE_SIZE`) is a
+fatal error, since the materials are uploaded as one texel per body. Detectable [Gaussian splat scenes](./GaussianSplats.md#what-cameras-see)
+are seen by both imagers with the scene's sensor material.
+`Camera::getRawImage(sensor)` then reads the depth and the return strengths
+(`DepthCamera::getReturnStrengthArray()`) and runs the camera's stochastic stage
+on the CPU, which removes stereo shadows, draws detections and adds the
+disparity noise. The rendered and CPU-cast images of one camera agree except at
+silhouettes, where a rasterized pixel and a ray through the pixel centre can
+see different surfaces.
+
+```cpp
+auto& p = depth->getProperties();
+p.depthModel = raisim::DepthCamera::DepthCameraProperties::DepthModel::ACTIVE_STEREO;
+p.activeStereo = raisim::DepthCamera::DepthCameraProperties::realSenseD435().activeStereo;
+depth->updateRayDirections();
+
+raisin::Camera camera(*depth);
+viewer.renderDepthPlaneDistance(*depth, camera);  // left and right imagers
+camera.getRawImage(*depth);                        // depth with stereo holes and noise
+```
+
+`SensorBatchRenderer` renders active stereo depth cameras the same way; their
+groups have `activeStereo` set and the return strengths in `returnStrength`.
+An active stereo camera must be rendered with the sensor overload (or the
+batch), which knows its baseline; reading one back without an active stereo
+render of the camera is a fatal error.
+
+## Capture times
+
+The sensor overloads record the world time of the scene they rendered in the
+camera, for each kind of image separately (`Camera::getSensorCaptureTime(image)`
+with a `Camera::ShutterImage`; renders without a sensor, `bindSceneFbo()` for the
+color image, `bindLinearDepthFbo()` for the depth image, and a reallocation of
+the image's render target clear that time to `NaN`), so one camera that renders a depth image and later a color image
+commits each with its own time. `getRawImage(sensor)` with `SensorStorageMode::SENSOR_SETTER` writes the
+sensor's capture buffers, applies its noise, and commits the capture at that
+time. The sensor's `getUpdateTimeStamp()` then reports when the image was
+taken, and a sensor with a [latency](../Sensors.md#capture-latency) delivers it
+that much later, in `World::integrate()`. `SensorBatchRenderer`'s
+`write*ToSensor()` calls commit at the time of the World's `capture()`, and the
+GPU LiDAR commits its scan at the sweep time. A sensor with a latency needs this
+time, so reading it back after a render without its sensor is a fatal error;
+`setSensorCaptureTime(image, time)` sets the time explicitly for a camera
+rendered another way.
 
 ## Segmentation {#rayrai-segmentation}
 
@@ -314,7 +572,7 @@ raisin::Camera camera(*segmentation);           // resolution, clipping, field o
 viewer.renderSegmentation(*segmentation, camera);
 camera.getRawImage(*segmentation);              // the images the segmentation type selects
 
-std::vector<int32_t> labels(size_t(camera.rtWidth()) * camera.rtHeight());
+std::vector<int32_t> labels(size_t(camera.outputWidth()) * camera.outputHeight());
 camera.readSegmentation(nullptr, nullptr, labels.data(), labels.size());  // skip images with null
 ```
 
@@ -332,6 +590,101 @@ body index and label (`kProtocolFeatureSegmentation`) and excludes the mesh
 batches it draws them with, so a TCP render reports what an in-process one does.
 The integer target needs desktop OpenGL; the WebGPU backend does not support it.
 
+## Normal and optical-flow images
+
+`RayraiWindow::renderNormals(sensor, camera)` renders a
+[normal camera](../Sensors.md#normal-camera) and
+`renderOpticalFlow(sensor, camera)` an
+[optical-flow camera](../Sensors.md#optical-flow-camera), with the geometry of
+`renderDepthPlaneDistance()`, through the camera's lens and shutter. Construct
+the `Camera` from the sensor and read the result into the sensor, which commits
+it at the [capture time](#capture-times):
+
+```cpp
+raisin::Camera normalCamera(*normals);  // allocates only the normal target
+raisin::Camera flowCamera(*flow);       // allocates the flow target; keeps the flow history
+
+viewer.renderNormals(*normals, normalCamera);
+normalCamera.getRawImage(*normals);     // NormalCamera::getNormalArray() layout
+viewer.renderOpticalFlow(*flow, flowCamera);
+flowCamera.getRawImage(*flow);          // flow and mask, OpticalFlowCamera layout
+```
+
+- **Normals** are the interpolated vertex normals of the visual meshes,
+  turned to face the camera and expressed in the sensor's `frame` (the world,
+  or the camera's OpenCV optical frame); pixels without a surface hold
+  $(0, 0, 0)$. The CPU ray cast reports the normals of the collision shapes,
+  face normals for meshes, so the two differ on curved meshes and where visual
+  and collision shapes differ. `Camera::readNormals()` reads them into a buffer
+  of your own.
+- **Optical flow.** The render stores, for every pixel, where its surface
+  point was at the camera's previous render, from the pose its body had then
+  (bodies matched by object id and body index); the flow, the mask flags and
+  the visibility test against the previous depth image are then computed on
+  the CPU with RaiSim's lens functions, as `OpticalFlowCamera::update()` does.
+  The `Camera` keeps the history (camera pose, body poses per rolling-shutter
+  band, and depth image); the first render, a render of another sensor with the
+  same `Camera`, an earlier world time, `OpticalFlowCamera::resetHistory()` and
+  `setProperties()` start a new one. Visualization objects and deformable and
+  granular objects have no previous pose and lack `kHasHistory`.
+
+Over a camera that yaws, a translating sphere, a turning articulated link and a
+wall uncovered behind a box, the rendered images match the CPU ray casts of the
+same cameras within 1 degree for normals and 0.25 px for flow, with the same
+mask flags on interior pixels, for a pinhole and a `plumb_bob` lens, in
+`RayraiWindow` and in `SensorBatchRenderer` (`addNormalCamera()`,
+`addOpticalFlowCamera()`, see [Many environments](#rayrai-sensor-batch)).
+Gaussian splat scenes are not drawn in these images.
+
+## Bounding boxes
+
+A segmentation image gives the **tight** 2D box of each instance, around its
+visible pixels ([bounding boxes](../Sensors.md#bounding-boxes)). rayrai also
+knows each instance's geometry and adds what the image cannot show:
+
+```cpp
+viewer.renderSegmentation(*segmentation, camera);
+camera.getRawImage(*segmentation);                     // INSTANCE or PANOPTIC, no latency
+std::vector<raisim::BoundingBox2D> boxes;
+std::vector<raisin::BoundingBox3D> boxes3D;
+raisim::computeBoundingBoxes2D(*segmentation, boxes);  // tight boxes
+viewer.computeBoundingBoxes(camera, boxes, boxes3D);   // loose boxes, truncation, 3D boxes
+```
+
+- The **loose** box (`looseXMin` ... `looseYMax`) is the image extent of the
+  whole instance, its hidden parts included, clipped to the image, in
+  continuous pixel coordinates (pixel $(i, j)$ covers $[i, i + 1) \times [j, j + 1)$).
+  rayrai bounds each of the instance's meshes by its oriented box, clips it at
+  the near and far planes and projects it through the lens. Through an
+  undistorted pinhole the box contains the image of every point of the
+  geometry; it is exact for box-shaped meshes and larger than the silhouette of
+  a round shape. Through a distorted or fisheye lens the curved image of each
+  edge is sampled at points about 16 pixels apart (at most 32 per edge), so the
+  box can miss a slight bulge of an edge between samples.
+- `truncation` is the fraction of the extent outside the image, as in KITTI.
+  `occlusionRatio` is not computed and stays -1.
+- `BoundingBox3D` gives the axis-aligned box of the instance's geometry in its
+  body frame (`localMin`, `localMax`), the body's pose (`worldFromLocal`), and
+  the box in the camera's OpenCV optical frame: its centre (`centerCamera`),
+  edge lengths (`sizeCamera`) and rotation (`quaternionCamera`, `w x y z`).
+
+An instance is one body of one world object with the ids of the segmentation
+images. Every instance with a mesh in view, between the clip planes and
+overlapping the image, gets a loose box and a 3D box, including instances that no pixel shows:
+they are added with zero visible pixels and an empty tight box, as in
+Omniverse Replicator's loose boxes. Custom and instanced visuals and ground
+planes get no box. The boxes use the World state and camera pose of the last
+render (for a rolling shutter, those at the capture time), and the geometry
+that render drew: visual meshes, or collision meshes while collision bodies are
+shown. A segmentation camera with a [latency](../Sensors.md#capture-latency)
+delivers its images later than the render, so take the tight boxes of such a
+camera from the images `Camera::readSegmentation()` reads.
+`SensorBatchRenderer::segmentationBoundingBoxes(camera, boxes2D, boxes3D)`
+gives the tight, loose and 3D boxes of a batch segmentation camera after
+`render()` and before the next `capture()` of its World.
+`rayrai_segmentation_benchmark` reports the cost of the tight boxes alone and
+with the loose and 3D boxes.
+
 ## TCP viewer protocol
 
 The rayrai TCP viewer protocol is explicitly versioned. The current viewer sends a
@@ -342,7 +695,8 @@ error instead of attempting to parse an incompatible stream.
 Current feature bits cover the explicit header, deformable delta streaming, sim
 control, contact ownership tags, actuator state, scene files, body-frame
 offsets, fluid volumes, application controls, wrench sensors, segmentation
-cameras and visual articulated system records. Deformable objects send
+cameras, visual articulated system records, sensor image offsets, voxel maps
+and camera models. Deformable objects send
 mesh topology during initialization or topology changes; ordinary update
 frames send vertex positions only. This keeps dynamic cloth/cube streaming
 cheaper while avoiding binary compression until network bandwidth is measured
@@ -362,7 +716,8 @@ The protocol constants are defined in `rayrai/TcpProtocolReader.hpp`, which
   `kProtocolFeatureBodyFrameOffsets`, `kProtocolFeatureFluidVolumes`,
   `kProtocolFeatureControls`, `kProtocolFeatureWrenchSensors`,
   `kProtocolFeatureSegmentation`, `kProtocolFeatureVisualArticulatedType`,
-  `kProtocolFeatureSensorImageOffset`, and `kProtocolFeatureVoxelMaps` — the currently negotiated feature bits (see [RaisimServer](../RaisimServer.md));
+  `kProtocolFeatureSensorImageOffset`, `kProtocolFeatureVoxelMaps`, and
+  `kProtocolFeatureCameraModels` — the currently negotiated feature bits (see [RaisimServer](../RaisimServer.md));
   `kProtocolSupportedFeatures` is the OR of all bits this build understands.
   The viewer rejects a server update that sets any other bit.
 - `kMaxMessageBytes` — maximum accepted message size (default 64 MiB),
@@ -400,8 +755,17 @@ reader provides `readBool`, `readVec3f`, `readVec4f`, `readQuatWxyz`,
 
 The current viewer also services `MeasurementSource::MANUAL` RGB/depth
 requests received in the scene stream. It renders from the streamed camera
-pose and lens, returns BGRA or metric-depth buffers in a sensor-update message,
-and exposes the latest preview in the selected object's Sensors tab. IMU and
+pose and lens (with `kProtocolFeatureCameraModels`, the OpenCV distortion, shutter
+and depth model too), returns BGRA or metric-depth buffers in a sensor-update
+message, adds the return strengths for an active stereo depth camera, and
+exposes the latest preview in the selected object's Sensors tab. The viewer
+has no sensor materials, so every surface of its active stereo renders has the
+default material. `RaisimServer` does not ask it for cameras it cannot render:
+rolling-shutter cameras (a positive readout time), normal and optical-flow
+cameras, and, for a viewer without `kProtocolFeatureCameraModels`, active
+stereo depth cameras and pinhole lenses with a non-zero distortion; the server
+warns once per camera and client and drops replies for such cameras, and the
+viewer refuses a rolling-shutter request itself. IMU and
 spinning-LiDAR values remain RaiSim-side. See [Rayrai TCP Viewer](../RayraiTcpViewer.md) for the
 full request/response sequence and troubleshooting guidance.
 
@@ -421,10 +785,20 @@ training observations. The GPU LiDAR scans the collision geometry, exactly like 
   the collision bodies of the world (`World::getRayCastBodies`): primitives,
   heightmaps, meshes and voxel maps, intersected exactly. It returns the points of
   `SpinningLidar::update`, ray by ray and in the same order, to float
-  precision (about 1e-5 of the range), and stores them in the sensor frame with
-  `SpinningLidar::setScan`. As on the CPU, rays start at the minimum range and
+  precision (about 1e-5 of the range), and stores them in the sensor frame in
+  the LiDAR's capture scan, applies its noise model and commits the scan at the
+  sweep time, so a LiDAR with a [latency](../Sensors.md#capture-latency) delivers
+  it later. As on the CPU, rays start at the minimum range and
   the body carrying the sensor is ignored. Pass `objectToExclude` to leave out
-  every body of one more object.
+  every body of one more object. A LiDAR with the `REFLECTANCE` return model
+  ([LiDAR returns from materials](../Sensors.md#lidar-returns-from-materials))
+  casts through glass and applies the same return stage as the CPU, from the
+  sensor material of each collision body, so the kept points, their
+  reflectivity bytes and the random draws are those of `SpinningLidar::update()`
+  for the same hits. `SensorBatchRenderer` casts such LiDARs the same way, and
+  its `writeLidarToSensor()` applies the return stage; a LiDAR switched to
+  `REFLECTANCE` after the `render()` that cast its columns makes it throw
+  `std::logic_error`.
 
 Read the depth texture of an external camera with
 `Camera::getLinearDepthTexture()`; `getDepthPlaneTexture()` returns the one
