@@ -35,7 +35,7 @@ The render button in the top bar opens every Rayrai setting the browser renderer
 
 ## Export and persistence
 
-**Export .rscene** downloads `scene.rscene` using the existing [RaiSim Engine scene format](./RsceneFile.md), including primitive geometry, transforms, body modes, masses, materials and physics settings. A scene without robots contains no external asset references. A robot is written as an [`articulated_resource` and `articulated` record pair](./RsceneFile.md#articulated-record) whose source is `rsc/<robot>/….urdf` for a library robot (raisim2Lib's `rsc` folder) or `robots/<folder>/….urdf` for a dropped robot; place the scene next to those folders. Open it in RaiSim Engine 2, or load it directly:
+**Export .rscene** downloads `scene.rscene` using the existing [RaiSim Engine scene format](./RsceneFile.md), including primitive geometry, transforms, body modes, masses, materials and physics settings. A scene without robots contains no external asset references. A robot is written as an [`articulated_resource` and `articulated` record pair](./RsceneFile.md#articulated-record) whose source is `rsc/<robot>/….urdf` for a library robot (raisim2Lib's `rsc` folder) or `robots/<folder>/….urdf` for a dropped robot; place the scene next to those folders. Load it directly:
 
 ```cpp
 raisim::World world("scene.rscene");

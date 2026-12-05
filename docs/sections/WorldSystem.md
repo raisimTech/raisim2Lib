@@ -40,10 +40,10 @@ a path chooses the loader from the file extension and content.
    same constructor. RaiSim reads the solver settings and contact materials,
    sampled terrain, primitive, mesh and `.rasset` bodies, and wires;
    [.rscene File](./RsceneFile.md) documents the format. The parsed scene stays available
-   through `World::getRscene()`, so rayrai can apply the rest of the scene,
-   as RaiSim Engine 2's viewport shows it (render settings, sky, lights, fog,
+   through `World::getRscene()`, so rayrai can apply the rest of the scene
+   (render settings, sky, lights, fog,
    visual-only objects, instanced visuals, terrain foliage and textures, and
-   the camera). From v2.8.2 (not yet released), a `RayraiWindow` applies it
+   the camera). From v2.9.0, a `RayraiWindow` applies it
    when it is constructed:
 
    ```cpp
@@ -62,7 +62,7 @@ a path chooses the loader from the file extension and content.
    Content the reader cannot reproduce exactly, such as articulated systems,
    compounds or nodes that inherit another node's transform, is a fatal error
    naming the line rather than being dropped. The scene's solver settings replace the
-   world's defaults; Engine 2's defaults differ from `raisim::World`'s (see
+   world's defaults; the `.rscene` defaults differ from `raisim::World`'s (see
    [Solver defaults](./RsceneFile.md#solver-defaults)). See
    [Rayrai Example: Forest From .rscene](./examples/rayrai/rayrai_forest_from_rscene.md) for a complete example.
    An XML world configuration file can include a scene

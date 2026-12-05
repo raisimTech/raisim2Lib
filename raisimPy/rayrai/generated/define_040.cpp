@@ -2,6 +2,9 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_040(py::module_& m) {
+{auto c=bound_class<raisin::WaterWaveSpectrum>(m, "WaterWaveSpectrum"); field(c,"amplitudeFalloff", &raisin::WaterWaveSpectrum::amplitudeFalloff);}
+{auto c=bound_class<raisin::WaterWaveSpectrum>(m, "WaterWaveSpectrum"); field(c,"longWaveSteepness", &raisin::WaterWaveSpectrum::longWaveSteepness);}
+{auto c=bound_class<raisin::WaterWaveSpectrum>(m, "WaterWaveSpectrum"); field(c,"shortWaveSteepness", &raisin::WaterWaveSpectrum::shortWaveSteepness);}
 {auto c=bound_class<raisin::WaterWaveSpectrum>(m, "WaterWaveSpectrum"); field(c,"steepnessFalloff", &raisin::WaterWaveSpectrum::steepnessFalloff);}
 {auto c=bound_class<raisin::WaterWaveSpectrum>(m, "WaterWaveSpectrum"); field(c,"randomness", &raisin::WaterWaveSpectrum::randomness);}
 {auto c=bound_class<raisin::WaterWaveSpectrum>(m, "WaterWaveSpectrum"); field(c,"maxSteepnessSum", &raisin::WaterWaveSpectrum::maxSteepnessSum);}
@@ -54,8 +57,5 @@ void define_040(py::module_& m) {
 {auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"localFogVolumeCount", &raisin::WeatherDiagnostics::localFogVolumeCount);}
 {auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"localFogPositiveDensity", &raisin::WeatherDiagnostics::localFogPositiveDensity);}
 {auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"localFogNegativeDensity", &raisin::WeatherDiagnostics::localFogNegativeDensity);}
-{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"precipitationRate", &raisin::WeatherDiagnostics::precipitationRate);}
-{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"effectivePrecipitationRate", &raisin::WeatherDiagnostics::effectivePrecipitationRate);}
-{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"rainOcclusionStrength", &raisin::WeatherDiagnostics::rainOcclusionStrength);}
 }
 }

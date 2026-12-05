@@ -2,6 +2,9 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_060(py::module_& m) {
+{auto c=bound_class<raisin::SensorBatchRenderer::OpticalFlowGroup>(m.attr("SensorBatchRenderer"), "OpticalFlowGroup"); field(c,"lensRemap", &raisin::SensorBatchRenderer::OpticalFlowGroup::lensRemap);}
+{auto c=bound_class<raisin::SensorBatchRenderer::OpticalFlowGroup>(m.attr("SensorBatchRenderer"), "OpticalFlowGroup"); field(c,"cameras", &raisin::SensorBatchRenderer::OpticalFlowGroup::cameras);}
+{auto c=bound_class<raisin::SensorBatchRenderer::OpticalFlowGroup>(m.attr("SensorBatchRenderer"), "OpticalFlowGroup"); field(c,"flow", &raisin::SensorBatchRenderer::OpticalFlowGroup::flow);}
 {auto c=bound_class<raisin::SensorBatchRenderer::OpticalFlowGroup>(m.attr("SensorBatchRenderer"), "OpticalFlowGroup"); field(c,"mask", &raisin::SensorBatchRenderer::OpticalFlowGroup::mask);}
 {auto c=bound_class<raisin::SensorBatchRenderer::RgbGroup>(m.attr("SensorBatchRenderer"), "RgbGroup"); default_constructor(c);}
 {auto c=bound_class<raisin::SensorBatchRenderer::RgbGroup>(m.attr("SensorBatchRenderer"), "RgbGroup"); field(c,"width", &raisin::SensorBatchRenderer::RgbGroup::width);}
@@ -54,8 +57,5 @@ bound_class<raisin::Visuals::FrameCacheMaterialStateMemo>(m.attr("Visuals"), "Fr
 {auto c=bound_class<raisin::assimp::ModelSourceFile>(m.attr("assimp"), "ModelSourceFile"); field(c,"path", &raisin::assimp::ModelSourceFile::path);}
 {auto c=bound_class<raisin::assimp::ModelSourceFile>(m.attr("assimp"), "ModelSourceFile"); field(c,"exists", &raisin::assimp::ModelSourceFile::exists);}
 {auto c=bound_class<raisin::assimp::ModelSourceFile>(m.attr("assimp"), "ModelSourceFile"); field(c,"size", &raisin::assimp::ModelSourceFile::size);}
-{auto c=bound_class<raisin::assimp::ModelSourceFile>(m.attr("assimp"), "ModelSourceFile"); field(c,"time", &raisin::assimp::ModelSourceFile::time);}
-bound_class<raisin::assimp::ModelSourceFile>(m.attr("assimp"), "ModelSourceFile").def_static("current", [](Arg<const std::basic_string<char> &> a0) { auto state=current_state(); Guard guard(state,false); decltype(auto) n0=unwrap<const std::basic_string<char> &>(a0,state); decltype(auto) result=raisin::assimp::ModelSourceFile::current(n0); return wrap(state,result); }, py::arg("path"), "/// @return @p path as it is now.\nC++: ModelSourceFile (const std::string &)");
-bound_class<raisin::assimp::ModelSourceFile>(m.attr("assimp"), "ModelSourceFile").def("changed", [](raisin::assimp::ModelSourceFile& self) { auto state=current_state(); Guard guard(state,false);  decltype(auto) result=self.changed(); return wrap(state,result); }, "/// @return True if the file was created, removed, resized or modified since.\nC++: bool () const");
 }
 }

@@ -2,6 +2,8 @@
 import gc
 import math
 import os
+from pathlib import Path
+import re
 import tempfile
 import unittest
 
@@ -428,6 +430,19 @@ class SensorRealismTest(unittest.TestCase):
         gc.collect()
         self.assertAlmostEqual(samples[0].material.nirReflectance, 0.3)
         self.assertTrue(all(0. < sample.cosIncidence <= 1. for sample in samples))
+        sample = samples[5]
+        del samples
+        gc.collect()
+        self.assertAlmostEqual(sample.material.nirReflectance, 0.3)
+
+    def test_sources_use_public_nanobind_api(self):
+        # raisim's testPythonSensors compiles src/ with pip's nanobind 3, whose detail namespace differs
+        # from the bundled nanobind 2: py::detail::keep_alive broke that build.
+        src = Path(__file__).resolve().parents[1] / "src"
+        internal = [f"{path.name}:{number}" for path in sorted(src.glob("*.cpp"))
+                    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+                    if re.search(r"\b(py|nb|nanobind)::detail::", line)]
+        self.assertEqual(internal, [])
 
     def test_lidar_returns(self):
         world, _, sensors = self.make_world()

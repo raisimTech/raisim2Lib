@@ -2,6 +2,7 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_021(py::module_& m) {
+{auto c=bound_class<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot"); field(c,"sensorMaterials", &raisin::PhysicsSnapshot::sensorMaterials);}
 bound_class<raisin::PhysicsSnapshotCapture>(m, "PhysicsSnapshotCapture").def("__init__", [](raisin::PhysicsSnapshotCapture* self){ auto state=current_state(); Guard guard(state,false);  new(self) raisin::PhysicsSnapshotCapture(); });
 bound_class<raisin::PhysicsSnapshotCapture>(m, "PhysicsSnapshotCapture").def("capture", [](raisin::PhysicsSnapshotCapture& self, Arg<raisim::World &> a0) { auto state=current_state(); Guard guard(state,false); decltype(auto) n0=unwrap<raisim::World &>(a0,state); decltype(auto) result=self.capture(n0); return wrap(state,result); }, py::arg("world"), "\nC++: std::shared_ptr<const PhysicsSnapshot> (raisim::World &)");
 {auto c=bound_class<raisin::PhysicsTendonSnapshot>(m, "PhysicsTendonSnapshot"); default_constructor(c);}
@@ -56,6 +57,5 @@ bound_class<Handle<raisin::RaisimObject>>(m, "RaisimObject").def("sourceObject",
 bound_class<Handle<raisin::RaisimObject>>(m, "RaisimObject").def("instanceId", [](Handle<raisin::RaisimObject>& self) { auto state=self.state; Guard guard(state);  decltype(auto) result=self.get().instanceId(); return wrap(state,result); }, "/// @return An id no other RaisimObject in the process had, so a drawable built for another\n  ///         object at the same address is told apart.\nC++: uint64_t () const");
 bound_class<Handle<raisin::RaisimObject>>(m, "RaisimObject").def("objectType", [](Handle<raisin::RaisimObject>& self) { auto state=self.state; Guard guard(state);  decltype(auto) result=self.get().objectType(); return wrap(state,result); }, "\nC++: raisim::ObjectType () const");
 bound_class<Handle<raisin::RaisimObject>>(m, "RaisimObject").def("bodyType", [](Handle<raisin::RaisimObject>& self) { auto state=self.state; Guard guard(state);  decltype(auto) result=self.get().bodyType(); return wrap(state,result); }, "\nC++: raisim::BodyType () const");
-bound_class<Handle<raisin::RaisimObject>>(m, "RaisimObject").def("objectId", [](Handle<raisin::RaisimObject>& self) { auto state=self.state; Guard guard(state);  decltype(auto) result=self.get().objectId(); return wrap(state,result); }, "\nC++: raisim::Object::Id () const");
 }
 }

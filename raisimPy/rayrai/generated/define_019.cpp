@@ -2,6 +2,7 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_019(py::module_& m) {
+bound_class<raisin::Material>(m, "Material").def("hasStencilOverride", [](raisin::Material& self) { auto state=current_state(); Guard guard(state,false);  decltype(auto) result=self.hasStencilOverride(); return wrap(state,result); }, "/**\n     * @return True when #stencilReference is non-negative.\n     */\nC++: bool () const");
 bound_class<raisin::Material>(m, "Material").def("resolveDepthTest", [](raisin::Material& self, Arg<bool> a0) { auto state=current_state(); Guard guard(state,false); decltype(auto) n0=unwrap<bool>(a0,state); decltype(auto) result=self.resolveDepthTest(n0); return wrap(state,result); }, py::arg("passDefault"), "/**\n     * @brief Resolve material depth-test override against a render-pass default.\n     * @param passDefault Depth-test state of the current pass.\n     * @return Whether depth testing is enabled (Inverted counts as enabled).\n     */\nC++: bool (bool) const");
 bound_class<raisin::Material>(m, "Material").def("resolveDepthWrite", [](raisin::Material& self, Arg<bool> a0) { auto state=current_state(); Guard guard(state,false); decltype(auto) n0=unwrap<bool>(a0,state); decltype(auto) result=self.resolveDepthWrite(n0); return wrap(state,result); }, py::arg("passDefault"), "/**\n     * @brief Resolve material depth-write override against a render-pass default.\n     * @param passDefault Depth-write state of the current pass.\n     * @return Whether depth writes are enabled.\n     */\nC++: bool (bool) const");
 bound_class<raisin::Material>(m, "Material").def("usesTwoSidedLighting", [](raisin::Material& self) { auto state=current_state(); Guard guard(state,false);  decltype(auto) result=self.usesTwoSidedLighting(); return wrap(state,result); }, "/**\n     * @return True when back-facing fragments should use two-sided lighting\n     *         (#doubleSided or CullMode::Disabled).\n     */\nC++: bool () const");
@@ -56,6 +57,5 @@ bound_class<raisin::PbrEnvironment>(m, "PbrEnvironment").def_static("loadFromHdr
 {auto c=bound_class<raisin::PhysicsLinkPose>(m, "PhysicsLinkPose"); field(c,"angularVelocity", &raisin::PhysicsLinkPose::angularVelocity);}
 {auto c=bound_class<raisin::PhysicsMeshSnapshot>(m, "PhysicsMeshSnapshot"); default_constructor(c);}
 {auto c=bound_class<raisin::PhysicsMeshSnapshot>(m, "PhysicsMeshSnapshot"); field(c,"revision", &raisin::PhysicsMeshSnapshot::revision);}
-{auto c=bound_class<raisin::PhysicsMeshSnapshot>(m, "PhysicsMeshSnapshot"); field(c,"topologyRevision", &raisin::PhysicsMeshSnapshot::topologyRevision);}
 }
 }

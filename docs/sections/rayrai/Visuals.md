@@ -71,8 +71,8 @@ Quick map to selected rayrai targets:
   rocks, loaded asynchronously behind a progress overlay; see
   [Rayrai Example: Forest](../examples/rayrai/rayrai_forest.md) and [Dense foliage](#dense-foliage) below.
   [Rayrai Example: Forest From .rscene](../examples/rayrai/rayrai_forest_from_rscene.md) loads the same world
-  from its `.rscene` file, which a `RayraiWindow` on that world shows (new in v2.8.2, not
-  yet released; see [.rscene File](../RsceneFile.md)).
+  from its `.rscene` file, which a `RayraiWindow` on that world shows (new in v2.9.0;
+  see [.rscene File](../RsceneFile.md)).
 - OpenUSD visual meshes can be loaded through `RayraiWindow::addVisualMesh`;
   see [OpenUSD Loading](../OpenUSD.md) for importer scope and runtime layout.
 

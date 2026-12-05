@@ -2,6 +2,9 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_055(py::module_& m) {
+{auto c=bound_class<raisin::RayraiWindow::ShaderWarmupDiagnostics>(m.attr("RayraiWindow"), "ShaderWarmupDiagnostics"); default_constructor(c);}
+{auto c=bound_class<raisin::RayraiWindow::ShaderWarmupDiagnostics>(m.attr("RayraiWindow"), "ShaderWarmupDiagnostics"); field(c,"shaderProgramCount", &raisin::RayraiWindow::ShaderWarmupDiagnostics::shaderProgramCount);}
+{auto c=bound_class<raisin::RayraiWindow::ShaderWarmupDiagnostics>(m.attr("RayraiWindow"), "ShaderWarmupDiagnostics"); field(c,"linkedProgramCount", &raisin::RayraiWindow::ShaderWarmupDiagnostics::linkedProgramCount);}
 {auto c=bound_class<raisin::RayraiWindow::ShaderWarmupDiagnostics>(m.attr("RayraiWindow"), "ShaderWarmupDiagnostics"); field(c,"totalCompileMs", &raisin::RayraiWindow::ShaderWarmupDiagnostics::totalCompileMs);}
 {auto c=bound_class<raisin::RayraiWindow::ShaderWarmupDiagnostics>(m.attr("RayraiWindow"), "ShaderWarmupDiagnostics"); field(c,"slowestCompileMs", &raisin::RayraiWindow::ShaderWarmupDiagnostics::slowestCompileMs);}
 {auto c=bound_class<raisin::RayraiWindow::ShaderWarmupDiagnostics>(m.attr("RayraiWindow"), "ShaderWarmupDiagnostics"); field(c,"slowestShaderName", &raisin::RayraiWindow::ShaderWarmupDiagnostics::slowestShaderName);}
@@ -54,8 +57,5 @@ void define_055(py::module_& m) {
 {auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"dynamicShadowMapRenders", &raisin::RayraiWindow::ShadowCacheDiagnostics::dynamicShadowMapRenders);}
 {auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"staticDynamicCompositedLayers", &raisin::RayraiWindow::ShadowCacheDiagnostics::staticDynamicCompositedLayers);}
 {auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"additionalStaticShadowMapRenders", &raisin::RayraiWindow::ShadowCacheDiagnostics::additionalStaticShadowMapRenders);}
-{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"additionalStaticShadowMapReuses", &raisin::RayraiWindow::ShadowCacheDiagnostics::additionalStaticShadowMapReuses);}
-{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"additionalDynamicShadowMapRenders", &raisin::RayraiWindow::ShadowCacheDiagnostics::additionalDynamicShadowMapRenders);}
-{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"additionalStaticDynamicCompositedTiles", &raisin::RayraiWindow::ShadowCacheDiagnostics::additionalStaticDynamicCompositedTiles);}
 }
 }

@@ -2,6 +2,9 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_043(py::module_& m) {
+{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"groundAlbedo", &raisin::WeatherSettings::groundAlbedo);}
+{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"useExplicitSunAngles", &raisin::WeatherSettings::useExplicitSunAngles);}
+{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"sunAzimuthDegrees", &raisin::WeatherSettings::sunAzimuthDegrees);}
 {auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"sunElevationDegrees", &raisin::WeatherSettings::sunElevationDegrees);}
 {auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"sunDiskSize", &raisin::WeatherSettings::sunDiskSize);}
 {auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"moonDiskSize", &raisin::WeatherSettings::moonDiskSize);}
@@ -54,8 +57,5 @@ void define_043(py::module_& m) {
 {auto c=bound_class<raisin::InstancedVisuals::FoliageBatchSupport>(m.attr("InstancedVisuals"), "FoliageBatchSupport"); default_constructor(c);}
 {auto c=bound_class<raisin::InstancedVisuals::FoliageBatchSupport>(m.attr("InstancedVisuals"), "FoliageBatchSupport"); field(c,"basicTransform", &raisin::InstancedVisuals::FoliageBatchSupport::basicTransform);}
 {auto c=bound_class<raisin::InstancedVisuals::FoliageBatchSupport>(m.attr("InstancedVisuals"), "FoliageBatchSupport"); field(c,"colorBatch", &raisin::InstancedVisuals::FoliageBatchSupport::colorBatch);}
-{auto c=bound_class<raisin::InstancedVisuals::FoliageImpostorDiagnostics>(m.attr("InstancedVisuals"), "FoliageImpostorDiagnostics"); default_constructor(c);}
-{auto c=bound_class<raisin::InstancedVisuals::FoliageImpostorDiagnostics>(m.attr("InstancedVisuals"), "FoliageImpostorDiagnostics"); field(c,"enabled", &raisin::InstancedVisuals::FoliageImpostorDiagnostics::enabled);}
-{auto c=bound_class<raisin::InstancedVisuals::FoliageImpostorDiagnostics>(m.attr("InstancedVisuals"), "FoliageImpostorDiagnostics"); field(c,"applicable", &raisin::InstancedVisuals::FoliageImpostorDiagnostics::applicable);}
 }
 }

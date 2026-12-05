@@ -2,6 +2,7 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_017(py::module_& m) {
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"rimPower", &raisin::Material::rimPower);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"rimColor", &raisin::Material::rimColor);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"growEnabled", &raisin::Material::growEnabled);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"growAmount", &raisin::Material::growAmount);}
@@ -56,6 +57,5 @@ void define_017(py::module_& m) {
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"emissiveMap", &raisin::Material::emissiveMap);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"clearcoatMap", &raisin::Material::clearcoatMap);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"clearcoatRoughnessMap", &raisin::Material::clearcoatRoughnessMap);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"clearcoatNormalMap", &raisin::Material::clearcoatNormalMap);}
 }
 }

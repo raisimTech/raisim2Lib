@@ -2,6 +2,9 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_039(py::module_& m) {
+{auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"flow", &raisin::WaterBody::flow);}
+{auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"surfaceBubbleDensity", &raisin::WaterBody::surfaceBubbleDensity);}
+{auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"surfaceBubbleRadius", &raisin::WaterBody::surfaceBubbleRadius);}
 {auto c=bound_class<raisin::WaterDiagnostics>(m, "WaterDiagnostics"); default_constructor(c);}
 {auto c=bound_class<raisin::WaterDiagnostics>(m, "WaterDiagnostics"); field(c,"bodyCount", &raisin::WaterDiagnostics::bodyCount);}
 {auto c=bound_class<raisin::WaterDiagnostics>(m, "WaterDiagnostics"); field(c,"bodiesDrawn", &raisin::WaterDiagnostics::bodiesDrawn);}
@@ -54,8 +57,5 @@ void define_039(py::module_& m) {
 {auto c=bound_class<raisin::WaterWaveSpectrum>(m, "WaterWaveSpectrum"); field(c,"wavelengthFalloff", &raisin::WaterWaveSpectrum::wavelengthFalloff);}
 {auto c=bound_class<raisin::WaterWaveSpectrum>(m, "WaterWaveSpectrum"); field(c,"minAmplitude", &raisin::WaterWaveSpectrum::minAmplitude);}
 {auto c=bound_class<raisin::WaterWaveSpectrum>(m, "WaterWaveSpectrum"); field(c,"maxAmplitude", &raisin::WaterWaveSpectrum::maxAmplitude);}
-{auto c=bound_class<raisin::WaterWaveSpectrum>(m, "WaterWaveSpectrum"); field(c,"amplitudeFalloff", &raisin::WaterWaveSpectrum::amplitudeFalloff);}
-{auto c=bound_class<raisin::WaterWaveSpectrum>(m, "WaterWaveSpectrum"); field(c,"longWaveSteepness", &raisin::WaterWaveSpectrum::longWaveSteepness);}
-{auto c=bound_class<raisin::WaterWaveSpectrum>(m, "WaterWaveSpectrum"); field(c,"shortWaveSteepness", &raisin::WaterWaveSpectrum::shortWaveSteepness);}
 }
 }

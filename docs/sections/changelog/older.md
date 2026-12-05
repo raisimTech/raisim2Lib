@@ -72,7 +72,7 @@ Brief per-version notes reconstructed from the RaiSim source history.
 - New math library and frame Jacobians; Bullet and Python dependencies removed.
 - Worlds from XML (compounds, `[THIS_DIR]`, time step); capsule-box collision; heightmap normals and ray collision.
 - PD controller fixes, torque limits; base-only URDFs.
-- LTO (~15% faster); C++14; Windows, MATLAB and raisimUnity compatibility.
+- LTO (~15% faster); C++14; Windows and raisimUnity compatibility.
 
 ## v0.7.0 (2020-01-07)
 

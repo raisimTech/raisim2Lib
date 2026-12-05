@@ -539,7 +539,7 @@ actuator torque, a bus voltage or enforcement change while an actuator torque ac
 Actuators are part of world checkpoints (`World::captureCheckpoint()`), so changing them between
 a capture and a restore is undone by the restore.
 
-## raisimGymTorch and raisim_engine2
+## raisimGymTorch
 
 Actuators are part of the URDF, so a `world.xml` that refers to the URDF brings them along.
 `World::exportToXml()` also writes the current actuators of every articulated system into an
@@ -547,8 +547,6 @@ Actuators are part of the URDF, so a `world.xml` that refers to the URDF brings 
 run time, nonzero actuator torques and the monitor mode. Each is an `<actuator>` with its model
 inline and, if nonzero, a `torque` attribute. Loading that `world.xml` replaces the URDF's
 actuators with them.
-`raisim_engine2`'s **Export for raisimGymTorch** bundles linked actuator files together with the
-URDF, like sensor files, so the exported package loads with its actuators on another machine.
 
 In a raisimGymTorch environment, scale the policy's actions with `getActuatorTorqueBounds()`
 before `setActuatorTorques()`, and read `getActuatorStates()` after `world->integrate()` to add

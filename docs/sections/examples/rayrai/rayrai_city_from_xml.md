@@ -48,9 +48,8 @@ CMake target: `rayrai_city_from_xml` (C++20). Source:
 `examples/src/rayrai/worlds/rayrai_city_from_xml.cpp`.
 
 `.rscene` includes in XML world files, and viewers that apply their world's
-scene themselves, are not in a released package yet. CMake skips this target
-when the installed rayrai does not apply a world's scene; build it against a
-RaiSim and rayrai built from source.
+scene themselves, are new in v2.9.0. CMake skips this target when the installed
+rayrai does not apply a world's scene.
 
 ## Run
 

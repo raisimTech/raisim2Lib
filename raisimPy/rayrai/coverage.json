@@ -3882,6 +3882,13 @@
     "status": "generated"
   },
   {
+    "class": "raisin::GaussianSplatCollisionOptions",
+    "name": "meshTolerance",
+    "kind": "FieldDecl",
+    "signature": "double",
+    "status": "generated"
+  },
+  {
     "class": "raisin::GaussianSplatPose",
     "name": "position",
     "kind": "FieldDecl",
@@ -11038,6 +11045,20 @@
     "name": "clearBakedIrradianceGrid",
     "kind": "CXXMethod",
     "signature": "void ()",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::RayraiWindow",
+    "name": "sceneIrradiancePending",
+    "kind": "CXXMethod",
+    "signature": "bool () const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::RayraiWindow",
+    "name": "writeSceneIrradiance",
+    "kind": "CXXMethod",
+    "signature": "bool (const std::basic_string<char> &) const",
     "status": "generated"
   },
   {
@@ -23875,10 +23896,17 @@
     "status": "manual"
   },
   {
+    "class": "raisin::makeGaussianSplatCollisionMesh",
+    "name": "makeGaussianSplatCollisionMesh",
+    "kind": "FunctionDecl",
+    "signature": "raisim::MeshResource (const GaussianSplatCloud &, const GaussianSplatPose &, const GaussianSplatCollisionOptions &)",
+    "status": "manual"
+  },
+  {
     "class": "raisin::addGaussianSplatCollision",
     "name": "addGaussianSplatCollision",
     "kind": "FunctionDecl",
-    "signature": "raisim::VoxelMap *(raisim::World &, const GaussianSplatCloud &, const GaussianSplatPose &, const GaussianSplatCollisionOptions &, const std::string &)",
+    "signature": "raisim::SingleBodyObject *(raisim::World &, const GaussianSplatCloud &, const GaussianSplatPose &, raisim::ObjectType, const GaussianSplatCollisionOptions &, const std::string &)",
     "status": "manual"
   }
 ]

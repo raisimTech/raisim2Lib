@@ -2,6 +2,7 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_015(py::module_& m) {
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"aoLightAffect", &raisin::Material::aoLightAffect);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"emissiveStrength", &raisin::Material::emissiveStrength);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"emissionOperator", &raisin::Material::emissionOperator);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"specularFactor", &raisin::Material::specularFactor);}
@@ -56,6 +57,5 @@ void define_015(py::module_& m) {
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"useFovOverride", &raisin::Material::useFovOverride);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"fovOverrideDegrees", &raisin::Material::fovOverrideDegrees);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"triplanarEnabled", &raisin::Material::triplanarEnabled);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"triplanarWorldSpace", &raisin::Material::triplanarWorldSpace);}
 }
 }

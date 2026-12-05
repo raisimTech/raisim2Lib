@@ -14,7 +14,6 @@ repository layout and build output paths, see [Project Layout](./ProjectLayout.m
 | `RAISIM_PY` | Build the Python wrapper (`raisimPy`). Disabled by default. |
 | `RAISIM_DOC` | Build documentation through CMake. Disabled by default. |
 | `RAISIM_ALL` | Shortcut that enables `RAISIM_EXAMPLE`, `RAISIM_PY`, and `RAISIM_DOC`. |
-| `RAISIM_MATLAB` | Reserved compatibility option. The current public workspace does not add a MATLAB wrapper subdirectory or build target. |
 | `RAISIM_EXAMPLE_DESKTOP_LAUNCHER` | Linux only. After each Release build of `rayrai_tcp_viewer`, install a desktop launcher for it and pin it to the GNOME / Ubuntu dock. Disabled by default; see [Rayrai TCP Viewer](./RayraiTcpViewer.md). |
 | `RAISIM_FOREST_COLLISION_BENCHMARK` | Also build the `forest_collision_benchmark` example tool. Disabled by default. |
 | `RAISIM_DEBUG_TOOLS` | Build manual regression and debug tools with the examples project (`RAISIM_EXAMPLE=ON`). Disabled by default; see [Regression and Debug Tools](./DebugTools.md). |

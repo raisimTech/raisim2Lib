@@ -2,6 +2,7 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_013(py::module_& m) {
+{auto c=bound_class<raisin::IrradianceVolume>(m, "IrradianceVolume"); field(c,"center", &raisin::IrradianceVolume::center);}
 {auto c=bound_class<raisin::IrradianceVolume>(m, "IrradianceVolume"); field(c,"halfExtents", &raisin::IrradianceVolume::halfExtents);}
 {auto c=bound_class<raisin::IrradianceVolume>(m, "IrradianceVolume"); field(c,"orientation", &raisin::IrradianceVolume::orientation);}
 {auto c=bound_class<raisin::IrradianceVolume>(m, "IrradianceVolume"); field(c,"color", &raisin::IrradianceVolume::color);}
@@ -56,6 +57,5 @@ bound_class<Handle<raisin::Light>>(m, "Light").def("setShadowPosition", [](Handl
 {auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"shadowRes_", &raisin::Light::shadowRes_);}
 {auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"shadowAllocatedRes_", &raisin::Light::shadowAllocatedRes_);}
 {auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"shadowCubeAllocatedRes_", &raisin::Light::shadowCubeAllocatedRes_);}
-{auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"lightSpaceMatrix_", &raisin::Light::lightSpaceMatrix_);}
 }
 }

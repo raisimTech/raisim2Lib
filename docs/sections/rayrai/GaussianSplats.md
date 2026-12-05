@@ -8,8 +8,8 @@ world, in the viewer and in sensor images, so a simulated robot can look at a
 captured room, street or lab.
 
 Physics does not see a splat scene by itself. `addGaussianSplatCollision()`
-turns its splats into a voxel map that bodies stand on and bump into and LiDARs
-hit (see [Collision](#collision)); otherwise give the world collision geometry
+turns its splats into a voxel map or a triangle mesh that bodies stand on and
+bump into and LiDARs hit (see [Collision](#collision)); otherwise give the world collision geometry
 of your own, such as a ground plane at the scene's floor, boxes for tables and
 walls, or a mesh reconstructed from the same capture. LiDARs cast against
 collision geometry, so they see that geometry and not the splats.
@@ -125,14 +125,19 @@ frame, so it follows the scene's rotation.
 
 `raisin::addGaussianSplatCollision()` (`rayrai/GaussianSplatCollision.hpp`)
 turns a scene's splats into solid voxels and adds them to a world as a static
-[voxel map](../VoxelMap.md): robots stand on a captured floor and bump into its
-walls and furniture, dropped objects land on its tables, and LiDARs hit it.
+body: robots stand on a captured floor and bump into its walls and furniture,
+dropped objects land on its tables, and LiDARs hit it. Its shape argument
+chooses the body: `raisim::VOXELMAP` adds the voxels as a
+[voxel map](../VoxelMap.md), and `raisim::MESH` adds their boundary as a
+triangle mesh (see [Collision mesh](#collision-mesh)); any other type is a
+fatal error. It returns the body as a `raisim::SingleBodyObject*`, whose
+`getObjectType()` is the shape.
 
 ```cpp
 raisin::GaussianSplatCollisionOptions collision;
 collision.regionMin = {-5.f, -5.f, -0.5f};  // the room, not the street outside its windows
 collision.regionMax = {5.f, 5.f, 3.f};
-raisim::VoxelMap* voxels = raisin::addGaussianSplatCollision(*world, cloud, pose, collision);
+auto* voxels = raisin::addGaussianSplatCollision(*world, cloud, pose, raisim::VOXELMAP, collision);
 viewer.addGaussianSplatScene(std::move(cloud), pose);
 ```
 
@@ -150,6 +155,7 @@ can pass through (neighbouring voxels may meet only at an edge). A splat counts 
 | `opacityThreshold` | 0.2 | Combined opacity that makes a voxel solid. It is below the 0.5 at which a depth camera sees a surface because a camera ray adds up the splats of several voxels and a voxel only its own; higher values leave more holes in captured floors. |
 | `maxSplatSize` | 0.3 m | Splats with a standard deviation above this (at the scene's scale) are left out: the sky, the distant background and the large faint blobs a capture fills empty space with. |
 | `regionMin`, `regionMax` | unbounded | World-frame box the voxels' centres must lie in. |
+| `meshTolerance` | 0.01 m | For the [collision mesh](#collision-mesh) only: about how far merging triangles may move its surface (the simplifier's error measure); 0 turns merging off. |
 
 The voxels are aligned with the world's axes, key $(i, j, k)$ being the cube
 $[i s, (i + 1) s) \times [j s, (j + 1) s) \times [k s, (k + 1) s)$ for the voxel
@@ -164,14 +170,18 @@ const raisim::VoxelMapResource voxels = raisin::makeGaussianSplatCollision(cloud
 for (auto& world : worlds) world->addVoxelMap(voxels)->setAppearance("hidden");
 ```
 
-The map `addGaussianSplatCollision()` adds has the appearance `"hidden"`: the
+The body `addGaussianSplatCollision()` adds has the appearance `"hidden"`: the
 viewer, sensor images and the TCP viewer draw the splats and not the voxels,
 and rayrai builds no mesh for them. Give it a colour with `setAppearance()` to
 see them. In Python, `raisimpy.rayrai.addGaussianSplatCollision(world, cloud,
-pose, options)` and `makeGaussianSplatCollision(cloud, pose, options)` take the
-same arguments.
+pose, shape, options)` takes the same arguments, with the shape
+`raisimpy.ObjectType.VOXELMAP` or `raisimpy.ObjectType.MESH`, and returns a
+`raisimpy.VoxelMap` or a `raisimpy.Mesh`; `makeGaussianSplatCollision(cloud,
+pose, options)` and `makeGaussianSplatCollisionMesh()` below take the same
+arguments as in C++.
 
-On a captured apartment of 661k splats, the 2 cm voxels match what depth
+On a captured apartment of 661k splats, making the 2 cm voxels (9.2M solid
+ones) takes about 0.8 s on up to eight threads, and they match what depth
 cameras see from 24 viewpoints inside it: 94% of the surface points the cameras
 see have a solid voxel within one voxel (97% within two), and 97% of the voxels
 they see lie within one voxel of such a point. What stays open is where the
@@ -180,8 +190,48 @@ more on surfaces the capture saw poorly, such as a floor seen only through a
 window, and in foliage. Floaters, the stray splats a capture leaves in the air, become solid
 where they are opaque enough; keep them out with the region, or clear them with
 `VoxelMap::fillBox()`. Voxels more than $2^{20}$ voxels from the origin along an
-axis (21 km at 2 cm) are left out, with a warning. `.rscene` files add no
-collision for their `gaussian_splat` records.
+axis (21 km at 2 cm) are left out, with a warning. A `gaussian_splat` record
+of a `.rscene` file adds no collision; see [.rscene files](#rscene-files) for
+building it from the record.
+
+### Collision mesh
+
+With the shape `raisim::MESH`, `raisin::addGaussianSplatCollision()` adds the
+same collision as a static triangle mesh (`raisim::Mesh`) instead of voxels,
+from the same options:
+
+```cpp
+raisin::GaussianSplatCollisionOptions collision;
+collision.regionMin = {-5.f, -5.f, -0.5f};
+collision.regionMax = {5.f, 5.f, 3.f};
+auto* surface = static_cast<raisim::Mesh*>(
+    raisin::addGaussianSplatCollision(*world, cloud, pose, raisim::MESH, collision));
+```
+
+The mesh is the boundary of the solid voxels with their corners cut: a slope
+becomes a fine terraced surface rather than a staircase of cubes, which wheels
+and feet roll and slide over more smoothly. Its surface runs on the faces
+between solid and empty voxels, or up to half a voxel further out where the
+empty voxel is nearly opaque enough, so a captured floor's surface lies up to
+one voxel above its splats, as the voxels' does. A thin surface becomes a thin
+closed shell, and a feature one voxel wide, such as a thin chair leg, becomes
+about half as wide. Flat parts are merged into larger triangles until the
+simplifier's error measure, roughly how far the surface moves, reaches
+`meshTolerance`. Voxels that touch only along an
+edge share it, so the mesh is not always a manifold surface.
+
+`addGaussianSplatCollision()` adds the mesh as a static mesh with the
+appearance `"hidden"`; `makeGaussianSplatCollisionMesh()` returns its triangles
+as a `raisim::MeshResource` to share between worlds. rayrai draws the triangles
+once the mesh has a colour; the TCP viewer does not draw them, and world XML
+export leaves the mesh out with a warning, since it stores meshes by their file.
+
+The mesh takes longer to build than the voxels. On the captured apartment at
+2 cm, the voxels of the whole scan take 0.7 s and 0.4 GB; the mesh of an 8 m by
+8 m region becomes 0.93M triangles in 2.1 s and 0.5 GB, and the mesh of the
+whole scan 3.7M triangles in 9.2 s and 1 GB. With ANYmal, a box and a ball on
+it, a step takes 11 to 12 µs with the voxels or either mesh. Keep the mesh to
+the region a robot uses.
 
 ## What cameras see
 
@@ -324,14 +374,66 @@ batches on these contexts.
 
 ## .rscene files {#rscene-files}
 
-A `gaussian_splat` record adds a scene to a world's `.rscene` file; a
-`RayraiWindow` on that world loads it with the rest of the scene, and
+A `gaussian_splat` record places a scene in a world's `.rscene` file: a
+`RayraiWindow` on that world draws it with the rest of the scene, and
 `RaisimServer` shares the file with a remote TCP viewer like the scene's
-meshes. See [gaussian_splat record](../RsceneFile.md#gaussian-splat-record):
+meshes. The record is new in v2.20.0, which is not released yet; its keys are
+listed under [gaussian_splat record](../RsceneFile.md#gaussian-splat-record).
+`rsc/gaussian_splats/apartment/apartment.rscene` places the captured patio of
+the [apartment example](../examples/rayrai/rayrai_gaussian_splat_apartment.md):
 
 ```text
-gaussian_splat garden file=scans/garden.spz position=0,0,1.1 quaternion=0.7071068,-0.7071068,0,0 scale=0.8 segmentation=1000,0,7
+raisim_engine_scene 2
+time_step 0.005
+gravity 0 0 -9.81
+solver 150 1e-08 1.5 accurate erp2=0.002 defaultRestitutionThreshold=0.01 defaultStaticFrictionVelocityThreshold=1 fixedContactSolverIterationOrder=true
+rayrai_render automaticIrradiance=false
+gaussian_splat /World/Patio file=apartment.compressed.ply position=4.33,4.85,0.12 quaternion=0.7071068,-0.7071068,0,0 segmentation=100,0,1
 ```
+
+The splat file is found next to the scene file (see
+[Paths and assets](../RsceneFile.md#paths-and-assets)), the quaternion turns the
+y-down capture z-up, and the `time_step` and `solver` records keep the values of
+a default `raisim::World`; without them the world gets
+[`.rscene` solver defaults](../RsceneFile.md#solver-defaults). Splats take no part
+in rayrai's [automatic bake](../RsceneFile.md#automatic-diffuse-lighting) of bounce
+light between meshes, so `rayrai_render automaticIrradiance=false` turns it off.
+Loading the file
+is all a viewer needs (made, like any `RayraiWindow`, while an OpenGL context is
+current):
+
+```cpp
+auto world = std::make_shared<raisim::World>("rsc/gaussian_splats/apartment/apartment.rscene");
+raisin::RayraiWindow viewer(world, 1280, 720);  // draws the patio
+```
+
+The record adds no [collision](#collision). Build it from the scene's records,
+`world->getRscene()->gaussianSplats` (the enabled ones, in file order), with
+voxels or a [mesh](#collision-mesh), as the apartment example does:
+
+```cpp
+const raisim::rscene::Scene& scene = *world->getRscene();
+for (const raisim::rscene::GaussianSplat& record : scene.gaussianSplats) {
+  raisin::GaussianSplatCloud cloud;
+  raisin::GaussianSplatReadOptions read;
+  read.maxShDegree = 0;  // collision needs no view-dependent colour
+  std::string error;
+  if (!raisin::readGaussianSplatFile(raisim::pathUtf8(scene.resolve(record.file)), cloud, &error, read))
+    throw std::runtime_error(error);
+  raisin::GaussianSplatPose pose;
+  pose.position = {float(record.position.x), float(record.position.y), float(record.position.z)};
+  pose.rotation = glm::quat(float(record.rotation.w), float(record.rotation.x),
+                            float(record.rotation.y), float(record.rotation.z));
+  pose.scale = float(record.scale);
+  raisin::addGaussianSplatCollision(*world, cloud, pose, raisim::VOXELMAP);  // or raisim::MESH
+}
+```
+
+`raisim/Rscene.hpp` declares the records and `raisim/PathUtils.hpp`
+`raisim::pathUtf8()`. raisimpy does not expose a world's scene records: in
+Python, read the record's file with `raisimpy.rayrai.readGaussianSplatFile()`
+and pass the cloud, with a `GaussianSplatPose` holding the record's position,
+quaternion and scale, to the collision functions.
 
 A record whose file or pose the renderer cannot use is an error of the scene
 that names the record and the file: a missing or unreadable file, a file

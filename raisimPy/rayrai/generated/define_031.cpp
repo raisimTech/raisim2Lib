@@ -2,6 +2,9 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_031(py::module_& m) {
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"contactShadowsEnabled", &raisin::RenderQualitySettings::contactShadowsEnabled);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"contactShadowsLength", &raisin::RenderQualitySettings::contactShadowsLength);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"contactShadowsStrength", &raisin::RenderQualitySettings::contactShadowsStrength);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"contactShadowsThickness", &raisin::RenderQualitySettings::contactShadowsThickness);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"motionBlurEnabled", &raisin::RenderQualitySettings::motionBlurEnabled);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"motionBlurDirection", &raisin::RenderQualitySettings::motionBlurDirection);}
@@ -54,8 +57,5 @@ void define_031(py::module_& m) {
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"starburstStrength", &raisin::RenderQualitySettings::starburstStrength);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"starburstSpikes", &raisin::RenderQualitySettings::starburstSpikes);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"starburstAngleOffset", &raisin::RenderQualitySettings::starburstAngleOffset);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"starburstRadius", &raisin::RenderQualitySettings::starburstRadius);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"starburstTint", &raisin::RenderQualitySettings::starburstTint);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"bloomEnabled", &raisin::RenderQualitySettings::bloomEnabled);}
 }
 }

@@ -39,7 +39,7 @@ The same world is saved as `rsc/forest/rayrai_forest.rscene`.
 [Rayrai Example: Forest From .rscene](./rayrai_forest_from_rscene.md) builds it from that file with
 `raisim::World(path)`, shown by a `RayraiWindow`, instead of placing it in
 C++, and simulates identically. The reader is new in v2.8.0, and the
-`RayraiWindow` display needs v2.8.2 (not yet released);
+`RayraiWindow` display needs v2.9.0;
 [.rscene File](../../RsceneFile.md) describes the file format.
 
 ## Loading and caches

@@ -4,8 +4,7 @@
 
 rayrai is an in-process C++ renderer for RaiSim. It renders into an offscreen OpenGL
 texture and is designed to embed in custom UIs (ImGui, Qt, etc.) or headless pipelines.
-RaisimUnity and RaisimUnreal are no longer supported; rayrai is the supported
-visualization path. It runs inside the simulation process and exposes direct
+It runs inside the simulation process and exposes direct
 access to render targets, picking, and custom visuals.
 
 Key characteristics:

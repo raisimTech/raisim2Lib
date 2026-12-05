@@ -2,6 +2,9 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_052(py::module_& m) {
+{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeDebugView>(m.attr("RayraiWindow"), "ReflectionProbeDebugView"); field(c,"valid", &raisin::RayraiWindow::ReflectionProbeDebugView::valid);}
+{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeDebugView>(m.attr("RayraiWindow"), "ReflectionProbeDebugView"); field(c,"samplePosition", &raisin::RayraiWindow::ReflectionProbeDebugView::samplePosition);}
+{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeDebugView>(m.attr("RayraiWindow"), "ReflectionProbeDebugView"); field(c,"blend", &raisin::RayraiWindow::ReflectionProbeDebugView::blend);}
 {auto c=bound_class<raisin::RayraiWindow::ReflectionProbeDebugView>(m.attr("RayraiWindow"), "ReflectionProbeDebugView"); field(c,"probes", &raisin::RayraiWindow::ReflectionProbeDebugView::probes);}
 {auto c=bound_class<raisin::RayraiWindow::ReflectionProbeFilterSettings>(m.attr("RayraiWindow"), "ReflectionProbeFilterSettings"); default_constructor(c);}
 {auto c=bound_class<raisin::RayraiWindow::ReflectionProbeFilterSettings>(m.attr("RayraiWindow"), "ReflectionProbeFilterSettings"); field(c,"irradianceResolution", &raisin::RayraiWindow::ReflectionProbeFilterSettings::irradianceResolution);}
@@ -54,8 +57,5 @@ void define_052(py::module_& m) {
 {auto c=bound_class<RenderOverridesValue>(m.attr("RayraiWindow"), "RenderOverrides"); field(c,"drawPointClouds", &raisin::RayraiWindow::RenderOverrides::drawPointClouds);}
 {auto c=bound_class<RenderOverridesValue>(m.attr("RayraiWindow"), "RenderOverrides"); field(c,"drawVisualizationObjects", &raisin::RayraiWindow::RenderOverrides::drawVisualizationObjects);}
 {auto c=bound_class<RenderOverridesValue>(m.attr("RayraiWindow"), "RenderOverrides"); field(c,"drawWeatherEffects", &raisin::RayraiWindow::RenderOverrides::drawWeatherEffects);}
-{auto c=bound_class<RenderOverridesValue>(m.attr("RayraiWindow"), "RenderOverrides"); field(c,"skipGroundObjects", &raisin::RayraiWindow::RenderOverrides::skipGroundObjects);}
-{auto c=bound_class<RenderOverridesValue>(m.attr("RayraiWindow"), "RenderOverrides"); field(c,"environmentBackgroundMap", &raisin::RayraiWindow::RenderOverrides::environmentBackgroundMap);}
-{auto c=bound_class<RenderOverridesValue>(m.attr("RayraiWindow"), "RenderOverrides"); field(c,"environmentBackgroundExposure", &raisin::RayraiWindow::RenderOverrides::environmentBackgroundExposure);}
 }
 }

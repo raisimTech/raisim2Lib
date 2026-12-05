@@ -2,6 +2,7 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_010(py::module_& m) {
+{auto c=bound_class<raisin::GeometryRefractionDiagnostics>(m, "GeometryRefractionDiagnostics"); default_constructor(c);}
 {auto c=bound_class<raisin::GeometryRefractionDiagnostics>(m, "GeometryRefractionDiagnostics"); field(c,"triangles", &raisin::GeometryRefractionDiagnostics::triangles);}
 {auto c=bound_class<raisin::GeometryRefractionDiagnostics>(m, "GeometryRefractionDiagnostics"); field(c,"volumes", &raisin::GeometryRefractionDiagnostics::volumes);}
 {auto c=bound_class<raisin::GeometryRefractionDiagnostics>(m, "GeometryRefractionDiagnostics"); field(c,"bvhNodes", &raisin::GeometryRefractionDiagnostics::bvhNodes);}
@@ -56,6 +57,5 @@ bound_class<Handle<raisin::InstancedVisuals>>(m, "InstancedVisuals").def("getPos
 bound_class<Handle<raisin::InstancedVisuals>>(m, "InstancedVisuals").def("getOrientation", [](Handle<raisin::InstancedVisuals>& self, Arg<std::size_t> a0) { auto state=self.state; Guard guard(state); decltype(auto) n0=unwrap<std::size_t>(a0,state); decltype(auto) result=self.get().getOrientation(n0); return wrap(state,result); }, py::arg("id"), "/**\n   * @brief Get instance orientation (wxyz).\n   * @param id Instance index.\n   * @return Quaternion vector, or all zeros for an out-of-range @p id.\n   */\nC++: glm::vec4 (size_t) const");
 bound_class<Handle<raisin::InstancedVisuals>>(m, "InstancedVisuals").def("getScale", [](Handle<raisin::InstancedVisuals>& self, Arg<std::size_t> a0) { auto state=self.state; Guard guard(state); decltype(auto) n0=unwrap<std::size_t>(a0,state); decltype(auto) result=self.get().getScale(n0); return wrap(state,result); }, py::arg("id"), "/**\n   * @brief Get instance scale.\n   * @param id Instance index.\n   * @return Total scale (base scale already applied), or zero for an out-of-range @p id.\n   */\nC++: glm::vec3 (size_t) const");
 bound_class<Handle<raisin::InstancedVisuals>>(m, "InstancedVisuals").def("getColorWeight", [](Handle<raisin::InstancedVisuals>& self, Arg<std::size_t> a0) { auto state=self.state; Guard guard(state); decltype(auto) n0=unwrap<std::size_t>(a0,state); decltype(auto) result=self.get().getColorWeight(n0); return wrap(state,result); }, py::arg("id"), "/**\n   * @brief Get per-instance color blend weight.\n   * @param id Instance index.\n   * @return Weight, or 0 for an out-of-range @p id.\n   */\nC++: float (size_t) const");
-bound_class<Handle<raisin::InstancedVisuals>>(m, "InstancedVisuals").def("baseScale", [](Handle<raisin::InstancedVisuals>& self) { auto state=self.state; Guard guard(state);  decltype(auto) result=self.get().baseScale(); return wrap(state,result); }, "/**\n   * @return Base scale (the constructor's @p size) applied by addInstance() and resize().\n   */\nC++: const glm::vec3 &() const");
 }
 }

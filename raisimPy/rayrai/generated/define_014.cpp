@@ -2,6 +2,7 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_014(py::module_& m) {
+{auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"lightSpaceMatrix_", &raisin::Light::lightSpaceMatrix_);}
 {auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"pointLightSpaceMatrices_", &raisin::Light::pointLightSpaceMatrices_);}
 {auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"shadowsEnabled_", &raisin::Light::shadowsEnabled_);}
 {auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"shadowBias_", &raisin::Light::shadowBias_);}
@@ -56,6 +57,5 @@ void define_014(py::module_& m) {
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"proximityFadeEnabled", &raisin::Material::proximityFadeEnabled);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"proximityFadeDistance", &raisin::Material::proximityFadeDistance);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"aoStrength", &raisin::Material::aoStrength);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"aoLightAffect", &raisin::Material::aoLightAffect);}
 }
 }

@@ -2,6 +2,9 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_049(py::module_& m) {
+{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasBloomMix", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasBloomMix);}
+{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"bloomMix", &raisin::RayraiWindow::EnvironmentSidecarSettings::bloomMix);}
+{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasFogDensity", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasFogDensity);}
 {auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"fogDensity", &raisin::RayraiWindow::EnvironmentSidecarSettings::fogDensity);}
 {auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasHeightFogEnabled", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasHeightFogEnabled);}
 {auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"heightFogEnabled", &raisin::RayraiWindow::EnvironmentSidecarSettings::heightFogEnabled);}
@@ -54,8 +57,5 @@ void define_049(py::module_& m) {
 {auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"multiDrawIndirectCommandCount", &raisin::RayraiWindow::FoliageRenderDiagnostics::multiDrawIndirectCommandCount);}
 {auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"multiDrawIndirectFallbackDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::multiDrawIndirectFallbackDrawCalls);}
 {auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"sceneAlphaDepthPrepassDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::sceneAlphaDepthPrepassDrawCalls);}
-{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"sceneAlphaDepthPrepassInstanceVisits", &raisin::RayraiWindow::FoliageRenderDiagnostics::sceneAlphaDepthPrepassInstanceVisits);}
-{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"sceneAlphaDepthPrepassFallbackDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::sceneAlphaDepthPrepassFallbackDrawCalls);}
-{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"sceneFrontToBackOrderedInstancedDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::sceneFrontToBackOrderedInstancedDrawCalls);}
 }
 }

@@ -1,11 +1,9 @@
 # .rscene File
 
-`.rscene` is the text scene format written by RaiSim Engine 2, the internal
-world-authoring tool (see [RaiSim Engine 2](./RaisimEngine2.md)). RaiSim builds the physics
-world from it, and rayrai shows the rest of the scene the way Engine 2's editor
-viewport shows it: render settings and sky, lights, local fog, reflection
-probes, visual-only objects, instanced visuals, terrain foliage and textures,
-and the camera. This page describes the format as these two readers see it:
+`.rscene` is a text scene format. RaiSim builds the physics world from it, and
+rayrai shows the rest of the scene: render settings and sky, lights, local fog,
+reflection probes, visual-only objects, instanced visuals, terrain foliage and
+textures, and the camera. This page describes the format as these two readers see it:
 the syntax, every record and field they read, how references to other files
 are resolved, and what they reject or ignore.
 
@@ -13,9 +11,10 @@ are resolved, and what they reject or ignore.
 
 The reader is new in v2.8.0. XML includes, a `RayraiWindow` that shows its
 world's scene by itself, `raisin::setRsceneRenderSettings` and
-`raisin::rsceneVisuals` are new in v2.8.2, which is not released yet; v2.8.0
-and v2.8.1 show a scene with `raisin::applyRscene` (see
-[Changelog: v2.8](./changelog/v2.8.md)). It is part of the RaiSim and rayrai libraries:
+`raisin::rsceneVisuals` are new in v2.9.0; v2.8.0 and v2.8.1 show a scene with
+`raisin::applyRscene` (see [Changelog: v2.9](./changelog/v2.9.md)). The
+[gaussian_splat record](#gaussian-splat-record) is new in v2.20.0, which is not
+released yet. It is part of the RaiSim and rayrai libraries:
 
 - `raisim/Rscene.hpp` (RaiSim): `raisim::World(path)` for a path that ends
   in `.rscene` (in any letter case), `<include value="scene.rscene"/>` in
@@ -32,7 +31,7 @@ so code that uses them does not compile against it. Its `World(path)` constructo
 extension either: it searches the file for a `<raisim>` or `<mujoco>`
 element, finds neither, and returns an empty world without an error.
 
-Engine 2 itself is not public, so scenes reach you as files, for example
+Scenes ship as files, for example
 `rsc/forest/rayrai_forest.rscene` or `rsc/rayrai/blue_wall/blue_wall.rscene`.
 You can also write a file by hand or generate one from a script; the rules on
 this page are what the readers enforce. [Example file](#example-file) is a complete scene
@@ -110,11 +109,12 @@ HDR image, or the rayrai sky configured by `weather`), the objects the RaiSim
 world does not draw (visual-only objects and the visual meshes of visible
 `.rasset` objects), the lights, the local fog volumes, the reflection probes,
 one `InstancedVisuals` batch per enabled `instanced_visual` record (in file
-order), the terrain foliage, the terrain textures and the first enabled
-camera. Bodies and height maps are drawn from the world like any other RaiSim
+order), the Gaussian splat scenes of the enabled `gaussian_splat` records, the
+terrain foliage, the terrain textures and the first enabled camera. Bodies and height maps are drawn from the world like any other RaiSim
 object; the hidden `.rasset` colliders are not drawn.
-`raisin::rsceneVisuals(viewer)` returns the visuals and batches it created
-(`objects`, `instancedVisuals` and `foliage`).
+`raisin::rsceneVisuals(viewer)` returns the visuals, batches and scenes it created
+(`objects`, `instancedVisuals`, `foliage`, `waterBodies` and the Gaussian splat
+scene ids `gaussianSplats`).
 
 - Meshes load asynchronously, as for any other visual. A visual appears once
   its mesh is ready; `viewer.pendingAsyncMeshLoadCount()` counts the rest,
@@ -126,7 +126,7 @@ object; the hidden `.rasset` colliders are not drawn.
 - A scene rayrai cannot show, for example one with a missing texture, mesh or
   HDR file (see [Rejected content](#rejected-content)), is a RaiSim fatal error in the
   constructor. A render record the file omits, and every key it omits, takes
-  Engine 2's default, so a file without `environment`, `weather` or
+  the default listed on this page, so a file without `environment`, `weather` or
   `rayrai_render` records still applies. RaiSim stores these records without
   interpreting them, so rayrai is the first to check their keys.
 
@@ -154,8 +154,7 @@ volumes, so add your own afterwards.
 
 [Rayrai Example: Forest From .rscene](./examples/rayrai/rayrai_forest_from_rscene.md) loads the shipped forest scene
 this way. Every `.rscene` file in the RaiSim and `raisim2Lib` repositories
-loads, and the image matches Engine 2's viewport; only two Engine 2 test
-inputs, which are deliberately not loadable, are excluded.
+loads.
 
 ### Physics on a server, rendering in the TCP viewer
 
@@ -250,13 +249,12 @@ tag positional0 positional1 ... key=value key=value ...
   byte, for example `Forest%20mud` for `Forest mud`. Spaces and tabs must
   be escaped because they separate tokens. A value that is exactly `-` is
   the empty string, and so is nothing after `=`; a value that really is a
-  dash is written `%2D`. Engine 2 escapes every byte up to `0x20` as well
-  as `%`, `=` and `;`, and writes a lone dash as `%2D`.
+  dash is written `%2D`. To be safe, escape every byte up to `0x20` as
+  well as `%`, `=` and `;`.
 - **Comments.** A line whose first character other than white space is `#`
   is a comment and is skipped without being split into tokens, so it may
   contain any text. There are no end-of-line comments: a `#` after a
-  record's fields is read as another field. Engine 2 only accepts a `#` in
-  the first column, so start comments there in files Engine 2 must also read.
+  record's fields is read as another field.
 - **Order.** After the header, records may appear in any order, except that a
   `terrain_splat_layer` or `terrain_foliage_layer` record must follow the
   `terrain_region` it names. A repeated `time_step`, `gravity`,
@@ -266,9 +264,8 @@ tag positional0 positional1 ... key=value key=value ...
 - **Required and optional fields.** The positional fields listed for a record
   are required; a few records accept the shorter layouts of older files, as
   noted. Every `key=value` field is optional: a key that is absent or empty
-  takes Engine 2's default, listed with the record, exactly as Engine 2's own
-  loader does. A present value of the wrong type is an error, where Engine 2
-  would silently keep its default. Keys the readers do not use, and positional
+  takes the default listed with the record. A present value of the wrong type
+  is an error. Keys the readers do not use, and positional
   fields after the ones they use, are ignored.
 
 ### Value types
@@ -277,36 +274,29 @@ tag positional0 positional1 ... key=value key=value ...
 | --- | --- |
 | number | A finite decimal floating-point number in the C locale, such as `0.5`, `-9.81` or `1e-08`. `nan`, `inf` and trailing characters are errors. |
 | integer | A number without a fractional part, in the 32-bit signed range. |
-| flag | `true`, `1`, `yes` or `on`, or `false`, `0`, `no` or `off`. Engine 2 writes `true` and `false`. |
+| flag | `true`, `1`, `yes` or `on`, or `false`, `0`, `no` or `off`. |
 | group | An unsigned 64-bit decimal integer, used for collision groups and masks. `18446744073709551615` sets all 64 bits. |
 | vec2, vec3 | Two or three positional numbers (`0 0 -9.81`) or, as a key value, two or three comma-separated numbers (`1,0,0`). |
 | quat | Four positional numbers in `w x y z` order. |
 | color | Three or four comma-separated numbers, `r,g,b` or `r,g,b,a`; alpha defaults to 1. |
 | list | Numbers separated by `,` or `;` (the two are interchangeable), with no empty entry and no trailing separator. An empty value is an empty list. |
-| name | One of the names listed with the field. Names are matched in any letter case, and the aliases Engine 2 accepts are accepted too; any other name is an error. |
+| name | One of the names listed with the field. Names are matched in any letter case, and the aliases listed in parentheses are accepted too; any other name is an error. |
 | text | Any escaped string. `-` is the empty string. |
 
 ### Versioning
 
-The number in the header is the format version. Engine 2 writes version 2 and
-reads versions 1 and 2; the RaiSim reader reads both as well. Within a version,
-Engine 2 has added keys over time; a file that lacks a newer key takes the
-default listed here.
+The number in the header is the format version. The RaiSim reader reads
+versions 1 and 2. Within a version, keys have been added over time; a file
+that lacks a newer key takes the default listed here.
 
 The two versions differ in one place, the base of `asset_root`:
 
 - **Version 2**: `asset_root` is relative to the directory that contains the
-  `.rscene` file (or absolute), in Engine 2 and in RaiSim. See
-  [Paths and assets](#paths-and-assets).
-- **Version 1**: Engine 2 read `asset_root` relative to the scene file,
-  except for a scene inside an Engine 2 project, where it was relative to the
-  project root (with `.` meaning the project's asset directory) and Engine 2
-  also looked for references in the project root. The RaiSim reader does not
-  read Engine 2 project files, so it accepts a version-1 file only when its
-  `asset_root` is absent, `.` or absolute, which means the same in both
-  cases. Any other version-1 `asset_root` is an error. Open and save such a
-  scene in Engine 2, which writes version 2, or change the header to version 2
-  if the path is relative to the scene file.
+  `.rscene` file (or absolute). See [Paths and assets](#paths-and-assets).
+- **Version 1**: the reader accepts a version-1 file only when its
+  `asset_root` is absent, `.` or absolute. Any other version-1
+  `asset_root` is an error; change the header to version 2 if the path is
+  relative to the scene file.
 
 Every scene shipped in the repositories is a version-1 file with
 `asset_root .` whose references are relative to the scene file, so both
@@ -328,7 +318,7 @@ versions read them the same way.
 - **Folders and parents.** `group` records are folders: they organize the
   scene tree and carry no transform. A node's `parentGroupId` names its
   parent by id or path. A node in a folder, or whose parent does not exist, is
-  placed in the world frame, as in Engine 2. A node whose parent is another
+  placed in the world frame. A node whose parent is another
   node (an object, light, terrain and so on) would inherit that node's
   transform, which the readers do not evaluate, so it is an error, unless the
   `scene_graph` record sets `inheritedTransforms=false`.
@@ -349,8 +339,7 @@ versions read them the same way.
 ## Paths and assets
 
 File references (meshes, `.rasset` descriptors, textures and HDR images) are
-resolved by `Scene::resolve`, with the same rule Engine 2 uses for a
-version-2 scene:
+resolved by `Scene::resolve`:
 
 1. An empty or absolute path is used as it is.
 2. A relative path is first tried against the directory that contains the
@@ -361,22 +350,6 @@ version-2 scene:
 
 Without an `asset_root` record, or with `asset_root .`, both steps use the
 scene directory. Forward slashes work on every platform.
-
-When Engine 2 saves a scene to a file, it makes the file resolve on its own:
-
-- It writes version 2, with `asset_root` relative to the saved file.
-- Inside an Engine 2 project, it first copies assets from outside the project
-  into the project's asset directory, and `asset_root` names that directory
-  (for example `../assets` for a scene in `<project>/scenes`) unless the
-  scene has its own asset root.
-- It rewrites every reference that would no longer resolve to the same file,
-  for example a path relative to the project root or to the directory the
-  scene was loaded from, as a path relative to the saved file.
-
-A scene saved by Engine 2, inside a project or not, therefore loads in RaiSim
-and rayrai with the same files Engine 2 uses. A version-1 scene saved by an
-older Engine 2 inside a project may need to be saved again (see
-[Versioning](#versioning)).
 
 To copy a scene, `raisim::rscene::referencedFiles(scene)` lists every file
 RaiSim or rayrai reads for it, as sorted absolute paths: the scene file; each
@@ -454,13 +427,13 @@ batches draw ground plants from plain glTF files that have no colliders.
 | `environment` | Stored. | Render settings and background. |
 | `weather` | Stored. | Sky and weather. |
 | `rayrai_render` | Stored. | Quality preset and renderer settings. |
-| `snapping`, `editor_ux`, `render_bake`, `prefab_override` | Engine 2 editor state; skipped without being checked. |  |
+| `snapping`, `editor_ux`, `render_bake`, `prefab_override` | Editor state; skipped without being checked. |  |
 
 Every other record tag is an error (see [Rejected content](#rejected-content)). In the tables
 below, **RaiSim** means the field is applied by `World(path)` or
 `rscene::addToWorld`, **rayrai** that a `RayraiWindow` applies it,
 **check** that the value is checked but not applied, and **ignored** that
-Engine 2 writes it but neither reader uses it. The default column lists the
+neither reader uses it. The default column lists the
 value of an absent key.
 
 ### Header record
@@ -481,7 +454,7 @@ value of an absent key.
 ### solver record
 
 `solver <iterations> <tolerance> <erp> <mode> key=value ...`. Without the
-record, the reader applies the Engine 2 defaults below, not those of
+record, the reader applies the defaults below, not those of
 `raisim::World`; see [Solver defaults](#solver-defaults).
 
 | Field | Type | Default | Use (**RaiSim** unless noted) |
@@ -498,7 +471,7 @@ record, the reader applies the Engine 2 defaults below, not those of
 | `contactGjkMaxIterations`, `contactGjkTolerance`, `contactEpaMaxIterations`, `contactEpaTolerance` | integer, number | `32`, `1e-6`, `64`, `1e-4` | GJK and EPA limits in `World::setContactSettings`. |
 | `maxContactsPerPair` | integer | `8` | Contact points kept per colliding pair. |
 | `sweptCcdEnabled`, `sweptCcdMinSpeed`, `sweptCcdSpeculativeMargin` | flag, number | `false`, `0`, `1e-4` | Swept continuous collision detection (m/s, m). |
-| `broadphaseType` | name | `sap3_axis` | `sap3_axis`; `multi_box_prune` (or `multiboxprune`, `mbp`); `none` (or `disabled`), the names Engine 2's RaiSim bridge recognizes. Engine 2 uses `sap3_axis` for any other name; the reader rejects it. |
+| `broadphaseType` | name | `sap3_axis` | `sap3_axis`; `multi_box_prune` (or `multiboxprune`, `mbp`); `none` (or `disabled`). Any other name is an error. |
 | `broadphaseWorldMin`, `broadphaseWorldMax`, `broadphaseCellSize` | vec3 | `-100,-100,-100`, `100,100,100`, `1,1,1` | Multi-box-prune grid bounds and cell size (m). |
 | `broadphaseUseWorldBounds`, `broadphasePadding`, `broadphaseMaxCellsPerAxis`, `broadphaseMaxCellsPerObject` | flag, number, integer | `false`, `0.5`, `128`, `64` | Multi-box-prune settings. |
 | `sleepingEnabled` | flag | `true` | `World::setSleepingEnabled`. |
@@ -508,13 +481,13 @@ record, the reader applies the Engine 2 defaults below, not those of
 
 #### Solver defaults
 
-Engine 2's solver defaults, which the reader also uses for a file without a
+The `.rscene` solver defaults, which the reader also uses for a file without a
 `solver` record, differ from those of a default-constructed
 `raisim::World`. A scene that should simulate exactly like C++ code that
 uses `raisim::World`'s defaults must store the right column; the shipped
 forest scene does.
 
-| Setting | Engine 2 default | `raisim::World` default |
+| Setting | `.rscene` default | `raisim::World` default |
 | --- | --- | --- |
 | `time_step` | `0.0025` | `0.005` |
 | `#0` iterations (contact-solver iteration limit) | `80` | `150` |
@@ -546,7 +519,7 @@ and [Versioning](#versioning).
 
 `scene_graph key=value ...`: `inheritedTransforms` (flag, default
 `true`) says whether a node parented to another node inherits its
-transform; see [Conventions](#conventions). The other keys are Engine 2 editor settings and
+transform; see [Conventions](#conventions). The other keys are editor settings and
 are **ignored**.
 
 ### group record
@@ -554,21 +527,21 @@ are **ignored**.
 `group <path> key=value ...`: a folder of the scene tree. `id` (default
 `folder_<path>`) is how nodes refer to it in `parentGroupId`. A folder
 carries no transform. `parentId`, `visible`, `locked` and `expanded`
-are editor state and are **ignored**, as in Engine 2's viewport.
+are editor state and are **ignored**.
 
 ### material record
 
 `material <name> <r> <g> <b> <a> <metallic> <roughness> [<er> <eg> <eb> <emissiveStrength> <doubleSided> <six textures>] key=value ...`.
 The first seven positional fields are required; the next eleven are read when
 the record has all of them. A scene without `material` records gets
-Engine 2's default material `engine_default` (color `0.55, 0.62, 0.72, 1`,
+the default material `engine_default` (color `0.55, 0.62, 0.72, 1`,
 roughness `0.55`).
 
 RaiSim uses only the color: a body or terrain that references the material
 gets the appearance string `"r, g, b, a"`, and one whose material is empty or
 names an unknown id gets `0.55, 0.62, 0.72, 1.0`. rayrai builds a full
 material from the fields below for the objects it draws itself (see
-[object record](#object-record)), as Engine 2 does; bodies in the physics world are drawn
+[object record](#object-record)); bodies in the physics world are drawn
 with their appearance color.
 
 | Field | Type | Default | Use |
@@ -577,7 +550,7 @@ with their appearance color.
 | `#1` to `#4` | numbers |  | **RaiSim**, **rayrai**: base color RGBA. |
 | `#5` metallic, `#6` roughness | number |  | **rayrai** |
 | `#7` to `#9` emissive, `#10` emissive strength, `#11` double sided | numbers, flag | `0,0,0`, `0`, `false` | **rayrai** |
-| `#12` to `#17` textures | text |  | **rayrai**, **Engine 2**: albedo, normal, metallic, roughness, AO and emissive images. Additional material texture keys are preserved and resolved too. |
+| `#12` to `#17` textures | text |  | **rayrai**: albedo, normal, metallic, roughness, AO and emissive images. Additional material texture keys are preserved and resolved too. |
 | `id` | text | `#0` | The identifier that `object`, `terrain_region` and `asset` records reference. |
 | `alphaMode` | name | `opaque` | **rayrai**: `opaque`, `mask` (`masked`, `alpha_scissor`), `hash` (`alpha_hash`) or `blend` (`transparent`). |
 | `blendMode` | name | `mix` | **rayrai**: `mix`, `add` (`additive`), `subtract` (`sub`), `multiply` (`mul`) or `premultiplied_alpha` (`premultiplied`, `premul`). |
@@ -593,13 +566,12 @@ with their appearance color.
 | `lightmapUsesUv2`, `lightmapReplacesBakedIrradiance` | flag | `false` | **rayrai**: select the second UV set and let a valid atlas replace probe-derived diffuse irradiance on that material. |
 | `albedoTransform*`, `normalTransform*`, `metallicRoughnessTransform*` (`Authored`, `Scale`, `Offset`, `Rotation`) | flag, vec2, number | not authored | **rayrai**: UV transforms of those texture slots. |
 
-The other material keys (more than a hundred PBR settings) are **ignored**, as
-in Engine 2's viewport.
+The other material keys (more than a hundred PBR settings) are **ignored**.
 
 ### asset record
 
 `asset <name> <primitive> <mesh> key=value ...`: an importable asset of the
-Engine 2 library. It creates nothing. `id` (default `#0`) and
+scene's asset library. It creates nothing. `id` (default `#0`) and
 `defaultMaterial` (default `engine_default`) decide whether an object
 placed from it (`assetId`) keeps its mesh's own materials (see
 [object record](#object-record)); every other field is **ignored**.
@@ -607,7 +579,7 @@ placed from it (`assetId`) keeps its mesh's own materials (see
 ### terrain_texture record
 
 `terrain_texture <slot> <id> <name> key=value ...`: one texture layer. A
-scene without `terrain_texture` records gets Engine 2's two default layers:
+scene without `terrain_texture` records gets two default layers:
 `terrain_grass` (slot 0, color `0.28,0.43,0.20`) and `terrain_rock`
 (slot 1, color `0.42,0.40,0.36`, roughness `0.92`).
 
@@ -624,7 +596,7 @@ scene without `terrain_texture` records gets Engine 2's two default layers:
 
 `aoStrength`, `detile` and `displacement` are **ignored**.
 
-rayrai gives every height map one terrain material, as Engine 2 does: the base
+rayrai gives every height map one terrain material: the base
 layer of the first terrain whose base layer has an albedo provides the albedo,
 normal and displacement textures, normal strength and roughness. When no base
 layer has one, the first layer with an albedo provides only the albedo. The
@@ -653,14 +625,14 @@ group, so an object whose mask clears bit 63 passes through the terrain.
 | `textureBlend` | list | all `0` | **RaiSim**, **rayrai**: per-sample blend from the primary to the secondary layer, clamped to [0, 1]. |
 | `vertexColors` | colors separated by `;` | all white | **RaiSim**: per-sample color multiplier. |
 | `wetness` | list | all `0` | **RaiSim**: per-sample wetness; a wet sample is up to 18 % darker. |
-| `holes` | list (0 to 255) | all `0` | **RaiSim**: a non-zero sample is colored almost black. The collision surface stays solid, as in Engine 2. |
+| `holes` | list (0 to 255) | all `0` | **RaiSim**: a non-zero sample is colored almost black. The collision surface stays solid. |
 | `textureSplattingEnabled` | flag | `true` | **RaiSim**: whether the splat layers decide the colors. |
 | `sourceKind` | name | `samples` | **check**: `samples` (`height_samples`, `inline`). |
 | `visible`, `collidable` | flag | `true` | **check**: must be `true`. |
 | `id`, `parentGroupId` | text | `terrain_<path>`, none | See [Conventions](#conventions). |
 
 A paint list has one value per sample or is empty. RaiSim colors each sample
-like Engine 2: with splatting enabled, the tints of the splat layers weighted
+this way: with splatting enabled, the tints of the splat layers weighted
 by their weights and strengths; where the weights add up to zero, or without
 splatting, the primary layer's tint blended toward the secondary layer's;
 then multiplied by the vertex color, darkened by wetness, and holes made dark.
@@ -678,19 +650,17 @@ first. Keys: `slot` (integer, default `0`), `enabled` (flag, `true`),
 `strength` (number, `1`) and `weights` (list, one weight per sample;
 default `1` for the base slot and `0` otherwise). **RaiSim** uses the
 weights for the vertex colors; rayrai's terrain texture follows the per-sample
-paint, as in Engine 2.
+paint.
 
 Without splat layers a terrain has one base layer of weight 1. The first
-`terrain_splat_layer` of a terrain replaces that default layer. Engine 2
-gives a terrain's only layer the base slot when all its weights are 1, and the
-reader does the same.
+`terrain_splat_layer` of a terrain replaces that default layer. A terrain's
+only layer gets the base slot when all its weights are 1.
 
 ### terrain_foliage_layer record
 
 `terrain_foliage_layer <terrain> key=value ...`: plants or rocks scattered
 over the terrain whose path or id is `#0` (the `terrain_region` must come
-first). RaiSim stores the layer; **rayrai** scatters it exactly as Engine 2
-does, so a scene shows the same instances in both.
+first). RaiSim stores the layer; **rayrai** scatters it.
 
 | Key | Type | Default | Use (**rayrai**) |
 | --- | --- | --- | --- |
@@ -729,7 +699,7 @@ body) or 17 (a visible dynamic body).
 | `#1` primitive | name | `ground` (`plane`), `box` (`cube`), `sphere`, `cylinder`, `capsule` or `mesh` (`static_mesh`). |
 | `#2` to `#4` position | vec3 (m) | World position. For a `ground`, the physics plane's height is `z`. |
 | `#5` to `#8` rotation | quat | World orientation. Keep the identity for `ground`. |
-| `#9` to `#11` scale | vec3 | `box`: full side lengths in metres. `sphere`: radius multiplier (x). `cylinder`, `capsule`: radius multiplier (x) and height multiplier (z). `mesh`: **RaiSim** uses the mean of the three, as Engine 2 does; rayrai scales the drawn mesh per axis. `ground`: the size of a drawn plane. |
+| `#9` to `#11` scale | vec3 | `box`: full side lengths in metres. `sphere`: radius multiplier (x). `cylinder`, `capsule`: radius multiplier (x) and height multiplier (z). `mesh`: **RaiSim** uses the mean of the three; rayrai scales the drawn mesh per axis. `ground`: the size of a drawn plane. |
 | `#12` radius, `#13` height | number (m) | Sphere, cylinder and capsule size before scaling. A capsule's height is the distance between its hemisphere centers. |
 | `#14` mass | number (kg) | **RaiSim**: must be positive for a dynamic body; other modes use 1 kg for a non-positive mass. |
 | `#15` contactMaterial | text | **RaiSim**: RaiSim material name for contacts. |
@@ -744,7 +714,7 @@ body) or 17 (a visible dynamic body).
 An object has a physics body unless it is visual-only or not collidable.
 RaiSim gives the body the record's path as its name, its body mode as
 `BodyType`, its position and rotation, and the appearance of its material.
-A `ground` is always a static half space, as in Engine 2. A `mesh` body
+A `ground` is always a static half space. A `mesh` body
 uses `collisionMeshPath`, or the render mesh when that is empty:
 
 - a `.rasset` descriptor makes static bodies from its collision shapes
@@ -752,7 +722,7 @@ uses `collisionMeshPath`, or the render mesh when that is empty:
 - any other mesh file becomes one `World::addMesh` body with the collision
   mode of `collisionMode` (or `meshCollision`): `convex_hull`
   (`convexhull`, `convex`, and `primitive`, `none` or `default`,
-  which Engine 2 builds as a hull), `original_mesh` (`original`,
+  which also mean a hull), `original_mesh` (`original`,
   `triangle_mesh`, `trimesh`) or `convexify` (`coacd`,
   `convex_decomposition`), with the `coacd*` keys as the
   `raisim::CoacdOptions` fields of the same names. A dynamic mesh with
@@ -762,8 +732,7 @@ A dynamic body takes how fluids act on it (`World::setFluidCoefficients`,
 see [Fluids](./Fluids.md)) from `fluidEnabled` (default `true`),
 `fluidBuoyancy` (`true`), `fluidDrag` (`-1`, the shape's own),
 `fluidSkinFriction` (`0.005`), `fluidMagnusLift` (`0.5`) and
-`fluidAddedMass` (`1`). Engine 2 writes them only when one differs from its
-default.
+`fluidAddedMass` (`1`).
 
 rayrai draws the objects the RaiSim world does not show: visible visual-only
 objects, and the visual mesh of a visible `.rasset` object (its colliders
@@ -793,14 +762,14 @@ Their defaults are those of `raisin::Visuals`.
 (`World::addSegmentationClass()`, see
 [Segmentation camera](./Sensors.md#segmentation-camera)); an empty value leaves
 it unlabeled. The `raisim*` tuning keys, `instanceId`, `segmentationColor` and
-`receiveShadow` are **ignored**, as by Engine 2's bridges.
+`receiveShadow` are **ignored**.
 
 ### wire record
 
 `wire <path> <kind> <bodyA> <bodyB> <length> key=value ...`: a distance
 constraint between two bodies, named by object id or path (a terrain counts
 too), that both have physics bodies. **RaiSim** adds it with
-`World::addSpatialTendon` under the wire's path, as Engine 2's bridge does,
+`World::addSpatialTendon` under the wire's path,
 from `localPositionA` on body part `localIndexA` to `localPositionB` on
 part `localIndexB` (defaults `0,0,0` and `0`):
 
@@ -825,10 +794,10 @@ source's folder), `modules` and `jointOrder` (`;`-separated lists),
 (default `false`).
 
 `articulated <path> <resource> <x> <y> <z> <qw> <qx> <qy> <qz> <visible> <collidable> key=value ...`
-places one articulated system, as Engine 2 writes it. `<resource>` may be
+places one articulated system. `<resource>` may be
 empty (`-`) when `sourcePath` names the source; `sourcePath`,
 `resourceDirectory`, `modules` and `jointOrder` override the resource's
-values, and the resource's collision options apply, as in Engine 2. Paths
+values, and the resource's collision options apply. Paths
 resolve against the scene folder and then `asset_root`.
 
 RaiSim adds the system with `collisionGroup` (default `1`) and
@@ -839,9 +808,8 @@ For a floating base the record's pose replaces the first seven coordinates,
 so the stored list contributes only the joints. A list of the wrong size is
 an error. `visible` is for viewers. `scale` must be positive; the system is
 built at unit scale. `semanticClass` labels every body of the system with that
-segmentation class, as for objects. Engine 2 also writes fluid keys and
-`raisim*` contact-tuning keys; neither its RaiSim bridge nor this reader
-applies them. `articulated_ik` records are rejected.
+segmentation class, as for objects. Fluid keys and `raisim*`
+contact-tuning keys are **ignored**. `articulated_ik` records are rejected.
 
 ```cpp
 raisim::World world("scene.rscene");
@@ -852,8 +820,7 @@ auto* robot = dynamic_cast<raisim::ArticulatedSystem*>(world.getObject("/World/R
 
 `sensor <path> <kind> <parent> <x> <y> <z> <qw> <qx> <qy> <qz> key=value ...`:
 a camera, depth camera, lidar or IMU mounted on a node. A sensor on a rigid
-body is parsed and creates nothing; Engine 2 also creates nothing for it, and
-the frames and frusta Engine 2 draws for sensors are editor overlays. A
+body is parsed and creates nothing. A
 sensor whose parent is an `articulated` node is an error: this reader does
 not create sensors on articulated systems.
 
@@ -870,7 +837,7 @@ skipped.
 | `meshPath` | text (path) | none | For `mesh`: a mesh file, or a `.rasset` descriptor whose visual mesh is used. |
 | `size` | vec3 | `1,1,1` | Base size of the batch. |
 | `colorA`, `colorB` | color | `0.55,0.62,0.72`, `0.35,0.48,0.66` | The two colors that each instance blends. |
-| `instances` | list | none | Ten numbers per instance: position `x y z` (m), quaternion `w x y z` and scale `x y z`. Engine 2 separates instances with `;`. |
+| `instances` | list | none | Ten numbers per instance: position `x y z` (m), quaternion `w x y z` and scale `x y z`. |
 | `colorWeights` | list | none | Per-instance blend weight between `colorA` and `colorB`; instances without a weight use 0. |
 | `castShadows`, `detectable`, `automaticMeshLod`, `maxRenderedInstances`, `renderedInstanceStride`, `doubleBufferedInstanceUploads`, `sortTransparentInstances` | flag, integer | `true`, `false`, `false`, `0`, `1`, `false`, `false` | The matching `InstancedVisuals` setters (`setCastsShadows`, `setDetectable`, `setAutomaticMeshLodEnabled` and so on). |
 | `projectedLod`, `projectedLodMinRadiusPixels`, `projectedLodMaxStride` | flag, number, integer | `false`, `2`, `8` | `InstancedVisuals::setProjectedLodPolicy`. |
@@ -879,18 +846,20 @@ skipped.
 | `grassPatch` | flag | `false` | **check**: must be `false`. |
 
 `terrainBinding`, `terrainFoliageLayer`, `densityPreview` and the
-`scatter*` and other `grass*` keys are **ignored**, as in Engine 2's
-viewport. `id` and `parentGroupId` follow [Conventions](#conventions). See
+`scatter*` and other `grass*` keys are **ignored**. `id` and `parentGroupId` follow [Conventions](#conventions). See
 [Foliage and forest rendering](./rayrai/Foliage.md) for the level-of-detail and wind settings.
 
 ### gaussian_splat record
 
 `gaussian_splat <path> file=<splat file> key=value ...`: a captured 3D Gaussian
 Splatting scene that **rayrai** draws with the meshes, in the viewer and in
-sensor images (`RayraiWindow::addGaussianSplatScene`). It is render-only and
-creates nothing in the RaiSim world: give the robot collision geometry with
-other records. A record with `enabled=false` is skipped. See
-[Gaussian splat scenes](./rayrai/GaussianSplats.md).
+sensor images (`RayraiWindow::addGaussianSplatScene`). It is new in v2.20.0,
+which is not released yet. It is render-only and creates nothing in the RaiSim
+world: build collision from the record in C++ (see
+[.rscene files](./rayrai/GaussianSplats.md#rscene-files)) or give the robot
+collision geometry with other records. A record with `enabled=false` is
+skipped. `rsc/gaussian_splats/apartment/apartment.rscene` is a complete scene
+with one record. See [Gaussian splat scenes](./rayrai/GaussianSplats.md).
 
 | Field | Type | Default | Use (**rayrai**) |
 | --- | --- | --- | --- |
@@ -945,7 +914,7 @@ axes are given in that frame.
 
 `#0` path and `id` name the light (default id `light_<path>`), and
 `parentGroupId` follows [Conventions](#conventions). `range` is **ignored**: the
-attenuation coefficients decide the falloff, in Engine 2 as well.
+attenuation coefficients decide the falloff.
 
 ### ambient_fluid record
 
@@ -987,7 +956,7 @@ reflection probe (**rayrai**, `RayraiWindow::addReflectionProbe`) with
 
 With `captureOnApply=true`, rayrai captures the scene into the
 probe, after the objects and lights and before the instanced visuals and
-foliage, as Engine 2 does: `captureCached` (default `true`) uses rayrai's
+foliage: `captureCached` (default `true`) uses rayrai's
 capture cache, `cubemapSize` (`256`) the cube face size,
 `captureFiltered` (`true`) also filters the image with the
 `irradianceResolution`, `irradianceSamples`, `prefilteredResolution`,
@@ -995,7 +964,7 @@ capture cache, `cubemapSize` (`256`) the cube face size,
 `brdfLutSamples` settings, and the `captureDraw*`, `captureShadows`,
 `captureEnvironmentBackground` and `captureEnvironmentExposure` keys set
 what the capture draws. A probe that is not captured on apply holds no image
-and has no effect, in Engine 2 as well.
+and has no effect.
 
 ### camera record
 
@@ -1032,7 +1001,7 @@ Without the record, every field takes its default.
 | `#3` to `#5` ambient | numbers | `0.15,0.16,0.20` | `mainLightAmbient`, and the main light's ambient when its `ambientColor` is black. |
 | `#6` fog density | number (1/m) | `0` | `fogDensity`. Outside the sky background, a positive value also turns on `fogColorOverrideEnabled`. |
 | `#7` shadows | flag | `true` | `shadowsEnabled`. |
-| `#8`, `#9` | flag, number |  | **ignored** (Engine 2 editor grid). |
+| `#8`, `#9` | flag, number |  | **ignored** (editor grid). |
 | `#10` environment map | text (path) | none | Equirectangular HDR image for `backgroundMode=hdr`. |
 | `backgroundMode` | name | `plain_color` | `plain_color` (`plain`, `color`, `clear_color`, `solid`), `hdr` (`environment`, `environment_map`, `cubemap`; the image in `#10`) or `rayrai_sky` (`rayraisky`, `rayrai`, `sky`, `procedural_sky`; the sky generated from the `weather` record). |
 | `fogColor` | color | `0.55,0.60,0.68` | `fogColor`. |
@@ -1053,7 +1022,7 @@ uses the defaults below. See [Weather and atmospherics](./rayrai/Weather.md).
 
 `#0` is `WeatherSettings::enabled` (default `true`). Each key sets the
 `WeatherSettings` member of the same name, except that `timeOfDay` sets
-`timeOfDayHours`. The defaults are Engine 2's: `preset` `clear` (or
+`timeOfDayHours`. The defaults are: `preset` `clear` (or
 `hazy`, `overcast`, `fog`, `rain`, `heavy_rain`, `snow`,
 `storm`, `night_clear`, `night_rain` or `custom`), `quality` `high` (or `low`, `medium` or `ultra`), `seed` `1`, `timeOfDay` `13`, `latitude` `37`, `longitude` `127`, `year` `2026`,
 `month` `5`, `day` `8`, `windDirection` `1,0.25,0`, `windSpeed` `1.5`, `transitionSeconds` `0`, `affectSensors` `false`,
@@ -1227,13 +1196,6 @@ While applying to rayrai (`RayraiWindow` and `rsceneRenderSettings`):
 `std::exception`. `World(path)` reports any of them as a RaiSim fatal
 error.
 
-Two RaiSim Engine 2 test inputs in the repository are deliberately not
-loadable: `raisim_engine2/tests/data/missing_mesh_scene.rscene` names a mesh
-that does not exist, and
-`raisim_engine2/tests/data/full_authoring_scene.rscene`, a round-trip
-fixture of Engine 2's own loader, uses every node kind, including the
-unsupported ones, and names files that do not exist.
-
 ## Example file
 
 A crate and a ball dropped into a 4 m × 4 m height-map bowl, lit by one sun
@@ -1265,7 +1227,7 @@ colored by the `crate` material) and `/World/Ball` (a 0.15 m, 0.5 kg sphere
 with the default color). The terrain's empty `material` takes the default
 id `engine_default`, which this file does not define, so the terrain has
 the default color as well. Because `contactMaxIterations` and
-`contactThreshold` hold their Engine 2 defaults, the contact solver uses the
+`contactThreshold` hold their defaults, the contact solver uses the
 `#0` and `#1` values, 150 iterations and `1e-8`. The camera quaternion
 is a 15° rotation about `+y`, which tilts its `+x` view direction down.
 With `custom=false`, rayrai uses the `balanced` preset's settings over the

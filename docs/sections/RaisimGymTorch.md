@@ -522,19 +522,7 @@ the rollout was not recorded (no OpenGL context or no `ffmpeg`).
 With `render: True` in `cfg.yaml`, the first environment also runs a
 `RaisimServer`; connect `rayrai_tcp_viewer` as described in
 [Visualization](./Visualization.md) to watch it, and the evaluations then run in
-real time. Older RaisimUnity/Unreal visualization workflows have been replaced;
-see [Legacy Integrations](./LegacyIntegrations.md) for migration notes.
-
-### Scaling up
-
-<video class="doc-video" src="../../rsc/docs/image/raisimGymTorch_trainedPolicy1.mp4" loop muted playsinline preload="metadata" aria-label="ANYmal controller trained with RaisimGymTorch, walking over blocky terrain"></video>
-
-<video class="doc-video" src="../../rsc/docs/image/raisimGymTorch_trainedPolicy2.mp4" loop muted playsinline preload="metadata" aria-label="ANYmal controller trained with RaisimGymTorch, walking over steps"></video>
-
-Hard tasks need far more experience than these examples. About 160 billion
-time steps trained the controller above, at about 500,000 steps per second in
-its environment on a Ryzen 9 3950X, with an actuator network that cost as much
-as the physics simulation.
+real time.
 
 ## Writing an environment
 

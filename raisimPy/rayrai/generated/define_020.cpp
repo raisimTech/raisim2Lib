@@ -2,6 +2,7 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_020(py::module_& m) {
+{auto c=bound_class<raisin::PhysicsMeshSnapshot>(m, "PhysicsMeshSnapshot"); field(c,"topologyRevision", &raisin::PhysicsMeshSnapshot::topologyRevision);}
 {auto c=bound_class<raisin::PhysicsMeshSnapshot>(m, "PhysicsMeshSnapshot"); field(c,"blocks", &raisin::PhysicsMeshSnapshot::blocks);}
 {auto c=bound_class<raisin::PhysicsMeshSnapshot>(m, "PhysicsMeshSnapshot"); field(c,"indices", &raisin::PhysicsMeshSnapshot::indices);}
 {auto c=bound_class<raisin::PhysicsMeshSnapshot>(m, "PhysicsMeshSnapshot"); field(c,"samples", &raisin::PhysicsMeshSnapshot::samples);}
@@ -56,6 +57,5 @@ bound_class<raisin::PhysicsRenderDescription>(m, "PhysicsRenderDescription").def
 {auto c=bound_class<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot"); field(c,"projectileHits", &raisin::PhysicsSnapshot::projectileHits);}
 {auto c=bound_class<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot"); field(c,"launches", &raisin::PhysicsSnapshot::launches);}
 {auto c=bound_class<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot"); field(c,"wind", &raisin::PhysicsSnapshot::wind);}
-{auto c=bound_class<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot"); field(c,"sensorMaterials", &raisin::PhysicsSnapshot::sensorMaterials);}
 }
 }

@@ -78,8 +78,8 @@ RAYRAI_EXAMPLE_CAPTURE=gaussian_splat.png ./build-examples/examples/rayrai_gauss
 - Chooses the depth with `RayraiWindow::setGaussianSplatRenderSettings()`
   (`GaussianSplatRenderSettings::depthMode`) and reports the pipeline with
   `gaussianSplatBackend()`.
-- Turns the splats into collision with `raisin::addGaussianSplatCollision(world,
-  cloud, pose)`: a static voxel map of 2 cm voxels, hidden from rendering, that
+- Turns the splats into collision with `raisin::addGaussianSplatCollision(*world,
+  cloud, pose, raisim::VOXELMAP)`: a static voxel map of 2 cm voxels, hidden from rendering, that
   the ball lands on (see [Collision](../../rayrai/GaussianSplats.md#collision)).
 
 See [Gaussian splat scenes](../../rayrai/GaussianSplats.md) for the file formats,

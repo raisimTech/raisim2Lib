@@ -1,8 +1,7 @@
 // Renders the "Minimal Example, Top To Bottom" scene shown in the .rscene
 // File documentation page: ground, one dynamic box, a single directional
 // light, and a perspective camera. The scene is authored directly with
-// raisim + rayrai (instead of going through raisim_engine2's loader) but
-// mirrors the records in the .rscene snippet 1:1.
+// raisim + rayrai but mirrors the records in the .rscene snippet 1:1.
 
 #include "doc_image_common.hpp"
 

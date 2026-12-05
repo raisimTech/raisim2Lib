@@ -8,8 +8,6 @@ should happen.
 | `RaisimServer` + TCP viewer | Your simulation should publish world state and a separate viewer should display it. | `raisim::RaisimServer` and `rayrai_tcp_viewer` (built with the examples) |
 | In-process rayrai | Your application needs direct access to OpenGL textures, RGB/depth images, screenshots, PBR assets, or custom UI embedding. | `raisin::RayraiWindow` |
 
-For older Unity or Unreal workflows, see [Legacy Integrations](./LegacyIntegrations.md).
-
 ## RaisimServer + TCP Viewer
 
 This is the simplest way to inspect a simulation while keeping the renderer out

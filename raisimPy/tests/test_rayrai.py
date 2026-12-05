@@ -284,7 +284,7 @@ else:
         pose.position = [0., 0., 0.45]
         world = raisim.World()
         references = sys.getrefcount(world)
-        voxels = rr.addGaussianSplatCollision(world, cloud, pose)
+        voxels = rr.addGaussianSplatCollision(world, cloud, pose, raisim.ObjectType.VOXELMAP)
         self.assertEqual(sys.getrefcount(world), references + 1)
         self.assertIsInstance(voxels, raisim.VoxelMap)
         self.assertEqual(voxels.getAppearance(), 'hidden')
@@ -295,14 +295,46 @@ else:
         options.regionMax = [10., 10., 0.5]
         shared = rr.makeGaussianSplatCollision(cloud, pose, options)
         self.assertLess(world.addVoxelMap(shared).getOccupiedCount(), voxels.getOccupiedCount())
-        orphan = rr.addGaussianSplatCollision(raisim.World(), cloud, pose)
+        orphan = rr.addGaussianSplatCollision(raisim.World(), cloud, pose, raisim.ObjectType.VOXELMAP)
         gc.collect()
         self.assertEqual(orphan.getOccupiedCount(), voxels.getOccupiedCount())
         options.voxelSize = 0.
         with self.assertRaises(RuntimeError):
             rr.makeGaussianSplatCollision(cloud, pose, options)
         with self.assertRaises(RuntimeError):
-            rr.addGaussianSplatCollision(world, cloud, pose, options)
+            rr.addGaussianSplatCollision(world, cloud, pose, raisim.ObjectType.VOXELMAP, options)
+        objects = len(world.getObjList())
+        for shape in (raisim.ObjectType.BOX, raisim.ObjectType.HEIGHTMAP):
+            with self.assertRaises(RuntimeError):
+                rr.addGaussianSplatCollision(world, cloud, pose, shape)
+        self.assertEqual(len(world.getObjList()), objects)
+
+    def test_gaussian_splat_collision_mesh(self):
+        rr = self.rr
+        options = rr.GaussianSplatCollisionOptions()
+        self.assertEqual(options.meshTolerance, 0.01)
+        cloud = rr.makeProceduralGaussianSplatCloud(20000, 0, 7)
+        pose = rr.GaussianSplatPose()
+        pose.position = [0., 0., 0.45]
+        world = raisim.World()
+        references = sys.getrefcount(world)
+        mesh = rr.addGaussianSplatCollision(world, cloud, pose, raisim.ObjectType.MESH)
+        self.assertEqual(sys.getrefcount(world), references + 1)
+        self.assertIsInstance(mesh, raisim.Mesh)
+        self.assertEqual(mesh.getAppearance(), 'hidden')
+        self.assertEqual(mesh.getMeshFileName(), '')
+        self.assertGreater(len(mesh.getIndicies()), 300)
+        hit = world.rayTest(np.array([-0.651, 0.003, 2.]), np.array([0., 0., -1.]), 3.)
+        self.assertEqual(len(hit), 1)
+        self.assertAlmostEqual(hit[0].getPosition()[2], 0.72, delta=0.03)
+        shared = rr.makeGaussianSplatCollisionMesh(cloud, pose, options)
+        self.assertIsInstance(shared, raisim.MeshResource)
+        self.assertEqual(len(raisim.World().addMesh(shared, 1.0).getIndicies()), len(mesh.getIndicies()))
+        options.meshTolerance = -1.
+        with self.assertRaises(RuntimeError):
+            rr.makeGaussianSplatCollisionMesh(cloud, pose, options)
+        with self.assertRaises(RuntimeError):
+            rr.addGaussianSplatCollision(world, cloud, pose, raisim.ObjectType.MESH, options)
 
     def test_stub_annotation_names(self):
         for path in (ROOT / 'raisimPy/typings/raisimpy_rayrai').glob('*.pyi'):

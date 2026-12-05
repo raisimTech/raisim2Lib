@@ -2,6 +2,9 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_048(py::module_& m) {
+{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"environmentIntensity", &raisin::RayraiWindow::EnvironmentSidecarSettings::environmentIntensity);}
+{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasEnvironmentRotation", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasEnvironmentRotation);}
+{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"environmentRotation", &raisin::RayraiWindow::EnvironmentSidecarSettings::environmentRotation);}
 {auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasSkyTint", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasSkyTint);}
 {auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"skyTint", &raisin::RayraiWindow::EnvironmentSidecarSettings::skyTint);}
 {auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasHorizonTint", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasHorizonTint);}
@@ -54,8 +57,5 @@ void define_048(py::module_& m) {
 {auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"bloomDirtScale", &raisin::RayraiWindow::EnvironmentSidecarSettings::bloomDirtScale);}
 {auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasBloomBlendMode", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasBloomBlendMode);}
 {auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"bloomBlendMode", &raisin::RayraiWindow::EnvironmentSidecarSettings::bloomBlendMode);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasBloomMix", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasBloomMix);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"bloomMix", &raisin::RayraiWindow::EnvironmentSidecarSettings::bloomMix);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasFogDensity", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasFogDensity);}
 }
 }

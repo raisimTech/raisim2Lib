@@ -2,6 +2,9 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_041(py::module_& m) {
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"precipitationRate", &raisin::WeatherDiagnostics::precipitationRate);}
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"effectivePrecipitationRate", &raisin::WeatherDiagnostics::effectivePrecipitationRate);}
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"rainOcclusionStrength", &raisin::WeatherDiagnostics::rainOcclusionStrength);}
 {auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"wetness", &raisin::WeatherDiagnostics::wetness);}
 {auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"wetnessAccumulationActive", &raisin::WeatherDiagnostics::wetnessAccumulationActive);}
 {auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"accumulatedWetness", &raisin::WeatherDiagnostics::accumulatedWetness);}
@@ -54,8 +57,5 @@ void define_041(py::module_& m) {
 {auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"precipitationParticleColor", &raisin::WeatherDiagnostics::precipitationParticleColor);}
 {auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"rainSplashParticlesActive", &raisin::WeatherDiagnostics::rainSplashParticlesActive);}
 {auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"rainSplashParticlesRendered", &raisin::WeatherDiagnostics::rainSplashParticlesRendered);}
-{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"rainSplashParticleSizePixels", &raisin::WeatherDiagnostics::rainSplashParticleSizePixels);}
-{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"rainSplashParticleAlpha", &raisin::WeatherDiagnostics::rainSplashParticleAlpha);}
-{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"rainSplashParticleColor", &raisin::WeatherDiagnostics::rainSplashParticleColor);}
 }
 }

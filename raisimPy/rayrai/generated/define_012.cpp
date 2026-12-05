@@ -2,6 +2,7 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_012(py::module_& m) {
+bound_class<Handle<raisin::InstancedVisuals>>(m, "InstancedVisuals").def("hierarchicalFoliageClustersEnabled", [](Handle<raisin::InstancedVisuals>& self) { auto state=self.state; Guard guard(state);  decltype(auto) result=self.get().hierarchicalFoliageClustersEnabled(); return wrap(state,result); }, "/// @return True when hierarchical cluster culling is enabled.\nC++: bool () const");
 bound_class<Handle<raisin::InstancedVisuals>>(m, "InstancedVisuals").def("hasFoliageShadowLodMaterialForDiagnostics", [](Handle<raisin::InstancedVisuals>& self) { auto state=self.state; Guard guard(state);  decltype(auto) result=self.get().hasFoliageShadowLodMaterialForDiagnostics(); return wrap(state,result); }, "/// Internal: @return True when the batch is treated as foliage for shadow LOD (wind/grass configured or foliage-like materials).\nC++: bool () const");
 bound_class<Handle<raisin::InstancedVisuals>>(m, "InstancedVisuals").def("supportsBasicFoliageShadowTransform", [](Handle<raisin::InstancedVisuals>& self) { auto state=self.state; Guard guard(state);  decltype(auto) result=self.get().supportsBasicFoliageShadowTransform(); return wrap(state,result); }, "/** @return True when every possible shadow mesh uses ordinary instance transforms. */\nC++: bool () const");
 bound_class<Handle<raisin::InstancedVisuals>>(m, "InstancedVisuals").def("supportsFoliageColorBatch", [](Handle<raisin::InstancedVisuals>& self) { auto state=self.state; Guard guard(state);  decltype(auto) result=self.get().supportsFoliageColorBatch(); return wrap(state,result); }, "/// Internal: @return True when the batch can join the renderer's batched foliage color draw.\nC++: bool () const");
@@ -56,6 +57,5 @@ bound_class<Handle<raisin::InstancedVisuals>>(m, "InstancedVisuals").def("lastMu
 bound_class<Handle<raisin::InstancedVisuals>>(m, "InstancedVisuals").def("instanceDataGeneration", [](Handle<raisin::InstancedVisuals>& self) { auto state=self.state; Guard guard(state);  decltype(auto) result=self.get().instanceDataGeneration(); return wrap(state,result); }, "///@}\n  /// Internal: @return Counter bumped whenever instance data changes (cache key).\nC++: uint64_t () const");
 bound_class<Handle<raisin::InstancedVisuals>>(m, "InstancedVisuals").def("occlusionCandidatesPossible", [](Handle<raisin::InstancedVisuals>& self) { auto state=self.state; Guard guard(state);  decltype(auto) result=self.get().occlusionCandidatesPossible(); return wrap(state,result); }, "/// Internal: whether addOcclusionCandidates() can add this batch: its draws take the\n  /// bounds-culled path with enough geometry, before any frustum test.\nC++: bool () const");
 {auto c=bound_class<raisin::IrradianceVolume>(m, "IrradianceVolume"); default_constructor(c);}
-{auto c=bound_class<raisin::IrradianceVolume>(m, "IrradianceVolume"); field(c,"center", &raisin::IrradianceVolume::center);}
 }
 }

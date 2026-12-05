@@ -2,6 +2,9 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_032(py::module_& m) {
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"starburstRadius", &raisin::RenderQualitySettings::starburstRadius);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"starburstTint", &raisin::RenderQualitySettings::starburstTint);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"bloomEnabled", &raisin::RenderQualitySettings::bloomEnabled);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"bloomThreshold", &raisin::RenderQualitySettings::bloomThreshold);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"bloomStrength", &raisin::RenderQualitySettings::bloomStrength);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"bloomRadius", &raisin::RenderQualitySettings::bloomRadius);}
@@ -54,8 +57,5 @@ void define_032(py::module_& m) {
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"temporalAaEnabled", &raisin::RenderQualitySettings::temporalAaEnabled);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"temporalAaBlend", &raisin::RenderQualitySettings::temporalAaBlend);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"temporalAaJitterScale", &raisin::RenderQualitySettings::temporalAaJitterScale);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"temporalAaMethod", &raisin::RenderQualitySettings::temporalAaMethod);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"temporalAaCurrentWeight", &raisin::RenderQualitySettings::temporalAaCurrentWeight);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"temporalAaReactiveTransparency", &raisin::RenderQualitySettings::temporalAaReactiveTransparency);}
 }
 }

@@ -2,6 +2,9 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_053(py::module_& m) {
+{auto c=bound_class<RenderOverridesValue>(m.attr("RayraiWindow"), "RenderOverrides"); field(c,"skipGroundObjects", &raisin::RayraiWindow::RenderOverrides::skipGroundObjects);}
+{auto c=bound_class<RenderOverridesValue>(m.attr("RayraiWindow"), "RenderOverrides"); field(c,"environmentBackgroundMap", &raisin::RayraiWindow::RenderOverrides::environmentBackgroundMap);}
+{auto c=bound_class<RenderOverridesValue>(m.attr("RayraiWindow"), "RenderOverrides"); field(c,"environmentBackgroundExposure", &raisin::RayraiWindow::RenderOverrides::environmentBackgroundExposure);}
 {auto c=bound_class<RenderOverridesValue>(m.attr("RayraiWindow"), "RenderOverrides"); field(c,"postProcess", &raisin::RayraiWindow::RenderOverrides::postProcess);}
 {auto c=bound_class<RenderOverridesValue>(m.attr("RayraiWindow"), "RenderOverrides"); field(c,"allowViewerMsaa", &raisin::RayraiWindow::RenderOverrides::allowViewerMsaa);}
 {auto c=bound_class<RenderOverridesValue>(m.attr("RayraiWindow"), "RenderOverrides"); field(c,"allowTemporalAa", &raisin::RayraiWindow::RenderOverrides::allowTemporalAa);}
@@ -54,8 +57,5 @@ void define_053(py::module_& m) {
 {auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationPatch>(m.attr("RayraiWindow"), "RgbaCalibrationPatch"); field(c,"name", &raisin::RayraiWindow::RgbaCalibrationPatch::name);}
 {auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationPatch>(m.attr("RayraiWindow"), "RgbaCalibrationPatch"); field(c,"x", &raisin::RayraiWindow::RgbaCalibrationPatch::x);}
 {auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationPatch>(m.attr("RayraiWindow"), "RgbaCalibrationPatch"); field(c,"y", &raisin::RayraiWindow::RgbaCalibrationPatch::y);}
-{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationPatch>(m.attr("RayraiWindow"), "RgbaCalibrationPatch"); field(c,"width", &raisin::RayraiWindow::RgbaCalibrationPatch::width);}
-{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationPatch>(m.attr("RayraiWindow"), "RgbaCalibrationPatch"); field(c,"height", &raisin::RayraiWindow::RgbaCalibrationPatch::height);}
-{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationPatch>(m.attr("RayraiWindow"), "RgbaCalibrationPatch"); field(c,"targetRgb", &raisin::RayraiWindow::RgbaCalibrationPatch::targetRgb);}
 }
 }

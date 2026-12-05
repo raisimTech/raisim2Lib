@@ -2,6 +2,9 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_030(py::module_& m) {
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"autoExposureMaxFactor", &raisin::RenderQualitySettings::autoExposureMaxFactor);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"viewerWhiteBalance", &raisin::RenderQualitySettings::viewerWhiteBalance);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"viewerSaturation", &raisin::RenderQualitySettings::viewerSaturation);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"viewerColorGradePreset", &raisin::RenderQualitySettings::viewerColorGradePreset);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"viewerColorGradeStrength", &raisin::RenderQualitySettings::viewerColorGradeStrength);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"pbrEnvironmentMaxLod", &raisin::RenderQualitySettings::pbrEnvironmentMaxLod);}
@@ -54,8 +57,5 @@ void define_030(py::module_& m) {
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"lensFlareGhostStrength", &raisin::RenderQualitySettings::lensFlareGhostStrength);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"lensFlareStreakStrength", &raisin::RenderQualitySettings::lensFlareStreakStrength);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"lensFlareTint", &raisin::RenderQualitySettings::lensFlareTint);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"contactShadowsEnabled", &raisin::RenderQualitySettings::contactShadowsEnabled);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"contactShadowsLength", &raisin::RenderQualitySettings::contactShadowsLength);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"contactShadowsStrength", &raisin::RenderQualitySettings::contactShadowsStrength);}
 }
 }

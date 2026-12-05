@@ -2,6 +2,9 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_059(py::module_& m) {
+{auto c=bound_class<raisin::RenderQualitySettings::ToneMappingSettings>(m.attr("RenderQualitySettings"), "ToneMappingSettings"); field(c,"autoExposureMaxFactor", &raisin::RenderQualitySettings::ToneMappingSettings::autoExposureMaxFactor);}
+{auto c=bound_class<raisin::RenderQualitySettings::ToneMappingSettings>(m.attr("RenderQualitySettings"), "ToneMappingSettings"); field(c,"whiteBalance", &raisin::RenderQualitySettings::ToneMappingSettings::whiteBalance);}
+{auto c=bound_class<raisin::RenderQualitySettings::ToneMappingSettings>(m.attr("RenderQualitySettings"), "ToneMappingSettings"); field(c,"saturation", &raisin::RenderQualitySettings::ToneMappingSettings::saturation);}
 {auto c=bound_class<raisin::RenderQualitySettings::ToneMappingSettings>(m.attr("RenderQualitySettings"), "ToneMappingSettings"); field(c,"gradePreset", &raisin::RenderQualitySettings::ToneMappingSettings::gradePreset);}
 {auto c=bound_class<raisin::RenderQualitySettings::ToneMappingSettings>(m.attr("RenderQualitySettings"), "ToneMappingSettings"); field(c,"gradeStrength", &raisin::RenderQualitySettings::ToneMappingSettings::gradeStrength);}
 {auto c=bound_class<raisin::SensorBatchRenderer::AppearanceRandomization>(m.attr("SensorBatchRenderer"), "AppearanceRandomization"); default_constructor(c);}
@@ -54,8 +57,5 @@ bound_class<raisin::SensorBatchRenderer::Distribution>(m.attr("SensorBatchRender
 {auto c=bound_class<raisin::SensorBatchRenderer::OpticalFlowGroup>(m.attr("SensorBatchRenderer"), "OpticalFlowGroup"); field(c,"width", &raisin::SensorBatchRenderer::OpticalFlowGroup::width);}
 {auto c=bound_class<raisin::SensorBatchRenderer::OpticalFlowGroup>(m.attr("SensorBatchRenderer"), "OpticalFlowGroup"); field(c,"height", &raisin::SensorBatchRenderer::OpticalFlowGroup::height);}
 {auto c=bound_class<raisin::SensorBatchRenderer::OpticalFlowGroup>(m.attr("SensorBatchRenderer"), "OpticalFlowGroup"); field(c,"fisheye", &raisin::SensorBatchRenderer::OpticalFlowGroup::fisheye);}
-{auto c=bound_class<raisin::SensorBatchRenderer::OpticalFlowGroup>(m.attr("SensorBatchRenderer"), "OpticalFlowGroup"); field(c,"lensRemap", &raisin::SensorBatchRenderer::OpticalFlowGroup::lensRemap);}
-{auto c=bound_class<raisin::SensorBatchRenderer::OpticalFlowGroup>(m.attr("SensorBatchRenderer"), "OpticalFlowGroup"); field(c,"cameras", &raisin::SensorBatchRenderer::OpticalFlowGroup::cameras);}
-{auto c=bound_class<raisin::SensorBatchRenderer::OpticalFlowGroup>(m.attr("SensorBatchRenderer"), "OpticalFlowGroup"); field(c,"flow", &raisin::SensorBatchRenderer::OpticalFlowGroup::flow);}
 }
 }

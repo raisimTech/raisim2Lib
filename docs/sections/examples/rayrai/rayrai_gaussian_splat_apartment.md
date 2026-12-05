@@ -20,7 +20,9 @@ from the PlayCanvas engine examples, converted to a compressed PLY; see
 
 ## Target
 
-CMake target: `rayrai_gaussian_splat_apartment`.
+CMake target: `rayrai_gaussian_splat_apartment`. Gaussian splat scenes are new
+in v2.20.0, which is not released yet: build the example against RaiSim and
+rayrai built from source.
 
 ## Run
 
@@ -37,8 +39,8 @@ build directory.
 
 On Windows, run `rayrai_gaussian_splat_apartment.exe` instead.
 This example renders in process with rayrai and does not need `rayrai_tcp_viewer`.
-Reading the scan and making its collision voxels take a few seconds before the
-first frame.
+Reading the scan and making its collision voxels take about a second before
+the first frame.
 
 ## Controls
 
@@ -49,18 +51,25 @@ first frame.
 
 ## Details
 
-- Reads `rsc/gaussian_splats/apartment/apartment.compressed.ply` with
-  `raisin::readGaussianSplatFile()` and places it with a `GaussianSplatPose`:
-  `gaussianSplatYDownToZUp()` turns the capture's y-down frame to RaiSim's z-up
-  frame, and the position puts the patio floor at z = 0 around the origin.
-- `raisin::addGaussianSplatCollision(world, cloud, pose)` turns the splats into
+- Makes the world from `rsc/gaussian_splats/apartment/apartment.rscene`
+  (`raisim::World(path)`), whose `gaussian_splat` record places
+  `apartment.compressed.ply`: its quaternion turns the capture's y-down frame
+  to RaiSim's z-up frame, and its position puts the patio floor at z = 0
+  around the origin. The `RayraiWindow` on that world draws the scan, with the
+  segmentation ids of the record (100, 0, 1) that the segmentation camera
+  reports where the splats win a pixel; the example names label 1
+  `splat scene`. See [.rscene files](../../rayrai/GaussianSplats.md#rscene-files).
+- The record adds no collision, so the example reads the record's file and
+  pose from `world->getRscene()->gaussianSplats` and
+  `raisin::addGaussianSplatCollision(*world, cloud, pose, raisim::VOXELMAP)` turns the splats into
   a static voxel map of about 9.2M voxels of 2 cm, hidden from rendering. The
   robot's feet, the box and the ball collide with it like with any other
   geometry; the floor's voxels reach at most one voxel above the scanned floor.
   See [Collision](../../rayrai/GaussianSplats.md#collision).
-- `RayraiWindow::addGaussianSplatScene()` draws the scan, with the segmentation
-  ids (100, 0, label of the class `splat scene`) that the segmentation camera
-  reports where the splats win a pixel.
+- For a triangle mesh of the patio instead of the voxels, use the commented
+  call with `raisim::MESH` below the `raisim::VOXELMAP` call in place of it (see
+  [Collision mesh](../../rayrai/GaussianSplats.md#collision-mesh)): a smoother
+  surface that takes a few seconds longer to build.
 - The simulation follows the wall clock; the robot holds a squatting PD target
   on its 12 joints.
 

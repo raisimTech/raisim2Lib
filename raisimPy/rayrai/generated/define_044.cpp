@@ -2,6 +2,9 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_044(py::module_& m) {
+{auto c=bound_class<raisin::InstancedVisuals::FoliageImpostorDiagnostics>(m.attr("InstancedVisuals"), "FoliageImpostorDiagnostics"); default_constructor(c);}
+{auto c=bound_class<raisin::InstancedVisuals::FoliageImpostorDiagnostics>(m.attr("InstancedVisuals"), "FoliageImpostorDiagnostics"); field(c,"enabled", &raisin::InstancedVisuals::FoliageImpostorDiagnostics::enabled);}
+{auto c=bound_class<raisin::InstancedVisuals::FoliageImpostorDiagnostics>(m.attr("InstancedVisuals"), "FoliageImpostorDiagnostics"); field(c,"applicable", &raisin::InstancedVisuals::FoliageImpostorDiagnostics::applicable);}
 {auto c=bound_class<raisin::InstancedVisuals::FoliageImpostorDiagnostics>(m.attr("InstancedVisuals"), "FoliageImpostorDiagnostics"); field(c,"used", &raisin::InstancedVisuals::FoliageImpostorDiagnostics::used);}
 {auto c=bound_class<raisin::InstancedVisuals::FoliageImpostorDiagnostics>(m.attr("InstancedVisuals"), "FoliageImpostorDiagnostics"); field(c,"authoredInstanceCount", &raisin::InstancedVisuals::FoliageImpostorDiagnostics::authoredInstanceCount);}
 {auto c=bound_class<raisin::InstancedVisuals::FoliageImpostorDiagnostics>(m.attr("InstancedVisuals"), "FoliageImpostorDiagnostics"); field(c,"renderedInstanceCount", &raisin::InstancedVisuals::FoliageImpostorDiagnostics::renderedInstanceCount);}
@@ -54,8 +57,5 @@ void define_044(py::module_& m) {
 {auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"leafCount", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::leafCount);}
 {auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"visitedNodeCount", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::visitedNodeCount);}
 {auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"visibleLeafCount", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::visibleLeafCount);}
-{auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"fallbackCode", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::fallbackCode);}
-{auto c=bound_class<raisin::InstancedVisuals::InstanceSpec>(m.attr("InstancedVisuals"), "InstanceSpec"); default_constructor(c);}
-{auto c=bound_class<raisin::InstancedVisuals::InstanceSpec>(m.attr("InstancedVisuals"), "InstanceSpec"); field(c,"position", &raisin::InstancedVisuals::InstanceSpec::position);}
 }
 }

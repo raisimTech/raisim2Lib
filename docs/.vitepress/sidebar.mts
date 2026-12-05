@@ -349,19 +349,8 @@ export const docsSidebar: DefaultTheme.SidebarItem[] = [
         ],
       },
       { text: 'Rayrai TCP Viewer', link: '/sections/RayraiTcpViewer.md' },
-      { text: 'RaiSim Engine 2', link: '/sections/RaisimEngine2.md' },
       { text: 'RaisimGymTorch', link: '/sections/RaisimGymTorch.md' },
       { text: 'RaisimPy', link: '/sections/RaiSimPy.md' },
-      { text: 'RaisimMatlab', link: '/sections/RaiSimMatlab.md' },
-      {
-        text: 'Legacy Integrations',
-        link: '/sections/LegacyIntegrations.md',
-        collapsed: true,
-        items: [
-          { text: 'RaisimUnity', link: '/sections/RaisimUnity.md' },
-          { text: 'RaisimUnreal', link: '/sections/RaisimUnreal.md' },
-        ],
-      },
     ],
   },
 ]

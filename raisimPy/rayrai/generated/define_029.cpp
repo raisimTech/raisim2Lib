@@ -2,6 +2,9 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_029(py::module_& m) {
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"backgroundColorRgb255", &raisin::RenderQualitySettings::backgroundColorRgb255);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"mainLightAmbient", &raisin::RenderQualitySettings::mainLightAmbient);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"mainLightDiffuse", &raisin::RenderQualitySettings::mainLightDiffuse);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"mainLightSpecular", &raisin::RenderQualitySettings::mainLightSpecular);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"mainLightDirection", &raisin::RenderQualitySettings::mainLightDirection);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"shadowResolution", &raisin::RenderQualitySettings::shadowResolution);}
@@ -54,8 +57,5 @@ void define_029(py::module_& m) {
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"autoExposureKey", &raisin::RenderQualitySettings::autoExposureKey);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"autoExposureSpeed", &raisin::RenderQualitySettings::autoExposureSpeed);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"autoExposureMinFactor", &raisin::RenderQualitySettings::autoExposureMinFactor);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"autoExposureMaxFactor", &raisin::RenderQualitySettings::autoExposureMaxFactor);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"viewerWhiteBalance", &raisin::RenderQualitySettings::viewerWhiteBalance);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"viewerSaturation", &raisin::RenderQualitySettings::viewerSaturation);}
 }
 }

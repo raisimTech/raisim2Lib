@@ -2,6 +2,9 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_042(py::module_& m) {
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"rainSplashParticleSizePixels", &raisin::WeatherDiagnostics::rainSplashParticleSizePixels);}
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"rainSplashParticleAlpha", &raisin::WeatherDiagnostics::rainSplashParticleAlpha);}
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"rainSplashParticleColor", &raisin::WeatherDiagnostics::rainSplashParticleColor);}
 {auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"lensDropletsActive", &raisin::WeatherDiagnostics::lensDropletsActive);}
 {auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"lensDropletsRendered", &raisin::WeatherDiagnostics::lensDropletsRendered);}
 {auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"lensDropletStrength", &raisin::WeatherDiagnostics::lensDropletStrength);}
@@ -54,8 +57,5 @@ void define_042(py::module_& m) {
 {auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"lightningLocalPointIntensity", &raisin::WeatherSettings::lightningLocalPointIntensity);}
 {auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"thunderSpeedOfSound", &raisin::WeatherSettings::thunderSpeedOfSound);}
 {auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"airTurbidity", &raisin::WeatherSettings::airTurbidity);}
-{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"groundAlbedo", &raisin::WeatherSettings::groundAlbedo);}
-{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"useExplicitSunAngles", &raisin::WeatherSettings::useExplicitSunAngles);}
-{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"sunAzimuthDegrees", &raisin::WeatherSettings::sunAzimuthDegrees);}
 }
 }

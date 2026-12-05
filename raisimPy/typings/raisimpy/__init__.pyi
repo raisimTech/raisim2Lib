@@ -9534,6 +9534,12 @@ class MeshResource:
     @staticmethod
     def load(file_name: str, scale: float = 1.0, collision_mode: MeshCollisionMode = MeshCollisionMode.CONVEXIFY) -> MeshResource: ...
 
+    @staticmethod
+    def fromTriangles(vertices: Sequence[float], indices: Sequence, collision_mode: MeshCollisionMode = MeshCollisionMode.ORIGINAL_MESH) -> MeshResource:
+        """
+        Mesh from triangles in memory: flat xyz vertices (m) and three vertex indices per triangle. Buffers that are not whole triangles, indices outside the vertices and vertices that are not finite raise RuntimeError.
+        """
+
 class BroadphaseType(enum.Enum):
     Sap3Axis = 1
 

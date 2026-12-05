@@ -38,6 +38,7 @@ bound_class<raisin::GaussianSplatCloud>(m, "GaussianSplatCloud").def("hasConsist
 {auto c=bound_class<raisin::GaussianSplatCollisionOptions>(m, "GaussianSplatCollisionOptions"); field(c,"maxSplatSize", &raisin::GaussianSplatCollisionOptions::maxSplatSize);}
 {auto c=bound_class<raisin::GaussianSplatCollisionOptions>(m, "GaussianSplatCollisionOptions"); field(c,"regionMin", &raisin::GaussianSplatCollisionOptions::regionMin);}
 {auto c=bound_class<raisin::GaussianSplatCollisionOptions>(m, "GaussianSplatCollisionOptions"); field(c,"regionMax", &raisin::GaussianSplatCollisionOptions::regionMax);}
+{auto c=bound_class<raisin::GaussianSplatCollisionOptions>(m, "GaussianSplatCollisionOptions"); field(c,"meshTolerance", &raisin::GaussianSplatCollisionOptions::meshTolerance);}
 {auto c=bound_class<raisin::GaussianSplatPose>(m, "GaussianSplatPose"); default_constructor(c);}
 {auto c=bound_class<raisin::GaussianSplatPose>(m, "GaussianSplatPose"); field(c,"position", &raisin::GaussianSplatPose::position);}
 {auto c=bound_class<raisin::GaussianSplatPose>(m, "GaussianSplatPose"); field(c,"rotation", &raisin::GaussianSplatPose::rotation);}
@@ -56,6 +57,5 @@ bound_class<raisin::GaussianSplatCloud>(m, "GaussianSplatCloud").def("hasConsist
 {auto c=bound_class<raisin::GaussianSplatSceneOptions>(m, "GaussianSplatSceneOptions"); field(c,"maxShDegree", &raisin::GaussianSplatSceneOptions::maxShDegree);}
 {auto c=bound_class<raisin::GaussianSplatSceneOptions>(m, "GaussianSplatSceneOptions"); field(c,"shQuality", &raisin::GaussianSplatSceneOptions::shQuality);}
 {auto c=bound_class<raisin::GaussianSplatSceneOptions>(m, "GaussianSplatSceneOptions"); field(c,"sensorMaterial", &raisin::GaussianSplatSceneOptions::sensorMaterial);}
-{auto c=bound_class<raisin::GeometryRefractionDiagnostics>(m, "GeometryRefractionDiagnostics"); default_constructor(c);}
 }
 }

@@ -1,0 +1,11 @@
+raisim_engine_scene 2
+# The patio scan of the rayrai_gaussian_splat_apartment example: "SA3D_R&D_XP47" by Stephane Agullo
+# (https://sa3d.fr), CC BY 4.0; see ATTRIBUTION.md. rayrai draws the scan; the gaussian_splat record
+# adds no collision, which the example builds from the same record. The time step and solver values
+# are those of a default raisim::World. Segmentation label 1 is the class the example names "splat scene".
+# Splats take no part in rayrai's bake of bounce light between meshes, so the scene turns it off.
+time_step 0.005
+gravity 0 0 -9.81
+solver 150 1e-08 1.5 accurate erp2=0.002 defaultRestitutionThreshold=0.01 defaultStaticFrictionVelocityThreshold=1 fixedContactSolverIterationOrder=true
+rayrai_render automaticIrradiance=false
+gaussian_splat /World/Patio file=apartment.compressed.ply position=4.33,4.85,0.12 quaternion=0.7071068,-0.7071068,0,0 segmentation=100,0,1

@@ -2,6 +2,9 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_057(py::module_& m) {
+{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"overdrawTileSize", &raisin::RayraiWindow::TransparentDrawDebugView::overdrawTileSize);}
+{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"overdrawTileColumns", &raisin::RayraiWindow::TransparentDrawDebugView::overdrawTileColumns);}
+{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"overdrawTileRows", &raisin::RayraiWindow::TransparentDrawDebugView::overdrawTileRows);}
 {auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"overdrawCoveredTileCount", &raisin::RayraiWindow::TransparentDrawDebugView::overdrawCoveredTileCount);}
 {auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"overdrawHotTileCount", &raisin::RayraiWindow::TransparentDrawDebugView::overdrawHotTileCount);}
 {auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"maxEstimatedOverdraw", &raisin::RayraiWindow::TransparentDrawDebugView::maxEstimatedOverdraw);}
@@ -54,8 +57,5 @@ bound_class<Handle<raisin::RayraiWindow::VisualMeshBuilder>>(m.attr("RayraiWindo
 {auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"dirtScale", &raisin::RenderQualitySettings::BloomSettings::dirtScale);}
 {auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"dirtTexture", &raisin::RenderQualitySettings::BloomSettings::dirtTexture);}
 {auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"blendMode", &raisin::RenderQualitySettings::BloomSettings::blendMode);}
-{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"mix", &raisin::RenderQualitySettings::BloomSettings::mix);}
-{auto c=bound_class<raisin::RenderQualitySettings::DepthOfFieldSettings>(m.attr("RenderQualitySettings"), "DepthOfFieldSettings"); default_constructor(c);}
-{auto c=bound_class<raisin::RenderQualitySettings::DepthOfFieldSettings>(m.attr("RenderQualitySettings"), "DepthOfFieldSettings"); field(c,"enabled", &raisin::RenderQualitySettings::DepthOfFieldSettings::enabled);}
 }
 }

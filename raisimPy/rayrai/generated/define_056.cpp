@@ -2,6 +2,9 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_056(py::module_& m) {
+{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"additionalStaticShadowMapReuses", &raisin::RayraiWindow::ShadowCacheDiagnostics::additionalStaticShadowMapReuses);}
+{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"additionalDynamicShadowMapRenders", &raisin::RayraiWindow::ShadowCacheDiagnostics::additionalDynamicShadowMapRenders);}
+{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"additionalStaticDynamicCompositedTiles", &raisin::RayraiWindow::ShadowCacheDiagnostics::additionalStaticDynamicCompositedTiles);}
 {auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"staticShadowCasterCount", &raisin::RayraiWindow::ShadowCacheDiagnostics::staticShadowCasterCount);}
 {auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"dynamicShadowCasterCount", &raisin::RayraiWindow::ShadowCacheDiagnostics::dynamicShadowCasterCount);}
 {auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"receiverDepthFilteredMaps", &raisin::RayraiWindow::ShadowCacheDiagnostics::receiverDepthFilteredMaps);}
@@ -54,8 +57,5 @@ bound_class<Handle<raisin::RayraiWindow::SynchronousMeshLoadingScope>>(m.attr("R
 {auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"alphaToCoverage", &raisin::RayraiWindow::TransparentDrawDebugView::alphaToCoverage);}
 {auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"depthWrite", &raisin::RayraiWindow::TransparentDrawDebugView::depthWrite);}
 {auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"depthTest", &raisin::RayraiWindow::TransparentDrawDebugView::depthTest);}
-{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"overdrawTileSize", &raisin::RayraiWindow::TransparentDrawDebugView::overdrawTileSize);}
-{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"overdrawTileColumns", &raisin::RayraiWindow::TransparentDrawDebugView::overdrawTileColumns);}
-{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"overdrawTileRows", &raisin::RayraiWindow::TransparentDrawDebugView::overdrawTileRows);}
 }
 }

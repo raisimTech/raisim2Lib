@@ -10400,6 +10400,29 @@ class RayraiWindow:
         C++: void ()
         """
 
+    def sceneIrradiancePending(self) -> bool:
+        """
+        /// True while the irradiance that the world's .rscene scene asks for (its automaticIrradiance) is
+          /// still to be baked or loaded: it waits for the scene's meshes and comes with a later update().
+        C++: bool () const
+        """
+
+    def writeSceneIrradiance(self, file: str) -> bool:
+        """
+        /**
+           * @brief Write the irradiance baked or loaded for the world's .rscene scene to @p file.
+           *
+           * A scene with automaticIrradiance bakes its diffuse bounce light once its meshes are loaded,
+           * which takes seconds for a large scene (tens of seconds in a browser). Written next to the scene
+           * with the scene's name and the extension .rirr (rayrai_city.rirr for rayrai_city.rscene), the
+           * file replaces that bake for as long as the scene file stays unchanged. rayrai_scene_irradiance_bake writes such files.
+           * Call after sceneIrradiancePending() returns false.
+           * @return false when the window shows no irradiance baked with the scene file's own render settings
+           * (setRsceneRenderSettings() replaces them), or cannot write @p file.
+           */
+        C++: bool (const std::string &) const
+        """
+
     def getLight(self) -> Light:
         """
         /**
@@ -15434,6 +15457,12 @@ class GaussianSplatCollisionOptions:
 
     @regionMax.setter
     def regionMax(self, arg: numpy.ndarray, /) -> None: ...
+
+    @property
+    def meshTolerance(self) -> float: ...
+
+    @meshTolerance.setter
+    def meshTolerance(self, arg: float, /) -> None: ...
 
 class GaussianSplatColorMethod(enum.Enum):
     RASTER = 0
@@ -32099,9 +32128,14 @@ def makeGaussianSplatCollision(cloud: GaussianSplatCloud, pose: GaussianSplatPos
     Solid voxels of a Gaussian-splat scene placed at pose, in the world frame, as a raisimpy.VoxelMapResource for World.addVoxelMap(). Invalid arguments raise RuntimeError.
     """
 
-def addGaussianSplatCollision(world: raisimpy.World, cloud: GaussianSplatCloud, pose: GaussianSplatPose = ..., options: GaussianSplatCollisionOptions = ..., material: str = 'default') -> raisimpy.VoxelMap:
+def makeGaussianSplatCollisionMesh(cloud: GaussianSplatCloud, pose: GaussianSplatPose = ..., options: GaussianSplatCollisionOptions = ...) -> raisimpy.MeshResource:
     """
-    Add the solid voxels of a Gaussian-splat scene to the world as a static, hidden raisimpy.VoxelMap, which keeps the world alive. Invalid arguments raise RuntimeError.
+    Collision triangles of a Gaussian-splat scene placed at pose, in the world frame, as a raisimpy.MeshResource for World.addMesh(). Invalid arguments, or splats that leave no surface, raise RuntimeError.
+    """
+
+def addGaussianSplatCollision(world: raisimpy.World, cloud: GaussianSplatCloud, pose: GaussianSplatPose, shape: raisimpy.ObjectType, options: GaussianSplatCollisionOptions = ..., material: str = 'default') -> raisimpy.SingleBodyObject:
+    """
+    Add the collision of a Gaussian-splat scene to the world as a static, hidden body, which keeps the world alive: its solid voxels as a raisimpy.VoxelMap for shape raisimpy.ObjectType.VOXELMAP, or their boundary as triangles in a raisimpy.Mesh for raisimpy.ObjectType.MESH. Any other shape, invalid arguments, or splats that leave no surface for a mesh, raise RuntimeError.
     """
 
 def closeAll() -> None: ...

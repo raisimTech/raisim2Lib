@@ -26,8 +26,8 @@ CMake target: `rayrai_forest_from_rscene` (C++20). Source:
 `examples/src/rayrai/worlds/rayrai_forest_from_rscene.cpp`.
 
 The example needs the `.rscene` support in `raisim::World` and a rayrai
-whose `RayraiWindow` applies its world's scene, which are not in a released
-package yet. CMake skips this target when the installed rayrai lacks them.
+whose `RayraiWindow` applies its world's scene, both in v2.9.0 and later.
+CMake skips this target when the installed rayrai lacks them.
 
 ## Run
 

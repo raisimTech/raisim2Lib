@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Raion Robotics Inc. All rights reserved.
-// ANYmal C on a captured patio: a 661k-splat Gaussian-splat scan drawn around simulated bodies and
-// turned into collision voxels, so the robot stands on the scanned floor and dropped bodies land on
-// the scanned furniture. Robot cameras orbiting the robot see the scan in RGB, depth and
-// segmentation. Scan: "SA3D_R&D_XP47" by Stephane Agullo (https://sa3d.fr), CC BY 4.0; see
-// rsc/gaussian_splats/apartment/ATTRIBUTION.md.
+// ANYmal C on a captured patio: a 661k-splat Gaussian-splat scan, placed by the gaussian_splat record of
+// apartment.rscene, drawn around simulated bodies and turned into collision voxels, so the robot stands
+// on the scanned floor and dropped bodies land on the scanned furniture. Robot cameras orbiting the
+// robot see the scan in RGB, depth and segmentation. Scan: "SA3D_R&D_XP47" by Stephane Agullo
+// (https://sa3d.fr), CC BY 4.0; see rsc/gaussian_splats/apartment/ATTRIBUTION.md.
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -11,13 +11,14 @@
 #include <iostream>
 #include <memory>
 #include <string>
-#include <utility>
 
 #include <Eigen/Core>
 #include <Eigen/Geometry>
 
 #include "example_resources.hpp"
 #include "gaussian_splat_cameras.hpp"
+#include "raisim/PathUtils.hpp"
+#include "raisim/Rscene.hpp"
 #include "raisim/World.hpp"
 #include "rayrai/GaussianSplatCloud.hpp"
 #include "rayrai/GaussianSplatCollision.hpp"
@@ -28,6 +29,14 @@
 
 namespace {
 constexpr double kDropPeriod = 6.0;
+
+std::string describeCollision(const raisim::SingleBodyObject* collision) {
+  if (collision->getObjectType() == raisim::MESH)
+    return std::to_string(static_cast<const raisim::Mesh*>(collision)->getIndicies().size() / 3) +
+           " collision triangles from the splats.";
+  return std::to_string(static_cast<const raisim::VoxelMap*>(collision)->getOccupiedCount()) +
+         " collision voxels of 2 cm from the splats.";
+}
 
 class StandingRobot {
  public:
@@ -60,20 +69,37 @@ class StandingRobot {
 };
 
 int run(ExampleApp& app, char* argv0) {
-  const std::string scan = exampleRscPath(argv0, "gaussian_splats/apartment/apartment.compressed.ply");
+  auto world = std::make_shared<raisim::World>(exampleRscPath(argv0, "gaussian_splats/apartment/apartment.rscene"));
+  const raisim::rscene::Scene& scene = *world->getRscene();
+  const raisim::rscene::GaussianSplat& scan = scene.gaussianSplats.front();
+  const std::string file = raisim::pathUtf8(scene.resolve(scan.file));
   raisin::GaussianSplatCloud cloud;
+  raisin::GaussianSplatReadOptions read;
+  read.maxShDegree = 0;
   std::string error;
-  if (!raisin::readGaussianSplatFile(scan, cloud, &error)) {
-    std::cerr << "Cannot read the Gaussian-splat file " << scan << ": " << error << '\n';
+  if (!raisin::readGaussianSplatFile(file, cloud, &error, read)) {
+    std::cerr << "Cannot read the Gaussian-splat file " << file << ": " << error << '\n';
     return 1;
   }
   raisin::GaussianSplatPose pose;
-  pose.rotation = raisin::gaussianSplatYDownToZUp();
-  pose.position = {4.33f, 4.85f, 0.12f};
+  pose.position = {float(scan.position.x), float(scan.position.y), float(scan.position.z)};
+  pose.rotation = glm::quat(float(scan.rotation.w), float(scan.rotation.x), float(scan.rotation.y),
+                            float(scan.rotation.z));
+  pose.scale = float(scan.scale);
   const size_t splats = cloud.count;
 
-  auto world = std::make_shared<raisim::World>();
-  const auto* collision = raisin::addGaussianSplatCollision(*world, cloud, pose);
+  // The splats' collision, hidden from rendering. raisim::VOXELMAP makes 2 cm voxels (a static
+  // raisim::VoxelMap) of the whole scan, built in under a second.
+  const auto* collision = raisin::addGaussianSplatCollision(*world, cloud, pose, raisim::VOXELMAP);
+  // For a triangle mesh (a static raisim::Mesh) instead, use the line below in place of the one
+  // above. raisim::MESH is as accurate as the voxels but without their steps, so feet and wheels
+  // slide and roll over it more smoothly. It takes longer to build (about 2 s for this 8 m x 8 m
+  // patio, 9 s for the whole scan), so it covers only the region around the robot.
+  // const auto* collision = raisin::addGaussianSplatCollision(
+  //     *world, cloud, pose, raisim::MESH, {.regionMin = {-4.f, -4.f, -0.5f}, .regionMax = {4.f, 4.f, 3.f}});
+  const std::string collisionNote = describeCollision(collision);
+  cloud = {};
+  world->addSegmentationClass("splat scene");
   StandingRobot robot(world->addArticulatedSystem(exampleRscPath(argv0, "anymal_c/urdf/anymal.urdf")));
   auto* box = world->addBox(0.3, 0.3, 0.3, 2.0);
   box->setAppearance("0.9,0.3,0.15,1.0");
@@ -91,18 +117,13 @@ int run(ExampleApp& app, char* argv0) {
   camera.yaw = float(std::atan2(0.9, 1.45) * 180.0 / M_PI);
   camera.pitch = -30.0f;
 
-  raisin::GaussianSplatSceneOptions options;
-  options.segmentationIds = glm::ivec3(100, 0, world->addSegmentationClass("splat scene"));
-  viewer.addGaussianSplatScene(std::move(cloud), pose, options);
   gaussian_splat_example::OrbitSettings orbit;
   orbit.radius = 1.5;
   orbit.height = 0.75;
   orbit.pitch = 0.3;
   orbit.nearColor = 0.5f;
   gaussian_splat_example::OrbitingCameras cameras(*world, viewer, orbit);
-  const std::string note = "Scan: \"SA3D_R&D_XP47\" by Stephane Agullo (sa3d.fr), CC BY 4.0. " +
-                           std::to_string(collision->getOccupiedCount()) +
-                           " collision voxels of 2 cm from the splats.";
+  const std::string note = "Scan: \"SA3D_R&D_XP47\" by Stephane Agullo (sa3d.fr), CC BY 4.0. " + collisionNote;
 
   using Clock = std::chrono::steady_clock;
   auto lastFrame = Clock::now();

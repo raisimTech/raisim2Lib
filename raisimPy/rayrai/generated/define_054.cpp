@@ -2,6 +2,9 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_054(py::module_& m) {
+{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationPatch>(m.attr("RayraiWindow"), "RgbaCalibrationPatch"); field(c,"width", &raisin::RayraiWindow::RgbaCalibrationPatch::width);}
+{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationPatch>(m.attr("RayraiWindow"), "RgbaCalibrationPatch"); field(c,"height", &raisin::RayraiWindow::RgbaCalibrationPatch::height);}
+{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationPatch>(m.attr("RayraiWindow"), "RgbaCalibrationPatch"); field(c,"targetRgb", &raisin::RayraiWindow::RgbaCalibrationPatch::targetRgb);}
 {auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationPatchResult>(m.attr("RayraiWindow"), "RgbaCalibrationPatchResult"); default_constructor(c);}
 {auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationPatchResult>(m.attr("RayraiWindow"), "RgbaCalibrationPatchResult"); field(c,"name", &raisin::RayraiWindow::RgbaCalibrationPatchResult::name);}
 {auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationPatchResult>(m.attr("RayraiWindow"), "RgbaCalibrationPatchResult"); field(c,"valid", &raisin::RayraiWindow::RgbaCalibrationPatchResult::valid);}
@@ -54,8 +57,5 @@ void define_054(py::module_& m) {
 {auto c=bound_class<raisin::RayraiWindow::SceneImportReport>(m.attr("RayraiWindow"), "SceneImportReport"); field(c,"shadowLightPromoted", &raisin::RayraiWindow::SceneImportReport::shadowLightPromoted);}
 {auto c=bound_class<raisin::RayraiWindow::SceneImportReport>(m.attr("RayraiWindow"), "SceneImportReport"); field(c,"remainingShadingLightCount", &raisin::RayraiWindow::SceneImportReport::remainingShadingLightCount);}
 {auto c=bound_class<raisin::RayraiWindow::SceneImportReport>(m.attr("RayraiWindow"), "SceneImportReport"); field(c,"notes", &raisin::RayraiWindow::SceneImportReport::notes);}
-{auto c=bound_class<raisin::RayraiWindow::ShaderWarmupDiagnostics>(m.attr("RayraiWindow"), "ShaderWarmupDiagnostics"); default_constructor(c);}
-{auto c=bound_class<raisin::RayraiWindow::ShaderWarmupDiagnostics>(m.attr("RayraiWindow"), "ShaderWarmupDiagnostics"); field(c,"shaderProgramCount", &raisin::RayraiWindow::ShaderWarmupDiagnostics::shaderProgramCount);}
-{auto c=bound_class<raisin::RayraiWindow::ShaderWarmupDiagnostics>(m.attr("RayraiWindow"), "ShaderWarmupDiagnostics"); field(c,"linkedProgramCount", &raisin::RayraiWindow::ShaderWarmupDiagnostics::linkedProgramCount);}
 }
 }

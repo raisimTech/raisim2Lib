@@ -820,18 +820,32 @@ void bind_manual(py::module_ &m) {
       "Solid voxels of a Gaussian-splat scene placed at pose, in the world frame, as a raisimpy.VoxelMapResource "
       "for World.addVoxelMap(). Invalid arguments raise RuntimeError.");
   m.def(
-      "addGaussianSplatCollision",
-      [](raisim::World &world, const raisin::GaussianSplatCloud &cloud, const raisin::GaussianSplatPose &pose,
-         const raisin::GaussianSplatCollisionOptions &options, const std::string &material) {
+      "makeGaussianSplatCollisionMesh",
+      [](const raisin::GaussianSplatCloud &cloud, const raisin::GaussianSplatPose &pose,
+         const raisin::GaussianSplatCollisionOptions &options) {
         raisim::ScopedRaiSimFatalCallback fatal(
             [] { throw std::runtime_error("Gaussian splat collision rejected its arguments; see the RaiSim error above."); });
-        return raisin::addGaussianSplatCollision(world, cloud, pose, options, material);
+        return raisin::makeGaussianSplatCollisionMesh(cloud, pose, options);
       },
-      py::arg("world"), py::arg("cloud"), py::arg("pose") = raisin::GaussianSplatPose{},
+      py::arg("cloud"), py::arg("pose") = raisin::GaussianSplatPose{},
+      py::arg("options") = raisin::GaussianSplatCollisionOptions{},
+      "Collision triangles of a Gaussian-splat scene placed at pose, in the world frame, as a raisimpy.MeshResource "
+      "for World.addMesh(). Invalid arguments, or splats that leave no surface, raise RuntimeError.");
+  m.def(
+      "addGaussianSplatCollision",
+      [](raisim::World &world, const raisin::GaussianSplatCloud &cloud, const raisin::GaussianSplatPose &pose,
+         raisim::ObjectType shape, const raisin::GaussianSplatCollisionOptions &options, const std::string &material) {
+        raisim::ScopedRaiSimFatalCallback fatal(
+            [] { throw std::runtime_error("Gaussian splat collision rejected its arguments; see the RaiSim error above."); });
+        return raisin::addGaussianSplatCollision(world, cloud, pose, shape, options, material);
+      },
+      py::arg("world"), py::arg("cloud"), py::arg("pose"), py::arg("shape"),
       py::arg("options") = raisin::GaussianSplatCollisionOptions{}, py::arg("material") = "default",
       py::rv_policy::reference, py::keep_alive<0, 1>(),
-      "Add the solid voxels of a Gaussian-splat scene to the world as a static, hidden raisimpy.VoxelMap, which keeps "
-      "the world alive. Invalid arguments raise RuntimeError.");
+      "Add the collision of a Gaussian-splat scene to the world as a static, hidden body, which keeps the world "
+      "alive: its solid voxels as a raisimpy.VoxelMap for shape raisimpy.ObjectType.VOXELMAP, or their boundary as "
+      "triangles in a raisimpy.Mesh for raisimpy.ObjectType.MESH. Any other shape, invalid arguments, or splats "
+      "that leave no surface for a mesh, raise RuntimeError.");
   m.def("closeAll", &close_all);
   m.attr("__version__") = py::module_::import_("raisimpy").attr("__version__");
 }

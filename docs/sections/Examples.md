@@ -27,8 +27,7 @@ The examples fall into three kinds:
   `articulated_system_benchmark`, print results or write files.
 
 Together they cover the RaiSim physics APIs, mesh import and export, OpenUSD
-loading, and rayrai rendering and asset inspection. RaisimUnity and RaisimUnreal
-are no longer supported; see [Legacy Integrations](./LegacyIntegrations.md).
+loading, and rayrai rendering and asset inspection.
 
 For optional manual regression and debug programs, see [Regression and Debug Tools](./DebugTools.md).
 
@@ -154,7 +153,7 @@ Start with these targets when learning a specific feature:
 | `rayrai_deformable_terrain` | An off-road buggy drives across deformable soil, leaving permanent wheel ruts. See [Rayrai Example: Deformable Terrain](./examples/rayrai/rayrai_deformable_terrain.md). |
 | `rayrai_motor_operating_region` | Actuators with motor operating regions (EM-MOR), linked from the URDF as actuator files, with live torque-speed plots for the twelve motors of a randomly actuated quadruped rig. See [Rayrai Example: Motor Operating Region](./examples/rayrai/rayrai_motor_operating_region.md). |
 | `rayrai_forest` | Dense instanced vegetation on a heightmap with automatic mesh LOD, foliage wind and shadows, and asynchronous loading. See [Rayrai Example: Forest](./examples/rayrai/rayrai_forest.md) for the required rayrai version. |
-| `rayrai_forest_from_rscene` | The same forest built from its saved RaiSim Engine `.rscene` file with `raisim::World(path)` and shown by a `RayraiWindow`. Requires RaiSim and rayrai v2.8.2 (not yet released); see [Rayrai Example: Forest From .rscene](./examples/rayrai/rayrai_forest_from_rscene.md) and [.rscene File](./RsceneFile.md). |
+| `rayrai_forest_from_rscene` | The same forest built from its saved RaiSim Engine `.rscene` file with `raisim::World(path)` and shown by a `RayraiWindow`. Requires RaiSim and rayrai v2.9.0 or later; see [Rayrai Example: Forest From .rscene](./examples/rayrai/rayrai_forest_from_rscene.md) and [.rscene File](./RsceneFile.md). |
 | `rayrai_city` | A photoreal city of modular buildings, streets and parked cars loaded from `rsc/city/rayrai_city.rscene`, with an ANYmal C quadruped added in C++. See [Rayrai Example: City](./examples/rayrai/rayrai_city.md). |
 | `rayrai_city_from_xml` | The same city and robot from one RaiSim XML world file, which describes the ANYmal C and includes the city's `.rscene` file. See [Rayrai Example: City From XML](./examples/rayrai/rayrai_city_from_xml.md). |
 | `rayrai_warehouse` | A photoreal warehouse of pallet racks, forklifts and a dock area loaded from `rsc/warehouse/rayrai_warehouse.rscene`, with an ANYmal C quadruped added in C++. See [Rayrai Example: Warehouse](./examples/rayrai/rayrai_warehouse.md). |

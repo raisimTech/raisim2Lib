@@ -67,7 +67,7 @@ Quick map to the current rayrai-related targets:
   [Rayrai Example: Forest](../examples/rayrai/rayrai_forest.md).
 - `rayrai_forest_from_rscene`: the same forest loaded from its `.rscene`
   file with `raisim::World(path)`, shown by a `RayraiWindow` (requires
-  v2.8.2, not yet released); see
+  v2.9.0 or later); see
   [Rayrai Example: Forest From .rscene](../examples/rayrai/rayrai_forest_from_rscene.md) and
   [.rscene File](../RsceneFile.md).
 - `rayrai_city`: a photoreal city built from free Poly Haven, BlendKit and

@@ -248,9 +248,6 @@ modes:
   screenshots, RGB/depth rendering, PBR assets, HDR lighting, and offscreen
   workflows.
 
-RaisimUnity and RaisimUnreal are legacy integrations and are no longer the
-supported visualization path.
-
 ## Blender and glTF Assets
 
 For Blender-authored scenes, use the general exporter:

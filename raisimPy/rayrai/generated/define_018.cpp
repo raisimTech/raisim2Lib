@@ -2,6 +2,7 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_018(py::module_& m) {
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"clearcoatNormalMap", &raisin::Material::clearcoatNormalMap);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"sheenColorMap", &raisin::Material::sheenColorMap);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"sheenRoughnessMap", &raisin::Material::sheenRoughnessMap);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"transmissionMap", &raisin::Material::transmissionMap);}
@@ -56,6 +57,5 @@ bound_class<raisin::Material>(m, "Material").def("needsTransparentPass", [](rais
 bound_class<raisin::Material>(m, "Material").def("hasDepthTestOverride", [](raisin::Material& self) { auto state=current_state(); Guard guard(state,false);  decltype(auto) result=self.hasDepthTestOverride(); return wrap(state,result); }, "/**\n     * @return True when this material explicitly overrides the current depth-test state.\n     */\nC++: bool () const");
 bound_class<raisin::Material>(m, "Material").def("hasDepthWriteOverride", [](raisin::Material& self) { auto state=current_state(); Guard guard(state,false);  decltype(auto) result=self.hasDepthWriteOverride(); return wrap(state,result); }, "/**\n     * @return True when this material explicitly overrides the current depth-write state.\n     */\nC++: bool () const");
 bound_class<raisin::Material>(m, "Material").def("usesInvertedDepthTest", [](raisin::Material& self) { auto state=current_state(); Guard guard(state,false);  decltype(auto) result=self.usesInvertedDepthTest(); return wrap(state,result); }, "/**\n     * @return True when this material wants an inverted depth comparison.\n     */\nC++: bool () const");
-bound_class<raisin::Material>(m, "Material").def("hasStencilOverride", [](raisin::Material& self) { auto state=current_state(); Guard guard(state,false);  decltype(auto) result=self.hasStencilOverride(); return wrap(state,result); }, "/**\n     * @return True when #stencilReference is non-negative.\n     */\nC++: bool () const");
 }
 }

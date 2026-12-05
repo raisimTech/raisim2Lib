@@ -270,6 +270,7 @@ void bindSensorModels(py::module_& m) {
 
 py::list surfaceSampleList(const std::vector<SensorSurfaceSample>& surfaces) {
   std::vector<std::pair<const SensorMaterialProperties*, py::object>> materials;
+  const py::handle sampleType = py::type<SensorSurfaceSample>();
   py::list samples;
   for (const auto& surface : surfaces) {
     py::object material;
@@ -279,11 +280,10 @@ py::list surfaceSampleList(const std::vector<SensorSurfaceSample>& surfaces) {
       material = py::cast(*surface.material, py::rv_policy::copy);
       materials.emplace_back(surface.material, material);
     }
-    const SensorMaterialProperties* owned =
-        material.is_valid() ? py::inst_ptr<SensorMaterialProperties>(material) : nullptr;
-    py::object sample = py::cast(SensorSurfaceSample{surface.cosIncidence, owned});
-    if (material.is_valid()) py::detail::keep_alive(sample.ptr(), material.ptr());
-    samples.append(sample);
+    if (material.is_valid())
+      samples.append(sampleType(surface.cosIncidence, material));
+    else
+      samples.append(py::cast(SensorSurfaceSample{surface.cosIncidence, nullptr}));
   }
   return samples;
 }

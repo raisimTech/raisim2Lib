@@ -53,8 +53,9 @@ int run(ExampleApp& app) {
   sphere->setBodyType(raisim::BodyType::STATIC);
   sphere->setPosition(0.0, -1.6, 0.35);
   sphere->setAppearance("0.2,0.5,0.95,1.0");
-  // The splats' solid voxels, hidden from rendering, as a static voxel map.
-  raisin::addGaussianSplatCollision(*world, cloud, pose);
+  // The splats' solid voxels, hidden from rendering, as a static voxel map (raisim::MESH would make
+  // a triangle mesh instead).
+  raisin::addGaussianSplatCollision(*world, cloud, pose, raisim::VOXELMAP);
   auto* ball = world->addSphere(0.12, 1.0);
   ball->setAppearance("0.95,0.8,0.2,1.0");
   double nextDrop = 0.0;

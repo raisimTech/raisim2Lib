@@ -2,6 +2,9 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_046(py::module_& m) {
+{auto c=bound_class<raisin::Material::VertexDisplacementSettings>(m.attr("Material"), "VertexDisplacementSettings"); field(c,"midlevel", &raisin::Material::VertexDisplacementSettings::midlevel);}
+{auto c=bound_class<raisin::PbrEnvironment::LoadOptions>(m.attr("PbrEnvironment"), "LoadOptions"); default_constructor(c);}
+{auto c=bound_class<raisin::PbrEnvironment::LoadOptions>(m.attr("PbrEnvironment"), "LoadOptions"); field(c,"environmentFaceSize", &raisin::PbrEnvironment::LoadOptions::environmentFaceSize);}
 {auto c=bound_class<raisin::PbrEnvironment::LoadOptions>(m.attr("PbrEnvironment"), "LoadOptions"); field(c,"irradianceFaceSize", &raisin::PbrEnvironment::LoadOptions::irradianceFaceSize);}
 {auto c=bound_class<raisin::PbrEnvironment::LoadOptions>(m.attr("PbrEnvironment"), "LoadOptions"); field(c,"irradianceSampleCount", &raisin::PbrEnvironment::LoadOptions::irradianceSampleCount);}
 {auto c=bound_class<raisin::PbrEnvironment::LoadOptions>(m.attr("PbrEnvironment"), "LoadOptions"); field(c,"prefilteredFaceSize", &raisin::PbrEnvironment::LoadOptions::prefilteredFaceSize);}
@@ -54,8 +57,5 @@ bound_class<Handle<raisin::RayraiGlobalAsset::MeshLodChain>>(m.attr("RayraiGloba
 {auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"fallbackCode", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::fallbackCode);}
 {auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"hizFallbackCode", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::hizFallbackCode);}
 {auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"gpuHizFallbackCode", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::gpuHizFallbackCode);}
-{auto c=bound_class<raisin::RayraiWindow::DebugPassCapture>(m.attr("RayraiWindow"), "DebugPassCapture"); default_constructor(c);}
-{auto c=bound_class<raisin::RayraiWindow::DebugPassCapture>(m.attr("RayraiWindow"), "DebugPassCapture"); field(c,"fileName", &raisin::RayraiWindow::DebugPassCapture::fileName);}
-{auto c=bound_class<raisin::RayraiWindow::DebugPassCapture>(m.attr("RayraiWindow"), "DebugPassCapture"); field(c,"label", &raisin::RayraiWindow::DebugPassCapture::label);}
 }
 }

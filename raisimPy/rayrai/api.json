@@ -42958,7 +42958,7 @@
     "name": "raisin::RayraiWindow::RenderObjectItem",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4860,
+    "line": 4875,
     "public": false,
     "members": [
       {
@@ -43141,7 +43141,7 @@
     "name": "raisin::RayraiWindow::ShadowRenderPolicy",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4894,
+    "line": 4909,
     "public": false,
     "members": [
       {
@@ -43246,7 +43246,7 @@
     "name": "raisin::RayraiWindow::ShadowObjectCandidate",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4912,
+    "line": 4927,
     "public": false,
     "members": [
       {
@@ -43327,7 +43327,7 @@
     "name": "raisin::RayraiWindow::ShadowVisualCandidate",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4924,
+    "line": 4939,
     "public": false,
     "members": [
       {
@@ -43376,7 +43376,7 @@
     "name": "raisin::RayraiWindow::ShadowInstancedCandidate",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4933,
+    "line": 4948,
     "public": false,
     "members": [
       {
@@ -43409,7 +43409,7 @@
     "name": "raisin::RayraiWindow::SceneVisualCandidate",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4939,
+    "line": 4954,
     "public": false,
     "members": [
       {
@@ -43522,7 +43522,7 @@
     "name": "raisin::RayraiWindow::SceneInstancedCandidate",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4955,
+    "line": 4970,
     "public": false,
     "members": [
       {
@@ -43579,7 +43579,7 @@
     "name": "raisin::RayraiWindow::InstancedFrontToBackOrderItem",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4964,
+    "line": 4979,
     "public": false,
     "members": [
       {
@@ -43628,7 +43628,7 @@
     "name": "raisin::RayraiWindow::CandidateListBounds",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4972,
+    "line": 4987,
     "public": false,
     "members": [
       {
@@ -43677,7 +43677,7 @@
     "name": "raisin::RayraiWindow::ShadowCasterMotionState",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4980,
+    "line": 4995,
     "public": false,
     "members": [
       {
@@ -43750,7 +43750,7 @@
     "name": "raisin::RayraiWindow::VisualSortKey",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4991,
+    "line": 5006,
     "public": false,
     "members": [
       {
@@ -43799,7 +43799,7 @@
     "name": "raisin::RayraiWindow::TransparentItem",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4999,
+    "line": 5014,
     "public": false,
     "members": [
       {
@@ -43848,7 +43848,7 @@
     "name": "raisin::RayraiWindow::ShadowLightCandidateDiagnostic",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5007,
+    "line": 5022,
     "public": false,
     "members": [
       {
@@ -43993,7 +43993,7 @@
     "name": "raisin::RayraiWindow::SceneColorRenderPolicy::WorldLayer",
     "kind": "EnumDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5028,
+    "line": 5043,
     "public": true,
     "members": [
       {
@@ -44026,7 +44026,7 @@
     "name": "raisin::RayraiWindow::SceneColorRenderPolicy",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5027,
+    "line": 5042,
     "public": false,
     "members": [
       {
@@ -44179,7 +44179,7 @@
     "name": "raisin::RayraiWindow::PickingRenderPolicy",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5058,
+    "line": 5073,
     "public": false,
     "members": [
       {
@@ -44204,7 +44204,7 @@
     "name": "raisin::RayraiWindow::RenderPassTimingMode",
     "kind": "EnumDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5063,
+    "line": 5078,
     "public": false,
     "members": []
   },
@@ -44212,7 +44212,7 @@
     "name": "raisin::RayraiWindow::ShadowCasterDrawMode",
     "kind": "EnumDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5069,
+    "line": 5084,
     "public": false,
     "members": []
   },
@@ -44220,7 +44220,7 @@
     "name": "raisin::RayraiWindow::ShadowCasterCensus",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5119,
+    "line": 5134,
     "public": false,
     "members": [
       {
@@ -44253,7 +44253,7 @@
     "name": "raisin::RayraiWindow::PrimitiveBatchInstance",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5258,
+    "line": 5273,
     "public": false,
     "members": [
       {
@@ -44278,7 +44278,7 @@
     "name": "raisin::RayraiWindow::EnvironmentBackgroundView",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5291,
+    "line": 5306,
     "public": false,
     "members": [
       {
@@ -44351,7 +44351,7 @@
     "name": "raisin::RayraiWindow::EnvironmentBackgroundBindings",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5308,
+    "line": 5323,
     "public": false,
     "members": [
       {
@@ -44406,7 +44406,7 @@
     "name": "raisin::RayraiWindow::PendingEnvironmentBackground",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5317,
+    "line": 5332,
     "public": false,
     "members": [
       {
@@ -44439,7 +44439,7 @@
     "name": "raisin::RayraiWindow::ExplosionRenderStateDeleter",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5395,
+    "line": 5410,
     "public": false,
     "members": [
       {
@@ -44470,7 +44470,7 @@
     "name": "raisin::RayraiWindow::ExplosionSceneEffects",
     "kind": "ClassDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5409,
+    "line": 5424,
     "public": false,
     "members": [
       {
@@ -44561,7 +44561,7 @@
     "name": "raisin::RayraiWindow::HoldPhysicsFrame",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5440,
+    "line": 5455,
     "public": false,
     "members": [
       {
@@ -44616,7 +44616,7 @@
     "name": "raisin::RayraiWindow::ObjectPointerHash",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5480,
+    "line": 5495,
     "public": false,
     "members": [
       {
@@ -44647,7 +44647,7 @@
     "name": "raisin::RayraiWindow::PrimitiveBatchGpuBuffer",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5528,
+    "line": 5543,
     "public": false,
     "members": [
       {
@@ -44680,7 +44680,7 @@
     "name": "raisin::RayraiWindow::GaussianSplatRendererDeleter",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5617,
+    "line": 5632,
     "public": false,
     "members": [
       {
@@ -44711,7 +44711,7 @@
     "name": "raisin::RayraiWindow::WaterSkySource",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5658,
+    "line": 5673,
     "public": false,
     "members": [
       {
@@ -44752,7 +44752,7 @@
     "name": "raisin::RayraiWindow::HizDepthPyramidLevel",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5666,
+    "line": 5681,
     "public": false,
     "members": [
       {
@@ -44785,7 +44785,7 @@
     "name": "raisin::RayraiWindow::ShadowVisualRevision",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5789,
+    "line": 5804,
     "public": false,
     "members": [
       {
@@ -44826,7 +44826,7 @@
     "name": "raisin::RayraiWindow::ComposedShadowTile",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5832,
+    "line": 5847,
     "public": false,
     "members": [
       {
@@ -44859,7 +44859,7 @@
     "name": "raisin::RayraiWindow::ActiveAdditionalLightCandidate",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5840,
+    "line": 5855,
     "public": false,
     "members": [
       {
@@ -44884,7 +44884,7 @@
     "name": "raisin::RayraiWindow::SceneHdrCubemapEntry",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5959,
+    "line": 5974,
     "public": false,
     "members": [
       {
@@ -51813,6 +51813,43 @@
         "args": []
       },
       {
+        "name": "sceneIrradiancePending",
+        "kind": "CXXMethod",
+        "type": "bool () const",
+        "canonical": "bool () const",
+        "source": "bool sceneIrradiancePending() const",
+        "comment": "/// True while the irradiance that the world's .rscene scene asks for (its automaticIrradiance) is\n  /// still to be baked or loaded: it waits for the scene's meshes and comes with a later update().",
+        "result": "bool",
+        "resultcanonical": "bool",
+        "static": false,
+        "const": true,
+        "deleted": false,
+        "default_ctor": false,
+        "args": []
+      },
+      {
+        "name": "writeSceneIrradiance",
+        "kind": "CXXMethod",
+        "type": "bool (const std::string &) const",
+        "canonical": "bool (const std::basic_string<char> &) const",
+        "source": "bool writeSceneIrradiance(const std::string& file) const",
+        "comment": "/**\n   * @brief Write the irradiance baked or loaded for the world's .rscene scene to @p file.\n   *\n   * A scene with automaticIrradiance bakes its diffuse bounce light once its meshes are loaded,\n   * which takes seconds for a large scene (tens of seconds in a browser). Written next to the scene\n   * with the scene's name and the extension .rirr (rayrai_city.rirr for rayrai_city.rscene), the\n   * file replaces that bake for as long as the scene file stays unchanged. rayrai_scene_irradiance_bake writes such files.\n   * Call after sceneIrradiancePending() returns false.\n   * @return false when the window shows no irradiance baked with the scene file's own render settings\n   * (setRsceneRenderSettings() replaces them), or cannot write @p file.\n   */",
+        "result": "bool",
+        "resultcanonical": "bool",
+        "static": false,
+        "const": true,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "file",
+            "type": "const std::string &",
+            "canonical": "const std::basic_string<char> &",
+            "source": "const std::string& file"
+          }
+        ]
+      },
+      {
         "name": "getLight",
         "kind": "CXXMethod",
         "type": "Light &()",
@@ -53515,7 +53552,7 @@
     "name": "raisin::rayraiProcessIsMultiThreaded",
     "kind": "FunctionDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 6082,
+    "line": 6101,
     "source": "bool rayraiProcessIsMultiThreaded()",
     "type": "bool ()",
     "resultcanonical": "bool",
@@ -56007,7 +56044,7 @@
     "name": "raisin::GaussianSplatCollisionOptions",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/GaussianSplatCollision.hpp",
-    "line": 28,
+    "line": 29,
     "public": true,
     "members": [
       {
@@ -56049,6 +56086,14 @@
         "canonical": "glm::vec<3, float>",
         "source": "glm::vec3 regionMax{std::numeric_limits<float>::infinity()}",
         "comment": "/// Upper corner of that box (m)."
+      },
+      {
+        "name": "meshTolerance",
+        "kind": "FieldDecl",
+        "type": "double",
+        "canonical": "double",
+        "source": "double meshTolerance = 0.01",
+        "comment": "/// About how far (m) makeGaussianSplatCollisionMesh() may move the surface when it merges flat\n  /// parts into larger triangles (the simplifier's error measure); 0 turns merging off. The voxels\n  /// ignore it. Finite and at least 0."
       }
     ]
   },
@@ -56056,7 +56101,7 @@
     "name": "raisin::makeGaussianSplatCollision",
     "kind": "FunctionDecl",
     "file": "rayrai/include/rayrai/GaussianSplatCollision.hpp",
-    "line": 71,
+    "line": 77,
     "source": "raisim::VoxelMapResource makeGaussianSplatCollision(const GaussianSplatCloud& cloud,\n                                                    const GaussianSplatPose& pose = {},\n                                                    const GaussianSplatCollisionOptions& options = {})",
     "type": "raisim::VoxelMapResource (const GaussianSplatCloud &, const GaussianSplatPose &, const GaussianSplatCollisionOptions &)",
     "resultcanonical": "raisim::VoxelMapResource",
@@ -56082,13 +56127,42 @@
     ]
   },
   {
+    "name": "raisin::makeGaussianSplatCollisionMesh",
+    "kind": "FunctionDecl",
+    "file": "rayrai/include/rayrai/GaussianSplatCollision.hpp",
+    "line": 99,
+    "source": "raisim::MeshResource makeGaussianSplatCollisionMesh(const GaussianSplatCloud& cloud,\n                                                    const GaussianSplatPose& pose = {},\n                                                    const GaussianSplatCollisionOptions& options = {})",
+    "type": "raisim::MeshResource (const GaussianSplatCloud &, const GaussianSplatPose &, const GaussianSplatCollisionOptions &)",
+    "resultcanonical": "raisim::MeshResource",
+    "args": [
+      {
+        "name": "cloud",
+        "type": "const GaussianSplatCloud &",
+        "canonical": "const raisin::GaussianSplatCloud &",
+        "source": "const GaussianSplatCloud& cloud"
+      },
+      {
+        "name": "pose",
+        "type": "const GaussianSplatPose &",
+        "canonical": "const raisin::GaussianSplatPose &",
+        "source": "const GaussianSplatPose& pose = {}"
+      },
+      {
+        "name": "options",
+        "type": "const GaussianSplatCollisionOptions &",
+        "canonical": "const raisin::GaussianSplatCollisionOptions &",
+        "source": "const GaussianSplatCollisionOptions& options = {}"
+      }
+    ]
+  },
+  {
     "name": "raisin::addGaussianSplatCollision",
     "kind": "FunctionDecl",
     "file": "rayrai/include/rayrai/GaussianSplatCollision.hpp",
-    "line": 88,
-    "source": "raisim::VoxelMap* addGaussianSplatCollision(raisim::World& world, const GaussianSplatCloud& cloud,\n                                            const GaussianSplatPose& pose = {},\n                                            const GaussianSplatCollisionOptions& options = {},\n                                            const std::string& material = \"default\")",
-    "type": "raisim::VoxelMap *(raisim::World &, const GaussianSplatCloud &, const GaussianSplatPose &, const GaussianSplatCollisionOptions &, const std::string &)",
-    "resultcanonical": "raisim::VoxelMap *",
+    "line": 122,
+    "source": "raisim::SingleBodyObject* addGaussianSplatCollision(raisim::World& world, const GaussianSplatCloud& cloud,\n                                                    const GaussianSplatPose& pose, raisim::ObjectType shape,\n                                                    const GaussianSplatCollisionOptions& options = {},\n                                                    const std::string& material = \"default\")",
+    "type": "raisim::SingleBodyObject *(raisim::World &, const GaussianSplatCloud &, const GaussianSplatPose &, raisim::ObjectType, const GaussianSplatCollisionOptions &, const std::string &)",
+    "resultcanonical": "raisim::SingleBodyObject *",
     "args": [
       {
         "name": "world",
@@ -56106,7 +56180,13 @@
         "name": "pose",
         "type": "const GaussianSplatPose &",
         "canonical": "const raisin::GaussianSplatPose &",
-        "source": "const GaussianSplatPose& pose = {}"
+        "source": "const GaussianSplatPose& pose"
+      },
+      {
+        "name": "shape",
+        "type": "raisim::ObjectType",
+        "canonical": "raisim::ObjectType",
+        "source": "raisim::ObjectType shape"
       },
       {
         "name": "options",

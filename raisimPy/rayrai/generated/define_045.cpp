@@ -2,6 +2,9 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_045(py::module_& m) {
+{auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"fallbackCode", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::fallbackCode);}
+{auto c=bound_class<raisin::InstancedVisuals::InstanceSpec>(m.attr("InstancedVisuals"), "InstanceSpec"); default_constructor(c);}
+{auto c=bound_class<raisin::InstancedVisuals::InstanceSpec>(m.attr("InstancedVisuals"), "InstanceSpec"); field(c,"position", &raisin::InstancedVisuals::InstanceSpec::position);}
 {auto c=bound_class<raisin::InstancedVisuals::InstanceSpec>(m.attr("InstancedVisuals"), "InstanceSpec"); field(c,"orientation", &raisin::InstancedVisuals::InstanceSpec::orientation);}
 {auto c=bound_class<raisin::InstancedVisuals::InstanceSpec>(m.attr("InstancedVisuals"), "InstanceSpec"); field(c,"scale", &raisin::InstancedVisuals::InstanceSpec::scale);}
 {auto c=bound_class<raisin::InstancedVisuals::InstanceSpec>(m.attr("InstancedVisuals"), "InstanceSpec"); field(c,"colorWeight", &raisin::InstancedVisuals::InstanceSpec::colorWeight);}
@@ -54,8 +57,5 @@ void define_045(py::module_& m) {
 {auto c=bound_class<raisin::Material::UvTransform>(m.attr("Material"), "UvTransform"); field(c,"authored", &raisin::Material::UvTransform::authored);}
 {auto c=bound_class<raisin::Material::VertexDisplacementSettings>(m.attr("Material"), "VertexDisplacementSettings"); default_constructor(c);}
 {auto c=bound_class<raisin::Material::VertexDisplacementSettings>(m.attr("Material"), "VertexDisplacementSettings"); field(c,"scale", &raisin::Material::VertexDisplacementSettings::scale);}
-{auto c=bound_class<raisin::Material::VertexDisplacementSettings>(m.attr("Material"), "VertexDisplacementSettings"); field(c,"midlevel", &raisin::Material::VertexDisplacementSettings::midlevel);}
-{auto c=bound_class<raisin::PbrEnvironment::LoadOptions>(m.attr("PbrEnvironment"), "LoadOptions"); default_constructor(c);}
-{auto c=bound_class<raisin::PbrEnvironment::LoadOptions>(m.attr("PbrEnvironment"), "LoadOptions"); field(c,"environmentFaceSize", &raisin::PbrEnvironment::LoadOptions::environmentFaceSize);}
 }
 }

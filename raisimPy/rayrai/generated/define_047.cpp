@@ -2,6 +2,9 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_047(py::module_& m) {
+{auto c=bound_class<raisin::RayraiWindow::DebugPassCapture>(m.attr("RayraiWindow"), "DebugPassCapture"); default_constructor(c);}
+{auto c=bound_class<raisin::RayraiWindow::DebugPassCapture>(m.attr("RayraiWindow"), "DebugPassCapture"); field(c,"fileName", &raisin::RayraiWindow::DebugPassCapture::fileName);}
+{auto c=bound_class<raisin::RayraiWindow::DebugPassCapture>(m.attr("RayraiWindow"), "DebugPassCapture"); field(c,"label", &raisin::RayraiWindow::DebugPassCapture::label);}
 {auto c=bound_class<raisin::RayraiWindow::DebugPassCapture>(m.attr("RayraiWindow"), "DebugPassCapture"); field(c,"pbrDebugOutput", &raisin::RayraiWindow::DebugPassCapture::pbrDebugOutput);}
 {auto c=bound_class<raisin::RayraiWindow::DebugPassCapture>(m.attr("RayraiWindow"), "DebugPassCapture"); field(c,"postProcessDebugMode", &raisin::RayraiWindow::DebugPassCapture::postProcessDebugMode);}
 {auto c=bound_class<raisin::RayraiWindow::DebugPassCapture>(m.attr("RayraiWindow"), "DebugPassCapture"); field(c,"width", &raisin::RayraiWindow::DebugPassCapture::width);}
@@ -54,8 +57,5 @@ void define_047(py::module_& m) {
 {auto c=bound_class<raisin::RayraiWindow::EnvironmentBackgroundDiagnostics>(m.attr("RayraiWindow"), "EnvironmentBackgroundDiagnostics"); field(c,"depthTested", &raisin::RayraiWindow::EnvironmentBackgroundDiagnostics::depthTested);}
 {auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); default_constructor(c);}
 {auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasEnvironmentIntensity", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasEnvironmentIntensity);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"environmentIntensity", &raisin::RayraiWindow::EnvironmentSidecarSettings::environmentIntensity);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasEnvironmentRotation", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasEnvironmentRotation);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"environmentRotation", &raisin::RayraiWindow::EnvironmentSidecarSettings::environmentRotation);}
 }
 }

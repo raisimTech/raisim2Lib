@@ -115,17 +115,14 @@ bounds. The world stays deterministic as long as the sampler's result depends on
 the simulation state. A body within a sampled volume's horizontal bounds never falls asleep, wet
 or dry, since the surface or the current may change while it rests.
 
-### World files, scenes and Engine 2
+### World files and scenes
 
 A world file holds the fluids in its `fluids` element and each body's
 coefficients in a `fluid` child (see [World Configuration File](./WorldConfigurationFile.md#fluids));
 `World::exportToXml()` writes them. A `.rscene` scene holds them in its
 `ambient_fluid` and `fluid_volume` records and the `fluid*` keys of its objects
 (see [.rscene File](./RsceneFile.md#fluid-volume-record)), and rayrai draws the
-water of its volumes. In RaiSim Engine 2, a FluidVolume node is a pool or
-the sea, and the Physics settings hold the ambient fluid; the Fluid Pool
-template starts from a pool with a current. Its exported `world.xml` carries
-the fluids to raisimGymTorch.
+water of its volumes.
 
 ## Buoyancy
 

@@ -85,6 +85,7 @@ manual={
  'raisin::countingSortGaussianSplatKeys':{'countingSortGaussianSplatKeys'},
  'raisin::makeGaussianSplatCollision':{'makeGaussianSplatCollision'},
  'raisin::addGaussianSplatCollision':{'addGaussianSplatCollision'},
+ 'raisin::makeGaussianSplatCollisionMesh':{'makeGaussianSplatCollisionMesh'},
  'raisin::InstancedVisuals':{'addInstances'},
  'raisin::assimp::loadModelSceneAsync':{'loadModelSceneAsync'},
 }

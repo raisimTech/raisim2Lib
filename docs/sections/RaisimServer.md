@@ -2,8 +2,7 @@
 
 `raisim::RaisimServer` serializes a `raisim::World` and streams it to a
 client over TCP. The supported client is `rayrai_tcp_viewer` (see
-[Rayrai TCP Viewer](./RayraiTcpViewer.md)). For older Unity or Unreal workflows, see
-[Legacy Integrations](./LegacyIntegrations.md). For a comparison between server-based visualization
+[Rayrai TCP Viewer](./RayraiTcpViewer.md)). For a comparison between server-based visualization
 and in-process rayrai rendering, see [Visualization](./Visualization.md).
 
 Besides the world itself, `RaisimServer` can stream visual-only objects that

@@ -2,6 +2,7 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_016(py::module_& m) {
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"triplanarWorldSpace", &raisin::Material::triplanarWorldSpace);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"triplanarScale", &raisin::Material::triplanarScale);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"triplanarOffset", &raisin::Material::triplanarOffset);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"triplanarSharpness", &raisin::Material::triplanarSharpness);}
@@ -56,6 +57,5 @@ void define_016(py::module_& m) {
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"weatherSnowEligible", &raisin::Material::weatherSnowEligible);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"rimFactor", &raisin::Material::rimFactor);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"rimTint", &raisin::Material::rimTint);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"rimPower", &raisin::Material::rimPower);}
 }
 }

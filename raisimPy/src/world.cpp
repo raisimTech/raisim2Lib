@@ -9,8 +9,11 @@
 
 #include "nanobind_helpers.hpp"
 
+#include <cstdint>
 #include <iostream>
+#include <limits>
 #include <sstream>
+#include <string>
 
 #include "raisim/math.hpp"   // contains the definitions of Vec, Mat, etc.
 #include "raisim/World.hpp"
@@ -1638,7 +1641,27 @@ void init_world(py::module_ &m) {
       .def_static("load", [](const std::string& filename, double scale, MeshCollisionMode mode) {
         return MeshResource::load(filename, scale, mode);
       }, py::arg("file_name"), py::arg("scale") = 1.0,
-         py::arg("collision_mode") = MeshCollisionMode::CONVEXIFY);
+         py::arg("collision_mode") = MeshCollisionMode::CONVEXIFY)
+      .def_static("fromTriangles", [](std::vector<float> vertices, const py::sequence& indices,
+                                      MeshCollisionMode mode) {
+        std::vector<std::uint32_t> triangles;
+        triangles.reserve(py::len(indices));
+        for (py::handle item : indices) {
+          py::object exact = py::steal(PyNumber_Index(item.ptr()));
+          if (!exact.is_valid()) PyErr_Clear();
+          std::int64_t index = -1;
+          if (!exact.is_valid() || !py::try_cast<std::int64_t>(exact, index) || index < 0 ||
+              index > std::int64_t(std::numeric_limits<std::uint32_t>::max()))
+            throw std::runtime_error("MeshResource.fromTriangles: a vertex index is not an integer in [0, 2^32)");
+          triangles.push_back(std::uint32_t(index));
+        }
+        raisim::ScopedRaiSimFatalCallback fatal(
+            [] { throw std::runtime_error("MeshResource.fromTriangles rejected its arguments; see the RaiSim error above."); });
+        return MeshResource::fromTriangles(std::move(vertices), std::move(triangles), mode);
+      }, py::arg("vertices"), py::arg("indices"),
+         py::arg("collision_mode") = MeshCollisionMode::ORIGINAL_MESH,
+         "Mesh from triangles in memory: flat xyz vertices (m) and three vertex indices per triangle. Buffers that "
+         "are not whole triangles, indices outside the vertices and vertices that are not finite raise RuntimeError.");
 
   world
       .def("addArticulatedSystem",

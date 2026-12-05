@@ -63,8 +63,5 @@ If you are new to RaiSim, start with the page that matches your goal:
 
 - [rayrai Visualizer](./Rayrai.md)
 - [Rayrai TCP Viewer](./RayraiTcpViewer.md)
-- [RaiSim Engine 2](./RaisimEngine2.md)
 - [RaisimGymTorch](./RaisimGymTorch.md)
 - [RaisimPy](./RaiSimPy.md)
-- [RaisimMatlab](./RaiSimMatlab.md)
-- [Legacy Integrations](./LegacyIntegrations.md)

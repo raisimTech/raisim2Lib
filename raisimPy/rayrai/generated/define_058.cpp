@@ -2,6 +2,9 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_058(py::module_& m) {
+{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"mix", &raisin::RenderQualitySettings::BloomSettings::mix);}
+{auto c=bound_class<raisin::RenderQualitySettings::DepthOfFieldSettings>(m.attr("RenderQualitySettings"), "DepthOfFieldSettings"); default_constructor(c);}
+{auto c=bound_class<raisin::RenderQualitySettings::DepthOfFieldSettings>(m.attr("RenderQualitySettings"), "DepthOfFieldSettings"); field(c,"enabled", &raisin::RenderQualitySettings::DepthOfFieldSettings::enabled);}
 {auto c=bound_class<raisin::RenderQualitySettings::DepthOfFieldSettings>(m.attr("RenderQualitySettings"), "DepthOfFieldSettings"); field(c,"focusDistance", &raisin::RenderQualitySettings::DepthOfFieldSettings::focusDistance);}
 {auto c=bound_class<raisin::RenderQualitySettings::DepthOfFieldSettings>(m.attr("RenderQualitySettings"), "DepthOfFieldSettings"); field(c,"focusRange", &raisin::RenderQualitySettings::DepthOfFieldSettings::focusRange);}
 {auto c=bound_class<raisin::RenderQualitySettings::DepthOfFieldSettings>(m.attr("RenderQualitySettings"), "DepthOfFieldSettings"); field(c,"maxRadius", &raisin::RenderQualitySettings::DepthOfFieldSettings::maxRadius);}
@@ -54,8 +57,5 @@ void define_058(py::module_& m) {
 {auto c=bound_class<raisin::RenderQualitySettings::ToneMappingSettings>(m.attr("RenderQualitySettings"), "ToneMappingSettings"); field(c,"autoExposureKey", &raisin::RenderQualitySettings::ToneMappingSettings::autoExposureKey);}
 {auto c=bound_class<raisin::RenderQualitySettings::ToneMappingSettings>(m.attr("RenderQualitySettings"), "ToneMappingSettings"); field(c,"autoExposureSpeed", &raisin::RenderQualitySettings::ToneMappingSettings::autoExposureSpeed);}
 {auto c=bound_class<raisin::RenderQualitySettings::ToneMappingSettings>(m.attr("RenderQualitySettings"), "ToneMappingSettings"); field(c,"autoExposureMinFactor", &raisin::RenderQualitySettings::ToneMappingSettings::autoExposureMinFactor);}
-{auto c=bound_class<raisin::RenderQualitySettings::ToneMappingSettings>(m.attr("RenderQualitySettings"), "ToneMappingSettings"); field(c,"autoExposureMaxFactor", &raisin::RenderQualitySettings::ToneMappingSettings::autoExposureMaxFactor);}
-{auto c=bound_class<raisin::RenderQualitySettings::ToneMappingSettings>(m.attr("RenderQualitySettings"), "ToneMappingSettings"); field(c,"whiteBalance", &raisin::RenderQualitySettings::ToneMappingSettings::whiteBalance);}
-{auto c=bound_class<raisin::RenderQualitySettings::ToneMappingSettings>(m.attr("RenderQualitySettings"), "ToneMappingSettings"); field(c,"saturation", &raisin::RenderQualitySettings::ToneMappingSettings::saturation);}
 }
 }

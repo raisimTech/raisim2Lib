@@ -2,6 +2,9 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_050(py::module_& m) {
+{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"sceneAlphaDepthPrepassInstanceVisits", &raisin::RayraiWindow::FoliageRenderDiagnostics::sceneAlphaDepthPrepassInstanceVisits);}
+{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"sceneAlphaDepthPrepassFallbackDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::sceneAlphaDepthPrepassFallbackDrawCalls);}
+{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"sceneFrontToBackOrderedInstancedDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::sceneFrontToBackOrderedInstancedDrawCalls);}
 {auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"sceneFrontToBackOrderedFoliageDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::sceneFrontToBackOrderedFoliageDrawCalls);}
 {auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"sceneFrontToBackOrderingFallbackDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::sceneFrontToBackOrderingFallbackDrawCalls);}
 {auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"maxSourceTrianglesPerInstance", &raisin::RayraiWindow::FoliageRenderDiagnostics::maxSourceTrianglesPerInstance);}
@@ -54,8 +57,5 @@ void define_050(py::module_& m) {
 {auto c=bound_class<raisin::RayraiWindow::ReflectionProbeBlend>(m.attr("RayraiWindow"), "ReflectionProbeBlend"); field(c,"primaryIndex", &raisin::RayraiWindow::ReflectionProbeBlend::primaryIndex);}
 {auto c=bound_class<raisin::RayraiWindow::ReflectionProbeBlend>(m.attr("RayraiWindow"), "ReflectionProbeBlend"); field(c,"secondaryIndex", &raisin::RayraiWindow::ReflectionProbeBlend::secondaryIndex);}
 {auto c=bound_class<raisin::RayraiWindow::ReflectionProbeBlend>(m.attr("RayraiWindow"), "ReflectionProbeBlend"); field(c,"primaryWeight", &raisin::RayraiWindow::ReflectionProbeBlend::primaryWeight);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeBlend>(m.attr("RayraiWindow"), "ReflectionProbeBlend"); field(c,"secondaryWeight", &raisin::RayraiWindow::ReflectionProbeBlend::secondaryWeight);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeBlend>(m.attr("RayraiWindow"), "ReflectionProbeBlend"); field(c,"strength", &raisin::RayraiWindow::ReflectionProbeBlend::strength);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeBlend>(m.attr("RayraiWindow"), "ReflectionProbeBlend"); field(c,"primaryBoxProjection", &raisin::RayraiWindow::ReflectionProbeBlend::primaryBoxProjection);}
 }
 }
