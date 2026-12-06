@@ -1,5 +1,7 @@
 # Server Example: Ray Casting
 
+<video class="doc-video" src="../../../../rsc/docs/video/examples/ray_casting.mp4" poster="../../../../rsc/docs/video/examples/ray_casting.jpg" controls loop muted playsinline preload="metadata" aria-label="A red ray from a fixed point above a small hilly terrain sweeps around, a red ball marking its hit point, while a grey ball and a grey capsule roll off the edge; a blue box and a yellow cylinder rest on the terrain"></video>
+
 ## Overview
 
 Casts a ray from a fixed origin and visualizes the hit point with a polyline

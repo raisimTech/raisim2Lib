@@ -1,5 +1,7 @@
 # Rayrai Example: Lens Distortion
 
+<video class="doc-video" src="../../../../rsc/docs/video/examples/rayrai_lens_distortion.mp4" poster="../../../../rsc/docs/video/examples/rayrai_lens_distortion.jpg" controls loop muted playsinline preload="metadata" aria-label="A checkerboard wall with a blue cylinder and a red ball in front of it through a pinhole, a barrel-distorted and a fisheye lens side by side; magenta dots mark the checkerboard corners that RaiSim projects"></video>
+
 ## Overview
 
 Renders one scene, a checkerboard wall with a sphere and a cylinder in front of

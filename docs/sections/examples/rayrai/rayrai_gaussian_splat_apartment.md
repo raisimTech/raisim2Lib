@@ -1,5 +1,7 @@
 # Rayrai Example: Gaussian Splat Apartment
 
+<video class="doc-video" src="../../../../rsc/docs/video/examples/rayrai_gaussian_splat_apartment.mp4" loop muted playsinline preload="metadata" aria-label="ANYmal C stands on the tiled floor of a scanned patio between an armchair and a coffee table; a blue ball drops onto the armchair and bounces to the floor while a red box rests by a bowl on the coffee table"></video>
+
 ## Overview
 
 Places a simulated ANYmal C in a captured place: the patio of an apartment,
@@ -21,8 +23,7 @@ from the PlayCanvas engine examples, converted to a compressed PLY; see
 ## Target
 
 CMake target: `rayrai_gaussian_splat_apartment`. Gaussian splat scenes are new
-in v2.20.0, which is not released yet: build the example against RaiSim and
-rayrai built from source.
+in v2.20.0.
 
 ## Run
 

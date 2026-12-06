@@ -1,5 +1,7 @@
 # Rayrai Example: Ground Truth
 
+<video class="doc-video" src="../../../../rsc/docs/video/examples/rayrai_ground_truth.mp4" poster="../../../../rsc/docs/video/examples/rayrai_ground_truth.jpg" controls loop muted playsinline preload="metadata" aria-label="A swinging camera head watches two pillars, two crates and a yellow ball while a blue crate slides and turns and the ball circles; the grid shows the RGB image with labeled 2D boxes, the segmentation labels, the surface normals and the optical flow"></video>
+
 ## Overview
 
 A camera head on a joint swings slowly left and right while a blue crate slides

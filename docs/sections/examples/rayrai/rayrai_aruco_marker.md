@@ -2,6 +2,8 @@
 
 ![rayrai_aruco_marker example](../../../../rsc/docs/image/rayrai_aruco_marker.png)
 
+<video class="doc-video" src="../../../../rsc/docs/video/examples/rayrai_aruco_marker.mp4" poster="../../../../rsc/docs/video/examples/rayrai_aruco_marker.jpg" controls loop muted playsinline preload="metadata" aria-label="Black and light-grey blocks of an ArUco marker rendered face-on with flat lighting, with the red and blue axes of a coordinate frame meeting at a green dot"></video>
+
 ## Overview
 
 Uses an orthographic camera and flat lighting to render a textured mesh marker for detection-style pipelines. It is tuned for consistent marker appearance.

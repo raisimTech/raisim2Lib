@@ -20,8 +20,9 @@ runtime and the CMake files are the interface code, and you are free to read the
 - Emscripten **4.0.0**, the version the SDK was built with. Other versions are refused at configure time:
   the C++ library and the exception-handling and threading ABIs must match.
 - CMake 3.20 or newer.
-- A browser with WebGPU, WebAssembly JavaScript Promise Integration, exception handling and shared memory:
-  current Chrome or Edge.
+- A browser that draws WebGPU or WebGL 2 on the GPU, with WebAssembly JavaScript Promise Integration,
+  exception handling and shared memory: current Chrome or Edge. Programs draw with WebGPU when the browser
+  draws it on the GPU, and with WebGL 2 otherwise.
 - An HTTP server that sends the cross-origin isolation headers. `serve.py` in the SDK sends them.
 
 ## Quick start
@@ -133,9 +134,9 @@ LinkedIn's [Post Inspector](https://www.linkedin.com/post-inspector/) show the c
 | --- | --- |
 | `<target>.html` | Runs the program on a full-window canvas and reports problems on the page. |
 | `rayrai-app.mjs` | The loader. `startRayraiPage(moduleUrl)` runs a program on the page's `#canvas`; `runRayraiApp({moduleUrl, canvas, args})` runs it on any canvas of your own page; `ensureCrossOriginIsolation()` and `requireRayraiSupport()` check the browser. |
-| `graphics.mjs` | Rayrai's WebGPU backend (compiled). |
+| `graphics.mjs` | Rayrai's WebGPU and WebGL 2 backends (compiled). |
 | `touch-input.mjs` | Touch gestures reach the program as mouse input; the device pixel ratio is capped at 2. |
-| `gpu-check.mjs` | Before anything downloads, `runRayraiApp()` checks that the browser draws WebGPU on a GPU. When WebGPU is off or runs on a software renderer, the page shows how to let the browser use the GPU and stops. See [Drawing on the GPU](./WebAssembly.md#drawing-on-the-gpu). |
+| `gpu-check.mjs` | Before anything downloads, `runRayraiApp()` picks the backend: WebGPU when the browser draws it on a GPU, otherwise WebGL 2 when that draws on a GPU. When neither does, the page shows how to let the browser use the GPU and stops. See [Drawing on the GPU](./WebAssembly.md#drawing-on-the-gpu). |
 | `wasm-main.mjs` | Starts `main()` through the program's `raisim_web_main`, which runs it on a stack that Chrome can trace without crashing the tab: Chrome samples the page's memory allocations in some sessions and records each one's call stack. A program that adds JSPI exports of its own runs their code through `raisin::web::runOnPaddedStack()` (`rayrai/WebEntry.hpp`) the same way. |
 | `isolation-worker.js` | A service worker that adds the cross-origin isolation headers for hosts that cannot send them (GitHub Pages). |
 
@@ -153,12 +154,14 @@ program that sets `EXPORTED_FUNCTIONS`, `EXPORTED_RUNTIME_METHODS` or `JSPI_EXPO
 `raisim_web_main` as its JSPI export): Emscripten's `FS.writeFile`
 copies byte by byte, which took Tank Survival's 110 MB of assets 1.6 s.
 
-Rayrai's WebGPU backend compiles a shader program the first time a frame draws with it, which makes the
+Rayrai's graphics backend compiles a shader program the first time a frame draws with it, which makes the
 first seconds of a first visit stutter. The loader keeps the compiled programs in the browser's Cache
 Storage (`rayrai-programs`), under the hash of the program's WebAssembly, so a returning visitor starts
 without compiling them again; a new build of the program starts a new set and removes the old one. Pass
 `onProgress(loaded, total, finished)` and `onStart()` to `runRayraiApp()` to show the progress on a page of
-your own: `total` is 0 while it is unknown.
+your own: `total` is 0 while it is unknown. `graphics: 'webgpu'` or `graphics: 'webgl'` makes it draw only with
+that backend; by default a visitor may choose one by adding `graphics=webgpu` or `graphics=webgl` to the
+page's address.
 
 ## Hosting
 

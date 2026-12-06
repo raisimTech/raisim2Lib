@@ -4,6 +4,8 @@
 depth captures of the same rendered scene. It needs a current RaiSim/Rayrai
 build with the sensor-noise API, an OpenGL context, and no robot assets.
 
+<video class="doc-video" src="../../../../rsc/docs/video/examples/rayrai_sensor_noise.mp4" poster="../../../../rsc/docs/video/examples/rayrai_sensor_noise.jpg" controls loop muted playsinline preload="metadata" aria-label="A red box and a blue sphere in front of a dark wall; the clean RGB image wipes to its noisy version, with grain and faint horizontal bands, and back"></video>
+
 ```bash
 ./rayrai_sensor_noise
 ```

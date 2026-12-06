@@ -11,7 +11,7 @@ const source = withBase(`/web-examples/${props.tool === 'editor' ? 'editor' : 'i
       Open the {{ title.toLowerCase() }}
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
     </a>
-    <span class="browser-tool-note">Opens full screen and runs locally with WebGPU.</span>
+    <span class="browser-tool-note">Opens full screen and runs locally on your GPU.</span>
   </div>
 </template>
 

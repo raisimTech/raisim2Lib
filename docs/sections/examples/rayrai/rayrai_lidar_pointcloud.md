@@ -1,5 +1,7 @@
 # Rayrai Example: LiDAR Pointcloud
 
+<video class="doc-video" src="../../../../rsc/docs/video/examples/rayrai_lidar_pointcloud.mp4" poster="../../../../rsc/docs/video/examples/rayrai_lidar_pointcloud.jpg" controls loop muted playsinline preload="metadata" aria-label="Green LiDAR returns flicker over the floor, a red sphere and a large monkey-head mesh around a Go1 lying on the ground, with a blue box, a green cylinder and a yellow capsule nearby"></video>
+
 ## Overview
 
 Attaches a Livox LiDAR module to Go1 and visualizes the scan as a point cloud

@@ -1,5 +1,7 @@
 # Rayrai Example: Gaussian Splat Scene
 
+<video class="doc-video" src="../../../../rsc/docs/video/examples/rayrai_gaussian_splat_scene.mp4" poster="../../../../rsc/docs/video/examples/rayrai_gaussian_splat_scene.jpg" controls loop muted playsinline preload="metadata" aria-label="A Gaussian splat sphere with pastel colors and a checkered orange-and-white splat box beside a blue sphere and a red box, a yellow ball resting on the splat box; the Robot cameras panel shows the RGB and depth images of a camera orbiting the scene"></video>
+
 ## Overview
 
 Shows a 3D Gaussian Splatting scene next to physics bodies, a red box and a blue

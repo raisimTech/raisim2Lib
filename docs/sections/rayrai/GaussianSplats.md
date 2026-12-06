@@ -316,6 +316,11 @@ OpenGL context:
 | `COMPUTE` | OpenGL 4.3 (Linux, Windows); the browser's WebGPU backend | On the GPU, the cameras of a batch together | `MEDIAN` or `EXPECTED` | The winning scene per pixel |
 | `TRANSFORM_FEEDBACK` | OpenGL 3.3 and 4.1 without compute shaders (macOS) | On the CPU, one thread, per view, exact | `EXPECTED` only | Per pixel, the nearest scene whose own accumulated opacity reaches 0.5 |
 
+The browser's WebGL 2 backend has neither compute shaders nor the buffer textures
+the transform-feedback pipeline reads, so a browser tool that draws with WebGL 2
+stops with an error when a scene adds Gaussian splats; open it in a browser that
+draws WebGPU on the GPU (see [Drawing on the GPU](../WebAssembly.md#drawing-on-the-gpu)).
+
 On macOS the colour images look the same, but depth cameras get the expected
 depth whatever the depth mode (and active stereo cameras the opacity-weighted
 return strength), and a pixel where two scenes overlap, each too thin to reach

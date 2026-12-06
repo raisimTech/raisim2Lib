@@ -1,5 +1,7 @@
 # Rayrai Example: Depth Camera
 
+<video class="doc-video" src="../../../../rsc/docs/video/examples/rayrai_depth_camera.mp4" poster="../../../../rsc/docs/video/examples/rayrai_depth_camera.jpg" controls loop muted playsinline preload="metadata" aria-label="A Go1 lies on the floor facing a red sphere and a blue box; the inset window shows its depth image, and the sensed points cover the floor and the objects as small yellow-to-blue cubes"></video>
+
 ## Overview
 
 Renders a linear depth texture from the Go1 depth camera and shows it in ImGui

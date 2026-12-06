@@ -1,5 +1,7 @@
 # Server Example: Sensor Suite
 
+<video class="doc-video" src="../../../../rsc/docs/video/examples/sensor_suite.mp4" poster="../../../../rsc/docs/video/examples/sensor_suite.jpg" controls loop muted playsinline preload="metadata" aria-label="An ANYmal with cameras and a LiDAR stands on a checkered floor while red arcs of LiDAR points sweep around it and a grey ball lands in front of it"></video>
+
 ## Overview
 
 Demonstrates the RGB camera, depth camera, IMU, and LiDAR sensors on ANYmal,

@@ -1,5 +1,7 @@
 # Server Example: Ray Scan LiDAR
 
+<video class="doc-video" src="../../../../rsc/docs/video/examples/ray_scan_lidar.mp4" poster="../../../../rsc/docs/video/examples/ray_scan_lidar.jpg" controls loop muted playsinline preload="metadata" aria-label="A Husky drives over pale hilly terrain while the hits of a fan of rays from its sensor, small boxes shaded from red (near) to green (far), move over the ground"></video>
+
 ## Overview
 
 Sweeps rays from a frame on a Husky robot to emulate a LiDAR scan and

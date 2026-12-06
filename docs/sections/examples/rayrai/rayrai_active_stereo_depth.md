@@ -1,5 +1,7 @@
 # Rayrai Example: Active Stereo Depth
 
+<video class="doc-video" src="../../../../rsc/docs/video/examples/rayrai_active_stereo_depth.mp4" poster="../../../../rsc/docs/video/examples/rayrai_active_stereo_depth.jpg" controls loop muted playsinline preload="metadata" aria-label="A fixed RealSense D435 depth camera looking at boxes, a glass panel, a mirror and a dark box: its color image, the ideal depth, the active-stereo depth, which has no depth on the mirror, the dark box and bands beside the boxes and sees the wall through the glass, and the return strength"></video>
+
 ## Overview
 
 Puts two depth cameras on one fixed mount, both with the Intel RealSense D435

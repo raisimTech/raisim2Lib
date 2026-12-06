@@ -1,21 +1,8 @@
 # RaiSim2
 
-<p align="center">
-  <img src="rsc/docs/image/rayrai_complete_showcase.gif" alt="rayrai complete showcase" width="49%" />
-  <img src="rsc/docs/image/forest_pan.gif" alt="Camera panning across forest trees and crates in rayrai" width="49%" />
-  <br />
-  <img src="rsc/docs/image/deformable_objects.gif" alt="deformable objects example" width="49%" />
-  <img src="rsc/docs/image/procedural_heightmap.gif" alt="procedural heightmap example" width="49%" />
-  <br />
-  <img src="rsc/docs/image/rayrai/rayrai_blue_wall_scene.gif" alt="Camera orbiting the Blue Wall rayrai scene" width="49%" />
-  <img src="rsc/docs/image/rayrai/granular_media_kicking.gif" alt="ANYmal kicking simulated sand with noisy PD joint targets" width="49%" />
-  <br />
-  <img src="rsc/docs/image/rayrai/tendon_pulleys.gif" alt="Tendon-driven loads moving around wrapped pulleys" width="49%" />
-  <img src="rsc/docs/image/rayrai/rayrai_nested_glass_showcase.gif" alt="Camera orbiting nested and overlapping glass solids" width="49%" />
-  <br />
-  <img src="rsc/docs/image/rayrai/strandbeest_closed_loops.gif" alt="12-legged Strandbeest walking, driven by one crank through 36 closed kinematic loops" width="49%" />
-  <img src="rsc/docs/image/rayrai/rayrai_city.gif" alt="Camera moving around ANYmal C standing on a photoreal city street next to roadworks" width="49%" />
-</p>
+[![Watch the RaiSim 2.17.0 promo video](rsc/docs/image/raisim_2.17.0_promo_poster.jpg)](rsc/docs/image/raisim_2.17.0_promo_720p.mp4)
+
+[Watch the RaiSim 2.17.0 promo video (720p MP4)](rsc/docs/image/raisim_2.17.0_promo_720p.mp4)
 
 For full documentation, see the [RaiSim documentation](https://raisim.com).
 

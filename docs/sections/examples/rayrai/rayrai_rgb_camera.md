@@ -1,5 +1,7 @@
 # Rayrai Example: RGB Camera
 
+<video class="doc-video" src="../../../../rsc/docs/video/examples/rayrai_rgb_camera.mp4" poster="../../../../rsc/docs/video/examples/rayrai_rgb_camera.jpg" controls loop muted playsinline preload="metadata" aria-label="A Go1 lies on the floor facing a blue box and a red sphere; the inset window shows its RGB camera's image of them"></video>
+
 ## Overview
 
 Renders the Go1 RGB camera into an ImGui window and draws the camera frustum in the scene. It demonstrates the RGB sensor rendering path and UI texture display.

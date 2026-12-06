@@ -1,5 +1,7 @@
 # Rayrai Example: Segmentation Camera
 
+<video class="doc-video" src="../../../../rsc/docs/video/examples/rayrai_segmentation_camera.mp4" poster="../../../../rsc/docs/video/examples/rayrai_segmentation_camera.jpg" controls loop muted playsinline preload="metadata" aria-label="A red box, a blue box, a yellow ball and a green cylinder in the RGB image on the left and the segmentation image on the right, where both boxes share one class color"></video>
+
 ## Overview
 
 Renders an RGB image and a segmentation image from the same camera and the same

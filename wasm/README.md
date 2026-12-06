@@ -45,8 +45,9 @@ node build/crate_blast.js
 python3 sdk/share/rayrai/web/serve.py --directory build
 ```
 
-Open <http://localhost:8000/tank_survival.html> in a recent Chrome or Edge. The page needs WebGPU,
-WebAssembly JavaScript Promise Integration and cross-origin isolation (`serve.py` sends the headers).
+Open <http://localhost:8000/tank_survival.html> in a recent Chrome or Edge. The page needs WebGPU or WebGL 2
+on the GPU (it draws with WebGPU when it can), WebAssembly JavaScript Promise Integration and cross-origin
+isolation (`serve.py` sends the headers).
 
 Aiming works as in a third-person shooter: click the view to capture the mouse, which then looks over the
 tank's shoulder, and every round lands where the crosshair in the middle is; W/S drive, A/D turn, a left
@@ -85,9 +86,9 @@ target_link_options(my_game PRIVATE "--embed-file=${CMAKE_CURRENT_SOURCE_DIR}/as
   compile and link options their libraries were built with (`-pthread`, `-fwasm-exceptions`, `-msimd128`).
 - `rayrai_add_web_app()` builds `<target>.mjs` and `.wasm`, writes `<target>.html`, and copies the page
   runtime next to them: `rayrai-app.mjs` (loads the program and runs `main()` on the canvas),
-  `graphics.mjs` (Rayrai's WebGPU backend), `touch-input.mjs`, `gpu-check.mjs` (stops with setup steps when WebGPU
-  is off or draws without a GPU), `wasm-main.mjs` (starts `main()` through `raisim_web_main`) and
-  `isolation-worker.js`.
+  `graphics.mjs` (Rayrai's WebGPU and WebGL 2 backends), `touch-input.mjs`, `gpu-check.mjs` (picks WebGPU or
+  WebGL 2 on the GPU, and stops with setup steps when neither draws on the GPU), `wasm-main.mjs` (starts
+  `main()` through `raisim_web_main`) and `isolation-worker.js`.
 - A Rayrai program opens its window with `ExampleApp` (`rayrai/example_common.hpp`) exactly as on the
   desktop. `main()` owns the page's main thread; `ExampleApp::endFrame()` yields to the browser once a frame.
 - Files reach the program through Emscripten's `--embed-file` or `--preload-file`, or are written into its

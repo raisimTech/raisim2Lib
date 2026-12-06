@@ -1,5 +1,7 @@
 # Rayrai Example: Rolling Shutter
 
+<video class="doc-video" src="../../../../rsc/docs/video/examples/rayrai_rolling_shutter.mp4" poster="../../../../rsc/docs/video/examples/rayrai_rolling_shutter.jpg" controls loop muted playsinline preload="metadata" aria-label="Yellow and blue poles sweep past a turning camera head: upright in the global-shutter image on the left, leaning in the rolling-shutter image on the right"></video>
+
 ## Overview
 
 A camera head turns about the vertical axis inside a ring of yellow and blue

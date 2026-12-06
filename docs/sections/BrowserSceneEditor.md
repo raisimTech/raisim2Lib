@@ -3,7 +3,7 @@ aside: false
 ---
 # Browser scene editor
 
-Build a scene interactively with RaiSim physics and the genuine Rayrai renderer using WebGPU. Add primitives, select and drag them in the viewport, edit their properties, preview dynamics, and download a `.rscene` file. Everything runs locally; scene data is not uploaded.
+Build a scene interactively with RaiSim physics and the genuine Rayrai renderer, drawing with WebGPU or WebGL 2 on the GPU. Add primitives, select and drag them in the viewport, edit their properties, preview dynamics, and download a `.rscene` file. Everything runs locally; scene data is not uploaded.
 
 <BrowserSceneEditor />
 
@@ -43,7 +43,7 @@ raisim::World world("scene.rscene");
 
 Edits are also saved as a draft in this browser's local storage. If a saved draft cannot be loaded, **Download previous draft** preserves access to its original JSON. Before a replacement scene is saved, that original is retained as a recovery copy. Draft loading checks its text size before parsing and retains only the versioned editor fields. After graphics device loss, **Retry** restores the authored layout using the loaded simulator. Clearing site data or storage eviction can remove a draft; export the file to retain it. When storage is unavailable the editor still works and reports that an export is needed to save. A scene file stores its layout, rather than an undo history or simulation checkpoint.
 
-The editor has its own stripped WASM module and the same verified content-hash cache as the [browser examples](./WebAssembly.md#local-browser-cache). Matching saved binaries load locally without another WASM download. It can run on any HTTPS host with the required [isolation headers](./WebAssembly.md#hosting-and-source-confidentiality), WebGPU, WebAssembly JavaScript Promise Integration, exception handling and shared memory.
+The editor has its own stripped WASM module and the same verified content-hash cache as the [browser examples](./WebAssembly.md#local-browser-cache). Matching saved binaries load locally without another WASM download. It can run on any HTTPS host with the required [isolation headers](./WebAssembly.md#hosting-and-source-confidentiality), in a browser that draws WebGPU or WebGL 2 on the GPU (see [Drawing on the GPU](./WebAssembly.md#drawing-on-the-gpu)) and has WebAssembly JavaScript Promise Integration, exception handling and shared memory.
 
 ![RaiSim browser scene editor](../../rsc/docs/image/rayrai/web/scene-editor.png)
 

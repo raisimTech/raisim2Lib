@@ -1,5 +1,7 @@
 # Rayrai Example: Domain Randomization
 
+<video class="doc-video" src="../../../../rsc/docs/video/examples/rayrai_domain_randomization.mp4" poster="../../../../rsc/docs/video/examples/rayrai_domain_randomization.jpg" controls loop muted playsinline preload="metadata" aria-label="Small renders of the same sphere, box, cylinder and bar in four Worlds (columns) over four episodes (rows), each with its own light, background and object colors; the grid wipes to the other four Worlds and back"></video>
+
 ## Overview
 
 An offscreen example that renders eight environments together with

@@ -185,6 +185,7 @@ export const docsSidebar: DefaultTheme.SidebarItem[] = [
         link: '/sections/Changelog.md',
         collapsed: true,
         items: [
+          { text: 'Changelog: v2.21', link: '/sections/changelog/v2.21.md' },
           { text: 'Changelog: v2.20', link: '/sections/changelog/v2.20.md' },
           { text: 'Changelog: v2.19', link: '/sections/changelog/v2.19.md' },
           { text: 'Changelog: v2.18', link: '/sections/changelog/v2.18.md' },

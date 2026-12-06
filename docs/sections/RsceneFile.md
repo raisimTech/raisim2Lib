@@ -13,8 +13,7 @@ The reader is new in v2.8.0. XML includes, a `RayraiWindow` that shows its
 world's scene by itself, `raisin::setRsceneRenderSettings` and
 `raisin::rsceneVisuals` are new in v2.9.0; v2.8.0 and v2.8.1 show a scene with
 `raisin::applyRscene` (see [Changelog: v2.9](./changelog/v2.9.md)). The
-[gaussian_splat record](#gaussian-splat-record) is new in v2.20.0, which is not
-released yet. It is part of the RaiSim and rayrai libraries:
+[gaussian_splat record](#gaussian-splat-record) is new in v2.20.0. It is part of the RaiSim and rayrai libraries:
 
 - `raisim/Rscene.hpp` (RaiSim): `raisim::World(path)` for a path that ends
   in `.rscene` (in any letter case), `<include value="scene.rscene"/>` in
@@ -853,8 +852,8 @@ skipped.
 
 `gaussian_splat <path> file=<splat file> key=value ...`: a captured 3D Gaussian
 Splatting scene that **rayrai** draws with the meshes, in the viewer and in
-sensor images (`RayraiWindow::addGaussianSplatScene`). It is new in v2.20.0,
-which is not released yet. It is render-only and creates nothing in the RaiSim
+sensor images (`RayraiWindow::addGaussianSplatScene`). It is new in v2.20.0.
+It is render-only and creates nothing in the RaiSim
 world: build collision from the record in C++ (see
 [.rscene files](./rayrai/GaussianSplats.md#rscene-files)) or give the robot
 collision geometry with other records. A record with `enabled=false` is

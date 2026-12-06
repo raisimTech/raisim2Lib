@@ -124,8 +124,8 @@ explosion replayed after a restore gets its effect even when it reuses an identi
 Changing `useWorldTime` keeps the effects in progress at the age they had. Positions, charges, sizes and
 durations that are not finite are refused with `std::invalid_argument`; orthographic cameras draw the
 fire and smoke along parallel rays like the rest of the scene. Effects removed with
-`clearExplosionEffects()` stay removed. In the browser the effects draw through the WebGPU backend like
-the rest of the scene.
+`clearExplosionEffects()` stay removed. In the browser the effects draw through the WebGPU or WebGL 2
+backend like the rest of the scene.
 
 The fireball and smoke cost a ray march over the pixels they cover, so rayrai keeps the march short and
 coarse and blends it into the image:
