@@ -77,7 +77,8 @@ int main(int argc, char* argv[]) {
   }
 
 #if defined(__EMSCRIPTEN__)
-  // The page's canvas draws through WebGPU, so the window must not create a WebGL context.
+  // The page's canvas draws through Rayrai's browser backend (WebGPU or WebGL2), so SDL must not create a
+  // WebGL context of its own.
   constexpr Uint32 kWindowGraphicsFlag = 0;
 #else
   constexpr Uint32 kWindowGraphicsFlag = SDL_WINDOW_OPENGL;
