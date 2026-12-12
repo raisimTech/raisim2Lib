@@ -168,6 +168,8 @@ class CudaGraphUpdate:
         tensors += [storage.actor_obs_tc, storage.critic_obs_tc, storage.actions_tc,
                     storage.sigma_tc, storage.mu_tc, storage.values_tc, storage.advantages_tc,
                     storage.returns_tc, storage.actions_log_prob_tc]
+        if ppo.permutations is not None:
+            tensors.append(ppo.permutations)
         hyperparameters = [
             (group['lr'] if not torch.is_tensor(group['lr']) else group['lr'].data_ptr(),
              group['betas'], group['eps'], group['weight_decay'], group['amsgrad'])
@@ -254,7 +256,8 @@ class PPO:
                  returns_calculator=None,
                  compile_networks=False,
                  cuda_graph_rollout=True,
-                 cuda_graph_update=True):
+                 cuda_graph_update=True,
+                 shuffle_seed=None):
 
         # PPO components
         self.actor = actor
@@ -322,6 +325,12 @@ class PPO:
         self.actions_log_prob = None
         self.actor_obs = None
         self.is_recurrent = getattr(self.actor.architecture, "is_recurrent", False)
+        self.permutations = None
+        if shuffle_batch and shuffle_seed is not None and not self.is_recurrent:
+            # Use an independent random stream so shuffling never changes rollout noise.
+            self.shuffle_rng = torch.Generator(device=device).manual_seed(shuffle_seed)
+            self.permutations = torch.empty(num_learning_epochs, num_envs * num_transitions_per_env,
+                                            dtype=torch.long, device=device)
         if self.is_recurrent:
             hidden_size = self.actor.architecture.hidden_size
             self.actor_hidden = torch.zeros(1, num_envs, hidden_size, device=self.device, dtype=torch.float32)
@@ -344,12 +353,12 @@ class PPO:
                 print(f'[RAISIM_GYM] CUDA graph capture failed; using the eager rollout: {error}')
                 self.graph_rollout = None
 
-        # Capture needs fixed minibatch slices, a learning-rate schedule that
+        # Capture needs fixed minibatch slices or persistent index buffers, a schedule that
         # never reads the device from the host, and the fused optimizer: the
         # other Adam implementations take different arithmetic when capturable.
         self.graph_update = None
         if (cuda_graph_update and self.device_type == 'cuda' and not self.is_recurrent
-                and not shuffle_batch and not compile_networks
+                and (not shuffle_batch or self.permutations is not None) and not compile_networks
                 and all(group['fused'] for group in self.optimizer.param_groups)
                 and (self.desired_kl is None or self.schedule != 'adaptive'
                      or self.lr_tensor is not None)):
@@ -467,7 +476,10 @@ class PPO:
 
     def _minibatches(self):
         for epoch in range(self.num_learning_epochs):
-            yield from self.batch_sampler(self.num_mini_batches)
+            if self.permutations is None:
+                yield from self.batch_sampler(self.num_mini_batches)
+            else:
+                yield from self.batch_sampler(self.num_mini_batches, self.permutations[epoch])
 
     def _minibatch_step(self, actor_obs_batch, critic_obs_batch, actions_batch, old_sigma_batch, old_mu_batch,
                         current_values_batch, advantages_batch, returns_batch, old_actions_log_prob_batch):
@@ -534,6 +546,10 @@ class PPO:
         return value_loss, surrogate_loss
 
     def _train_step(self, log_this_iteration):
+        # Refresh indices outside capture. Graph replay reads the same addresses each update.
+        if self.permutations is not None:
+            for order in self.permutations:
+                torch.randperm(order.numel(), generator=self.shuffle_rng, device=self.device, out=order)
         mean_value_loss = 0
         mean_surrogate_loss = 0
         if self.graph_update is not None:

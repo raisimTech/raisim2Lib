@@ -134,7 +134,7 @@ class Critic:
 
 
 class MLP(nn.Module):
-    def __init__(self, shape, actionvation_fn, input_size, output_size):
+    def __init__(self, shape, actionvation_fn, input_size, output_size, *, policy_output_gain=None):
         super(MLP, self).__init__()
         self.activation_fn = actionvation_fn
 
@@ -151,6 +151,11 @@ class MLP(nn.Module):
         scale.append(np.sqrt(2))
 
         self.init_weights(self.architecture, scale)
+        if policy_output_gain is not None:
+            # Reuse the orthogonal draw so the critic's random initialization is unchanged.
+            with torch.no_grad():
+                self.architecture[-1].weight.mul_(policy_output_gain / scale[-1])
+                self.architecture[-1].bias.zero_()
         self.input_shape = [input_size]
         self.output_shape = [output_size]
 
