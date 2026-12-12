@@ -293,9 +293,22 @@ class RolloutStorage:
 
                 first_traj = last_traj
 
-    def mini_batch_generator_shuffle(self, num_mini_batches):
+    def mini_batch_generator_shuffle(self, num_mini_batches, permutation=None):
         batch_size = self.num_envs * self.num_transitions_per_env
         mini_batch_size = batch_size // num_mini_batches
+
+        if permutation is not None:
+            actor_obs = self.actor_obs_tc.flatten(0, 1)
+            critic_obs = self.critic_obs_tc.flatten(0, 1)
+            fields = [t.flatten(0, 1) for t in (
+                self.actions_tc, self.sigma_tc, self.mu_tc, self.values_tc,
+                self.advantages_tc, self.returns_tc, self.actions_log_prob_tc)]
+            # Drop the remainder just as in the in-order path.
+            for indices in permutation[:mini_batch_size * num_mini_batches].view(num_mini_batches, mini_batch_size):
+                actor = actor_obs.index_select(0, indices)
+                critic = actor if self.critic_obs_tc is self.actor_obs_tc else critic_obs.index_select(0, indices)
+                yield actor, critic, *(field.index_select(0, indices) for field in fields)
+            return
 
         for indices in BatchSampler(SubsetRandomSampler(range(batch_size)), mini_batch_size, drop_last=True):
             actor_obs_batch = self.actor_obs_tc.view(-1, *self.actor_obs_tc.size()[2:])[indices]

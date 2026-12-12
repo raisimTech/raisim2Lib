@@ -38,6 +38,13 @@ calculation, CPU thread settings, and C++ policy evaluation.
 If the C++ TorchScript evaluator is unavailable, evaluation automatically falls
 back to PyTorch on CUDA when available, otherwise CPU.
 
+The flat and rough-terrain runners initialize the actor's output layer with
+gain 0.01 and zero bias. They keep PPO policy clipping, use an unclipped
+value loss, and shuffle the rollout before each training epoch. With
+`shuffle_batch=True`, setting `shuffle_seed` gives PPO a separate random
+stream for minibatches and allows CUDA graph replay with new indices each
+epoch. Loading a checkpoint replaces the initial weights.
+
 To use another network, change `build_actor_network()` and
 `build_critic_network()` in `runner.py`. If it needs a special evaluation
 wrapper, also change `build_evaluation_network()`. No C++ changes are needed.

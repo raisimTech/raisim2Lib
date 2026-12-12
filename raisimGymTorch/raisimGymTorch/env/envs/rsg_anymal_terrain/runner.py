@@ -36,7 +36,7 @@ def build_actor_network(observation_dim, action_dim):
     """Change this function to use another Python-defined policy network."""
     return ppo_module.MLP(
         cfg['architecture']['policy_net'], activation_fn,
-        observation_dim, action_dim)
+        observation_dim, action_dim, policy_output_gain=0.01)
 
 
 def build_critic_network(observation_dim):
@@ -135,7 +135,9 @@ ppo = PPO.PPO(actor=actor,
               num_mini_batches=4,
               device=device,
               log_dir=saver.data_dir,
-              shuffle_batch=False,
+              use_clipped_value_loss=False,
+              shuffle_batch=True,
+              shuffle_seed=cfg['seed'],
               shared_observations=True,
               returns_calculator=getattr(rsg_anymal_terrain, 'compute_returns', None),
               # Compiling the update pays off only once a minibatch is large
