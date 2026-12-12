@@ -1,8 +1,6 @@
 # RaiSim2
 
-[![Watch the RaiSim 2.17.0 promo video](rsc/docs/image/raisim_2.17.0_promo_poster.jpg)](rsc/docs/image/raisim_2.17.0_promo_720p.mp4)
-
-[Watch the RaiSim 2.17.0 promo video (720p MP4)](rsc/docs/image/raisim_2.17.0_promo_720p.mp4)
+https://github.com/user-attachments/assets/fde530c6-f916-45f7-8307-e905a8ed942e
 
 For full documentation, see the [RaiSim documentation](https://raisim.com).
 
