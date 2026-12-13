@@ -2,6 +2,19 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_060(py::module_& m) {
+{auto c=bound_class<raisin::SensorBatchRenderer::LidarSweep>(m.attr("SensorBatchRenderer"), "LidarSweep"); field(c,"count", &raisin::SensorBatchRenderer::LidarSweep::count);}
+{auto c=bound_class<raisin::SensorBatchRenderer::LidarSweep>(m.attr("SensorBatchRenderer"), "LidarSweep"); field(c,"direction", &raisin::SensorBatchRenderer::LidarSweep::direction);}
+{auto c=bound_class<raisin::SensorBatchRenderer::NormalGroup>(m.attr("SensorBatchRenderer"), "NormalGroup"); default_constructor(c);}
+{auto c=bound_class<raisin::SensorBatchRenderer::NormalGroup>(m.attr("SensorBatchRenderer"), "NormalGroup"); field(c,"width", &raisin::SensorBatchRenderer::NormalGroup::width);}
+{auto c=bound_class<raisin::SensorBatchRenderer::NormalGroup>(m.attr("SensorBatchRenderer"), "NormalGroup"); field(c,"height", &raisin::SensorBatchRenderer::NormalGroup::height);}
+{auto c=bound_class<raisin::SensorBatchRenderer::NormalGroup>(m.attr("SensorBatchRenderer"), "NormalGroup"); field(c,"fisheye", &raisin::SensorBatchRenderer::NormalGroup::fisheye);}
+{auto c=bound_class<raisin::SensorBatchRenderer::NormalGroup>(m.attr("SensorBatchRenderer"), "NormalGroup"); field(c,"lensRemap", &raisin::SensorBatchRenderer::NormalGroup::lensRemap);}
+{auto c=bound_class<raisin::SensorBatchRenderer::NormalGroup>(m.attr("SensorBatchRenderer"), "NormalGroup"); field(c,"cameras", &raisin::SensorBatchRenderer::NormalGroup::cameras);}
+{auto c=bound_class<raisin::SensorBatchRenderer::NormalGroup>(m.attr("SensorBatchRenderer"), "NormalGroup"); field(c,"normals", &raisin::SensorBatchRenderer::NormalGroup::normals);}
+{auto c=bound_class<raisin::SensorBatchRenderer::OpticalFlowGroup>(m.attr("SensorBatchRenderer"), "OpticalFlowGroup"); default_constructor(c);}
+{auto c=bound_class<raisin::SensorBatchRenderer::OpticalFlowGroup>(m.attr("SensorBatchRenderer"), "OpticalFlowGroup"); field(c,"width", &raisin::SensorBatchRenderer::OpticalFlowGroup::width);}
+{auto c=bound_class<raisin::SensorBatchRenderer::OpticalFlowGroup>(m.attr("SensorBatchRenderer"), "OpticalFlowGroup"); field(c,"height", &raisin::SensorBatchRenderer::OpticalFlowGroup::height);}
+{auto c=bound_class<raisin::SensorBatchRenderer::OpticalFlowGroup>(m.attr("SensorBatchRenderer"), "OpticalFlowGroup"); field(c,"fisheye", &raisin::SensorBatchRenderer::OpticalFlowGroup::fisheye);}
 {auto c=bound_class<raisin::SensorBatchRenderer::OpticalFlowGroup>(m.attr("SensorBatchRenderer"), "OpticalFlowGroup"); field(c,"lensRemap", &raisin::SensorBatchRenderer::OpticalFlowGroup::lensRemap);}
 {auto c=bound_class<raisin::SensorBatchRenderer::OpticalFlowGroup>(m.attr("SensorBatchRenderer"), "OpticalFlowGroup"); field(c,"cameras", &raisin::SensorBatchRenderer::OpticalFlowGroup::cameras);}
 {auto c=bound_class<raisin::SensorBatchRenderer::OpticalFlowGroup>(m.attr("SensorBatchRenderer"), "OpticalFlowGroup"); field(c,"flow", &raisin::SensorBatchRenderer::OpticalFlowGroup::flow);}
@@ -44,18 +57,5 @@ bound_class<raisin::Visuals::FrameCacheMaterialStateMemo>(m.attr("Visuals"), "Fr
 {auto c=bound_class<raisin::assimp::AsyncModelLoadResult>(m.attr("assimp"), "AsyncModelLoadResult"); field(c,"directory", &raisin::assimp::AsyncModelLoadResult::directory);}
 {auto c=bound_class<raisin::assimp::AsyncModelLoadResult>(m.attr("assimp"), "AsyncModelLoadResult"); field(c,"error", &raisin::assimp::AsyncModelLoadResult::error);}
 {auto c=bound_class<raisin::assimp::AsyncModelLoadResult>(m.attr("assimp"), "AsyncModelLoadResult"); field(c,"unsupportedGltfExtensionsNote", &raisin::assimp::AsyncModelLoadResult::unsupportedGltfExtensionsNote);}
-{auto c=bound_class<raisin::assimp::AsyncModelLoadResult>(m.attr("assimp"), "AsyncModelLoadResult"); field(c,"gltfBaseColorTextureFallbacks", &raisin::assimp::AsyncModelLoadResult::gltfBaseColorTextureFallbacks);}
-{auto c=bound_class<raisin::assimp::AsyncModelLoadResult>(m.attr("assimp"), "AsyncModelLoadResult"); field(c,"fallback", &raisin::assimp::AsyncModelLoadResult::fallback);}
-{auto c=bound_class<raisin::assimp::AsyncModelLoadResult>(m.attr("assimp"), "AsyncModelLoadResult"); field(c,"stlDiffuseAlphaDefaultsOpaque", &raisin::assimp::AsyncModelLoadResult::stlDiffuseAlphaDefaultsOpaque);}
-{auto c=bound_class<raisin::assimp::AsyncModelLoadResult>(m.attr("assimp"), "AsyncModelLoadResult"); field(c,"sourceFiles", &raisin::assimp::AsyncModelLoadResult::sourceFiles);}
-{auto c=bound_class<raisin::assimp::FallbackMaterial>(m.attr("assimp"), "FallbackMaterial"); default_constructor(c);}
-{auto c=bound_class<raisin::assimp::FallbackMaterial>(m.attr("assimp"), "FallbackMaterial"); field(c,"hasColor", &raisin::assimp::FallbackMaterial::hasColor);}
-{auto c=bound_class<raisin::assimp::FallbackMaterial>(m.attr("assimp"), "FallbackMaterial"); field(c,"color", &raisin::assimp::FallbackMaterial::color);}
-{auto c=bound_class<raisin::assimp::FallbackMaterial>(m.attr("assimp"), "FallbackMaterial"); field(c,"diffuseTex", &raisin::assimp::FallbackMaterial::diffuseTex);}
-{auto c=bound_class<raisin::assimp::FallbackMaterial>(m.attr("assimp"), "FallbackMaterial"); field(c,"specularTex", &raisin::assimp::FallbackMaterial::specularTex);}
-{auto c=bound_class<raisin::assimp::ModelSourceFile>(m.attr("assimp"), "ModelSourceFile"); default_constructor(c);}
-{auto c=bound_class<raisin::assimp::ModelSourceFile>(m.attr("assimp"), "ModelSourceFile"); field(c,"path", &raisin::assimp::ModelSourceFile::path);}
-{auto c=bound_class<raisin::assimp::ModelSourceFile>(m.attr("assimp"), "ModelSourceFile"); field(c,"exists", &raisin::assimp::ModelSourceFile::exists);}
-{auto c=bound_class<raisin::assimp::ModelSourceFile>(m.attr("assimp"), "ModelSourceFile"); field(c,"size", &raisin::assimp::ModelSourceFile::size);}
 }
 }

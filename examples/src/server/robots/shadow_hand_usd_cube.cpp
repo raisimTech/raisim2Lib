@@ -78,7 +78,7 @@ int main(int argc, char* argv[]) {
   auto* cube = world.addBox(kCubeSize, kCubeSize, kCubeSize, kCubeMass, "cube");
   cube->setName("dexterous_cube");
   cube->setPosition(kCubeDropX, kCubeDropY, kCubeDropHeight);
-  cube->setAppearance("0.18,0.55,0.95,0.0");
+  cube->setAppearance("0.18,0.55,0.95,1.0");
 
   world.setMaterialPairProp("ground", "cube", 0.8, 0.0, 0.001);
   world.setMaterialPairProp("shadow_hand", "cube", 1.1, 0.0, 0.001);

@@ -2,6 +2,14 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_030(py::module_& m) {
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"pbrExposure", &raisin::RenderQualitySettings::pbrExposure);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"autoExposureEnabled", &raisin::RenderQualitySettings::autoExposureEnabled);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"autoExposureHdrMetering", &raisin::RenderQualitySettings::autoExposureHdrMetering);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"autoExposureBrightRate", &raisin::RenderQualitySettings::autoExposureBrightRate);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"autoExposureDarkRate", &raisin::RenderQualitySettings::autoExposureDarkRate);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"autoExposureKey", &raisin::RenderQualitySettings::autoExposureKey);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"autoExposureSpeed", &raisin::RenderQualitySettings::autoExposureSpeed);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"autoExposureMinFactor", &raisin::RenderQualitySettings::autoExposureMinFactor);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"autoExposureMaxFactor", &raisin::RenderQualitySettings::autoExposureMaxFactor);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"viewerWhiteBalance", &raisin::RenderQualitySettings::viewerWhiteBalance);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"viewerSaturation", &raisin::RenderQualitySettings::viewerSaturation);}
@@ -49,13 +57,5 @@ void define_030(py::module_& m) {
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"detailNormalScale", &raisin::RenderQualitySettings::detailNormalScale);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"detailNormalStrength", &raisin::RenderQualitySettings::detailNormalStrength);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"viewerSubsurfaceWrap", &raisin::RenderQualitySettings::viewerSubsurfaceWrap);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"viewerSubsurfaceTint", &raisin::RenderQualitySettings::viewerSubsurfaceTint);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"lightShaftsEnabled", &raisin::RenderQualitySettings::lightShaftsEnabled);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"lightShaftsStrength", &raisin::RenderQualitySettings::lightShaftsStrength);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"lightShaftsDecay", &raisin::RenderQualitySettings::lightShaftsDecay);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"lightShaftsDensity", &raisin::RenderQualitySettings::lightShaftsDensity);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"lensFlareGhostStrength", &raisin::RenderQualitySettings::lensFlareGhostStrength);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"lensFlareStreakStrength", &raisin::RenderQualitySettings::lensFlareStreakStrength);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"lensFlareTint", &raisin::RenderQualitySettings::lensFlareTint);}
 }
 }

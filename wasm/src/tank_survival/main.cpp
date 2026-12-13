@@ -15,6 +15,10 @@
 
 #include "hud.hpp"
 
+#if defined(TANK_SURVIVAL_EXAMPLE)
+#include "example_resources.hpp"
+#endif
+
 #if !defined(__EMSCRIPTEN__)
 #include <cstring>
 #include <glbinding/gl/gl.h>
@@ -203,6 +207,11 @@ int run(int argc, char* argv[]) {
   }
   const bool scripted = options.frames > 0;
   const bool playing = scripted || options.autopilot;
+#if defined(TANK_SURVIVAL_EXAMPLE)
+  const std::string assets = raisim::Path(exampleRscPath(argv[0], "tank_survival")).getDirectory().getString();
+#else
+  const std::string assets = TANK_SURVIVAL_ASSETS;
+#endif
   if (!options.seed) options.seed = scripted ? 7u : unsigned(std::chrono::steady_clock::now().time_since_epoch().count());
 
   auto world = std::make_shared<raisim::World>();
@@ -212,7 +221,7 @@ int run(int argc, char* argv[]) {
   if (!app.init("RaiSim Tank Survival", 1600, 900)) return 1;
   ImGuiIO& io = ImGui::GetIO();
   io.IniFilename = nullptr;
-  const std::string fontFile = std::string(TANK_SURVIVAL_ASSETS) + "/fonts/roboto/Roboto-SemiBold.ttf";
+  const std::string fontFile = assets + "/fonts/roboto/Roboto-SemiBold.ttf";
   Fonts fonts;
   // Latin-1 and the infinity sign that marks the endless mission.
   static const ImWchar kGlyphs[] = {0x0020, 0x00FF, 0x221E, 0x221E, 0};
@@ -256,7 +265,7 @@ int run(int argc, char* argv[]) {
     float distance = 24.0f, shoulderDistance = 8.0f, sightBlend = 0.0f, clearDistance = shoulderDistance;
     int quality = options.quality;
 
-    Game game(world, viewer, TANK_SURVIVAL_ASSETS, options.seed);
+    Game game(world, viewer, assets, options.seed);
     game.load(options.level, playing, quality, [&](double fraction, const char* what) { showLoading(0.2 + 0.6 * fraction, what); });
     showLoading(0.85, "Compiling shaders (faster on your next visit)");
     // Rayrai draws with its core PBR program whenever no high-fidelity mesh is in view; compiled now, it does

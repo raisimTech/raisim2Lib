@@ -2,6 +2,14 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_033(py::module_& m) {
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"depthOfFieldMaxRadius", &raisin::RenderQualitySettings::depthOfFieldMaxRadius);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"textureAnisotropy", &raisin::RenderQualitySettings::textureAnisotropy);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"textureMipLodBias", &raisin::RenderQualitySettings::textureMipLodBias);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"viewerMsaaSamples", &raisin::RenderQualitySettings::viewerMsaaSamples);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"alphaToCoverage", &raisin::RenderQualitySettings::alphaToCoverage);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"temporalAaEnabled", &raisin::RenderQualitySettings::temporalAaEnabled);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"temporalAaBlend", &raisin::RenderQualitySettings::temporalAaBlend);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"temporalAaJitterScale", &raisin::RenderQualitySettings::temporalAaJitterScale);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"temporalAaMethod", &raisin::RenderQualitySettings::temporalAaMethod);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"temporalAaCurrentWeight", &raisin::RenderQualitySettings::temporalAaCurrentWeight);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"temporalAaReactiveTransparency", &raisin::RenderQualitySettings::temporalAaReactiveTransparency);}
@@ -49,13 +57,5 @@ void define_033(py::module_& m) {
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"reflectionProbePrefilteredSamples", &raisin::RenderQualitySettings::reflectionProbePrefilteredSamples);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"reflectionProbeBrdfLutSize", &raisin::RenderQualitySettings::reflectionProbeBrdfLutSize);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"reflectionProbeBrdfLutSamples", &raisin::RenderQualitySettings::reflectionProbeBrdfLutSamples);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"localDiffuseIrradianceIntensity", &raisin::RenderQualitySettings::localDiffuseIrradianceIntensity);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"localDiffuseIrradianceSaturation", &raisin::RenderQualitySettings::localDiffuseIrradianceSaturation);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"autoSelectImportedShadowLight", &raisin::RenderQualitySettings::autoSelectImportedShadowLight);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"sortTransparentInstances", &raisin::RenderQualitySettings::sortTransparentInstances);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"weightedBlendedOit", &raisin::RenderQualitySettings::weightedBlendedOit);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"transparentDepthPrepass", &raisin::RenderQualitySettings::transparentDepthPrepass);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"transparentShadowDithering", &raisin::RenderQualitySettings::transparentShadowDithering);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"transparentShadowOpacityScale", &raisin::RenderQualitySettings::transparentShadowOpacityScale);}
 }
 }

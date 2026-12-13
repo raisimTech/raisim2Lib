@@ -39,6 +39,15 @@ For example,
 auto& contactsOnAnymal = anymal->getContacts();
 ```
 
+The list holds the contacts of the last contact solve. An object that sleeps through a step
+takes no part in that step's solve (see [Sleeping islands](./WorldSystem.md#sleeping-islands); a
+collision that wakes it during the step brings it back into the solve), so after such a step its
+list is empty and `World::getContactProblem()` has no rows for
+it, although it may still rest on the ground or on other bodies. On the step it falls asleep, its
+list still holds the contacts of that step's solve. Do not read an empty list as "airborne" while
+sleeping is enabled: check `World::isObjectSleeping()` or turn sleeping off with
+`World::setSleepingEnabled(false)`.
+
 The Contact class is header-only and can be found at `include/raisim/contact/Contact.hpp`.
 
 Each contact has two participants, objectA and objectB. The position (`getPosition()`) and

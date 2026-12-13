@@ -2338,6 +2338,34 @@
     "class": "raisin::Camera",
     "name": "Camera",
     "kind": "CXXConstructor",
+    "signature": "void (raisim::ThermalCamera &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "Camera",
+    "kind": "CXXConstructor",
+    "signature": "void (const raisim::ThermalCamera::ThermalCameraProperties &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "Camera",
+    "kind": "CXXConstructor",
+    "signature": "void (raisim::EventCamera &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "Camera",
+    "kind": "CXXConstructor",
+    "signature": "void (const raisim::EventCamera::EventCameraProperties &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "Camera",
+    "kind": "CXXConstructor",
     "signature": "void (const raisin::Camera &)",
     "status": "excluded",
     "reason": "Deleted/copy/move constructor"
@@ -2462,6 +2490,20 @@
     "name": "setSensorProjection",
     "kind": "CXXMethod",
     "signature": "void (const raisim::OpticalFlowCamera::OpticalFlowCameraProperties &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "setSensorProjection",
+    "kind": "CXXMethod",
+    "signature": "void (const raisim::ThermalCamera::ThermalCameraProperties &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "setSensorProjection",
+    "kind": "CXXMethod",
+    "signature": "void (const raisim::EventCamera::EventCameraProperties &)",
     "status": "generated"
   },
   {
@@ -3174,6 +3216,20 @@
   },
   {
     "class": "raisin::Camera",
+    "name": "getRawImage",
+    "kind": "CXXMethod",
+    "signature": "void (raisim::ThermalCamera &, bool) const",
+    "status": "manual"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "getRawImage",
+    "kind": "CXXMethod",
+    "signature": "void (raisim::EventCamera &, double, bool) const",
+    "status": "manual"
+  },
+  {
+    "class": "raisin::Camera",
     "name": "readNormals",
     "kind": "CXXMethod",
     "signature": "void (float *, unsigned long, bool) const",
@@ -3205,6 +3261,13 @@
     "name": "readSceneColorBgra",
     "kind": "CXXMethod",
     "signature": "void (char *, unsigned long, bool) const",
+    "status": "manual"
+  },
+  {
+    "class": "raisin::Camera",
+    "name": "readSceneLuminance",
+    "kind": "CXXMethod",
+    "signature": "void (float *, unsigned long, bool) const",
     "status": "manual"
   },
   {
@@ -8250,6 +8313,13 @@
     "status": "generated"
   },
   {
+    "class": "raisin::PhysicsSnapshot",
+    "name": "thermal",
+    "kind": "FieldDecl",
+    "signature": "std::shared_ptr<const raisim::ThermalScene>",
+    "status": "generated"
+  },
+  {
     "class": "raisin::PhysicsSnapshotCapture",
     "name": "PhysicsSnapshotCapture",
     "kind": "CXXConstructor",
@@ -8277,6 +8347,13 @@
     "name": "capture",
     "kind": "CXXMethod",
     "signature": "std::shared_ptr<const raisin::PhysicsSnapshot> (raisim::World &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::PhysicsSnapshotCapture",
+    "name": "setThermalCaptureEnabled",
+    "kind": "CXXMethod",
+    "signature": "void (bool)",
     "status": "generated"
   },
   {
@@ -10927,6 +11004,34 @@
     "kind": "CXXMethod",
     "signature": "void (const raisim::DepthCamera::DepthCameraProperties &, raisin::Camera &, bool, bool)",
     "status": "generated"
+  },
+  {
+    "class": "raisin::RayraiWindow",
+    "name": "renderThermal",
+    "kind": "CXXMethod",
+    "signature": "void (raisim::ThermalCamera &, raisin::Camera &, bool)",
+    "status": "manual"
+  },
+  {
+    "class": "raisin::RayraiWindow",
+    "name": "renderThermal",
+    "kind": "CXXMethod",
+    "signature": "void (raisin::Camera &, bool)",
+    "status": "manual"
+  },
+  {
+    "class": "raisin::RayraiWindow",
+    "name": "renderEvents",
+    "kind": "CXXMethod",
+    "signature": "void (raisim::EventCamera &, raisin::Camera &, const raisin::RayraiWindow::RenderOverrides &)",
+    "status": "manual"
+  },
+  {
+    "class": "raisin::RayraiWindow",
+    "name": "renderEvents",
+    "kind": "CXXMethod",
+    "signature": "void (raisim::EventCamera &, raisin::Camera &)",
+    "status": "manual"
   },
   {
     "class": "raisin::RayraiWindow",
@@ -14324,6 +14429,41 @@
     "name": "debugLimitTargetExtent",
     "kind": "CXXMethod",
     "signature": "void (int)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "debugLimitReadbackQueue",
+    "kind": "CXXMethod",
+    "signature": "void (unsigned long)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "debugReadbackBufferBytes",
+    "kind": "CXXMethod",
+    "signature": "unsigned long () const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "debugFailReadbackUnmap",
+    "kind": "CXXMethod",
+    "signature": "void (unsigned long)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "debugFailReadbackSubmission",
+    "kind": "CXXMethod",
+    "signature": "void (unsigned long)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::SensorBatchRenderer",
+    "name": "debugFailRenderSetup",
+    "kind": "CXXMethod",
+    "signature": "void ()",
     "status": "generated"
   },
   {
@@ -23449,6 +23589,20 @@
     "name": "unitToRgba255",
     "kind": "FunctionDecl",
     "signature": "glm::vec4 (const glm::vec4 &)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::color::encodeDisplayChannel",
+    "name": "encodeDisplayChannel",
+    "kind": "FunctionDecl",
+    "signature": "float (float, float)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::color::decodeDisplayChannel",
+    "name": "decodeDisplayChannel",
+    "kind": "FunctionDecl",
+    "signature": "float (float, float)",
     "status": "generated"
   },
   {

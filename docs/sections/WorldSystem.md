@@ -92,16 +92,18 @@ raisim::World world("rsc/mjcf/gymnasium/hopper.xml");
 
 The reader supports the subset used by the bundled MJCF examples: static
 `worldbody` geoms, articulated bodies (each top-level `body` becomes one
-`ArticulatedSystem`), free, ball, slide, and hinge joints, primitive geoms,
+`ArticulatedSystem`), free, ball, slide, and hinge joints (another joint type
+is an error, and a free joint must be the only joint of its body), primitive geoms,
 mesh assets, inertial tags, defaults (`class`, `childclass` for the
 elements below a body, and `main` for the main class; a `freejoint` takes
-no defaults, as in MuJoCo), compiler `angle`/`eulerseq` settings, `compiler meshdir`, `compiler settotalmass` (every body's mass and inertia scaled by
-one factor), material colors, `option timestep`, `equality connect`
+no defaults, as in MuJoCo), compiler `angle`/`eulerseq` settings, `compiler meshdir` and `assetdir`, `compiler settotalmass` (every body's mass and inertia scaled by
+one factor), material colors, `option timestep` and `gravity`, `equality connect`
 constraints between bodies of the same top-level body (the `anchor` in
 `body1`'s frame, as in MuJoCo), and tendons (see [Tendon API and model files](./tendons/Reference.md)).
 Mesh asset paths are resolved relative to the MJCF file directory, or relative
-to `compiler meshdir` when it is provided. MJCF files without an `asset`
-block are accepted. Following the MJCF default, a `geom` with no `type`
+to `compiler meshdir` (else `assetdir`) when it is provided. A mesh asset
+without a `name` is named after its file, without folder and extension, as in
+MuJoCo. MJCF files without an `asset` block are accepted. Following the MJCF default, a `geom` with no `type`
 attribute is treated as a sphere and must provide at least one `size` value
 for its radius. As in MuJoCo, a shape takes the first values of its size: a
 geom's own size replaces the first values of an inherited one and may give no
@@ -110,11 +112,21 @@ when the geom states it). A default class may give each element type once. A geo
 replaces its `density`; a geom without volume, such as a plane, ignores it as
 in MuJoCo, and so does a mesh geom, whose volume RaiSim does not compute (give
 its body an `inertial` element instead). A joint with `limited="false"`
-ignores its `range`.
+ignores its `range`. As in MuJoCo, a body without joints may have an
+`inertial` with zero mass and zero inertia; a body that moves needs a positive
+mass.
+
+`raisim::World(path)` starts from MuJoCo's defaults: a time step of 0.002 s and
+gravity `0 0 -9.81`, which `<option timestep>` and `<option gravity>` replace.
+`World::loadMjcfFile()` changes only what the file's `<option>` gives, so the
+world keeps its own time step and gravity otherwise.
 
 A `worldbody` plane whose normal is turned off the vertical is held by a
 fixed articulated system, named after the geom if the geom has a name and added
-after the model's bodies; a level one is RaiSim's ground. Like any fixed
+after the model's bodies; a level one is RaiSim's ground. A `worldbody` mesh
+geom becomes a static mesh object, which takes one scale: the x scale of its
+mesh asset, with a warning when the asset scales its axes differently. A mesh
+geom of a body keeps each axis's scale. Like any fixed
 articulated system, it reports contacts with the static `worldbody` geoms it
 touches, which MuJoCo does not; they carry no impulse.
 
@@ -318,12 +330,27 @@ current world to a RaiSim XML file that `raisim::World(path)` can load again.
 The file stores gravity, the time step, solver, contact and sleeping settings,
 materials, objects with their current state, and tendons (see
 [World Configuration File](./WorldConfigurationFile.md)). Unnamed objects receive generated names. An
-articulated system that was not loaded from a file is written as a URDF file
-(`model_<index>.urdf`) in `dir`, next to the XML file.
+articulated system loaded from URDF text is written as a URDF file next to the
+XML file and named after it (`<file>.model_<index>.urdf`, with `{`, `}` and `@`
+in the file name replaced by `_`, as they are template syntax); one loaded from
+a URDF file refers to that file. A URDF file that cannot be written makes
+`exportToXml()` throw `std::runtime_error`. The file keeps the pose of a fixed base
+(`setBasePos()`, `setBaseOrientation()`) and, for a height map, its collision
+heights apart from heights changed only for drawing (`updateVisualHeight()`).
+Changes made to a robot's model at run time, such as joint limits, damping,
+masses or collision shapes, are not saved: the robot is built from its URDF
+when the file loads.
 
-If the world contains a [voxel map](./VoxelMap.md), calling `World::exportToXml()`
-throws `std::runtime_error` before writing any files. The server skips a viewer's
-save request for such a world, logs a warning and keeps the viewer connected.
+`World::exportToXml()` throws `std::runtime_error` before it renames an object
+or writes a file if the world contains a [voxel map](./VoxelMap.md) or an
+articulated system that has neither a URDF file nor URDF text: one loaded from
+MJCF or USD, built from a `Child` tree, or rebuilt by `joinObjects()` or
+`detachJoint()`. The message names the object. The server skips a viewer's
+save request for such a world, logs the message and keeps the viewer connected.
+
+`raisim::World(path)` stops with a fatal error for a file that is neither a
+RaiSim world (`<raisim>`), an MJCF model (`<mujoco>`), a USD file nor a
+`.rscene` scene; load a URDF robot with `addArticulatedSystem()`.
 
 ## Stepping and time
 
@@ -359,7 +386,10 @@ world.discardPendingStep();
 `discardPendingStep()` also cancels `integrateNoContactDetection()`. It clears
 contacts and constraint rows, invalidating references to them. With no pending
 step it does nothing, so contacts from a completed step stay available. Begin
-the next step with `integrate1()` or `integrate()`.
+the next step with `integrate1()` or `integrate()`. Clearing the contacts also
+clears the record that a PD-controlled robot has been in contact, so its next
+step runs `EULER` or `RUNGE_KUTTA_4` again if it chose them (see
+[Dynamics and Control](./articulated_system/DynamicsAndControl.md)).
 
 Cancellation is not a rollback: preparation already performed by `integrate1()`,
 such as waking bodies, advancing projectiles, and preparing forces or sensors,
@@ -485,6 +515,11 @@ Notes:
 - Any user modification (e.g., changing state) keeps the island awake.
 - Contacts between awake and sleeping islands will wake the sleeping island
   on the next step.
+- A sleeping object reports no contacts for a step it sleeps through:
+  `getContacts()` lists the contacts of the last contact solve, which skips the
+  objects asleep when the step starts, so after such a step the list of a body
+  resting asleep on the ground is empty. On the step an object falls asleep, its
+  list still holds that step's contacts (see [Contacts](./Contact.md#contacts)).
 - A moving kinematic body (non-zero velocity, or a pose set since the last
   step) wakes the sleeping islands its collision bodies reach: anywhere between
   where it was at the last step and where its velocity carries it in this step,

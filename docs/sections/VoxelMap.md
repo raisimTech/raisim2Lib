@@ -47,7 +47,8 @@ point given in the map frame, `getKeyAtWorldPosition()` that of a world point, a
 | `setOccupancy(occupancy)` | Replaces everything with a dense array over the domain, x fastest. |
 | `clear()` | Clears every voxel. |
 
-Each returns how many voxels changed. Edits take effect at once, for contacts and ray tests alike.
+`setVoxel()` returns whether the voxel changed, and `setVoxels()`, `fillBox()` and `fillSphere()`
+return how many voxels changed; `setOccupancy()` and `clear()` return nothing. Edits take effect at once, for contacts and ray tests alike.
 Sleeping bodies that reach an edited region wake at the next step, so a box resting on a floor that
 is carved away falls, and a body buried by filled voxels is pushed back out. `isOccupied()`,
 `getOccupiedCount()` and `getOccupiedKeys()` read the occupancy, and `getRevision()` changes with

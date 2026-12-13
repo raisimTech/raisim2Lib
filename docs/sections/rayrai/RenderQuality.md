@@ -11,7 +11,13 @@ atmospheric state, and [Lighting, shadows, and HDR/IBL](./Lighting.md) for shado
 ## Color and gamma semantics
 
 rayrai applies display gamma at the shader/output stage; do not pre-gamma-correct
-linear colours before passing them in. The convention:
+linear colours before passing them in. `RenderQualitySettings::gamma` (default 2.2)
+encodes the linear result for the display: 2.2 uses the exact sRGB transfer function
+that monitors and image viewers expect, any other value a power law `1/gamma`, and 1
+leaves the output linear. A linear 0.5 grey therefore shows as sRGB 188. Versions
+before 2.22 defaulted to 1 and showed linear values unencoded; set `gamma = 1` to
+reproduce that look. The tone curves of `colorMode` return linear values, so the
+encoding is applied exactly once. The convention:
 
 - `Visuals::setColor` and most object/material color factors use linear `0..1` RGBA.
 - `Camera::setBackgroundColorRgb255` and `RayraiWindow::setBackgroundColorRgb255`
@@ -19,7 +25,7 @@ linear colours before passing them in. The convention:
   for the same `0..255` range.
 - `setBackgroundColorLinear` takes `0..1` RGBA and multiplies it by 255, so the
   two background calls below set the same colour; neither converts between sRGB and
-  linear. The background colour shows only where no sky or environment map is
+  linear. The value is linear and is display-encoded like everything else. The background colour shows only where no sky or environment map is
   drawn, so it is hidden by the procedural sky unless
   `proceduralSkyBackgroundEnabled` is false. `setRenderQualitySettings` and
   `setRenderQualityPreset` replace it with `backgroundColorRgb255`.

@@ -58,8 +58,8 @@ constexpr std::array<double, 3> kAttitudeP{2.0, 2.0, 0.8};
 constexpr std::array<double, 3> kAttitudeD{0.3, 0.3, 0.2};
 
 /// The drone's URDF: a body, two crossed arms, a propeller disc at the end of
-/// each arm (the front one orange) and two skids.
-inline std::string droneUrdf() {
+/// each arm (the front one orange) and two skids, plus `sensors` (URDF <sensor> elements) on the body.
+inline std::string droneUrdf(const std::string& sensors = "") {
   const auto material = [](const std::string& name, const std::string& rgba) {
     return "<material name=\"" + name + "\"><color rgba=\"" + rgba + "\"/></material>";
   };
@@ -91,7 +91,7 @@ inline std::string droneUrdf() {
                  std::to_string(i < 2 ? kDrag : -kDrag) + "\"><origin xyz=\"" + at + "\"/><limit lower=\"0\" upper=\"" +
                  std::to_string(kMaxThrust) + "\"/></thruster>";
   }
-  return urdf + "</link>" + thrusters + "</robot>";
+  return urdf + sensors + "</link>" + thrusters + "</robot>";
 }
 
 /// Thrusts of the front, back, left and right propellers that give the total
@@ -115,7 +115,8 @@ enum class Phase { kOnPad, kTakeoff, kEight, kLanding };
 /// The drone, its pad and posts, and the flight controller.
 class Scene {
  public:
-  Scene();
+  /// @param sensors URDF <sensor> elements to put on the drone's body.
+  explicit Scene(const std::string& sensors = "");
 
   /// Runs the guidance and control and integrates one step.
   void step();
@@ -154,7 +155,7 @@ class Scene {
   double referenceYaw_ = 0.0;
 };
 
-inline Scene::Scene() {
+inline Scene::Scene(const std::string& sensors) {
   world_.setTimeStep(kTimeStep);
   ground_ = world_.addGround(0.0, "concrete")->getIndexInWorld();
   for (const double x : {-kPostX, kPostX}) {
@@ -165,7 +166,7 @@ inline Scene::Scene() {
     post->setAppearance("0.85,0.3,0.2,1");
   }
 
-  drone_ = world_.addArticulatedSystem(droneUrdf());
+  drone_ = world_.addArticulatedSystem(droneUrdf(sensors));
   drone_->setName("drone");
   Eigen::Vector3d point, tangent, curvature;
   eight(0.0, point, tangent, curvature);

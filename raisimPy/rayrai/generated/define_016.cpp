@@ -2,6 +2,12 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_016(py::module_& m) {
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"pointSize", &raisin::Material::pointSize);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"useZClipScale", &raisin::Material::useZClipScale);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"zClipScale", &raisin::Material::zClipScale);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"useFovOverride", &raisin::Material::useFovOverride);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"fovOverrideDegrees", &raisin::Material::fovOverrideDegrees);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"triplanarEnabled", &raisin::Material::triplanarEnabled);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"triplanarWorldSpace", &raisin::Material::triplanarWorldSpace);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"triplanarScale", &raisin::Material::triplanarScale);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"triplanarOffset", &raisin::Material::triplanarOffset);}
@@ -51,11 +57,5 @@ void define_016(py::module_& m) {
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"foliageWetResponse", &raisin::Material::foliageWetResponse);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"foliageSnowResponse", &raisin::Material::foliageSnowResponse);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"weatherAffectsWetness", &raisin::Material::weatherAffectsWetness);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"weatherAffectsSnow", &raisin::Material::weatherAffectsSnow);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"weatherPorosity", &raisin::Material::weatherPorosity);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"weatherPuddleEligible", &raisin::Material::weatherPuddleEligible);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"weatherSnowEligible", &raisin::Material::weatherSnowEligible);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"rimFactor", &raisin::Material::rimFactor);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"rimTint", &raisin::Material::rimTint);}
 }
 }

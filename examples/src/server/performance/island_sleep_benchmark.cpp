@@ -76,7 +76,8 @@ void runBench(int steps, int hitStep) {
   const auto start = std::chrono::steady_clock::now();
   const int safeHitStep = (steps > 0) ? std::min(hitStep, steps - 1) : -1;
   for (int step = 0; step < steps; ++step) {
-    if (step == safeHitStep) {
+    server.integrateWorldThreadSafe([&] {
+      if (step != safeHitStep) return;
       const double targetX = islandCenterOffset;
       const double targetY = islandCenterOffset;
       const double targetZ = sphereRadius + 0.02;
@@ -86,11 +87,10 @@ void runBench(int steps, int hitStep) {
       wakeSphere->setLinearVelocity(raisim::Vec<3>{8.0, 0.0, 0.0});
       wakeSphere->setAngularVelocity(raisim::Vec<3>{0.0, 0.0, 0.0});
       std::cout << "[sleep_bench] launching wake sphere at step " << step << "\n";
-    }
-
-    server.integrateWorldThreadSafe();
+    });
     std::this_thread::sleep_for(std::chrono::milliseconds(2));
 
+    server.lockVisualizationServerMutex();
     for (size_t i = 0; i < objects.size(); ++i) {
       const bool sleeping = world.isObjectSleeping(objects[i]);
       if (sleeping != lastSleeping[i]) {
@@ -98,6 +98,7 @@ void runBench(int steps, int hitStep) {
         lastSleeping[i] = sleeping;
       }
     }
+    server.unlockVisualizationServerMutex();
   }
   const auto end = std::chrono::steady_clock::now();
 

@@ -119,7 +119,9 @@ or dry, since the surface or the current may change while it rests.
 
 A world file holds the fluids in its `fluids` element and each body's
 coefficients in a `fluid` child (see [World Configuration File](./WorldConfigurationFile.md#fluids));
-`World::exportToXml()` writes them. A `.rscene` scene holds them in its
+`World::exportToXml()` writes them. A volume's `sampler` is code, which a world file cannot hold: the
+export warns and writes the volume with its surface height, current and waves, so set the sampler
+again after loading the file. A `.rscene` scene holds them in its
 `ambient_fluid` and `fluid_volume` records and the `fluid*` keys of its objects
 (see [.rscene File](./RsceneFile.md#fluid-volume-record)), and rayrai draws the
 water of its volumes.

@@ -2,6 +2,19 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_056(py::module_& m) {
+{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"additionalShadowMapRenders", &raisin::RayraiWindow::ShadowCacheDiagnostics::additionalShadowMapRenders);}
+{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"additionalShadowMapReuses", &raisin::RayraiWindow::ShadowCacheDiagnostics::additionalShadowMapReuses);}
+{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"additionalShadowDirtyLights", &raisin::RayraiWindow::ShadowCacheDiagnostics::additionalShadowDirtyLights);}
+{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"additionalShadowCleanLights", &raisin::RayraiWindow::ShadowCacheDiagnostics::additionalShadowCleanLights);}
+{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"staticDynamicCompositionAvailable", &raisin::RayraiWindow::ShadowCacheDiagnostics::staticDynamicCompositionAvailable);}
+{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"staticDynamicCompositionEnabled", &raisin::RayraiWindow::ShadowCacheDiagnostics::staticDynamicCompositionEnabled);}
+{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"staticDynamicCompositionFallback", &raisin::RayraiWindow::ShadowCacheDiagnostics::staticDynamicCompositionFallback);}
+{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"staticDynamicCompositionFallbackFrames", &raisin::RayraiWindow::ShadowCacheDiagnostics::staticDynamicCompositionFallbackFrames);}
+{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"staticShadowMapRenders", &raisin::RayraiWindow::ShadowCacheDiagnostics::staticShadowMapRenders);}
+{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"staticShadowMapReuses", &raisin::RayraiWindow::ShadowCacheDiagnostics::staticShadowMapReuses);}
+{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"dynamicShadowMapRenders", &raisin::RayraiWindow::ShadowCacheDiagnostics::dynamicShadowMapRenders);}
+{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"staticDynamicCompositedLayers", &raisin::RayraiWindow::ShadowCacheDiagnostics::staticDynamicCompositedLayers);}
+{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"additionalStaticShadowMapRenders", &raisin::RayraiWindow::ShadowCacheDiagnostics::additionalStaticShadowMapRenders);}
 {auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"additionalStaticShadowMapReuses", &raisin::RayraiWindow::ShadowCacheDiagnostics::additionalStaticShadowMapReuses);}
 {auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"additionalDynamicShadowMapRenders", &raisin::RayraiWindow::ShadowCacheDiagnostics::additionalDynamicShadowMapRenders);}
 {auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"additionalStaticDynamicCompositedTiles", &raisin::RayraiWindow::ShadowCacheDiagnostics::additionalStaticDynamicCompositedTiles);}
@@ -44,18 +57,5 @@ bound_class<Handle<raisin::RayraiWindow::SynchronousMeshLoadingScope>>(m.attr("R
 {auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); default_constructor(c);}
 {auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"sortTransparentInstances", &raisin::RayraiWindow::TransparentDrawDebugView::sortTransparentInstances);}
 {auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"weightedBlendedOit", &raisin::RayraiWindow::TransparentDrawDebugView::weightedBlendedOit);}
-{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"weightedBlendedOitAvailable", &raisin::RayraiWindow::TransparentDrawDebugView::weightedBlendedOitAvailable);}
-{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"transparentDepthPrepass", &raisin::RayraiWindow::TransparentDrawDebugView::transparentDepthPrepass);}
-{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"transparentShadowDithering", &raisin::RayraiWindow::TransparentDrawDebugView::transparentShadowDithering);}
-{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"transparentShadowOpacityScale", &raisin::RayraiWindow::TransparentDrawDebugView::transparentShadowOpacityScale);}
-{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"screenSpaceRefraction", &raisin::RayraiWindow::TransparentDrawDebugView::screenSpaceRefraction);}
-{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"screenSpaceRefractionAvailable", &raisin::RayraiWindow::TransparentDrawDebugView::screenSpaceRefractionAvailable);}
-{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"screenSpaceRefractionStrength", &raisin::RayraiWindow::TransparentDrawDebugView::screenSpaceRefractionStrength);}
-{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"screenSpaceRefractionMaxPixels", &raisin::RayraiWindow::TransparentDrawDebugView::screenSpaceRefractionMaxPixels);}
-{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"transparentFogAlphaWeighted", &raisin::RayraiWindow::TransparentDrawDebugView::transparentFogAlphaWeighted);}
-{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"transparentFogStrength", &raisin::RayraiWindow::TransparentDrawDebugView::transparentFogStrength);}
-{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"alphaToCoverage", &raisin::RayraiWindow::TransparentDrawDebugView::alphaToCoverage);}
-{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"depthWrite", &raisin::RayraiWindow::TransparentDrawDebugView::depthWrite);}
-{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"depthTest", &raisin::RayraiWindow::TransparentDrawDebugView::depthTest);}
 }
 }

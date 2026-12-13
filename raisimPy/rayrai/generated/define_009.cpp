@@ -2,6 +2,12 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_009(py::module_& m) {
+{auto c=bound_class<raisin::FireEffect>(m, "FireEffect"); field(c,"duration", &raisin::FireEffect::duration);}
+{auto c=bound_class<raisin::FireEffect>(m, "FireEffect"); field(c,"smokeColor", &raisin::FireEffect::smokeColor);}
+bound_class<raisin::FoliageTextureAtlasContext>(m, "FoliageTextureAtlasContext").def("__init__", [](raisin::FoliageTextureAtlasContext* self){ auto state=current_state(); Guard guard(state,false);  new(self) raisin::FoliageTextureAtlasContext(); });
+bound_class<raisin::FoliageTextureAtlasContext>(m, "FoliageTextureAtlasContext").def("flush", [](raisin::FoliageTextureAtlasContext& self) { auto state=current_state(); Guard guard(state,false);  self.flush(); return py::none(); }, "/// Delete released atlases while a context from this share group is current.\nC++: void ()");
+{auto c=bound_class<raisin::FoliageTextureAtlasOptions>(m, "FoliageTextureAtlasOptions"); default_constructor(c);}
+{auto c=bound_class<raisin::FoliageTextureAtlasOptions>(m, "FoliageTextureAtlasOptions"); field(c,"paddingPixels", &raisin::FoliageTextureAtlasOptions::paddingPixels);}
 {auto c=bound_class<raisin::FoliageTextureAtlasOptions>(m, "FoliageTextureAtlasOptions"); field(c,"maxAtlasSize", &raisin::FoliageTextureAtlasOptions::maxAtlasSize);}
 {auto c=bound_class<raisin::FoliageTextureAtlasOptions>(m, "FoliageTextureAtlasOptions"); field(c,"emitFallbackWarnings", &raisin::FoliageTextureAtlasOptions::emitFallbackWarnings);}
 {auto c=bound_class<raisin::FoliageTextureAtlasResult>(m, "FoliageTextureAtlasResult"); default_constructor(c);}
@@ -51,11 +57,5 @@ bound_class<raisin::GaussianSplatCloud>(m, "GaussianSplatCloud").def("hasConsist
 {auto c=bound_class<raisin::GaussianSplatRenderSettings>(m, "GaussianSplatRenderSettings"); field(c,"maxShDegree", &raisin::GaussianSplatRenderSettings::maxShDegree);}
 {auto c=bound_class<raisin::GaussianSplatRenderSettings>(m, "GaussianSplatRenderSettings"); field(c,"sensorColorMethod", &raisin::GaussianSplatRenderSettings::sensorColorMethod);}
 {auto c=bound_class<raisin::GaussianSplatRenderSettings>(m, "GaussianSplatRenderSettings"); field(c,"shadowStrength", &raisin::GaussianSplatRenderSettings::shadowStrength);}
-{auto c=bound_class<raisin::GaussianSplatSceneOptions>(m, "GaussianSplatSceneOptions"); default_constructor(c);}
-{auto c=bound_class<raisin::GaussianSplatSceneOptions>(m, "GaussianSplatSceneOptions"); field(c,"detectable", &raisin::GaussianSplatSceneOptions::detectable);}
-{auto c=bound_class<raisin::GaussianSplatSceneOptions>(m, "GaussianSplatSceneOptions"); field(c,"segmentationIds", &raisin::GaussianSplatSceneOptions::segmentationIds);}
-{auto c=bound_class<raisin::GaussianSplatSceneOptions>(m, "GaussianSplatSceneOptions"); field(c,"maxShDegree", &raisin::GaussianSplatSceneOptions::maxShDegree);}
-{auto c=bound_class<raisin::GaussianSplatSceneOptions>(m, "GaussianSplatSceneOptions"); field(c,"shQuality", &raisin::GaussianSplatSceneOptions::shQuality);}
-{auto c=bound_class<raisin::GaussianSplatSceneOptions>(m, "GaussianSplatSceneOptions"); field(c,"sensorMaterial", &raisin::GaussianSplatSceneOptions::sensorMaterial);}
 }
 }

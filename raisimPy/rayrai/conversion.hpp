@@ -252,9 +252,25 @@ template<class Time> struct FileTimeConverter {
       return Time(std::chrono::duration_cast<typename Time::duration>(unix_time.time_since_epoch()-epoch_offset()));
   }
 };
+template <class V> struct SharedConst : std::false_type {};
+template <class T> struct SharedConst<std::shared_ptr<const T>> : std::true_type { using type = T; };
+
 template <class C, class V>
 void field(py::class_<C> &cls, const char *name, V C::*member) {
-  if constexpr (!std::is_same_v<V, Mapped<V>>) {
+  if constexpr (SharedConst<V>::value && std::is_same_v<V, Mapped<V>>) {
+    // A table captures share: Python reads a copy, and an assignment replaces the table.
+    using T = typename SharedConst<V>::type;
+    cls.def_prop_rw(
+        name,
+        [member](C &self) -> std::optional<T> {
+          if (!(self.*member)) return std::nullopt;
+          return *(self.*member);
+        },
+        [member](C &self, std::optional<T> value) {
+          self.*member = value ? std::make_shared<const T>(std::move(*value)) : nullptr;
+        },
+        py::for_setter(py::arg("value").none()));
+  } else if constexpr (!std::is_same_v<V, Mapped<V>>) {
     cls.def_prop_rw(
         name, [member](C &self) { return wrap(current_state(), self.*member); },
         [member](C &self, Mapped<V> value) {

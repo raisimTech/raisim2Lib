@@ -1,6 +1,6 @@
 # Rayrai Example: Water Pond
 
-<video class="doc-video" src="../../../../rsc/docs/video/examples/rayrai_water_pond.mp4" loop muted playsinline preload="metadata" aria-label="A pond in a meadow with trees and a wooden jetty on its banks; ripples move over the water and the sun glitters on it"></video>
+<video class="doc-video" src="../../../../rsc/docs/video/examples/rayrai_water_pond.mp4" poster="../../../../rsc/docs/video/examples/rayrai_water_pond.jpg" loop muted playsinline preload="metadata" aria-label="A pond in a meadow with trees and a wooden jetty on its banks; ripples move over the water and the sun glitters on it"></video>
 
 ## Overview
 

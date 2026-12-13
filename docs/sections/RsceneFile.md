@@ -415,7 +415,7 @@ batches draw ground plants from plain glTF files that have no colliders.
 | `object` | A ground, box, sphere, cylinder, capsule or mesh body, unless visual-only. | Visual-only objects and visible `.rasset` objects. |
 | `wire` | A spatial tendon between two bodies. | Drawn from the world. |
 | `articulated_resource` | A robot source shared by `articulated` records. |  |
-| `articulated` | An articulated system from a URDF, MJCF or RaiSim XML source (see [articulated record](#articulated-record)). | Drawn from the world. |
+| `articulated` | An articulated system from a URDF source (see [articulated record](#articulated-record)). | Drawn from the world. |
 | `sensor` | Nothing (see [sensor record](#sensor-record)). |  |
 | `instanced_visual` | Stored (enabled batches only). | One instanced batch each. |
 | `gaussian_splat` | Stored (enabled scenes only). | A Gaussian splat scene each (see [gaussian_splat record](#gaussian-splat-record)). |
@@ -785,9 +785,10 @@ drawn width; `0` hides the wire. `enabled=false` skips the record, and
 
 ### articulated record
 
-`articulated_resource <id> <name> <source> key=value ...` names a URDF, MJCF or
-RaiSim XML file (or an inline description that starts with `<`) that robots
-share. Its keys are `resourceDirectory` (mesh directory; empty uses the
+`articulated_resource <id> <name> <source> key=value ...` names a URDF file
+(or an inline URDF description that starts with `<`) that robots share. The
+description must have a `<robot>` root: MJCF and RaiSim XML files are not
+supported here. Its keys are `resourceDirectory` (mesh directory; empty uses the
 source's folder), `modules` and `jointOrder` (`;`-separated lists),
 `doNotCollideWithParent` (default `true`) and `convexifyCollisionMeshes`
 (default `false`).

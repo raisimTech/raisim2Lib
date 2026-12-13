@@ -148,15 +148,11 @@ raisim::MatDyn convert_np_to_matdyn(const NDArray &array);
 NDArray convert_transformation_to_np(const raisim::Transformation &transfo);
 
 
-/// \brief: convert from np.array[float[4,4]] to raisim::Transformation
-raisim::Transformation convert_np_to_transformation(const NDArray &array);
-
-
 /// \brief: convert from Eigen::Quaterniond to np.array[float[4]]
 NDArray convert_quaternion_to_np(const Eigen::Quaterniond &quaternion);
 
 
-/// \brief: convert from np.array[float[4]] to Eigen::Quaterniond
+/// \brief: convert from np.array[float[4]] ([w, x, y, z]) to Eigen::Quaterniond
 Eigen::Quaterniond convert_np_to_quaternion(const NDArray &array);
 
 

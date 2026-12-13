@@ -378,8 +378,10 @@ other within a step; only the slowest thread decides when the step ends.
   it: the calling thread is busy with the policy and the GPU between steps, and
   a worker pool competing with it only adds latency.
 - `kStaticSchedule = true` in an environment hands each thread a fixed block of
-  environments (`schedule(static)`), which suits environments of equal cost;
-  otherwise OpenMP balances them dynamically.
+  environments (`schedule(static)`), which suits environments of equal cost.
+  With `false` the loops use `schedule(auto)`, which leaves the assignment to
+  the compiler and the OpenMP runtime: GCC treats it as `schedule(static)`, while
+  a Clang build with LLVM's libomp hands the environments out dynamically.
 - The runners call `configure_threads()` (`raisimGymTorch/env/openmp.py`)
   before they import PyTorch; call it in your own scripts too. It binds the
   threads to cores (`OMP_PROC_BIND`) when the module uses GCC's OpenMP runtime
@@ -410,7 +412,9 @@ backpropagates through its GRU, at about 35,000.
 The Python side batches its work the same way. The policy computes the actions
 of all environments in one forward pass on the GPU. The PPO in
 `raisimGymTorch/algo/ppo` samples the exploration noise in C++
-(`NormalSampler`) and computes the generalized advantages of the whole rollout
+(`NormalSampler`: OpenMP thread `i` draws from its own stream, seeded with the
+seed plus `i`, so the noise an environment gets depends on the number of
+threads and on the schedule) and computes the generalized advantages of the whole rollout
 in one C++ call (`compute_returns`) instead of a Python loop over time steps.
 When the module is built with LibTorch (`RAISIMGYM_TORCH_WITH_LIBTORCH`, on by
 default), `rsg_anymal` and `rsg_anymal_terrain` run their evaluation rollouts
@@ -541,6 +545,7 @@ implements:
 | `step(action)` | applies an action, integrates the World for one control period, records the rewards and returns their sum |
 | `observe(ob)` | writes the observation |
 | `isTerminalState(terminalReward)` | ends the episode, with a terminal reward |
+| `static constexpr bool kStaticSchedule` | `true` for a fixed assignment of environments to threads, `false` for `schedule(auto)` (see above) |
 
 and optionally:
 
@@ -551,7 +556,6 @@ and optionally:
 | `observeCritic(ob)`, `criticObDim_` | a separate observation for the value function |
 | `depthCameras()` | the depth cameras that `render_depth()` renders |
 | `statisticNames()`, `statistics(values)` | values to log per environment, such as a curriculum level, returned by `get_statistics()` |
-| `kStaticSchedule` | `true` for a fixed assignment of environments to threads |
 | `kParallelizeVisualEnvironment` | `true` when the first environment, which runs the `RaisimServer` with `render: True`, may step in parallel with the others (its physics steps lock the server's mutex) |
 
 The Python class of the module is named by the `ENVIRONMENT_NAME` macro in

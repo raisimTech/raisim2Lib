@@ -1,6 +1,7 @@
 #include "conversion.hpp"
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <glbinding/gl/gl.h>
 #include <png/png.h>
 
@@ -846,6 +847,76 @@ void bind_manual(py::module_ &m) {
       "alive: its solid voxels as a raisimpy.VoxelMap for shape raisimpy.ObjectType.VOXELMAP, or their boundary as "
       "triangles in a raisimpy.Mesh for raisimpy.ObjectType.MESH. Any other shape, invalid arguments, or splats "
       "that leave no surface for a mesh, raise RuntimeError.");
+  c.def(
+      "renderThermal",
+      [](Viewer &s, raisim::ThermalCamera &sensor, Handle<raisin::Camera> &cam, bool visuals) {
+        Guard g(s.state);
+        same_state(s.state, cam.state);
+        WorldLock lock(s.state);
+        s.get().renderThermal(sensor, cam.get(), visuals);
+      },
+      py::arg("sensorCam"), py::arg("cam"), py::arg("drawVisualizationObjects") = false,
+      "Render a raisimpy.ThermalCamera from its pose and commit its capture at the world time.");
+  c.def(
+      "renderThermal",
+      [](Viewer &s, Handle<raisin::Camera> &cam, bool visuals) {
+        Guard g(s.state);
+        same_state(s.state, cam.state);
+        WorldLock lock(s.state);
+        s.get().renderThermal(cam.get(), visuals);
+      },
+      py::arg("cam"), py::arg("drawVisualizationObjects") = false,
+      "Render the thermal image of the camera's pose; read it with Camera.getRawImage(thermalCamera).");
+  c.def(
+      "renderEvents",
+      [](Viewer &s, raisim::EventCamera &sensor, Handle<raisin::Camera> &cam) {
+        Guard g(s.state);
+        same_state(s.state, cam.state);
+        WorldLock lock(s.state);
+        s.get().renderEvents(sensor, cam.get());
+      },
+      py::arg("sensorCam"), py::arg("cam"),
+      "Render a raisimpy.EventCamera's next brightness frame at the world time and turn it into events.");
+  c.def(
+      "renderEvents",
+      [](Viewer &s, raisim::EventCamera &sensor, Handle<raisin::Camera> &cam,
+         Arg<const Window::RenderOverrides &> overrides) {
+        Guard g(s.state);
+        same_state(s.state, cam.state);
+        WorldLock lock(s.state);
+        s.get().renderEvents(sensor, cam.get(), unwrap<const Window::RenderOverrides &>(overrides, s.state));
+      },
+      py::arg("sensorCam"), py::arg("cam"), py::arg("ov"),
+      "renderEvents() with render overrides (sensor-safe, as for renderWithExternalCamera()).");
+  cam.def(
+      "getRawImage",
+      [](Handle<raisin::Camera> &s, raisim::ThermalCamera &sensor, bool flip) {
+        Guard g(s.state);
+        s.get().getRawImage(sensor, flip);
+      },
+      py::arg("sensor"), py::arg("flipVertical") = true,
+      "Write the thermal camera's capture from the last renderThermal() of this camera.");
+  cam.def(
+      "getRawImage",
+      [](Handle<raisin::Camera> &s, raisim::EventCamera &sensor, double frameTime, bool flip) {
+        Guard g(s.state);
+        s.get().getRawImage(sensor, frameTime, flip);
+      },
+      py::arg("sensor"), py::arg("frameTime") = std::numeric_limits<double>::quiet_NaN(),
+      py::arg("flipVertical") = true,
+      "Turn this camera's color image into the event camera's next frame, at the render's capture time "
+      "or frameTime.");
+  cam.def(
+      "readSceneLuminance",
+      [](Handle<raisin::Camera> &s, bool flip) {
+        Guard g(s.state);
+        int w = s.get().outputWidth(), h = s.get().outputHeight();
+        valid_resolution(w, h);
+        std::vector<float> data(size_t(w) * h);
+        s.get().readSceneLuminance(data.data(), data.size(), flip);
+        return array_copy(data, {size_t(h), size_t(w)});
+      },
+      py::arg("flipVertical") = true, "Return the scene color as float32 linear luminance.");
   m.def("closeAll", &close_all);
   m.attr("__version__") = py::module_::import_("raisimpy").attr("__version__");
 }

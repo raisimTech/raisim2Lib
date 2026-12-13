@@ -176,6 +176,97 @@ gc.collect()
         server.integrateWorldThreadSafe()
         self.assertAlmostEqual(self.world.getWorldTime(), 0.003)
 
+    def test_server_and_lock_bindings_wait_without_the_gil(self):
+        # A call that waited for a lock with the GIL held hung the process: the holder needs the GIL to unlock.
+        code = """
+import os
+import tempfile
+import threading
+import time
+import numpy as np
+import raisimpy as r
+
+PROBE = ("<robot name='probe'><link name='base'><inertial><mass value='1'/>"
+         "<inertia ixx='0.1' iyy='0.1' izz='0.1' ixy='0' ixz='0' iyz='0'/></inertial>"
+         "<sensor name='imu' type='imu' update_rate='100'/></link></robot>")
+world = r.World()
+world.setTimeStep(0.001)
+samplerThreads = []
+
+def sampler(point):
+    samplerThreads.append(threading.get_ident())
+    sample = r.FluidSample()
+    sample.surfaceHeight = 0.2
+    return sample
+
+volume = r.FluidVolume()
+volume.medium = r.FluidMedium.water()
+volume.setSampler(sampler)
+world.addFluidVolume(volume)
+ball = world.addSphere(0.05, 0.1)
+probe = world.addArticulatedSystem(PROBE)
+sensor = probe.getSensorSet("base").getSensor("imu")
+server = r.RaisimServer(world)
+folder = tempfile.mkdtemp()
+urdf = os.path.join(folder, "probe.urdf")
+with open(urdf, "w") as file:
+    file.write(PROBE)
+visual = server.addVisualArticulatedSystem("visual_probe", urdf)
+visualSensor = visual.obj.getSensorSet("base").getSensor("imu")
+
+def waitsForHolder(lock, unlock, call):
+    held = threading.Event()
+    def hold():
+        lock()
+        held.set()
+        time.sleep(0.05)
+        unlock()
+    holder = threading.Thread(target=hold)
+    holder.start()
+    held.wait()
+    call()
+    holder.join()
+
+waitsForHolder(server.lockVisualizationServerMutex, server.unlockVisualizationServerMutex,
+               server.integrateWorldThreadSafe)
+assert abs(world.getWorldTime() - 0.001) < 1e-12
+assert samplerThreads and set(samplerThreads) == {threading.get_ident()}
+
+def lockAndUnlockServer():
+    server.lockVisualizationServerMutex()
+    server.unlockVisualizationServerMutex()
+
+for call in (lockAndUnlockServer, server.integrateWorldThreadSafe, server.hibernate, server.wakeup,
+             lambda: server.focusOn(ball), lambda: server.setCameraPositionAndLookAt(np.ones(3), np.zeros(3)),
+             server.requestSaveScreenshot, lambda: server.startRecordingVideo("video"),
+             server.stopRecordingVideo):
+    waitsForHolder(world.lock, world.unlock, call)
+assert abs(world.getWorldTime() - 0.002) < 1e-12
+# a step delivers the delayed captures of visual articulated systems under their locks
+waitsForHolder(visual.lock, visual.unlock, server.integrateWorldThreadSafe)
+waitsForHolder(visualSensor.lock, visualSensor.unlock, server.integrateWorldThreadSafe)
+assert abs(world.getWorldTime() - 0.004) < 1e-12
+
+items = (ball, sensor, visual, server.addVisualSphere("sphere", 0.1), server.addVisualPolyLine("line"),
+         server.addPointCloud("cloud"),
+         server.addInstancedVisuals("boxes", r.ShapeType.Box, np.ones(3), np.ones(4), np.ones(4)),
+         server.addTimeSeriesGraph("graph", ["a"], "t", "y"))
+for item in items:
+    for lock in (item.lock, item.lockMutex):
+        def lockAndUnlock():
+            lock()
+            item.unlock()
+        waitsForHolder(item.lock, item.unlock, lockAndUnlock)
+os.remove(urdf)
+os.rmdir(folder)
+"""
+        try:
+            proc = subprocess.run([sys.executable, "-X", "faulthandler", "-c", code],
+                                  capture_output=True, text=True, timeout=60)
+        except subprocess.TimeoutExpired:
+            self.fail("a server or lock binding waited for a lock with the GIL held")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
     def test_checkpoint_replays_exactly_and_rejects_invalid_worlds(self):
         ball = self.world.addSphere(0.1, 1.)
         ball.setPosition(0., 0., 2.)
@@ -447,6 +538,44 @@ def Xform "Robot" (prepend apiSchemas = ["PhysicsArticulationRootAPI"]) {
             self.world.setGravity(np.ones((1, 3)))
         with self.assertRaises(ValueError):
             self.world.addGranularParticles(np.zeros((2, 2)), [0.1, 0.1])
+
+    def test_wrong_lengths_and_frame_names_raise_without_terminating(self):
+        slider = self.world.addArticulatedSystem(SLIDER)
+        gc, gv = slider.getState()
+        wrong = np.zeros(3)
+        for call in (lambda: slider.setGeneralizedCoordinate(wrong), lambda: slider.setGeneralizedVelocity(wrong),
+                     lambda: slider.setGeneralizedForce(wrong), lambda: slider.setState(wrong, gv),
+                     lambda: slider.setState(gc, wrong), lambda: slider.setPdTarget(wrong, gv),
+                     lambda: slider.setPdTarget(gc, wrong), lambda: slider.setPdGains(np.ones(1), wrong),
+                     lambda: slider.setPdGains(wrong, np.ones(1)), lambda: slider.setJointDamping(wrong),
+                     lambda: slider.getFrameByName("slide_typo"), lambda: slider.getFramePosition("slide_typo"),
+                     lambda: slider.getFrameOrientation("slide_typo"),
+                     lambda: slider.getFrameAcceleration("slide_typo")):
+            with self.assertRaises(ValueError):
+                call()
+        self.assertEqual(slider.getControlMode(), r.ControlMode.FORCE_AND_TORQUE)
+        np.testing.assert_array_equal(slider.getGeneralizedCoordinate(), gc)
+        self.assertEqual(slider.getFrameByName("slide").name, "slide")
+        np.testing.assert_array_equal(slider.getFramePosition("slide"),
+                                      slider.getFramePosition(slider.getFrameIdxByName("slide")))
+        slider.setPdGains(np.ones(1), np.ones(1))
+        self.assertEqual(slider.getControlMode(), r.ControlMode.PD_PLUS_FEEDFORWARD_TORQUE)
+        base = self.world.addArticulatedSystem(
+            "<robot name='base'><link name='base'><inertial><mass value='1'/>"
+            "<inertia ixx='0.1' iyy='0.1' izz='0.1' ixy='0' ixz='0' iyz='0'/></inertial></link></robot>")
+        with self.assertRaises(RuntimeError):
+            base.setGeneralizedCoordinate(np.zeros(7))
+
+    def test_quaternion_arguments_must_be_one_dimensional(self):
+        box = self.world.addBox(1., 1., 1., 1.)
+        for quaternion in (np.array([[1., 0., 0., 0.]]), np.eye(2), np.ones(3)):
+            with self.assertRaises(ValueError):
+                box.setOrientation(quaternion)
+            with self.assertRaises(ValueError):
+                box.setPose(np.zeros(3), quaternion)
+        np.testing.assert_array_equal(box.getQuaternion(), [1., 0., 0., 0.])
+        box.setOrientation(np.array([0., 0., 0., 1.]))
+        np.testing.assert_allclose(box.getQuaternion(), [0., 0., 0., 1.])
 
 
 if __name__ == "__main__":

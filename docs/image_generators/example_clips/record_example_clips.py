@@ -20,6 +20,8 @@ up. The raw clip is then trimmed, cropped to 16:10 and encoded as a small
                example that advances its simulation by a fixed step per frame)
   keys         keys held down while it runs, as [name, from, to] with SDL key names and
                seconds after the first frame, to drive an interactive example
+  companion    a command started with the example and stopped with it, such as a client
+               that drives the example over the network; "{here}" becomes this folder
   crop         trim, dur (seconds) and zoom, cx, cy (crop centre, 0..1) of the tile
 
 Requires Linux, a C compiler, ffmpeg/ffprobe, and the examples built from
@@ -110,7 +112,7 @@ def record_window(name, spec, build, raw, hook, work, max_seconds=None):
                *(arg.replace("{work}", str(work)) for arg in spec.get("args", []))]
     budget = delay + seconds + spec.get("load", 40)
     with open(work / f"{name}.log", "w") as log:
-        server = None
+        server = companion = None
         try:
             if spec["kind"] == "server":
                 viewer = [str(build / "rayrai_tcp_viewer"), "--connect", SERVER_ENDPOINT, "--auto-connect",
@@ -121,14 +123,18 @@ def record_window(name, spec, build, raw, hook, work, max_seconds=None):
                 server = start(program, build, environment({}), log)
             else:
                 app = start(program, build, environment(capture), log)
+            if spec.get("companion"):
+                companion = start([arg.replace("{here}", str(HERE)) for arg in spec["companion"]], build,
+                                  environment({}), log)
             try:
                 app.wait(budget)
             except subprocess.TimeoutExpired:
                 pass
             stop(app)
         finally:
-            if server:
-                stop(server)
+            for process in (companion, server):
+                if process:
+                    stop(process)
 
 
 def record_comparison(name, spec, build, raw, work):

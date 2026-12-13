@@ -31,6 +31,7 @@
 #include "raisim/object/ArticulatedSystem/ArticulatedSystem.hpp"
 
 #include "converter.hpp"  // contains code that allows to convert between the Vec, Mat to numpy arrays.
+#include "sensor_bindings.hpp"
 #include "modern_bindings.hpp"
 
 // Important note: for the above include ("ode/src/collision_kernel.h"), you have to add a `extras` folder in the
@@ -52,6 +53,28 @@
 namespace py = nanobind;
 using namespace raisim;
 
+namespace {
+
+void requireLength(size_t length, size_t expected, const char *what) {
+  if (length != expected)
+    throw std::invalid_argument(std::string(what) + " has " + std::to_string(length) + " elements; the system needs " +
+                                std::to_string(expected) + ".");
+}
+
+void requireState(const raisim::ArticulatedSystem &system, const Eigen::VectorXd *coordinates,
+                  const Eigen::VectorXd *velocities) {
+  if (coordinates)
+    requireLength(size_t(coordinates->size()), system.getGeneralizedCoordinateDim(), "the generalized coordinate");
+  if (velocities) requireLength(size_t(velocities->size()), system.getDOF(), "the generalized velocity");
+}
+
+size_t frameIndex(const raisim::ArticulatedSystem &system, const std::string &name) {
+  const size_t index = system.getFrameIdxByName(name);
+  if (index == size_t(-1)) throw std::invalid_argument("The system has no frame named '" + name + "'.");
+  return index;
+}
+
+}  // namespace
 
 void init_articulated_system(py::module_ &m) { // py::module &main_module) {
     auto vec3_list_to_pylist = [](const std::vector<raisim::Vec<3>> &vecs) {
@@ -447,7 +470,10 @@ void init_articulated_system(py::module_ &m) { // py::module &main_module) {
             coordinates (list[float]): generalized coordinates to set.
         )mydelimiter",
         py::arg("coordinates"))
-        .def("setGeneralizedCoordinate", py::overload_cast<const Eigen::VectorXd &>(&raisim::ArticulatedSystem::setGeneralizedCoordinate), R"mydelimiter(
+        .def("setGeneralizedCoordinate", [](raisim::ArticulatedSystem &self, const Eigen::VectorXd &coordinates) {
+            requireState(self, &coordinates, nullptr);
+            raisimpy::raisingFatal([&] { self.setGeneralizedCoordinate(coordinates); });
+        }, R"mydelimiter(
         Set the generalized coordinates.
 
         Args:
@@ -463,7 +489,10 @@ void init_articulated_system(py::module_ &m) { // py::module &main_module) {
             velocities (list[float]): generalized velocities to set.
         )mydelimiter",
         py::arg("velocities"))
-        .def("setGeneralizedVelocity", py::overload_cast<const Eigen::VectorXd &>(&raisim::ArticulatedSystem::setGeneralizedVelocity), R"mydelimiter(
+        .def("setGeneralizedVelocity", [](raisim::ArticulatedSystem &self, const Eigen::VectorXd &velocities) {
+            requireState(self, nullptr, &velocities);
+            self.setGeneralizedVelocity(velocities);
+        }, R"mydelimiter(
         Set the generalized velocities.
 
         Args:
@@ -484,7 +513,10 @@ void init_articulated_system(py::module_ &m) { // py::module &main_module) {
         py::arg("forces"))
 
 
-        .def("setGeneralizedForce", py::overload_cast<const Eigen::VectorXd &>(&raisim::ArticulatedSystem::setGeneralizedForce), R"mydelimiter(
+        .def("setGeneralizedForce", [](raisim::ArticulatedSystem &self, const Eigen::VectorXd &forces) {
+            requireLength(size_t(forces.size()), self.getDOF(), "the generalized force");
+            self.setGeneralizedForce(forces);
+        }, R"mydelimiter(
         Set the generalized forces.
 
         These are the feedforward generalized forces. In the PD control mode, this differs from the actual
@@ -511,7 +543,11 @@ void init_articulated_system(py::module_ &m) { // py::module &main_module) {
         )mydelimiter")
 
 
-        .def("setState", &raisim::ArticulatedSystem::setState, R"mydelimiter(
+        .def("setState", [](raisim::ArticulatedSystem &self, const Eigen::VectorXd &coordinates,
+                            const Eigen::VectorXd &velocities) {
+            requireState(self, &coordinates, &velocities);
+            raisimpy::raisingFatal([&] { self.setState(coordinates, velocities); });
+        }, R"mydelimiter(
         Set the joint states.
 
         Args:
@@ -710,7 +746,9 @@ void init_articulated_system(py::module_ &m) { // py::module &main_module) {
          you have to use this with "void getPosition_W(size_t bodyIdx, const Vec<3> &point_B, Vec<3> &point_W)".
          If you want the orientation expressed in the world frame,
          you have to get the parent body orientation and pre-multiply it by the relative orientation*/
-        .def("getFrameByName", py::overload_cast<const std::string &>(&raisim::ArticulatedSystem::getFrameByName), py::rv_policy::reference, R"mydelimiter(
+        .def("getFrameByName", [](raisim::ArticulatedSystem &self, const std::string &name) -> raisim::CoordinateFrame & {
+            return self.getFrameByIdx(frameIndex(self, name));
+        }, py::rv_policy::reference, R"mydelimiter(
         Get the coordinate frame from its name.
 
         Args:
@@ -733,7 +771,7 @@ void init_articulated_system(py::module_ &m) { // py::module &main_module) {
         )mydelimiter",
         py::arg("idx"))
 
-        .def("getSprings", py::overload_cast<>(&raisim::ArticulatedSystem::getSprings), py::rv_policy::reference, R"mydelimiter(
+        .def("getSprings", py::overload_cast<>(&raisim::ArticulatedSystem::getSprings, py::const_), py::rv_policy::copy, R"mydelimiter(
         Get the spring elements.
 
         Returns:
@@ -805,7 +843,7 @@ void init_articulated_system(py::module_ &m) { // py::module &main_module) {
          * Frames are attached to the joint position */
         .def("getFramePosition", [](raisim::ArticulatedSystem &self, const std::string& name) {
                Vec<3> vec;
-               self.getFramePosition(name, vec);
+               self.getFramePosition(frameIndex(self, name), vec);
                return convert_vec_to_np(vec);
              }, R"mydelimiter(
         Get the frame position expressed in the Cartesian world frame.
@@ -835,7 +873,7 @@ void init_articulated_system(py::module_ &m) { // py::module &main_module) {
 
         .def("getFrameOrientation", [](raisim::ArticulatedSystem &self, const std::string& frame_name) {
             Mat<3, 3> mat;
-            self.getFrameOrientation(frame_name, mat);
+            self.getFrameOrientation(frameIndex(self, frame_name), mat);
             return convert_mat_to_np(mat);
            }, R"mydelimiter(
         Get the frame orientation as a rotation matrix expressed in the Cartesian world frame
@@ -880,7 +918,7 @@ void init_articulated_system(py::module_ &m) { // py::module &main_module) {
 
         .def("getFrameAcceleration", [](raisim::ArticulatedSystem &self, const std::string &frame_name) {
             Vec<3> acc;
-            self.getFrameAcceleration(frame_name, acc);
+            self.getFrameAcceleration(self.getFrameByIdx(frameIndex(self, frame_name)), acc);
             return convert_vec_to_np(acc);
         }, R"mydelimiter(
         Get the frame linear acceleration expressed in the Cartesian world frame.
@@ -1098,6 +1136,33 @@ void init_articulated_system(py::module_ &m) { // py::module &main_module) {
         py::arg("body_idx"))
         .def("clearBodySegmentationLabels", &raisim::ArticulatedSystem::clearBodySegmentationLabels,
              "Remove the body labels; every body takes the object label again.")
+#if RAISIMPY_HAS_EXTRA_SENSORS
+        .def("setBodyTemperature", [](raisim::ArticulatedSystem& self, size_t body, double temperature) {
+            raisimpy::raisingFatal([&] { self.setBodyTemperature(body, temperature); });
+        }, py::arg("body_idx"), py::arg("temperature"), "Body surface temperature [K]; NaN uses the object's.")
+        .def("setBodyTemperature", [](raisim::ArticulatedSystem& self, const std::string& body, double temperature) {
+            raisimpy::raisingFatal([&] { self.setBodyTemperature(body, temperature); });
+        }, py::arg("body_name"), py::arg("temperature"))
+        .def("getBodyTemperature", [](const raisim::ArticulatedSystem& self, size_t body) {
+            return raisimpy::raisingFatal([&] { return self.getBodyTemperature(body); });
+        }, py::arg("body_idx"))
+        .def("setBodyEmissivity", [](raisim::ArticulatedSystem& self, size_t body, double emissivity) {
+            raisimpy::raisingFatal([&] { self.setBodyEmissivity(body, emissivity); });
+        }, py::arg("body_idx"), py::arg("emissivity"), "Body emissivity in [0, 1]; NaN uses the object's.")
+        .def("setBodyEmissivity", [](raisim::ArticulatedSystem& self, const std::string& body, double emissivity) {
+            raisimpy::raisingFatal([&] { self.setBodyEmissivity(body, emissivity); });
+        }, py::arg("body_name"), py::arg("emissivity"))
+        .def("getBodyEmissivity", [](const raisim::ArticulatedSystem& self, size_t body) {
+            return raisimpy::raisingFatal([&] { return self.getBodyEmissivity(body); });
+        }, py::arg("body_idx"))
+        .def("setCommandDelay", [](raisim::ArticulatedSystem& self, double delay) {
+            raisimpy::raisingFatal([&] { self.setCommandDelay(delay); });
+        }, py::arg("delay"),
+        "Delay the PD targets, feedforward force, actuator torques and thrusts by this many seconds "
+        "of physics steps (0 to 60). Waiting commands are discarded.")
+        .def("getCommandDelay", &raisim::ArticulatedSystem::getCommandDelay)
+        .def("getPendingCommandCount", &raisim::ArticulatedSystem::getPendingCommandCount)
+#endif
 
 
         .def("getDOF", &raisim::ArticulatedSystem::getDOF, R"mydelimiter(
@@ -1620,7 +1685,10 @@ void init_articulated_system(py::module_ &m) { // py::module &main_module) {
 
         .def("setPdTarget",
              [](raisim::ArticulatedSystem &self, const NDArray &pos_targets, const NDArray &vel_targets) {
-                 self.setPdTarget(convert_np_to_vecdyn(pos_targets), convert_np_to_vecdyn(vel_targets));
+                 const VecDyn position = convert_np_to_vecdyn(pos_targets), velocity = convert_np_to_vecdyn(vel_targets);
+                 requireLength(position.size(), self.getGeneralizedCoordinateDim(), "the position target");
+                 requireLength(velocity.size(), self.getDOF(), "the velocity target");
+                 self.setPdTarget(position, velocity);
              }, R"mydelimiter(
 	    Set the PD targets. It is effective only in the control mode 'PD_PLUS_FEEDFORWARD_TORQUE'. Set any arbitrary
         number for unactuated degrees of freedom.
@@ -1634,7 +1702,10 @@ void init_articulated_system(py::module_ &m) { // py::module &main_module) {
 
         .def("setPdGains",
              [](raisim::ArticulatedSystem &self, const NDArray &p_gains, const NDArray &d_gains) {
-                 self.setPdGains(convert_np_to_vecdyn(p_gains), convert_np_to_vecdyn(d_gains));
+                 const VecDyn pGains = convert_np_to_vecdyn(p_gains), dGains = convert_np_to_vecdyn(d_gains);
+                 requireLength(pGains.size(), self.getDOF(), "the P gain vector");
+                 requireLength(dGains.size(), self.getDOF(), "the D gain vector");
+                 self.setPdGains(pGains, dGains);
              }, R"mydelimiter(
 	    Set the PD gains. It is effective only in the control mode 'PD_PLUS_FEEDFORWARD_TORQUE'. Set any arbitrary
         number for unactuated degrees of freedom.
@@ -1645,7 +1716,10 @@ void init_articulated_system(py::module_ &m) { // py::module &main_module) {
 	    )mydelimiter",
 	    py::arg("p_gains"), py::arg("d_gains"))
 
-	    .def("setJointDamping", py::overload_cast<const Eigen::VectorXd &>(&raisim::ArticulatedSystem::setJointDamping), R"mydelimiter(
+	    .def("setJointDamping", [](raisim::ArticulatedSystem &self, const Eigen::VectorXd &dampings) {
+            requireLength(size_t(dampings.size()), self.getDOF(), "the joint damping vector");
+            self.setJointDamping(dampings);
+        }, R"mydelimiter(
 	    Set the joint dampings (passive elements at the joints).
 
 	    Args:

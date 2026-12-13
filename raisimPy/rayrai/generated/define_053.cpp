@@ -2,6 +2,19 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_053(py::module_& m) {
+{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeSidecarSettings>(m.attr("RayraiWindow"), "ReflectionProbeSidecarSettings"); field(c,"reflectionProbeFilteringEnabled", &raisin::RayraiWindow::ReflectionProbeSidecarSettings::reflectionProbeFilteringEnabled);}
+{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeSidecarSettings>(m.attr("RayraiWindow"), "ReflectionProbeSidecarSettings"); field(c,"hasReflectionProbeFilter", &raisin::RayraiWindow::ReflectionProbeSidecarSettings::hasReflectionProbeFilter);}
+{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeSidecarSettings>(m.attr("RayraiWindow"), "ReflectionProbeSidecarSettings"); field(c,"reflectionProbeFilter", &raisin::RayraiWindow::ReflectionProbeSidecarSettings::reflectionProbeFilter);}
+{auto c=bound_class<RenderOverridesValue>(m.attr("RayraiWindow"), "RenderOverrides"); default_constructor(c);}
+{auto c=bound_class<RenderOverridesValue>(m.attr("RayraiWindow"), "RenderOverrides"); field(c,"mesh", &raisin::RayraiWindow::RenderOverrides::mesh);}
+{auto c=bound_class<RenderOverridesValue>(m.attr("RayraiWindow"), "RenderOverrides"); field(c,"pointcloud", &raisin::RayraiWindow::RenderOverrides::pointcloud);}
+{auto c=bound_class<RenderOverridesValue>(m.attr("RayraiWindow"), "RenderOverrides"); field(c,"picking", &raisin::RayraiWindow::RenderOverrides::picking);}
+{auto c=bound_class<RenderOverridesValue>(m.attr("RayraiWindow"), "RenderOverrides"); field(c,"post", &raisin::RayraiWindow::RenderOverrides::post);}
+{auto c=bound_class<RenderOverridesValue>(m.attr("RayraiWindow"), "RenderOverrides"); field(c,"doShadows", &raisin::RayraiWindow::RenderOverrides::doShadows);}
+{auto c=bound_class<RenderOverridesValue>(m.attr("RayraiWindow"), "RenderOverrides"); field(c,"drawCoordinateFrames", &raisin::RayraiWindow::RenderOverrides::drawCoordinateFrames);}
+{auto c=bound_class<RenderOverridesValue>(m.attr("RayraiWindow"), "RenderOverrides"); field(c,"drawPointClouds", &raisin::RayraiWindow::RenderOverrides::drawPointClouds);}
+{auto c=bound_class<RenderOverridesValue>(m.attr("RayraiWindow"), "RenderOverrides"); field(c,"drawVisualizationObjects", &raisin::RayraiWindow::RenderOverrides::drawVisualizationObjects);}
+{auto c=bound_class<RenderOverridesValue>(m.attr("RayraiWindow"), "RenderOverrides"); field(c,"drawWeatherEffects", &raisin::RayraiWindow::RenderOverrides::drawWeatherEffects);}
 {auto c=bound_class<RenderOverridesValue>(m.attr("RayraiWindow"), "RenderOverrides"); field(c,"skipGroundObjects", &raisin::RayraiWindow::RenderOverrides::skipGroundObjects);}
 {auto c=bound_class<RenderOverridesValue>(m.attr("RayraiWindow"), "RenderOverrides"); field(c,"environmentBackgroundMap", &raisin::RayraiWindow::RenderOverrides::environmentBackgroundMap);}
 {auto c=bound_class<RenderOverridesValue>(m.attr("RayraiWindow"), "RenderOverrides"); field(c,"environmentBackgroundExposure", &raisin::RayraiWindow::RenderOverrides::environmentBackgroundExposure);}
@@ -44,18 +57,5 @@ void define_053(py::module_& m) {
 {auto c=bound_class<raisin::RayraiWindow::RenderPassTiming>(m.attr("RayraiWindow"), "RenderPassTiming"); field(c,"gpuMs", &raisin::RayraiWindow::RenderPassTiming::gpuMs);}
 {auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationMetrics>(m.attr("RayraiWindow"), "RgbaCalibrationMetrics"); default_constructor(c);}
 {auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationMetrics>(m.attr("RayraiWindow"), "RgbaCalibrationMetrics"); field(c,"width", &raisin::RayraiWindow::RgbaCalibrationMetrics::width);}
-{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationMetrics>(m.attr("RayraiWindow"), "RgbaCalibrationMetrics"); field(c,"height", &raisin::RayraiWindow::RgbaCalibrationMetrics::height);}
-{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationMetrics>(m.attr("RayraiWindow"), "RgbaCalibrationMetrics"); field(c,"patchCount", &raisin::RayraiWindow::RgbaCalibrationMetrics::patchCount);}
-{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationMetrics>(m.attr("RayraiWindow"), "RgbaCalibrationMetrics"); field(c,"validPatchCount", &raisin::RayraiWindow::RgbaCalibrationMetrics::validPatchCount);}
-{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationMetrics>(m.attr("RayraiWindow"), "RgbaCalibrationMetrics"); field(c,"averageRgbError", &raisin::RayraiWindow::RgbaCalibrationMetrics::averageRgbError);}
-{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationMetrics>(m.attr("RayraiWindow"), "RgbaCalibrationMetrics"); field(c,"rmsRgbError", &raisin::RayraiWindow::RgbaCalibrationMetrics::rmsRgbError);}
-{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationMetrics>(m.attr("RayraiWindow"), "RgbaCalibrationMetrics"); field(c,"maxRgbError", &raisin::RayraiWindow::RgbaCalibrationMetrics::maxRgbError);}
-{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationMetrics>(m.attr("RayraiWindow"), "RgbaCalibrationMetrics"); field(c,"averageLuminanceError", &raisin::RayraiWindow::RgbaCalibrationMetrics::averageLuminanceError);}
-{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationMetrics>(m.attr("RayraiWindow"), "RgbaCalibrationMetrics"); field(c,"averageSaturationError", &raisin::RayraiWindow::RgbaCalibrationMetrics::averageSaturationError);}
-{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationMetrics>(m.attr("RayraiWindow"), "RgbaCalibrationMetrics"); field(c,"patches", &raisin::RayraiWindow::RgbaCalibrationMetrics::patches);}
-{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationPatch>(m.attr("RayraiWindow"), "RgbaCalibrationPatch"); default_constructor(c);}
-{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationPatch>(m.attr("RayraiWindow"), "RgbaCalibrationPatch"); field(c,"name", &raisin::RayraiWindow::RgbaCalibrationPatch::name);}
-{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationPatch>(m.attr("RayraiWindow"), "RgbaCalibrationPatch"); field(c,"x", &raisin::RayraiWindow::RgbaCalibrationPatch::x);}
-{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationPatch>(m.attr("RayraiWindow"), "RgbaCalibrationPatch"); field(c,"y", &raisin::RayraiWindow::RgbaCalibrationPatch::y);}
 }
 }

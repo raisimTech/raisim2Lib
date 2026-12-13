@@ -567,7 +567,7 @@ viewer.setRenderQualitySettings(debug);
 <tr>
 <td>
 
-![Auto exposure key/speed driving the loop](../../../rsc/docs/image/rayrai/showcase/62_auto_exposure.png)
+![Fixed exposure clips the color patches on the left. Auto exposure restores their colors on the right.](../../../rsc/docs/image/rayrai/showcase/62_auto_exposure.png)
 
 </td>
 <td>

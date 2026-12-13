@@ -2,6 +2,19 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_047(py::module_& m) {
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"drawn", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::drawn);}
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"hizTests", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::hizTests);}
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"hizOccluded", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::hizOccluded);}
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"hizDepthReadbacks", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::hizDepthReadbacks);}
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"hizMipLevels", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::hizMipLevels);}
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"gpuHizDrawCalls", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::gpuHizDrawCalls);}
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"gpuHizDepthBuilds", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::gpuHizDepthBuilds);}
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"gpuHizComputeDepthBuilds", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::gpuHizComputeDepthBuilds);}
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"gpuHizRasterDepthBuilds", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::gpuHizRasterDepthBuilds);}
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"gpuHizMipLevels", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::gpuHizMipLevels);}
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"fallbackCode", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::fallbackCode);}
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"hizFallbackCode", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::hizFallbackCode);}
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"gpuHizFallbackCode", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::gpuHizFallbackCode);}
 {auto c=bound_class<raisin::RayraiWindow::DebugPassCapture>(m.attr("RayraiWindow"), "DebugPassCapture"); default_constructor(c);}
 {auto c=bound_class<raisin::RayraiWindow::DebugPassCapture>(m.attr("RayraiWindow"), "DebugPassCapture"); field(c,"fileName", &raisin::RayraiWindow::DebugPassCapture::fileName);}
 {auto c=bound_class<raisin::RayraiWindow::DebugPassCapture>(m.attr("RayraiWindow"), "DebugPassCapture"); field(c,"label", &raisin::RayraiWindow::DebugPassCapture::label);}
@@ -44,18 +57,5 @@ void define_047(py::module_& m) {
 {auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"sceneGpuMs", &raisin::RayraiWindow::DynamicQualityRecommendation::sceneGpuMs);}
 {auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"postprocessGpuMs", &raisin::RayraiWindow::DynamicQualityRecommendation::postprocessGpuMs);}
 {auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"targetFrameMs", &raisin::RayraiWindow::DynamicQualityRecommendation::targetFrameMs);}
-{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"recommendedRenderScale", &raisin::RayraiWindow::DynamicQualityRecommendation::recommendedRenderScale);}
-{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"recommendedUpdateShadowsEveryFrame", &raisin::RayraiWindow::DynamicQualityRecommendation::recommendedUpdateShadowsEveryFrame);}
-{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"recommendedBloomQuality", &raisin::RayraiWindow::DynamicQualityRecommendation::recommendedBloomQuality);}
-{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"recommendedScreenSpaceAoSamples", &raisin::RayraiWindow::DynamicQualityRecommendation::recommendedScreenSpaceAoSamples);}
-{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"recommendedScreenSpaceAoDenoiseEnabled", &raisin::RayraiWindow::DynamicQualityRecommendation::recommendedScreenSpaceAoDenoiseEnabled);}
-{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"recommendedSettings", &raisin::RayraiWindow::DynamicQualityRecommendation::recommendedSettings);}
-{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"reason", &raisin::RayraiWindow::DynamicQualityRecommendation::reason);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentBackgroundDiagnostics>(m.attr("RayraiWindow"), "EnvironmentBackgroundDiagnostics"); default_constructor(c);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentBackgroundDiagnostics>(m.attr("RayraiWindow"), "EnvironmentBackgroundDiagnostics"); field(c,"drawn", &raisin::RayraiWindow::EnvironmentBackgroundDiagnostics::drawn);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentBackgroundDiagnostics>(m.attr("RayraiWindow"), "EnvironmentBackgroundDiagnostics"); field(c,"deferred", &raisin::RayraiWindow::EnvironmentBackgroundDiagnostics::deferred);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentBackgroundDiagnostics>(m.attr("RayraiWindow"), "EnvironmentBackgroundDiagnostics"); field(c,"depthTested", &raisin::RayraiWindow::EnvironmentBackgroundDiagnostics::depthTested);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); default_constructor(c);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasEnvironmentIntensity", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasEnvironmentIntensity);}
 }
 }

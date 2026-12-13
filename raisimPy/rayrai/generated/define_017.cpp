@@ -2,6 +2,12 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_017(py::module_& m) {
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"weatherAffectsSnow", &raisin::Material::weatherAffectsSnow);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"weatherPorosity", &raisin::Material::weatherPorosity);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"weatherPuddleEligible", &raisin::Material::weatherPuddleEligible);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"weatherSnowEligible", &raisin::Material::weatherSnowEligible);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"rimFactor", &raisin::Material::rimFactor);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"rimTint", &raisin::Material::rimTint);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"rimPower", &raisin::Material::rimPower);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"rimColor", &raisin::Material::rimColor);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"growEnabled", &raisin::Material::growEnabled);}
@@ -51,11 +57,5 @@ void define_017(py::module_& m) {
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"bentNormalMap", &raisin::Material::bentNormalMap);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"metallicMap", &raisin::Material::metallicMap);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"roughnessMap", &raisin::Material::roughnessMap);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"metallicRoughnessMap", &raisin::Material::metallicRoughnessMap);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"ormMap", &raisin::Material::ormMap);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"aoMap", &raisin::Material::aoMap);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"emissiveMap", &raisin::Material::emissiveMap);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"clearcoatMap", &raisin::Material::clearcoatMap);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"clearcoatRoughnessMap", &raisin::Material::clearcoatRoughnessMap);}
 }
 }

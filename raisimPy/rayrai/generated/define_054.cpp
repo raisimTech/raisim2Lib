@@ -2,6 +2,19 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_054(py::module_& m) {
+{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationMetrics>(m.attr("RayraiWindow"), "RgbaCalibrationMetrics"); field(c,"height", &raisin::RayraiWindow::RgbaCalibrationMetrics::height);}
+{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationMetrics>(m.attr("RayraiWindow"), "RgbaCalibrationMetrics"); field(c,"patchCount", &raisin::RayraiWindow::RgbaCalibrationMetrics::patchCount);}
+{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationMetrics>(m.attr("RayraiWindow"), "RgbaCalibrationMetrics"); field(c,"validPatchCount", &raisin::RayraiWindow::RgbaCalibrationMetrics::validPatchCount);}
+{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationMetrics>(m.attr("RayraiWindow"), "RgbaCalibrationMetrics"); field(c,"averageRgbError", &raisin::RayraiWindow::RgbaCalibrationMetrics::averageRgbError);}
+{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationMetrics>(m.attr("RayraiWindow"), "RgbaCalibrationMetrics"); field(c,"rmsRgbError", &raisin::RayraiWindow::RgbaCalibrationMetrics::rmsRgbError);}
+{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationMetrics>(m.attr("RayraiWindow"), "RgbaCalibrationMetrics"); field(c,"maxRgbError", &raisin::RayraiWindow::RgbaCalibrationMetrics::maxRgbError);}
+{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationMetrics>(m.attr("RayraiWindow"), "RgbaCalibrationMetrics"); field(c,"averageLuminanceError", &raisin::RayraiWindow::RgbaCalibrationMetrics::averageLuminanceError);}
+{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationMetrics>(m.attr("RayraiWindow"), "RgbaCalibrationMetrics"); field(c,"averageSaturationError", &raisin::RayraiWindow::RgbaCalibrationMetrics::averageSaturationError);}
+{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationMetrics>(m.attr("RayraiWindow"), "RgbaCalibrationMetrics"); field(c,"patches", &raisin::RayraiWindow::RgbaCalibrationMetrics::patches);}
+{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationPatch>(m.attr("RayraiWindow"), "RgbaCalibrationPatch"); default_constructor(c);}
+{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationPatch>(m.attr("RayraiWindow"), "RgbaCalibrationPatch"); field(c,"name", &raisin::RayraiWindow::RgbaCalibrationPatch::name);}
+{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationPatch>(m.attr("RayraiWindow"), "RgbaCalibrationPatch"); field(c,"x", &raisin::RayraiWindow::RgbaCalibrationPatch::x);}
+{auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationPatch>(m.attr("RayraiWindow"), "RgbaCalibrationPatch"); field(c,"y", &raisin::RayraiWindow::RgbaCalibrationPatch::y);}
 {auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationPatch>(m.attr("RayraiWindow"), "RgbaCalibrationPatch"); field(c,"width", &raisin::RayraiWindow::RgbaCalibrationPatch::width);}
 {auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationPatch>(m.attr("RayraiWindow"), "RgbaCalibrationPatch"); field(c,"height", &raisin::RayraiWindow::RgbaCalibrationPatch::height);}
 {auto c=bound_class<raisin::RayraiWindow::RgbaCalibrationPatch>(m.attr("RayraiWindow"), "RgbaCalibrationPatch"); field(c,"targetRgb", &raisin::RayraiWindow::RgbaCalibrationPatch::targetRgb);}
@@ -44,18 +57,5 @@ void define_054(py::module_& m) {
 {auto c=bound_class<raisin::RayraiWindow::RgbaLuminanceMetrics>(m.attr("RayraiWindow"), "RgbaLuminanceMetrics"); field(c,"averageSaturation", &raisin::RayraiWindow::RgbaLuminanceMetrics::averageSaturation);}
 {auto c=bound_class<raisin::RayraiWindow::RgbaLuminanceMetrics>(m.attr("RayraiWindow"), "RgbaLuminanceMetrics"); field(c,"contrastP95ToMedian", &raisin::RayraiWindow::RgbaLuminanceMetrics::contrastP95ToMedian);}
 {auto c=bound_class<raisin::RayraiWindow::RgbaLuminanceMetrics>(m.attr("RayraiWindow"), "RgbaLuminanceMetrics"); field(c,"clippedChannelFraction", &raisin::RayraiWindow::RgbaLuminanceMetrics::clippedChannelFraction);}
-{auto c=bound_class<raisin::RayraiWindow::RgbaOutputTransform>(m.attr("RayraiWindow"), "RgbaOutputTransform"); default_constructor(c);}
-{auto c=bound_class<raisin::RayraiWindow::RgbaOutputTransform>(m.attr("RayraiWindow"), "RgbaOutputTransform"); field(c,"exposure", &raisin::RayraiWindow::RgbaOutputTransform::exposure);}
-{auto c=bound_class<raisin::RayraiWindow::RgbaOutputTransform>(m.attr("RayraiWindow"), "RgbaOutputTransform"); field(c,"whiteBalance", &raisin::RayraiWindow::RgbaOutputTransform::whiteBalance);}
-{auto c=bound_class<raisin::RayraiWindow::RgbaOutputTransform>(m.attr("RayraiWindow"), "RgbaOutputTransform"); field(c,"saturation", &raisin::RayraiWindow::RgbaOutputTransform::saturation);}
-{auto c=bound_class<raisin::RayraiWindow::RgbaOutputTransform>(m.attr("RayraiWindow"), "RgbaOutputTransform"); field(c,"gamma", &raisin::RayraiWindow::RgbaOutputTransform::gamma);}
-{auto c=bound_class<raisin::RayraiWindow::SceneImportReport>(m.attr("RayraiWindow"), "SceneImportReport"); default_constructor(c);}
-{auto c=bound_class<raisin::RayraiWindow::SceneImportReport>(m.attr("RayraiWindow"), "SceneImportReport"); field(c,"visualLoaded", &raisin::RayraiWindow::SceneImportReport::visualLoaded);}
-{auto c=bound_class<raisin::RayraiWindow::SceneImportReport>(m.attr("RayraiWindow"), "SceneImportReport"); field(c,"totalSceneLightCount", &raisin::RayraiWindow::SceneImportReport::totalSceneLightCount);}
-{auto c=bound_class<raisin::RayraiWindow::SceneImportReport>(m.attr("RayraiWindow"), "SceneImportReport"); field(c,"importedLightCount", &raisin::RayraiWindow::SceneImportReport::importedLightCount);}
-{auto c=bound_class<raisin::RayraiWindow::SceneImportReport>(m.attr("RayraiWindow"), "SceneImportReport"); field(c,"droppedLightCount", &raisin::RayraiWindow::SceneImportReport::droppedLightCount);}
-{auto c=bound_class<raisin::RayraiWindow::SceneImportReport>(m.attr("RayraiWindow"), "SceneImportReport"); field(c,"shadowLightPromoted", &raisin::RayraiWindow::SceneImportReport::shadowLightPromoted);}
-{auto c=bound_class<raisin::RayraiWindow::SceneImportReport>(m.attr("RayraiWindow"), "SceneImportReport"); field(c,"remainingShadingLightCount", &raisin::RayraiWindow::SceneImportReport::remainingShadingLightCount);}
-{auto c=bound_class<raisin::RayraiWindow::SceneImportReport>(m.attr("RayraiWindow"), "SceneImportReport"); field(c,"notes", &raisin::RayraiWindow::SceneImportReport::notes);}
 }
 }

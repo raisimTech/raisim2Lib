@@ -2,6 +2,19 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_045(py::module_& m) {
+{auto c=bound_class<raisin::InstancedVisuals::GrassPatchDiagnostics>(m.attr("InstancedVisuals"), "GrassPatchDiagnostics"); field(c,"seed", &raisin::InstancedVisuals::GrassPatchDiagnostics::seed);}
+{auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); default_constructor(c);}
+{auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"enabled", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::enabled);}
+{auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"applicable", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::applicable);}
+{auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"used", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::used);}
+{auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"authoredInstanceCount", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::authoredInstanceCount);}
+{auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"renderedInstanceCount", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::renderedInstanceCount);}
+{auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"candidateInstanceCount", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::candidateInstanceCount);}
+{auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"visibleInstanceCount", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::visibleInstanceCount);}
+{auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"nodeCount", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::nodeCount);}
+{auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"leafCount", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::leafCount);}
+{auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"visitedNodeCount", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::visitedNodeCount);}
+{auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"visibleLeafCount", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::visibleLeafCount);}
 {auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"fallbackCode", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::fallbackCode);}
 {auto c=bound_class<raisin::InstancedVisuals::InstanceSpec>(m.attr("InstancedVisuals"), "InstanceSpec"); default_constructor(c);}
 {auto c=bound_class<raisin::InstancedVisuals::InstanceSpec>(m.attr("InstancedVisuals"), "InstanceSpec"); field(c,"position", &raisin::InstancedVisuals::InstanceSpec::position);}
@@ -44,18 +57,5 @@ void define_045(py::module_& m) {
 {auto c=bound_class<raisin::Material::TextureBindingInfo>(m.attr("Material"), "TextureBindingInfo"); default_constructor(c);}
 {auto c=bound_class<raisin::Material::TextureBindingInfo>(m.attr("Material"), "TextureBindingInfo"); field(c,"slot", &raisin::Material::TextureBindingInfo::slot);}
 {auto c=bound_class<raisin::Material::TextureBindingInfo>(m.attr("Material"), "TextureBindingInfo"); field(c,"samplerUniform", &raisin::Material::TextureBindingInfo::samplerUniform);}
-{auto c=bound_class<raisin::Material::TextureBindingInfo>(m.attr("Material"), "TextureBindingInfo"); field(c,"presenceUniform", &raisin::Material::TextureBindingInfo::presenceUniform);}
-{auto c=bound_class<raisin::Material::TextureBindingInfo>(m.attr("Material"), "TextureBindingInfo"); field(c,"target", &raisin::Material::TextureBindingInfo::target);}
-{auto c=bound_class<raisin::Material::TextureBindingInfo>(m.attr("Material"), "TextureBindingInfo"); field(c,"textureUnit", &raisin::Material::TextureBindingInfo::textureUnit);}
-{auto c=bound_class<raisin::Material::TextureSlotInfo>(m.attr("Material"), "TextureSlotInfo"); default_constructor(c);}
-{auto c=bound_class<raisin::Material::TextureSlotInfo>(m.attr("Material"), "TextureSlotInfo"); field(c,"name", &raisin::Material::TextureSlotInfo::name);}
-{auto c=bound_class<raisin::Material::TextureSlotInfo>(m.attr("Material"), "TextureSlotInfo"); field(c,"isSrgb", &raisin::Material::TextureSlotInfo::isSrgb);}
-{auto c=bound_class<raisin::Material::TextureSlotInfo>(m.attr("Material"), "TextureSlotInfo"); field(c,"hasUvTransform", &raisin::Material::TextureSlotInfo::hasUvTransform);}
-{auto c=bound_class<raisin::Material::UvTransform>(m.attr("Material"), "UvTransform"); default_constructor(c);}
-{auto c=bound_class<raisin::Material::UvTransform>(m.attr("Material"), "UvTransform"); field(c,"scaleOffset", &raisin::Material::UvTransform::scaleOffset);}
-{auto c=bound_class<raisin::Material::UvTransform>(m.attr("Material"), "UvTransform"); field(c,"rotation", &raisin::Material::UvTransform::rotation);}
-{auto c=bound_class<raisin::Material::UvTransform>(m.attr("Material"), "UvTransform"); field(c,"authored", &raisin::Material::UvTransform::authored);}
-{auto c=bound_class<raisin::Material::VertexDisplacementSettings>(m.attr("Material"), "VertexDisplacementSettings"); default_constructor(c);}
-{auto c=bound_class<raisin::Material::VertexDisplacementSettings>(m.attr("Material"), "VertexDisplacementSettings"); field(c,"scale", &raisin::Material::VertexDisplacementSettings::scale);}
 }
 }

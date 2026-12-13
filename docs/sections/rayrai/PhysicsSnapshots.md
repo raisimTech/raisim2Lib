@@ -70,6 +70,20 @@ World mutex. With one renderer, `ThreadingMode::SingleThread` remains
 appropriate: all its GL operations stay on one thread. Multiple render workers
 must follow the context and threading-mode rules in [rayrai Visualizer](../Rayrai.md).
 
+### Thermal data
+
+By default, `capture(world)` stores the thermal environment and each body's
+apparent temperature in `PhysicsSnapshot::thermal`. Consecutive snapshots
+share the table while its contents stay the same. A later temperature change
+leaves earlier frames intact.
+
+If no camera needs temperatures, call `capture.setThermalCaptureEnabled(false)`
+to skip the scan of the bodies. This leaves `thermal` null on subsequent
+frames. Enable it again **before capturing** a frame for a
+[thermal camera](./Sensors.md#thermal-and-event-cameras). A frame without
+the table uses the default ambient and sky temperatures, so it loses the
+thermal contrast of the scene.
+
 ## Ownership and scheduling
 
 Keep a shared owner while a camera consumes a frame. The capture writes into a

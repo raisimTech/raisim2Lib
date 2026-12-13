@@ -94,7 +94,7 @@ set.
 | Control | Control mode, PD gains and targets, feedforward forces, actuators with their motor operating regions and torques |
 | Devices | [Thrusters and grippers](./articulated_system/ThrustersAndGrippers.md) on their links, with their thrusts and whether each gripper is on |
 | Constraints | Pin, equality and mimic constraints of the robot descriptions, and earlier loop joints |
-| Other | Ignored collision pairs, body segmentation labels, integration scheme, inverse-dynamics and motor-region settings |
+| Other | Ignored collision pairs, body segmentation labels, body temperatures and emissivities (a body's own value stays its own), the parent's [command delay](./articulated_system/DynamicsAndControl.md#command-delay) (the child's when the parent is a single body or the world; waiting commands are discarded and the newest act at once), integration scheme, inverse-dynamics and motor-region settings |
 
 If one object uses PD control and the other uses force control, the system uses
 PD control with zero gains on the force-controlled joints, which applies the
@@ -199,8 +199,16 @@ released box is a one-body system with a floating base.
   terms involved; smaller changes, such as tiny inertias next to the
   parallel-axis terms of links a kilometre apart, cannot be told from round-off
   and may be ignored or rejected.
-- Single-body linear and angular damping, and the segmentation label of a body
-  merged by a `FIXED` joint, are not carried over.
+- Single-body linear and angular damping, and the segmentation label,
+  temperature and emissivity of a body merged by a `FIXED` joint (the merged
+  body keeps its parent's), are not carried over.
+- A joined system takes the parent's temperature, unless one of its bodies has
+  none (reads the ambient temperature): then the system has none, and the
+  bodies with a temperature keep it as their own
+  (`ArticulatedSystem::setBodyTemperature()`). A later `setTemperature()` of
+  the joined system then reaches only the bodies that had none: joining a
+  heated robot to an ambient box and heating the system further heats the box
+  alone.
 - A rebuilt system has no URDF text, so `World::exportToXml()` cannot save it
   yet. Checkpoints taken before a join or detach are invalidated, as by any
   added or removed object.

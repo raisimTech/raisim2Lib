@@ -96,8 +96,9 @@ const Eigen::Vector3d above = surface + 0.5 * R * normal.e();
 
 `update(...)` changes the visual and collision height data; it cannot change
 the number of samples. The supplied height vector must contain exactly
-`getXSamples() * getYSamples()` finite entries; invalid input is ignored with
-a warning and leaves the existing map unchanged.
+`getXSamples() * getYSamples()` entries; NaN or infinite entries make holes, as
+above. A wrong count or an invalid center or size is ignored with a warning and
+leaves the existing map unchanged.
 
 For visualization-only streaming, `updateVisualHeight(...)` replaces the
 full visual height array and `updateVisualHeightPatch(...)` updates an

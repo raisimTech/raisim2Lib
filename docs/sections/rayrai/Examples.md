@@ -5,12 +5,23 @@
 Rayrai examples are documented in [Examples](../Examples.md). Each example
 page includes a short explanation, CMake target, and build-tree usage.
 
+## Compare lighting
+
+Press **P** to pause any of these scenes, then **B** to compare the same frame
+under neutral and enhanced lighting. Press **C** to move the camera yourself.
+
+- [Robot Studio Portrait](../examples/rayrai/rayrai_robot_portrait.md) shows a robot dog in a studio. Pass `--anymal` for ANYmal C.
+- [Watch Close-Up](../examples/rayrai/rayrai_watch_macro.md) shows the moving hands and fine bezel markings of a chronograph.
+- [Sunlit Arcade](../examples/rayrai/rayrai_sunlit_arcade.md) shows the arches and lanterns reflected in a shallow pool.
+
+## Target list
+
 Quick map to the current rayrai-related targets:
 
 - `rayrai_tcp_viewer`: source-built viewer for `raisim::RaisimServer`
   scenes.
-- `rayrai_basic_scene`: minimal ImGui + SDL2 app that loads Go1 on a
-  checkerboard ground and runs the standard update loop.
+- `rayrai_basic_scene`: minimal ImGui + SDL2 app that loads Go1 in the
+  `StudioDark` environment and runs the standard update loop.
 - `rayrai_complete_showcase`: broad in-process scene with a sensored ANYmal
   that combines RGB/depth cameras, raw buffer readback, LiDAR visualization,
   camera frustums, instancing, and custom visuals.

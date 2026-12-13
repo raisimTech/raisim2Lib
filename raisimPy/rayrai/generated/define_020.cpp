@@ -2,6 +2,12 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_020(py::module_& m) {
+{auto c=bound_class<raisin::PhysicsLinkPose>(m, "PhysicsLinkPose"); field(c,"position", &raisin::PhysicsLinkPose::position);}
+{auto c=bound_class<raisin::PhysicsLinkPose>(m, "PhysicsLinkPose"); field(c,"rotation", &raisin::PhysicsLinkPose::rotation);}
+{auto c=bound_class<raisin::PhysicsLinkPose>(m, "PhysicsLinkPose"); field(c,"linearVelocity", &raisin::PhysicsLinkPose::linearVelocity);}
+{auto c=bound_class<raisin::PhysicsLinkPose>(m, "PhysicsLinkPose"); field(c,"angularVelocity", &raisin::PhysicsLinkPose::angularVelocity);}
+{auto c=bound_class<raisin::PhysicsMeshSnapshot>(m, "PhysicsMeshSnapshot"); default_constructor(c);}
+{auto c=bound_class<raisin::PhysicsMeshSnapshot>(m, "PhysicsMeshSnapshot"); field(c,"revision", &raisin::PhysicsMeshSnapshot::revision);}
 {auto c=bound_class<raisin::PhysicsMeshSnapshot>(m, "PhysicsMeshSnapshot"); field(c,"topologyRevision", &raisin::PhysicsMeshSnapshot::topologyRevision);}
 {auto c=bound_class<raisin::PhysicsMeshSnapshot>(m, "PhysicsMeshSnapshot"); field(c,"blocks", &raisin::PhysicsMeshSnapshot::blocks);}
 {auto c=bound_class<raisin::PhysicsMeshSnapshot>(m, "PhysicsMeshSnapshot"); field(c,"indices", &raisin::PhysicsMeshSnapshot::indices);}
@@ -51,11 +57,5 @@ bound_class<raisin::PhysicsRenderDescription>(m, "PhysicsRenderDescription").def
 {auto c=bound_class<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot"); field(c,"configuration", &raisin::PhysicsSnapshot::configuration);}
 {auto c=bound_class<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot"); field(c,"topologyRevision", &raisin::PhysicsSnapshot::topologyRevision);}
 {auto c=bound_class<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot"); field(c,"objects", &raisin::PhysicsSnapshot::objects);}
-{auto c=bound_class<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot"); field(c,"tendons", &raisin::PhysicsSnapshot::tendons);}
-{auto c=bound_class<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot"); field(c,"explosions", &raisin::PhysicsSnapshot::explosions);}
-{auto c=bound_class<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot"); field(c,"projectiles", &raisin::PhysicsSnapshot::projectiles);}
-{auto c=bound_class<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot"); field(c,"projectileHits", &raisin::PhysicsSnapshot::projectileHits);}
-{auto c=bound_class<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot"); field(c,"launches", &raisin::PhysicsSnapshot::launches);}
-{auto c=bound_class<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot"); field(c,"wind", &raisin::PhysicsSnapshot::wind);}
 }
 }

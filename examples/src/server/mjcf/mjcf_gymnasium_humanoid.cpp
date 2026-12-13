@@ -69,8 +69,8 @@ int main(int argc, char* argv[]) {
   while (true) {
     RS_TIMED_LOOP(int(world.getTimeStep() * 1e6))
 
-    humanoid->setGeneralizedForce(Eigen::VectorXd::Zero(humanoid->getDOF()));
-    server.integrateWorldThreadSafe();
+    server.integrateWorldThreadSafe(
+        [&] { humanoid->setGeneralizedForce(Eigen::VectorXd::Zero(humanoid->getDOF())); });
     ++step;
   }
 

@@ -29,7 +29,7 @@ CLIPS = DOCS.parent / "rsc" / "docs" / "video" / "examples"
 RECORDING = DOCS / "image_generators" / "example_clips" / "clips.json"
 # Settings record_example_clips.py reads.
 RECORDING_KEYS = {"kind", "binary", "args", "viewer_args", "start", "seconds", "load", "fps", "every_frame",
-                  "size", "no_minimize", "image", "crop", "keys"}
+                  "size", "no_minimize", "image", "crop", "keys", "companion"}
 CROP_KEYS = {"trim", "dur", "zoom", "cx", "cy"}
 # Pages under sections/examples that are not examples themselves.
 NOT_EXAMPLES = {"overview"}
@@ -69,8 +69,9 @@ class ExampleGalleryTest(unittest.TestCase):
         cmake = (DOCS.parent / "examples" / "CMakeLists.txt").read_text(encoding="utf-8")
         targets = set(re.findall(r"create_rayrai_executable\((\w+)\s", cmake))
         pages = {page.stem for page in EXAMPLES.rglob("*.md")}
-        # Documented elsewhere: the tendon examples page, the Blender import page and a debug tool.
-        elsewhere = {"rayrai_tendons", "rayrai_blue_wall_scene", "rayrai_heightmap_replacement"}
+        # Documented elsewhere: the tendon examples page, the Blender import page, a debug tool and
+        # the MCP server program (the AI agents page).
+        elsewhere = {"rayrai_tendons", "rayrai_blue_wall_scene", "rayrai_heightmap_replacement", "raisim_mcp"}
         self.assertEqual(sorted(targets - pages - elsewhere), [], "rayrai example targets without a page")
 
     def test_gallery_keys_accept_vitepress_relative_and_absolute_paths(self):

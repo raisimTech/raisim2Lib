@@ -14,6 +14,8 @@
 //
 // --validate runs the physics checks of offroad_buggy_validation.hpp without a
 // window.
+#include "rayrai/CameraRig.hpp"
+#include "rayrai/ContactTrails.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -530,7 +532,7 @@ void drawHud(const offroad::Buggy& buggy, const offroad::TerrainInfo& info, cons
   ImGui::PopStyleVar();
 }
 
-int runViewer(double grassDensity, char* argv0) {
+int runViewer(double grassDensity, char* argv0, bool demo, bool drawTracks) {
   const std::filesystem::path root = exampleRscPath(argv0, "offroad_buggy");
   const std::filesystem::path rsc = root.parent_path();
   const auto info = offroad::readTerrainInfo(root / "terrain" / "terrain.txt");
@@ -557,7 +559,7 @@ int runViewer(double grassDensity, char* argv0) {
   ImGui::GetIO().IniFilename = nullptr;
   {
     Viewer viewer(world, 1600, 900);
-    viewer.setAsyncMeshLoadingEnabled(true);
+    viewer.setAsyncMeshLoadingEnabled(!demo);
     viewer.setKeyboardInputEnabled(false);  // the arrow keys and WASD drive the car
     configureRendering(viewer, rsc / "city" / "sky" / "kloofendal_48d_partly_cloudy_puresky_4k.hdr");
     // The terrain is drawn by the visuals below; the height map stays the collision surface.
@@ -584,20 +586,24 @@ int runViewer(double grassDensity, char* argv0) {
 
     RayraiLoadingProgress loading("Loading the race track");
     loading.update(viewer.pendingAsyncMeshLoadCount());
+    offroad::Autopilot pilot(info, track);
     KeyboardDriver keyboard;
     CameraMode cameraMode = CameraMode::Chase, lastCameraMode = CameraMode::Chase;
     std::array<float, 4> distances;
     for (int m = 0; m < 4; ++m) distances[m] = kCameraViews[m].distance;
     bool paused = false, showHelp = true;
     double lastHeading = info.start.z(), stepMicros = 0, realTimeFactor = 0;
-    glm::vec3 smoothTarget = camera.target;
+    raisin::ContactTrails tracks(viewer, "Tyre tracks", 4);
+    raisin::FollowCamera follow;
+    follow.response = 22.f;
+    follow.lookAhead = .075f;
     auto last = std::chrono::steady_clock::now();
     offroad::DriverInput input;
     while (!app.quit) {
       app.processEvents();
       if (app.quit) break;
       const auto now = std::chrono::steady_clock::now();
-      const double frameTime = std::min(std::chrono::duration<double>(now - last).count(), 1.0 / 20);
+      const double frameTime = demo ? .016 : std::min(std::chrono::duration<double>(now - last).count(), 1.0 / 20);
       last = now;
       if (!ImGui::GetIO().WantTextInput) {
         if (ImGui::IsKeyPressed(ImGuiKey_C, false)) cameraMode = CameraMode((int(cameraMode) + 1) % 4);
@@ -610,12 +616,15 @@ int runViewer(double grassDensity, char* argv0) {
           Eigen::Vector3d p;
           Eigen::Vector2d d;
           track.at(distance < 40 ? station : 40.0, p, d);
+          tracks.clear();
+          tracks.flush();
+          follow.reset();
           buggy.place(p.x(), p.y(), std::atan2(d.y(), d.x()), ground);
         }
       }
       const bool ready = !loading.visible();
       if (ready && !paused) {
-        input = keyboard.update(frameTime, buggy.telemetry().speed);
+        input = demo ? pilot.update(buggy) : keyboard.update(frameTime, buggy.telemetry().speed);
         const int steps = std::clamp(int(std::round(frameTime / kTimeStep)), 1, 50);
         const auto start = std::chrono::steady_clock::now();
         for (int i = 0; i < steps; ++i) {
@@ -627,6 +636,21 @@ int runViewer(double grassDensity, char* argv0) {
         stepMicros += (spent / steps * 1e6 - stepMicros) * 0.05;
         realTimeFactor = kTimeStep * 1e6 / std::max(stepMicros, 1e-3);
         buggy.updateTelemetry(steps * kTimeStep);
+        for (int i = 0; drawTracks && i < 4; ++i) {
+          const auto& wheel = buggy.telemetry().corners[i];
+          if (!wheel.contact) {
+            tracks.lift(i);
+            continue;
+          }
+          raisim::Mat<3, 3> rotation;
+          raisim::Vec<3> center;
+          buggy.system()->getBodyPose(buggy.wheelBodyIndex(i), rotation, center);
+          const double x = center[0], y = center[1];
+          const glm::vec3 normal(ground(x - .1, y) - ground(x + .1, y),
+                                 ground(x, y - .1) - ground(x, y + .1), .2);
+          tracks.sample(i, glm::vec3(x, y, ground(x, y)), normal, .245f, wheel.slip, wheel.wheelLoad / 2000.f);
+        }
+        tracks.flush();
         const auto& q = buggy.system()->getGeneralizedCoordinate();
         offroad::updateLooseProps(venue, Eigen::Vector3d(q[0], q[1], q[2]), steps * kTimeStep);
       }
@@ -651,8 +675,8 @@ int runViewer(double grassDensity, char* argv0) {
         car->getBodyPose(0, R, p);
         const Eigen::Vector3d focus = p.e() + R.e() * view.focus;
         const glm::vec3 f(focus.x(), focus.y(), focus.z());
-        smoothTarget = glm::mix(smoothTarget, f, float(std::min(1.0, frameTime * 12)));
-        camera.target = smoothTarget;
+        const auto& v = car->getGeneralizedVelocity();
+        camera.target = follow.track(f, glm::vec3(v[0], v[1], 0.f), float(frameTime));
         camera.yaw += float(std::remainder(heading - lastHeading, 2 * M_PI) * 180 / M_PI);
         if (!dragging) {
           const double error = std::remainder(heading * 180 / M_PI + view.yaw - camera.yaw, 360.0);
@@ -691,22 +715,26 @@ int runViewer(double grassDensity, char* argv0) {
 }  // namespace
 
 int main(int argc, char* argv[]) {
-  bool validate = false;
+  bool validate = false, demo = false, drawTracks = true;
   double grassDensity = 1.0;
   for (int i = 1; i < argc; ++i) {
     const std::string option = argv[i];
     if (option == "--validate")
       validate = true;
+    else if (option == "--demo")
+      demo = true;
+    else if (option == "--no-tracks")
+      drawTracks = false;
     else if (option == "--grass" && i + 1 < argc)
       grassDensity = std::stod(argv[++i]);
     else {
-      std::cerr << "Usage: rayrai_offroad_buggy [--validate] [--grass DENSITY]\n";
+      std::cerr << "Usage: rayrai_offroad_buggy [--validate] [--demo] [--no-tracks] [--grass DENSITY]\n";
       return 2;
     }
   }
   try {
     if (validate) return offroad::validate(exampleRscPath(argv[0], "offroad_buggy"));
-    return runViewer(grassDensity, argv[0]);
+    return runViewer(grassDensity, argv[0], demo, drawTracks);
   } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';
     return 1;

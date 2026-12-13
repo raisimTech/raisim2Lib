@@ -318,8 +318,11 @@ OpenGL context:
 
 The browser's WebGL 2 backend has neither compute shaders nor the buffer textures
 the transform-feedback pipeline reads, so a browser tool that draws with WebGL 2
-stops with an error when a scene adds Gaussian splats; open it in a browser that
-draws WebGPU on the GPU (see [Drawing on the GPU](../WebAssembly.md#drawing-on-the-gpu)).
+stops with an error when it adds Gaussian splats (`addGaussianSplatScene()`).
+`gaussianSplatBackend()` throws `std::runtime_error` there, and a `.rscene` with
+a `gaussian_splat` record fails to load with an exception that says so (the TCP
+viewer shows it for a scene the server shares); open it in a browser that draws
+WebGPU on the GPU (see [Drawing on the GPU](../WebAssembly.md#drawing-on-the-gpu)).
 
 On macOS the colour images look the same, but depth cameras get the expected
 depth whatever the depth mode (and active stereo cameras the opacity-weighted
@@ -382,8 +385,7 @@ batches on these contexts.
 A `gaussian_splat` record places a scene in a world's `.rscene` file: a
 `RayraiWindow` on that world draws it with the rest of the scene, and
 `RaisimServer` shares the file with a remote TCP viewer like the scene's
-meshes. The record is new in v2.20.0, which is not released yet; its keys are
-listed under [gaussian_splat record](../RsceneFile.md#gaussian-splat-record).
+meshes. The record is new in v2.20.0; its keys are listed under [gaussian_splat record](../RsceneFile.md#gaussian-splat-record).
 `rsc/gaussian_splats/apartment/apartment.rscene` places the captured patio of
 the [apartment example](../examples/rayrai/rayrai_gaussian_splat_apartment.md):
 

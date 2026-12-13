@@ -2,6 +2,19 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_058(py::module_& m) {
+{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); default_constructor(c);}
+{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"enabled", &raisin::RenderQualitySettings::BloomSettings::enabled);}
+{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"threshold", &raisin::RenderQualitySettings::BloomSettings::threshold);}
+{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"strength", &raisin::RenderQualitySettings::BloomSettings::strength);}
+{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"radius", &raisin::RenderQualitySettings::BloomSettings::radius);}
+{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"knee", &raisin::RenderQualitySettings::BloomSettings::knee);}
+{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"quality", &raisin::RenderQualitySettings::BloomSettings::quality);}
+{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"sourceClamp", &raisin::RenderQualitySettings::BloomSettings::sourceClamp);}
+{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"anamorphic", &raisin::RenderQualitySettings::BloomSettings::anamorphic);}
+{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"dirtStrength", &raisin::RenderQualitySettings::BloomSettings::dirtStrength);}
+{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"dirtScale", &raisin::RenderQualitySettings::BloomSettings::dirtScale);}
+{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"dirtTexture", &raisin::RenderQualitySettings::BloomSettings::dirtTexture);}
+{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"blendMode", &raisin::RenderQualitySettings::BloomSettings::blendMode);}
 {auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"mix", &raisin::RenderQualitySettings::BloomSettings::mix);}
 {auto c=bound_class<raisin::RenderQualitySettings::DepthOfFieldSettings>(m.attr("RenderQualitySettings"), "DepthOfFieldSettings"); default_constructor(c);}
 {auto c=bound_class<raisin::RenderQualitySettings::DepthOfFieldSettings>(m.attr("RenderQualitySettings"), "DepthOfFieldSettings"); field(c,"enabled", &raisin::RenderQualitySettings::DepthOfFieldSettings::enabled);}
@@ -44,18 +57,5 @@ void define_058(py::module_& m) {
 {auto c=bound_class<raisin::RenderQualitySettings::ShadowsSettings>(m.attr("RenderQualitySettings"), "ShadowsSettings"); field(c,"directionalSoftnessMaxRadius", &raisin::RenderQualitySettings::ShadowsSettings::directionalSoftnessMaxRadius);}
 {auto c=bound_class<raisin::RenderQualitySettings::TemporalAaSettings>(m.attr("RenderQualitySettings"), "TemporalAaSettings"); default_constructor(c);}
 {auto c=bound_class<raisin::RenderQualitySettings::TemporalAaSettings>(m.attr("RenderQualitySettings"), "TemporalAaSettings"); field(c,"enabled", &raisin::RenderQualitySettings::TemporalAaSettings::enabled);}
-{auto c=bound_class<raisin::RenderQualitySettings::TemporalAaSettings>(m.attr("RenderQualitySettings"), "TemporalAaSettings"); field(c,"blend", &raisin::RenderQualitySettings::TemporalAaSettings::blend);}
-{auto c=bound_class<raisin::RenderQualitySettings::TemporalAaSettings>(m.attr("RenderQualitySettings"), "TemporalAaSettings"); field(c,"jitterScale", &raisin::RenderQualitySettings::TemporalAaSettings::jitterScale);}
-{auto c=bound_class<raisin::RenderQualitySettings::TemporalAaSettings>(m.attr("RenderQualitySettings"), "TemporalAaSettings"); field(c,"method", &raisin::RenderQualitySettings::TemporalAaSettings::method);}
-{auto c=bound_class<raisin::RenderQualitySettings::TemporalAaSettings>(m.attr("RenderQualitySettings"), "TemporalAaSettings"); field(c,"currentWeight", &raisin::RenderQualitySettings::TemporalAaSettings::currentWeight);}
-{auto c=bound_class<raisin::RenderQualitySettings::TemporalAaSettings>(m.attr("RenderQualitySettings"), "TemporalAaSettings"); field(c,"sharpness", &raisin::RenderQualitySettings::TemporalAaSettings::sharpness);}
-{auto c=bound_class<raisin::RenderQualitySettings::TemporalAaSettings>(m.attr("RenderQualitySettings"), "TemporalAaSettings"); field(c,"reactiveTransparency", &raisin::RenderQualitySettings::TemporalAaSettings::reactiveTransparency);}
-{auto c=bound_class<raisin::RenderQualitySettings::ToneMappingSettings>(m.attr("RenderQualitySettings"), "ToneMappingSettings"); default_constructor(c);}
-{auto c=bound_class<raisin::RenderQualitySettings::ToneMappingSettings>(m.attr("RenderQualitySettings"), "ToneMappingSettings"); field(c,"pbrToneMappingEnabled", &raisin::RenderQualitySettings::ToneMappingSettings::pbrToneMappingEnabled);}
-{auto c=bound_class<raisin::RenderQualitySettings::ToneMappingSettings>(m.attr("RenderQualitySettings"), "ToneMappingSettings"); field(c,"exposure", &raisin::RenderQualitySettings::ToneMappingSettings::exposure);}
-{auto c=bound_class<raisin::RenderQualitySettings::ToneMappingSettings>(m.attr("RenderQualitySettings"), "ToneMappingSettings"); field(c,"autoExposureEnabled", &raisin::RenderQualitySettings::ToneMappingSettings::autoExposureEnabled);}
-{auto c=bound_class<raisin::RenderQualitySettings::ToneMappingSettings>(m.attr("RenderQualitySettings"), "ToneMappingSettings"); field(c,"autoExposureKey", &raisin::RenderQualitySettings::ToneMappingSettings::autoExposureKey);}
-{auto c=bound_class<raisin::RenderQualitySettings::ToneMappingSettings>(m.attr("RenderQualitySettings"), "ToneMappingSettings"); field(c,"autoExposureSpeed", &raisin::RenderQualitySettings::ToneMappingSettings::autoExposureSpeed);}
-{auto c=bound_class<raisin::RenderQualitySettings::ToneMappingSettings>(m.attr("RenderQualitySettings"), "ToneMappingSettings"); field(c,"autoExposureMinFactor", &raisin::RenderQualitySettings::ToneMappingSettings::autoExposureMinFactor);}
 }
 }

@@ -29,7 +29,7 @@ CMake target: `rayrai_deformable_terrain`. Source:
 The example reads the buggy's URDF and meshes from `rsc/offroad_buggy`,
 which CMake copies next to the executables.
 
-`--activation-key=FILE` selects a RaiSim activation key. To save the view as a
+The example reads the activation key `activation.raisim` from the same resource folder. To save the view as a
 PNG and exit, set `RAYRAI_EXAMPLE_CAPTURE` (see
 [Capturing an example](../../rayrai/Capture.md#capturing-an-example)); the
 capture waits for the buggy's meshes, and physics starts once they have loaded:

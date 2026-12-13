@@ -2,6 +2,12 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_014(py::module_& m) {
+{auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"shadowFbo_", &raisin::Light::shadowFbo_);}
+{auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"shadowDepthTex_", &raisin::Light::shadowDepthTex_);}
+{auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"shadowCubeDepthTex_", &raisin::Light::shadowCubeDepthTex_);}
+{auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"shadowRes_", &raisin::Light::shadowRes_);}
+{auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"shadowAllocatedRes_", &raisin::Light::shadowAllocatedRes_);}
+{auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"shadowCubeAllocatedRes_", &raisin::Light::shadowCubeAllocatedRes_);}
 {auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"lightSpaceMatrix_", &raisin::Light::lightSpaceMatrix_);}
 {auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"pointLightSpaceMatrices_", &raisin::Light::pointLightSpaceMatrices_);}
 {auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"shadowsEnabled_", &raisin::Light::shadowsEnabled_);}
@@ -51,11 +57,5 @@ void define_014(py::module_& m) {
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"alphaHashScale", &raisin::Material::alphaHashScale);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"alphaAntialiasing", &raisin::Material::alphaAntialiasing);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"alphaAntialiasingEdge", &raisin::Material::alphaAntialiasingEdge);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"distanceFadeMode", &raisin::Material::distanceFadeMode);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"distanceFadeMin", &raisin::Material::distanceFadeMin);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"distanceFadeMax", &raisin::Material::distanceFadeMax);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"proximityFadeEnabled", &raisin::Material::proximityFadeEnabled);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"proximityFadeDistance", &raisin::Material::proximityFadeDistance);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"aoStrength", &raisin::Material::aoStrength);}
 }
 }

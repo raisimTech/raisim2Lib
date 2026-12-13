@@ -23,12 +23,12 @@ time and require the source World to be protected.
 
 rayrai can align rendering to RaiSim camera sensors. Constructing a
 `raisin::Camera` from a RaiSim `RGBCamera`, `DepthCamera`, `SegmentationCamera`,
-`NormalCamera` or `OpticalFlowCamera` copies the
+`NormalCamera`, `OpticalFlowCamera`, `ThermalCamera` or `EventCamera` copies the
 sensor's resolution, clip planes, horizontal field of view, and lens model (a GL
 context must be current), and sets up the [lens remap](#lens-models) a
 distorted lens needs. The sensor overloads of `renderWithExternalCamera`,
-`renderDepthPlaneDistance` and `renderSegmentation`, and `renderNormals` and
-`renderOpticalFlow`, then copy the sensor's world pose into that
+`renderDepthPlaneDistance`, `renderSegmentation`, `renderNormals`,
+`renderOpticalFlow`, `renderThermal` and `renderEvents` then copy the sensor's world pose into that
 camera on every call, render a [rolling shutter](#rolling-shutter) band by band
 and an [active stereo](#active-stereo-depth) depth camera with both imagers, and
 record the [capture time](#capture-times); `syncRaisimCameraPose` copies the pose
@@ -289,6 +289,15 @@ batch.writeLidarToSensor(0);  // optional: SpinningLidar::getScan() as the CPU c
   collision geometry between its `capture()` and `render()`. Each World keeps
   its own GPU copy of the height maps and meshes its LiDARs see, even where
   Worlds share them.
+- On hardware renderers `render()` reads a page of images back while it renders
+  the next ones, through transfer buffers of at most 256 MiB, so a call with
+  several sensor kinds or pages takes less than its parts did one by one; the
+  images are the same. If `render()` throws (an OpenGL error, or a transfer
+  buffer it cannot allocate or map), the LiDARs it read back have their new
+  sweeps, the others and its optical-flow cameras keep their previous ones; call
+  `render()` again, without `capture()`, to finish. A LiDAR whose transfer lost
+  its mapping (a display-mode change can do that) has no sweep until then:
+  `lidarSweep()` counts no column and `writeLidarToSensor()` writes an empty scan.
 - A World, a camera and a LiDAR can each be added once, and a sensor only to
   the World of its robot.
 
@@ -590,6 +599,56 @@ body index and label (`kProtocolFeatureSegmentation`) and excludes the mesh
 batches it draws them with, so a TCP render reports what an in-process one does.
 The integer target needs desktop OpenGL; the WebGPU backend does not support it.
 
+## Thermal and event cameras
+
+`RayraiWindow::renderThermal(sensor, camera)` renders a
+[thermal camera](../Sensors.md#thermal-camera): it draws the segmentation of
+`renderSegmentation()` from the sensor's pose and gives every pixel the apparent
+temperature of the body it sees, then writes and commits the sensor's capture.
+The temperatures travel with the physics snapshot (`PhysicsSnapshot::thermal`,
+a `raisim::ThermalScene`), so a renderer that draws copied snapshots reads them
+from the copy. With a snapshot shown, render with the camera overload and read
+the result into the sensor:
+
+```cpp
+raisim::ThermalCamera thermal(properties, nullptr, {0, 0, 0}, raisim::Mat<3, 3>::getIdentity());
+raisin::Camera camera(thermal.getProperties());  // projection and segmentation target
+const auto snapshot = capture.capture(*world);
+viewer.applyPhysicsSnapshot(snapshot);
+// place camera.position, front, up and right
+viewer.renderThermal(camera);
+camera.setSensorCaptureTime(raisin::Camera::ShutterImage::SEGMENTATION, snapshot->simTime);
+camera.getRawImage(thermal);                      // temperatures, noise, quantization, range
+```
+
+The camera overload does not know which time it rendered, so set the capture time before
+`getRawImage()`; without it, a thermal camera with a [latency](../Sensors.md#capture-latency)
+is a fatal error and one without keeps its time stamps.
+
+Pixels agree with the CPU ray cast of the `RAISIM` source wherever both see the
+same body; they differ along silhouette edges, where raster sampling and ray
+casting pick different sides, and where rayrai draws a visual mesh that is not a
+collision body. When `drawVisualizationObjects` is enabled, a visual carrying a body's
+segmentation IDs reads that body's temperature. Other visuals read the
+ambient temperature.
+
+`RayraiWindow::renderEvents(sensor, camera)` renders an
+[event camera](../Sensors.md#event-camera): the color image an RGB camera at the
+sensor's pose would see, with the sensor overrides of
+`renderWithExternalCamera()`, read as linear luminance
+(`Camera::readSceneLuminance()` undoes the camera's display gamma; with
+[linear HDR rendering](./RenderQuality.md#linear-hdr-rendering) the scene color
+is already linear) and passed to `EventCamera::addFrame()` at the world time.
+Render it at the frame rate the scene's motion needs, 500 Hz to 2 kHz for moving
+robots, which costs a full render per frame; small images (320 x 240) keep it
+cheap. With a snapshot shown, render the color image with
+`renderWithExternalCamera(camera, overrides)` and call
+`camera.getRawImage(eventCamera, frameTime)` with the snapshot's time.
+
+Lighting matters to an event camera as it does to a real one: shadows that move
+fire events, and a uniform dark scene fires few. Tone mapping compresses
+highlights, so prefer linear HDR rendering when bright surfaces move.
+
 ## Normal and optical-flow images
 
 `RayraiWindow::renderNormals(sensor, camera)` renders a
@@ -625,8 +684,9 @@ flowCamera.getRawImage(*flow);          // flow and mask, OpticalFlowCamera layo
   The `Camera` keeps the history (camera pose, body poses per rolling-shutter
   band, and depth image); the first render, a render of another sensor with the
   same `Camera`, an earlier world time, `OpticalFlowCamera::resetHistory()` and
-  `setProperties()` start a new one. Visualization objects and deformable and
-  granular objects have no previous pose and lack `kHasHistory`.
+  `setProperties()` start a new one. Visualization objects and deformable
+  objects have no previous pose and lack `kHasHistory`. Granular particles are
+  not drawn in sensor images at all.
 
 Over a camera that yaws, a translating sphere, a turning articulated link and a
 wall uncovered behind a box, the rendered images match the CPU ray casts of the

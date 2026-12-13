@@ -11,7 +11,9 @@ batch data-generation throughput.
 
 ## Screenshot
 
-![rayrai_quality_lighting example](../../../../rsc/docs/image/rayrai_quality_lighting.png)
+![A moving amber panel lights a red cube, a blue sphere and a green cylinder beside a plaster wall](../../../../rsc/docs/image/rayrai_quality_lighting.png)
+
+Watch the warm light move across the wall. Run with `--direct` to disable the runtime irradiance update and compare the same scene without the bounced light.
 
 ## Target
 

@@ -10,6 +10,7 @@
         "rayrai/rayrai_city",
         "rayrai/rayrai_forest",
         "rayrai/rayrai_water_pond",
+        "rayrai/rayrai_sunlit_arcade",
         "rayrai/rayrai_water_stream",
         "rayrai/rayrai_warehouse",
         "rayrai/rayrai_city_from_xml",
@@ -46,6 +47,8 @@
         "rayrai/rayrai_pbr_texture_maps",
         "rayrai/rayrai_pbr_material_grid",
         "rayrai/rayrai_quality_lighting",
+        "rayrai/rayrai_robot_portrait",
+        "rayrai/rayrai_watch_macro",
         "rayrai/rayrai_instancing_grid",
         "rayrai/rayrai_custom_visuals",
         "rayrai/rayrai_pointcloud_animation",
@@ -68,7 +71,8 @@
         "server/ray_scan_lidar",
         "server/ray_casting",
         "server/sensor_suite",
-        "server/imu_sensor_model"
+        "server/imu_sensor_model",
+        "server/drone_navigation_sensors"
       ]
     },
     {
@@ -80,6 +84,8 @@
         "rayrai/rayrai_active_stereo_depth",
         "rayrai/rayrai_rolling_shutter",
         "rayrai/rayrai_ground_truth",
+        "rayrai/rayrai_thermal_camera",
+        "rayrai/rayrai_event_camera",
         "rayrai/rayrai_domain_randomization",
         "rayrai/rayrai_gaussian_splat_scene",
         "rayrai/rayrai_gaussian_splat_apartment"
@@ -109,6 +115,7 @@
         "rayrai/rayrai_explosion_projectile",
         "server/rocket_hop",
         "server/drone_flight",
+        "server/actuator_command_delay",
         "rayrai/rayrai_spherical_joint_friction"
       ]
     },
@@ -184,6 +191,7 @@
         "rayrai/rayrai_tcp_viewer",
         "server/sim_control_demo",
         "rayrai/rayrai_runtime_scene_editing",
+        "rayrai/rayrai_mcp_server",
         "server/rscene_server",
         "server/dynamic_object_addition",
         "server/synchronous_server_update",

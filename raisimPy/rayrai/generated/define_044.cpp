@@ -2,6 +2,19 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_044(py::module_& m) {
+{auto c=bound_class<raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics>(m.attr("InstancedVisuals"), "AsyncFoliageClusterPrepDiagnostics"); field(c,"applicable", &raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics::applicable);}
+{auto c=bound_class<raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics>(m.attr("InstancedVisuals"), "AsyncFoliageClusterPrepDiagnostics"); field(c,"scheduled", &raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics::scheduled);}
+{auto c=bound_class<raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics>(m.attr("InstancedVisuals"), "AsyncFoliageClusterPrepDiagnostics"); field(c,"active", &raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics::active);}
+{auto c=bound_class<raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics>(m.attr("InstancedVisuals"), "AsyncFoliageClusterPrepDiagnostics"); field(c,"ready", &raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics::ready);}
+{auto c=bound_class<raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics>(m.attr("InstancedVisuals"), "AsyncFoliageClusterPrepDiagnostics"); field(c,"committed", &raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics::committed);}
+{auto c=bound_class<raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics>(m.attr("InstancedVisuals"), "AsyncFoliageClusterPrepDiagnostics"); field(c,"synchronousFallback", &raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics::synchronousFallback);}
+{auto c=bound_class<raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics>(m.attr("InstancedVisuals"), "AsyncFoliageClusterPrepDiagnostics"); field(c,"authoredInstanceCount", &raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics::authoredInstanceCount);}
+{auto c=bound_class<raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics>(m.attr("InstancedVisuals"), "AsyncFoliageClusterPrepDiagnostics"); field(c,"nodeCount", &raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics::nodeCount);}
+{auto c=bound_class<raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics>(m.attr("InstancedVisuals"), "AsyncFoliageClusterPrepDiagnostics"); field(c,"leafCount", &raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics::leafCount);}
+{auto c=bound_class<raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics>(m.attr("InstancedVisuals"), "AsyncFoliageClusterPrepDiagnostics"); field(c,"fallbackCode", &raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics::fallbackCode);}
+{auto c=bound_class<raisin::InstancedVisuals::FoliageBatchSupport>(m.attr("InstancedVisuals"), "FoliageBatchSupport"); default_constructor(c);}
+{auto c=bound_class<raisin::InstancedVisuals::FoliageBatchSupport>(m.attr("InstancedVisuals"), "FoliageBatchSupport"); field(c,"basicTransform", &raisin::InstancedVisuals::FoliageBatchSupport::basicTransform);}
+{auto c=bound_class<raisin::InstancedVisuals::FoliageBatchSupport>(m.attr("InstancedVisuals"), "FoliageBatchSupport"); field(c,"colorBatch", &raisin::InstancedVisuals::FoliageBatchSupport::colorBatch);}
 {auto c=bound_class<raisin::InstancedVisuals::FoliageImpostorDiagnostics>(m.attr("InstancedVisuals"), "FoliageImpostorDiagnostics"); default_constructor(c);}
 {auto c=bound_class<raisin::InstancedVisuals::FoliageImpostorDiagnostics>(m.attr("InstancedVisuals"), "FoliageImpostorDiagnostics"); field(c,"enabled", &raisin::InstancedVisuals::FoliageImpostorDiagnostics::enabled);}
 {auto c=bound_class<raisin::InstancedVisuals::FoliageImpostorDiagnostics>(m.attr("InstancedVisuals"), "FoliageImpostorDiagnostics"); field(c,"applicable", &raisin::InstancedVisuals::FoliageImpostorDiagnostics::applicable);}
@@ -44,18 +57,5 @@ void define_044(py::module_& m) {
 {auto c=bound_class<raisin::InstancedVisuals::GrassPatchDiagnostics>(m.attr("InstancedVisuals"), "GrassPatchDiagnostics"); field(c,"windStrength", &raisin::InstancedVisuals::GrassPatchDiagnostics::windStrength);}
 {auto c=bound_class<raisin::InstancedVisuals::GrassPatchDiagnostics>(m.attr("InstancedVisuals"), "GrassPatchDiagnostics"); field(c,"stiffness", &raisin::InstancedVisuals::GrassPatchDiagnostics::stiffness);}
 {auto c=bound_class<raisin::InstancedVisuals::GrassPatchDiagnostics>(m.attr("InstancedVisuals"), "GrassPatchDiagnostics"); field(c,"flutterWeight", &raisin::InstancedVisuals::GrassPatchDiagnostics::flutterWeight);}
-{auto c=bound_class<raisin::InstancedVisuals::GrassPatchDiagnostics>(m.attr("InstancedVisuals"), "GrassPatchDiagnostics"); field(c,"seed", &raisin::InstancedVisuals::GrassPatchDiagnostics::seed);}
-{auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); default_constructor(c);}
-{auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"enabled", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::enabled);}
-{auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"applicable", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::applicable);}
-{auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"used", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::used);}
-{auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"authoredInstanceCount", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::authoredInstanceCount);}
-{auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"renderedInstanceCount", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::renderedInstanceCount);}
-{auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"candidateInstanceCount", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::candidateInstanceCount);}
-{auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"visibleInstanceCount", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::visibleInstanceCount);}
-{auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"nodeCount", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::nodeCount);}
-{auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"leafCount", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::leafCount);}
-{auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"visitedNodeCount", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::visitedNodeCount);}
-{auto c=bound_class<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics"); field(c,"visibleLeafCount", &raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics::visibleLeafCount);}
 }
 }

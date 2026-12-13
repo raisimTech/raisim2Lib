@@ -4,6 +4,7 @@
 // on the scanned floor and dropped bodies land on the scanned furniture. Robot cameras orbiting the
 // robot see the scan in RGB, depth and segmentation. Scan: "SA3D_R&D_XP47" by Stephane Agullo
 // (https://sa3d.fr), CC BY 4.0; see rsc/gaussian_splats/apartment/ATTRIBUTION.md.
+#include "rayrai/SplatLighting.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -98,6 +99,7 @@ int run(ExampleApp& app, char* argv0) {
   // const auto* collision = raisin::addGaussianSplatCollision(
   //     *world, cloud, pose, raisim::MESH, {.regionMin = {-4.f, -4.f, -0.5f}, .regionMax = {4.f, 4.f, 3.f}});
   const std::string collisionNote = describeCollision(collision);
+  raisin::SplatLighting lighting(cloud, pose, {0.f, 0.f, .65f}, {1.2f, 1.2f, .9f});
   cloud = {};
   world->addSegmentationClass("splat scene");
   StandingRobot robot(world->addArticulatedSystem(exampleRscPath(argv0, "anymal_c/urdf/anymal.urdf")));
@@ -111,7 +113,7 @@ int run(ExampleApp& app, char* argv0) {
   viewer.setRenderQualitySettings(raisin::RayraiWindow::defaultRenderQualitySettings(
       raisin::RayraiWindow::RenderQualityPreset::Balanced));
   raisim_examples::setRayraiBackgroundColorRgb255(viewer, {150, 175, 205, 255});
-  viewer.getLight().direction = glm::normalize(glm::vec3(0.35f, 0.3f, -1.f));
+  lighting.apply(viewer);
   auto& camera = viewer.getCamera();
   camera.position = {-1.45f, -0.9f, 1.45f};
   camera.yaw = float(std::atan2(0.9, 1.45) * 180.0 / M_PI);

@@ -461,11 +461,11 @@ documented with `raisin::RayraiWindow` above.
 - [`raisin::LocalFogVolume`](/api/raisin/LocalFogVolume.md)
 - [`raisin::ProjectedDecal`](/api/raisin/ProjectedDecal.md)
 - [`raisin::IrradianceVolume`](/api/raisin/IrradianceVolume.md)
-- [`raisin::ReflectionProbe`](/api/raisin/ReflectionProbe.md)
-- [`raisin::ReflectionProbeCaptureSettings`](/api/raisin/ReflectionProbeCaptureSettings.md)
-- [`raisin::ReflectionProbeFilterSettings`](/api/raisin/ReflectionProbeFilterSettings.md)
-- [`raisin::ReflectionProbeBlend`](/api/raisin/ReflectionProbeBlend.md)
-- [`raisin::ReflectionProbePlacementSuggestion`](/api/raisin/ReflectionProbePlacementSuggestion.md)
+- [`raisin::RayraiWindow::ReflectionProbe`](/api/raisin/RayraiWindow/ReflectionProbe.md)
+- [`raisin::RayraiWindow::ReflectionProbeCaptureSettings`](/api/raisin/RayraiWindow/ReflectionProbeCaptureSettings.md)
+- [`raisin::RayraiWindow::ReflectionProbeFilterSettings`](/api/raisin/RayraiWindow/ReflectionProbeFilterSettings.md)
+- [`raisin::RayraiWindow::ReflectionProbeBlend`](/api/raisin/RayraiWindow/ReflectionProbeBlend.md)
+- [`raisin::RayraiWindow::ReflectionProbePlacementSuggestion`](/api/raisin/RayraiWindow/ReflectionProbePlacementSuggestion.md)
 
 ### Water
 

@@ -56,6 +56,7 @@ int main(int argc, char* argv[]) {
   for (int time = 0; time < 1000000; time++) {
     RS_TIMED_LOOP(int(world.getTimeStep() * 1e6))
     server.integrateWorldThreadSafe();
+    server.lockVisualizationServerMutex();
     raisim::Vec<3> lidarPos;
     raisim::Mat<3, 3> lidarOri;
     robot->getFramePosition("imu_joint", lidarPos);
@@ -87,6 +88,7 @@ int main(int argc, char* argv[]) {
       gv.setZero();
       robot->setState(gc, gv);
     }
+    server.unlockVisualizationServerMutex();
   }
 
   server.killServer();

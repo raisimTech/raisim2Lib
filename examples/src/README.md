@@ -3,6 +3,17 @@
 The source tree is grouped by the subsystem or workflow each example demonstrates.
 Executable target names are intentionally stable even when source files move.
 
+## Compare Rayrai lighting
+
+Run `rayrai_robot_portrait` for a studio orbit around a robot dog, `rayrai_watch_macro`
+for a close look at metal finishes, or `rayrai_sunlit_arcade` for reflections on water.
+Press **P** to pause, **B** to compare neutral and enhanced lighting at the same pose,
+and **C** to switch between the guided shot and manual camera controls.
+Use `--still` to start paused and add `--baseline` to start in neutral mode.
+
+Add `--anymal` to `rayrai_robot_portrait` to see the original ANYmal C instead.
+The Sketchfab meshes and their credits are in `rsc/rayrai/showcase`.
+
 ## Running examples
 
 Build from the `raisim2Lib` root:

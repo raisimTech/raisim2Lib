@@ -2,6 +2,19 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_050(py::module_& m) {
+{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"sceneVisibleInstanceFrameCacheHits", &raisin::RayraiWindow::FoliageRenderDiagnostics::sceneVisibleInstanceFrameCacheHits);}
+{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"sceneVisibleInstanceFrameCacheDispatches", &raisin::RayraiWindow::FoliageRenderDiagnostics::sceneVisibleInstanceFrameCacheDispatches);}
+{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"sceneVisibleInstanceFrameCacheFallbackDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::sceneVisibleInstanceFrameCacheFallbackDrawCalls);}
+{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"sceneClusteredDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::sceneClusteredDrawCalls);}
+{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"shadowClusteredDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::shadowClusteredDrawCalls);}
+{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"impostorDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::impostorDrawCalls);}
+{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"shadowLodDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::shadowLodDrawCalls);}
+{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"persistentSourceBufferDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::persistentSourceBufferDrawCalls);}
+{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"sceneMultiDrawIndirectDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::sceneMultiDrawIndirectDrawCalls);}
+{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"shadowMultiDrawIndirectDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::shadowMultiDrawIndirectDrawCalls);}
+{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"multiDrawIndirectCommandCount", &raisin::RayraiWindow::FoliageRenderDiagnostics::multiDrawIndirectCommandCount);}
+{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"multiDrawIndirectFallbackDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::multiDrawIndirectFallbackDrawCalls);}
+{auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"sceneAlphaDepthPrepassDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::sceneAlphaDepthPrepassDrawCalls);}
 {auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"sceneAlphaDepthPrepassInstanceVisits", &raisin::RayraiWindow::FoliageRenderDiagnostics::sceneAlphaDepthPrepassInstanceVisits);}
 {auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"sceneAlphaDepthPrepassFallbackDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::sceneAlphaDepthPrepassFallbackDrawCalls);}
 {auto c=bound_class<raisin::RayraiWindow::FoliageRenderDiagnostics>(m.attr("RayraiWindow"), "FoliageRenderDiagnostics"); field(c,"sceneFrontToBackOrderedInstancedDrawCalls", &raisin::RayraiWindow::FoliageRenderDiagnostics::sceneFrontToBackOrderedInstancedDrawCalls);}
@@ -44,18 +57,5 @@ void define_050(py::module_& m) {
 {auto c=bound_class<raisin::RayraiWindow::ReflectionProbe>(m.attr("RayraiWindow"), "ReflectionProbe"); default_constructor(c);}
 {auto c=bound_class<raisin::RayraiWindow::ReflectionProbe>(m.attr("RayraiWindow"), "ReflectionProbe"); field(c,"position", &raisin::RayraiWindow::ReflectionProbe::position);}
 {auto c=bound_class<raisin::RayraiWindow::ReflectionProbe>(m.attr("RayraiWindow"), "ReflectionProbe"); field(c,"radius", &raisin::RayraiWindow::ReflectionProbe::radius);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbe>(m.attr("RayraiWindow"), "ReflectionProbe"); field(c,"environmentMap", &raisin::RayraiWindow::ReflectionProbe::environmentMap);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbe>(m.attr("RayraiWindow"), "ReflectionProbe"); field(c,"irradianceMap", &raisin::RayraiWindow::ReflectionProbe::irradianceMap);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbe>(m.attr("RayraiWindow"), "ReflectionProbe"); field(c,"prefilteredEnvironmentMap", &raisin::RayraiWindow::ReflectionProbe::prefilteredEnvironmentMap);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbe>(m.attr("RayraiWindow"), "ReflectionProbe"); field(c,"brdfLut", &raisin::RayraiWindow::ReflectionProbe::brdfLut);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbe>(m.attr("RayraiWindow"), "ReflectionProbe"); field(c,"strength", &raisin::RayraiWindow::ReflectionProbe::strength);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbe>(m.attr("RayraiWindow"), "ReflectionProbe"); field(c,"boxProjection", &raisin::RayraiWindow::ReflectionProbe::boxProjection);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbe>(m.attr("RayraiWindow"), "ReflectionProbe"); field(c,"boxMin", &raisin::RayraiWindow::ReflectionProbe::boxMin);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbe>(m.attr("RayraiWindow"), "ReflectionProbe"); field(c,"boxMax", &raisin::RayraiWindow::ReflectionProbe::boxMax);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeBlend>(m.attr("RayraiWindow"), "ReflectionProbeBlend"); default_constructor(c);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeBlend>(m.attr("RayraiWindow"), "ReflectionProbeBlend"); field(c,"valid", &raisin::RayraiWindow::ReflectionProbeBlend::valid);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeBlend>(m.attr("RayraiWindow"), "ReflectionProbeBlend"); field(c,"primaryIndex", &raisin::RayraiWindow::ReflectionProbeBlend::primaryIndex);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeBlend>(m.attr("RayraiWindow"), "ReflectionProbeBlend"); field(c,"secondaryIndex", &raisin::RayraiWindow::ReflectionProbeBlend::secondaryIndex);}
-{auto c=bound_class<raisin::RayraiWindow::ReflectionProbeBlend>(m.attr("RayraiWindow"), "ReflectionProbeBlend"); field(c,"primaryWeight", &raisin::RayraiWindow::ReflectionProbeBlend::primaryWeight);}
 }
 }

@@ -227,7 +227,7 @@ int main(int argc, char* argv[]) {
     const glm::dmat3 sensorRotW = toGlm(lidar->getOrientation());
     lidar->update(*world);
 
-    // --- Path 1: rayrai image capture (default) ---
+    // --- rayrai image capture ---
     // This path renders the sensor cameras with rayrai. It gives RGB and
     // rendered depth, including visual geometry, materials, and lighting.
     // To use the CPU-only depth capture path below, comment this rayrai block
@@ -256,37 +256,6 @@ int main(int argc, char* argv[]) {
       glBindTexture(GL_TEXTURE_2D, rawDepthTexture);
       glTexImage2D(GL_TEXTURE_2D, 0, GL_R32F, depthSensorWidth, depthSensorHeight, 0, GL_RED, GL_FLOAT, rawDepthBuffer.data());
     }
-
-    // --- Path 2: CPU depth camera capture ---
-    // Uncomment this block after rebuilding RaiSim with
-    // World::captureDepthCamera. This path does not use rayrai. It casts CPU
-    // rays against collision geometry and returns depth, object segmentation ids,
-    // optional world-frame hit points, and a timestamp.
-#if 0
-    depthCam->updatePose();
-    raisim::World::DepthCameraProperties cpuProp;
-    cpuProp.width = std::max(1, std::min(64, depthCam->getProperties().width));
-    cpuProp.height = std::max(1, std::min(48, depthCam->getProperties().height));
-    cpuProp.clipNear = depthCam->getProperties().clipNear;
-    cpuProp.clipFar = depthCam->getProperties().clipFar;
-    cpuProp.hFOV = depthCam->getProperties().hFOV;
-    cpuProp.captureDepth = true;
-    cpuProp.captureSegmentation = true;
-    cpuProp.capturePoints = true;
-
-    raisim::World::DepthCameraFrame cpuFrame;
-    world->captureDepthCamera(depthCam->getPosition(),
-                              depthCam->getOrientation(),
-                              cpuProp,
-                              cpuFrame,
-                              anymal->getIndexInWorld(),
-                              depthCam->getFrameId());
-
-    const int cpuCenter = (cpuProp.height / 2) * cpuProp.width + (cpuProp.width / 2);
-    RSINFO("cpu depth camera t=" << cpuFrame.timeStamp
-           << " center_depth=" << cpuFrame.depth[cpuCenter]
-           << " center_object=" << cpuFrame.segmentation[cpuCenter])
-#endif
 
     // --- Build the point cloud using PointCloud::positions/colors and upload to GPU ---
     if (lidarCloud) {

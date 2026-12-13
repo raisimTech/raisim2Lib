@@ -2,11 +2,11 @@
 
 ## Overview
 
-Minimal scene with Go1 on a textured ground plane. It is a quick sanity check for loading a robot and rendering a basic environment.
+Load the Go1 quadruped and check its standing pose under studio lighting. The low camera angle shows the feet and their reflections on the floor.
 
 ## Screenshot
 
-![rayrai_basic_scene example](../../../../rsc/docs/image/rayrai_basic_scene.png)
+![Go1 standing on the dark studio floor](../../../../rsc/docs/image/rayrai_basic_scene.png)
 
 ## Target
 
@@ -26,5 +26,5 @@ This example renders in process with rayrai and does not need `rayrai_tcp_viewer
 ## Details
 
 - Loads the Go1 URDF, sets a nominal standing pose, and adds a ground plane.
-- Sets a background color and a checkerboard ground texture.
+- Uses the High quality preset and the `StudioDark` environment.
 - Minimal render loop for a basic rayrai scene.

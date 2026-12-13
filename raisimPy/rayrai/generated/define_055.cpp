@@ -2,6 +2,19 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_055(py::module_& m) {
+{auto c=bound_class<raisin::RayraiWindow::RgbaOutputTransform>(m.attr("RayraiWindow"), "RgbaOutputTransform"); default_constructor(c);}
+{auto c=bound_class<raisin::RayraiWindow::RgbaOutputTransform>(m.attr("RayraiWindow"), "RgbaOutputTransform"); field(c,"exposure", &raisin::RayraiWindow::RgbaOutputTransform::exposure);}
+{auto c=bound_class<raisin::RayraiWindow::RgbaOutputTransform>(m.attr("RayraiWindow"), "RgbaOutputTransform"); field(c,"whiteBalance", &raisin::RayraiWindow::RgbaOutputTransform::whiteBalance);}
+{auto c=bound_class<raisin::RayraiWindow::RgbaOutputTransform>(m.attr("RayraiWindow"), "RgbaOutputTransform"); field(c,"saturation", &raisin::RayraiWindow::RgbaOutputTransform::saturation);}
+{auto c=bound_class<raisin::RayraiWindow::RgbaOutputTransform>(m.attr("RayraiWindow"), "RgbaOutputTransform"); field(c,"gamma", &raisin::RayraiWindow::RgbaOutputTransform::gamma);}
+{auto c=bound_class<raisin::RayraiWindow::SceneImportReport>(m.attr("RayraiWindow"), "SceneImportReport"); default_constructor(c);}
+{auto c=bound_class<raisin::RayraiWindow::SceneImportReport>(m.attr("RayraiWindow"), "SceneImportReport"); field(c,"visualLoaded", &raisin::RayraiWindow::SceneImportReport::visualLoaded);}
+{auto c=bound_class<raisin::RayraiWindow::SceneImportReport>(m.attr("RayraiWindow"), "SceneImportReport"); field(c,"totalSceneLightCount", &raisin::RayraiWindow::SceneImportReport::totalSceneLightCount);}
+{auto c=bound_class<raisin::RayraiWindow::SceneImportReport>(m.attr("RayraiWindow"), "SceneImportReport"); field(c,"importedLightCount", &raisin::RayraiWindow::SceneImportReport::importedLightCount);}
+{auto c=bound_class<raisin::RayraiWindow::SceneImportReport>(m.attr("RayraiWindow"), "SceneImportReport"); field(c,"droppedLightCount", &raisin::RayraiWindow::SceneImportReport::droppedLightCount);}
+{auto c=bound_class<raisin::RayraiWindow::SceneImportReport>(m.attr("RayraiWindow"), "SceneImportReport"); field(c,"shadowLightPromoted", &raisin::RayraiWindow::SceneImportReport::shadowLightPromoted);}
+{auto c=bound_class<raisin::RayraiWindow::SceneImportReport>(m.attr("RayraiWindow"), "SceneImportReport"); field(c,"remainingShadingLightCount", &raisin::RayraiWindow::SceneImportReport::remainingShadingLightCount);}
+{auto c=bound_class<raisin::RayraiWindow::SceneImportReport>(m.attr("RayraiWindow"), "SceneImportReport"); field(c,"notes", &raisin::RayraiWindow::SceneImportReport::notes);}
 {auto c=bound_class<raisin::RayraiWindow::ShaderWarmupDiagnostics>(m.attr("RayraiWindow"), "ShaderWarmupDiagnostics"); default_constructor(c);}
 {auto c=bound_class<raisin::RayraiWindow::ShaderWarmupDiagnostics>(m.attr("RayraiWindow"), "ShaderWarmupDiagnostics"); field(c,"shaderProgramCount", &raisin::RayraiWindow::ShaderWarmupDiagnostics::shaderProgramCount);}
 {auto c=bound_class<raisin::RayraiWindow::ShaderWarmupDiagnostics>(m.attr("RayraiWindow"), "ShaderWarmupDiagnostics"); field(c,"linkedProgramCount", &raisin::RayraiWindow::ShaderWarmupDiagnostics::linkedProgramCount);}
@@ -44,18 +57,5 @@ void define_055(py::module_& m) {
 {auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"perLightDirtyTrackingEnabled", &raisin::RayraiWindow::ShadowCacheDiagnostics::perLightDirtyTrackingEnabled);}
 {auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"perLightDirtyTrackingFallback", &raisin::RayraiWindow::ShadowCacheDiagnostics::perLightDirtyTrackingFallback);}
 {auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"perLightDirtyTrackingFallbackFrames", &raisin::RayraiWindow::ShadowCacheDiagnostics::perLightDirtyTrackingFallbackFrames);}
-{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"additionalShadowMapRenders", &raisin::RayraiWindow::ShadowCacheDiagnostics::additionalShadowMapRenders);}
-{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"additionalShadowMapReuses", &raisin::RayraiWindow::ShadowCacheDiagnostics::additionalShadowMapReuses);}
-{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"additionalShadowDirtyLights", &raisin::RayraiWindow::ShadowCacheDiagnostics::additionalShadowDirtyLights);}
-{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"additionalShadowCleanLights", &raisin::RayraiWindow::ShadowCacheDiagnostics::additionalShadowCleanLights);}
-{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"staticDynamicCompositionAvailable", &raisin::RayraiWindow::ShadowCacheDiagnostics::staticDynamicCompositionAvailable);}
-{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"staticDynamicCompositionEnabled", &raisin::RayraiWindow::ShadowCacheDiagnostics::staticDynamicCompositionEnabled);}
-{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"staticDynamicCompositionFallback", &raisin::RayraiWindow::ShadowCacheDiagnostics::staticDynamicCompositionFallback);}
-{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"staticDynamicCompositionFallbackFrames", &raisin::RayraiWindow::ShadowCacheDiagnostics::staticDynamicCompositionFallbackFrames);}
-{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"staticShadowMapRenders", &raisin::RayraiWindow::ShadowCacheDiagnostics::staticShadowMapRenders);}
-{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"staticShadowMapReuses", &raisin::RayraiWindow::ShadowCacheDiagnostics::staticShadowMapReuses);}
-{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"dynamicShadowMapRenders", &raisin::RayraiWindow::ShadowCacheDiagnostics::dynamicShadowMapRenders);}
-{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"staticDynamicCompositedLayers", &raisin::RayraiWindow::ShadowCacheDiagnostics::staticDynamicCompositedLayers);}
-{auto c=bound_class<raisin::RayraiWindow::ShadowCacheDiagnostics>(m.attr("RayraiWindow"), "ShadowCacheDiagnostics"); field(c,"additionalStaticShadowMapRenders", &raisin::RayraiWindow::ShadowCacheDiagnostics::additionalStaticShadowMapRenders);}
 }
 }

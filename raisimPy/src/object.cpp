@@ -28,6 +28,7 @@
 #include "raisim/contact_engine/math.h"
 
 #include "converter.hpp"  // contains code that allows to convert between the Vec, Mat to numpy arrays.
+#include "sensor_bindings.hpp"
 #include "modern_bindings.hpp"
 
 namespace py = nanobind;
@@ -128,6 +129,17 @@ void init_object(py::module_ &m) {
 	    Returns:
 	        int: the label set with setSegmentationLabel().
 	    )mydelimiter")
+#if RAISIMPY_HAS_EXTRA_SENSORS
+	    .def("setTemperature", [](raisim::Object& self, double temperature) {
+	        raisimpy::raisingFatal([&] { self.setTemperature(temperature); });
+	    }, py::arg("temperature"),
+	    "Surface temperature thermal cameras see [K]; NaN uses the ambient temperature of the world.")
+	    .def("getTemperature", &raisim::Object::getTemperature)
+	    .def("setEmissivity", [](raisim::Object& self, double emissivity) {
+	        raisimpy::raisingFatal([&] { self.setEmissivity(emissivity); });
+	    }, py::arg("emissivity"), "Thermal emissivity in [0, 1] (default 0.95).")
+	    .def("getEmissivity", &raisim::Object::getEmissivity)
+#endif
 
 	    .def("setIndexInWorld", &raisim::Object::setIndexInWorld, R"mydelimiter(
 	    Set the object index in the world.
@@ -348,9 +360,9 @@ void init_object(py::module_ &m) {
 	        return vec3_list_to_np(self.getExternalTorquePosition());
 	    })
 	    .def("clearExternalForcesAndTorques", &raisim::Object::clearExternalForcesAndTorques)
-	    .def("lockMutex", &raisim::Object::lockMutex)
+	    .def("lockMutex", &raisim::Object::lockMutex, py::call_guard<py::gil_scoped_release>())
 	    .def("unlockMutex", &raisim::Object::unlockMutex)
-	    .def("lock", &raisim::Object::lock)
+	    .def("lock", &raisim::Object::lock, py::call_guard<py::gil_scoped_release>())
 	    .def("unlock", &raisim::Object::unlock);
 
 

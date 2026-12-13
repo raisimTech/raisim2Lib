@@ -640,6 +640,8 @@ that initial folder.
 - **Session Replay Log**: **Start Session Log** / **Stop Session Log** record
   the raw scene updates to a `.rrtcs` file for `--replay-session`. This is
   not a video: a replay can be rendered again later at any quality preset.
+  A replay decodes each update from the ones before it, so a log started
+  while connected reconnects to the server and begins with its complete scene.
 - **Replay** (while replaying a session): **Pause Replay** / **Resume Replay**,
   **Step**, **Restart Replay**, **Replay speed** 0.05-8x, a **Timeline** slider
   that seeks (and pauses), and a frame counter.
@@ -1063,13 +1065,13 @@ Important details:
   are those of the default material on every surface: glass and mirrors
   return like matte surfaces.
 - The server does not ask the viewer for cameras it cannot render, and warns
-  once per camera and client instead: normal and optical-flow cameras, which
-  are not sent to the viewer at all; rolling-shutter cameras, since the viewer
+  once per camera and client instead: normal, optical-flow, thermal and event
+  cameras, which are not sent to the viewer at all; rolling-shutter cameras, since the viewer
   renders every image with a global shutter; and, for a viewer built without
   `kProtocolFeatureCameraModels`, active stereo depth cameras and cameras with
   pinhole distortion. A reply for such a camera is dropped. Render such a
   camera in process with rayrai, or compute it on the server with the `RAISIM`
-  source, which takes neither RGB cameras nor rolling shutters (see
+  source, which takes neither RGB nor event cameras nor rolling shutters (see
   [Sensor measurements](./RaisimServer.md#sensor-measurements)).
 - Streamed world geometry, including spatial tendons, appears in these renders;
   viewer-only helpers such as frustums and contact markers do not.
@@ -1102,7 +1104,12 @@ The server can request the same captures and move the camera (see
 
 - `server.requestSaveScreenshot()` saves a screenshot, as `F12` does.
 - `server.startRecordingVideo("run.mp4")` records `run.mp4` in the output
-  folder; a name without an extension gets `.mp4`. Without `ffmpeg` the
+  folder; a name without an extension gets `.mp4`. The viewer keeps only the
+  file name, turns characters other than ASCII letters, digits, `.`, `_` and
+  `-` into `_`, and uses `.mp4` unless the extension is `.mp4`, `.m4v`, `.mov`,
+  `.mkv` or `.avi`. A name already taken in the folder gets `_1`, `_2`, ...
+  appended, so a recording never replaces an earlier one; without a free name
+  the request is refused. Without `ffmpeg` the
   viewer writes numbered PNGs to `run_frames/` in the output folder instead.
   `server.stopRecordingVideo()` ends either kind of recording. The request
   is ignored while a recording started in the viewer is running.

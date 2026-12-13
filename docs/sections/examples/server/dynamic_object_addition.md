@@ -26,7 +26,8 @@ This example uses RaisimServer. Start `rayrai_tcp_viewer` and connect to port 80
 
 ## Details
 
-- Spawns ANYmal with PD control and adds a sphere every 600 steps, up to ten.
+- Spawns ANYmal with PD control holding its nominal stance and adds a sphere every 600 simulation steps, up to
+  ten. The step count comes from the world time, so pausing the viewer does not spawn spheres on top of each other.
 - Sets an initial velocity on each new sphere to create a "ball throw" effect.
 - Adds the spheres inside the `integrateWorldThreadSafe` callback, which runs
   under the server's world mutex, so the world can change safely while the

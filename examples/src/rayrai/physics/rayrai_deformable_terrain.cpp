@@ -15,15 +15,8 @@ namespace {
 constexpr int kStepsPerFrame = 16;
 }  // namespace
 
-int main(int argc, char* argv[]) {
-  for (int i = 1; i < argc; ++i) {
-    const std::string arg(argv[i]);
-    if (arg.rfind("--activation-key=", 0) != 0) {
-      std::fprintf(stderr, "Usage: %s [--activation-key=FILE]\n", argv[0]);
-      return 1;
-    }
-    raisim::World::setActivationKey(arg.substr(17));
-  }
+int main(int, char* argv[]) {
+  raisim::World::setActivationKey(exampleRscPath(argv[0], "activation.raisim"));
 
   deformable_terrain::Scene scene(exampleRscPath(argv[0], "offroad_buggy/buggy.urdf"));
   auto* car = scene.car;

@@ -160,8 +160,8 @@ from looking like a mirror while retaining sky/IBL fill and normal PBR lighting.
 
 The shipped PBR examples and tools are:
 
-- `rayrai_pbr_material_grid`: the Khronos MetalRoughSpheres glTF sample, a
-  grid of spheres spanning metallic and roughness values, under the High preset.
+- `rayrai_pbr_material_grid`: nine beveled blocks under studio lighting. Use
+  `--worn` to compare surface wear or `--khronos` to inspect the MetalRoughSpheres glTF sample.
 - `rayrai_pbr_texture_maps`: texture-slot coverage for base color, normal,
   metallic-roughness, occlusion, and emissive maps on glTF sample assets, lit
   by an HDR environment.
@@ -638,6 +638,12 @@ floorVisual->setMaterialOverride(floor);
 </tr>
 </tbody>
 </table>
+
+Both bloom examples use a dark backdrop with `proceduralSkyBackgroundEnabled`
+set to `false`. The emissive scene uses `pbrExposure = 0.14f` and the dirt
+mask scene uses `0.16f`. These settings keep the coloured halos visible around
+the bright sources. If you enable the sky, check `PostProcessDebugMode::BloomSource`
+and adjust `bloomThreshold` if the sky also contributes to the glow.
 
 ## GPU capability tiers
 

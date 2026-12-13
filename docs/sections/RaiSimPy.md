@@ -6,6 +6,9 @@ using NumPy arrays for vectors and matrices. The wrapper sources are MIT
 licensed; the RaiSim binary they use remains subject to the RaiSim license.
 NumPy is required for the Rayrai API, examples, and runtime tests.
 
+The [model checks, health reports and replay tools](./DeveloperWorkflow.md)
+ship with the Python wrapper. Run `python -m raisim_dev --help` to list them.
+
 ## Build
 
 Build the wrapper with the same Python interpreter that will import it:
@@ -89,6 +92,73 @@ server.killServer()
 Start `build-examples/examples/rayrai_tcp_viewer` in another terminal to view
 this server-based example.
 
+## Command delay and sensors
+
+These bindings require a build against RaiSim headers and libraries that
+include the new sensors. For example, `hasattr(raisim, "EventCamera")`
+checks whether the Python extension includes them.
+
+### Delayed commands
+
+Set the [command delay](./articulated_system/DynamicsAndControl.md#command-delay)
+in seconds before sending commands. For a robot in force control, a 3 ms
+delay with a 1 ms step makes the new force act on the fourth integration.
+
+```python
+import numpy as np
+
+world.setTimeStep(0.001)
+robot.setCommandDelay(0.003)
+robot.setGeneralizedForce(np.ones(robot.getDOF()))
+world.integrate()
+print(robot.getCommandDelay(), robot.getPendingCommandCount())
+for _ in range(3):
+    world.integrate()
+print(robot.getGeneralizedForce())
+```
+
+`getFeedForwardGeneralizedForce()` returns the requested force immediately.
+Calling `setCommandDelay()` again clears the queue and applies the latest
+command, even if the delay stays the same.
+
+### Navigation and camera readings
+
+Use `robot.getSensorSet("base").getSensor(name)` for a sensor on the
+`base` link. The names below match the XML examples in [Sensors](./Sensors.md).
+
+| Sensor | Reading |
+| --- | --- |
+| [Magnetometer](./Sensors.md#magnetometer) | `getMagneticField()` returns a three-element vector in tesla in the sensor frame. |
+| [Barometer](./Sensors.md#barometer) | `getPressure()` returns pascals and `getPressureAltitude()` returns meters. |
+| [GNSS](./Sensors.md#gnss-receiver) | `getGeodeticPosition()` returns a fix with `latitude` and `longitude` in degrees and `altitude` in meters. `getEnuVelocity()` returns east, north and up in m/s. |
+| [Thermal camera](./Sensors.md#thermal-camera) | `getTemperatureImage()` returns a `float32` array of shape `(height, width)` in kelvin. `raisim.ThermalCamera.colorize(image, 270., 345.)` maps that range to an RGBA image. |
+| [Event camera](./Sensors.md#event-camera) | `getEvents()` returns a dictionary of equal-length NumPy arrays for the last frame. Keys are `t` (seconds, float64), `x` and `y` (column and row, uint16), and `p` (+1 brighter or −1 darker, int8). |
+
+For a CPU thermal image, set the measurement source before stepping.
+Event cameras take linear luminance frames from your code or from rayrai.
+The first frame establishes the reference and produces no events.
+
+```python
+sensors = robot.getSensorSet("base")
+ir = sensors.getSensor("ir")
+ir.setMeasurementSource(raisim.SensorMeasurementSource.RAISIM)
+world.integrate()
+image = ir.getTemperatureImage()
+
+dvs = sensors.getSensor("dvs")
+props = dvs.getProperties()
+frame = np.full((props.height, props.width), 0.25, dtype=np.float32)
+dvs.addFrame(frame, 0.0)
+frame[0, 0] = 0.5
+dvs.addFrame(frame, 0.001)
+events = dvs.getEvents()
+```
+
+With `raisim.hasRayrai`, leave the cameras in `MANUAL` mode and construct
+a `rayrai.Camera(viewer, sensor)` for each. `viewer.renderThermal(ir, thermalCamera)`
+and `viewer.renderEvents(dvs, eventCamera)` each render and commit a frame
+at the current simulation time. Advance time between event frames.
+
 ## In-process Rayrai
 
 The default build includes the nanobind renderer extension `raisimpy_rayrai`.
@@ -127,7 +197,7 @@ material, mesh, lighting, environment, and settings interfaces:
 | Area | Entry points |
 | --- | --- |
 | Window/context | `RayraiWindow`, `render`, `pollEvents`, `resize`, `setVisible`, `close`, context manager, `createOffscreenGlContext` |
-| Cameras | `getCamera`, `Camera(viewer, ...)`, `renderWithExternalCamera`, projection/fisheye lens settings, picking, RGB/depth sensor overloads |
+| Cameras | `getCamera`, `Camera(viewer, ...)`, `renderWithExternalCamera`, projection/fisheye lens settings, picking, RGB/depth sensor overloads, `renderThermal`, `renderEvents`, `readSceneLuminance` |
 | Capture | `readRgba`, `saveScreenshot`, `readSceneColorBgra`, `readLinearDepth`, async readback, supersampling, debug-pass captures and GPU timings |
 | Visuals | Primitive/custom meshes, `makeVisualMesh` builder, instancing, point clouds, coordinate frames, camera frustums, visibility and LOD controls |
 | Materials and lights | `Material`, texture/filter/sampler controls, `OpenGLMesh`, `Shader`, `getLight`, `AdditionalLight`, PBR environments |
@@ -216,6 +286,20 @@ must use the same native `ThreadingMode` (the Python default is `MultiThread`).
 Visible viewers must be created on Python's main thread; on macOS this applies
 to hidden viewers too. Hidden worker-thread contexts on other platforms depend
 on SDL and the graphics driver supporting that usage.
+The physics `RaisimServer` releases the GIL in `integrateWorldThreadSafe` (for
+the whole step; Python callbacks of the step, such as fluid samplers, take it
+while they run), `lockVisualizationServerMutex`, `killServer` and the server
+calls that take the World lock (`focusOn`, `setCameraPositionAndLookAt`,
+`requestSaveScreenshot`, `startRecordingVideo`, `stopRecordingVideo`,
+`hibernate`, `wakeup`, `processRequests`) and `needsSensorUpdate` (which walks
+the World without its lock: while the server runs, call it between
+`lockVisualizationServerMutex` and `unlockVisualizationServerMutex`, since the
+server thread adds and removes the objects the viewer requests). So
+do the `lock` and `lockMutex`
+methods of `World`, objects, sensors, server visuals and charts, so another
+Python thread that holds one of these locks can release it. Other Python threads
+run during the step: hold `lockVisualizationServerMutex()` while they change the
+World.
 Use `lockVisualizationServerMutex` / `unlockVisualizationServerMutex` when
 explicitly protecting viewer operations; these track locks across viewers
 sharing a World. Do not render while holding a direct `World.lock()`.
@@ -309,7 +393,12 @@ Python method names normally match C++. The physics bindings are under
 
 NumPy vectors use shape `(N,)`, particle positions use `(N, 3)`, and matrices
 use `(rows, columns)`. The bindings use contiguous float64 arrays and reject
-incorrect vector/matrix shapes. Particle-state arrays and the new material,
+incorrect vector/matrix shapes with `ValueError`. An `ArticulatedSystem`
+checks the lengths of generalized coordinates, velocities and forces, PD
+targets, both PD gain vectors and joint damping, and frame names, before it
+changes anything; a zero or non-finite quaternion in a generalized coordinate
+raises `RuntimeError`. Other RaiSim fatal errors still end the process unless a
+method says it raises instead. Quaternions are `[w, x, y, z]`. Particle-state arrays and the new material,
 actuator, and world-settings getters return copies; use the corresponding
 setters to modify the engine.
 World object getters borrow objects and retain the world, and a server

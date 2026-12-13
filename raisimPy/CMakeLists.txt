@@ -44,6 +44,15 @@ check_cxx_source_compiles("
         auto tactile = raisim::Sensor::Type::TACTILE;
         return int(force) == int(tactile);
     }" RAISIMPY_HAS_WRENCH_SENSORS)
+unset(RAISIMPY_HAS_EXTRA_SENSORS CACHE)
+check_cxx_source_compiles("
+    #include <raisim/World.hpp>
+    #include <raisim/sensors/EventSensor.hpp>
+    int main() {
+        raisim::World world;
+        world.setThermalEnvironment(raisim::ThermalEnvironment{});
+        return int(raisim::Sensor::Type::EVENT) == int(raisim::Sensor::Type::GNSS);
+    }" RAISIMPY_HAS_EXTRA_SENSORS)
 unset(RAISIMPY_HAS_SEGMENTATION CACHE)
 check_cxx_source_compiles("
     #include <raisim/World.hpp>
@@ -89,6 +98,7 @@ target_compile_definitions(raisimpy PRIVATE
     RAISIMPY_VERSION="${raisim_VERSION}"
     RAISIMPY_HAS_WRENCH_SENSORS=$<BOOL:${RAISIMPY_HAS_WRENCH_SENSORS}>
     RAISIMPY_HAS_SEGMENTATION=$<BOOL:${RAISIMPY_HAS_SEGMENTATION}>
+    RAISIMPY_HAS_EXTRA_SENSORS=$<BOOL:${RAISIMPY_HAS_EXTRA_SENSORS}>
     RAISIMPY_HAS_SHARED_RESOURCES=$<BOOL:${RAISIMPY_HAS_SHARED_RESOURCES}>
     RAISIMPY_HAS_VOXEL_MAP=$<BOOL:${RAISIMPY_HAS_VOXEL_MAP}>)
 
@@ -179,6 +189,21 @@ install(
         DESTINATION
         "${INSTALL_SITE}"
 )
+
+file(GLOB raisim_dev_modules CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/raisim_dev/*.py")
+foreach(module IN LISTS raisim_dev_modules)
+    get_filename_component(filename "${module}" NAME)
+    configure_file("${module}" "${CMAKE_CURRENT_BINARY_DIR}/raisim_dev/${filename}" COPYONLY)
+    foreach(config IN LISTS CMAKE_CONFIGURATION_TYPES)
+        configure_file("${module}" "${CMAKE_CURRENT_BINARY_DIR}/${config}/raisim_dev/${filename}" COPYONLY)
+    endforeach()
+endforeach()
+
+foreach(destination IN ITEMS "${PYTHON_SITE}" "${INSTALL_SITE}")
+    install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/raisim_dev"
+            DESTINATION "${destination}" FILES_MATCHING PATTERN "*.py"
+            PATTERN "__pycache__" EXCLUDE)
+endforeach()
 
 if(RAISIM_PY_RAYRAI)
     install(TARGETS raisimpy_rayrai DESTINATION "${PYTHON_SITE}")

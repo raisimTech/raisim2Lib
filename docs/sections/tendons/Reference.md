@@ -56,7 +56,8 @@ The example fragment assumes `load` and `guideBody` already exist and have
 suitable exterior placement. `sphere(center, radius)` supplies a sphere guide.
 `cylinder(center, radius, axis)` defaults to the local +Z axis. The axis is
 normalized during validation; it must be finite and nonzero. Both radii and
-pulley divisors must be finite and strictly positive. A guide center must be in
+pulley divisors must be finite and strictly positive. Only a sphere or cylinder
+guide takes a side site; a via site or pulley with one is rejected. A guide center must be in
 the world frame, on a single rigid body, or on an articulated-system body;
 particles cannot carry a wrapping guide.
 
@@ -193,7 +194,9 @@ Download [the native XML](https://github.com/raisimTech/raisim2Lib/blob/main/doc
 
 Tendon attributes include `name`, `type="spatial|fixed"`, `enabled`,
 `reference_length`, and `activation`. Missing reference length defaults to
-the imported tendon's initial length. Missing activation defaults to zero.
+the imported tendon's initial length. When both spring bounds are missing, the
+spring rests at the reference length, as with `setProperties()`. Missing
+activation defaults to zero.
 Numeric property names follow this mapping:
 
 ```text

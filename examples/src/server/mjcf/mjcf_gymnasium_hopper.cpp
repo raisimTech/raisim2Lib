@@ -39,8 +39,7 @@ int main(int argc, char* argv[]) {
     const double phase = double(step) * world.getTimeStep();
     for (int i = 3; i < hopper->getDOF(); ++i) tau[i] = 25.0 * std::sin(phase * 3.0 + double(i));
 
-    hopper->setGeneralizedForce(tau);
-    server.integrateWorldThreadSafe();
+    server.integrateWorldThreadSafe([&] { hopper->setGeneralizedForce(tau); });
     ++step;
   }
 

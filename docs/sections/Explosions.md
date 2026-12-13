@@ -96,9 +96,10 @@ reaches it, so the wave reaches the far side of a body later than the near side:
   of the cosine of its incidence and cleared over the time the shock takes to travel three equivalent
   radii of the body, and the dynamic pressure of the blast wind, weighted the same way.
 
-The force on each panel is integrated over the step exactly, so a body gains the same momentum whatever
-the time step, even from a pulse shorter than a step; the step applies the resulting force and torque
-at the body's center of mass. A body is pushed only while the wave passes it, and a sleeping body
+The pressure on each panel is integrated over the step in closed form, so a body gains the same
+momentum whatever the time step, even from the steep, sub-millisecond pulse of a charge right next to
+it (up to how far the body moves while the wave passes); the step applies the resulting force and
+torque at the body's center of mass. A body is pushed only while the wave passes it, and a sleeping body
 wakes.
 
 With `lineOfSight`, five rays from the charge to the center of a collision body and around it decide

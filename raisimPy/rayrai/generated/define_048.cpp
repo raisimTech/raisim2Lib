@@ -2,6 +2,19 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_048(py::module_& m) {
+{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"recommendedRenderScale", &raisin::RayraiWindow::DynamicQualityRecommendation::recommendedRenderScale);}
+{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"recommendedUpdateShadowsEveryFrame", &raisin::RayraiWindow::DynamicQualityRecommendation::recommendedUpdateShadowsEveryFrame);}
+{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"recommendedBloomQuality", &raisin::RayraiWindow::DynamicQualityRecommendation::recommendedBloomQuality);}
+{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"recommendedScreenSpaceAoSamples", &raisin::RayraiWindow::DynamicQualityRecommendation::recommendedScreenSpaceAoSamples);}
+{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"recommendedScreenSpaceAoDenoiseEnabled", &raisin::RayraiWindow::DynamicQualityRecommendation::recommendedScreenSpaceAoDenoiseEnabled);}
+{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"recommendedSettings", &raisin::RayraiWindow::DynamicQualityRecommendation::recommendedSettings);}
+{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"reason", &raisin::RayraiWindow::DynamicQualityRecommendation::reason);}
+{auto c=bound_class<raisin::RayraiWindow::EnvironmentBackgroundDiagnostics>(m.attr("RayraiWindow"), "EnvironmentBackgroundDiagnostics"); default_constructor(c);}
+{auto c=bound_class<raisin::RayraiWindow::EnvironmentBackgroundDiagnostics>(m.attr("RayraiWindow"), "EnvironmentBackgroundDiagnostics"); field(c,"drawn", &raisin::RayraiWindow::EnvironmentBackgroundDiagnostics::drawn);}
+{auto c=bound_class<raisin::RayraiWindow::EnvironmentBackgroundDiagnostics>(m.attr("RayraiWindow"), "EnvironmentBackgroundDiagnostics"); field(c,"deferred", &raisin::RayraiWindow::EnvironmentBackgroundDiagnostics::deferred);}
+{auto c=bound_class<raisin::RayraiWindow::EnvironmentBackgroundDiagnostics>(m.attr("RayraiWindow"), "EnvironmentBackgroundDiagnostics"); field(c,"depthTested", &raisin::RayraiWindow::EnvironmentBackgroundDiagnostics::depthTested);}
+{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); default_constructor(c);}
+{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasEnvironmentIntensity", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasEnvironmentIntensity);}
 {auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"environmentIntensity", &raisin::RayraiWindow::EnvironmentSidecarSettings::environmentIntensity);}
 {auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasEnvironmentRotation", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasEnvironmentRotation);}
 {auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"environmentRotation", &raisin::RayraiWindow::EnvironmentSidecarSettings::environmentRotation);}
@@ -44,18 +57,5 @@ void define_048(py::module_& m) {
 {auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasBloomRadius", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasBloomRadius);}
 {auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"bloomRadius", &raisin::RayraiWindow::EnvironmentSidecarSettings::bloomRadius);}
 {auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasBloomKnee", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasBloomKnee);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"bloomKnee", &raisin::RayraiWindow::EnvironmentSidecarSettings::bloomKnee);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasBloomQuality", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasBloomQuality);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"bloomQuality", &raisin::RayraiWindow::EnvironmentSidecarSettings::bloomQuality);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasBloomSourceClamp", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasBloomSourceClamp);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"bloomSourceClamp", &raisin::RayraiWindow::EnvironmentSidecarSettings::bloomSourceClamp);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasBloomAnamorphic", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasBloomAnamorphic);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"bloomAnamorphic", &raisin::RayraiWindow::EnvironmentSidecarSettings::bloomAnamorphic);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasBloomDirtStrength", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasBloomDirtStrength);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"bloomDirtStrength", &raisin::RayraiWindow::EnvironmentSidecarSettings::bloomDirtStrength);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasBloomDirtScale", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasBloomDirtScale);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"bloomDirtScale", &raisin::RayraiWindow::EnvironmentSidecarSettings::bloomDirtScale);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"hasBloomBlendMode", &raisin::RayraiWindow::EnvironmentSidecarSettings::hasBloomBlendMode);}
-{auto c=bound_class<raisin::RayraiWindow::EnvironmentSidecarSettings>(m.attr("RayraiWindow"), "EnvironmentSidecarSettings"); field(c,"bloomBlendMode", &raisin::RayraiWindow::EnvironmentSidecarSettings::bloomBlendMode);}
 }
 }

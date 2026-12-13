@@ -2,6 +2,14 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_032(py::module_& m) {
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"zoomBlurCenter", &raisin::RenderQualitySettings::zoomBlurCenter);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"zoomBlurInnerRadius", &raisin::RenderQualitySettings::zoomBlurInnerRadius);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"posterizeEnabled", &raisin::RenderQualitySettings::posterizeEnabled);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"posterizeLevels", &raisin::RenderQualitySettings::posterizeLevels);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"starburstEnabled", &raisin::RenderQualitySettings::starburstEnabled);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"starburstStrength", &raisin::RenderQualitySettings::starburstStrength);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"starburstSpikes", &raisin::RenderQualitySettings::starburstSpikes);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"starburstAngleOffset", &raisin::RenderQualitySettings::starburstAngleOffset);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"starburstRadius", &raisin::RenderQualitySettings::starburstRadius);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"starburstTint", &raisin::RenderQualitySettings::starburstTint);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"bloomEnabled", &raisin::RenderQualitySettings::bloomEnabled);}
@@ -49,13 +57,5 @@ void define_032(py::module_& m) {
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"depthOfFieldEnabled", &raisin::RenderQualitySettings::depthOfFieldEnabled);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"depthOfFieldFocusDistance", &raisin::RenderQualitySettings::depthOfFieldFocusDistance);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"depthOfFieldFocusRange", &raisin::RenderQualitySettings::depthOfFieldFocusRange);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"depthOfFieldMaxRadius", &raisin::RenderQualitySettings::depthOfFieldMaxRadius);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"textureAnisotropy", &raisin::RenderQualitySettings::textureAnisotropy);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"textureMipLodBias", &raisin::RenderQualitySettings::textureMipLodBias);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"viewerMsaaSamples", &raisin::RenderQualitySettings::viewerMsaaSamples);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"alphaToCoverage", &raisin::RenderQualitySettings::alphaToCoverage);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"temporalAaEnabled", &raisin::RenderQualitySettings::temporalAaEnabled);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"temporalAaBlend", &raisin::RenderQualitySettings::temporalAaBlend);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"temporalAaJitterScale", &raisin::RenderQualitySettings::temporalAaJitterScale);}
 }
 }

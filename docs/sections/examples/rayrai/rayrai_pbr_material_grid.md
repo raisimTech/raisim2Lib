@@ -2,13 +2,15 @@
 
 ## Overview
 
-Renders the Khronos MetalRoughSpheres glTF asset to check metallic-roughness material import, lighting, and shadow response in rayrai.
+Compare nine surface finishes on identical beveled blocks. The rounded edges show how each finish reflects the studio lights.
 
 ## Screenshot
 
-![rayrai_pbr_material_grid example](../../../../rsc/docs/image/rayrai_pbr_material_grid.png)
+![Nine beveled samples with metal, polymer, carbon fiber and painted finishes](../../../../rsc/docs/image/rayrai_pbr_material_grid.png)
 
-*The MetalRoughSpheres model is licensed under CC BY 4.0 and credited in [Asset Credits](../../AssetCredits.md#metal-rough-spheres).*
+Run with `--worn` to add dust, scratches, oil and streaks to the same surfaces.
+
+![The nine samples with surface wear applied](../../../../rsc/docs/image/rayrai_pbr_material_grid_worn.png)
 
 ## Target
 
@@ -27,6 +29,6 @@ This example renders in process with rayrai and does not need `rayrai_tcp_viewer
 
 ## Details
 
-- Loads `rayrai/pbr/MetalRoughSpheres/glTF/MetalRoughSpheres.gltf`.
-- Displays a grid of spheres spanning metallic and roughness values.
-- Animates the mesh orientation so highlights and shadows can be checked over time.
+- Use `--orbit` to move the camera around the samples and follow the highlights.
+- Use `--still finishes.png` to save a 48-sample render and exit.
+- Use `--khronos` to load the rotating MetalRoughSpheres glTF model and compare its metallic and roughness values. The model is licensed under CC BY 4.0 and credited in [Asset Credits](../../AssetCredits.md#metal-rough-spheres).

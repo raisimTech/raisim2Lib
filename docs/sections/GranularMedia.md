@@ -504,7 +504,10 @@ is usually sufficient for initialization snapshots.
 Boundary settings such as ground planes, containers, and periodic boundaries
 are not serialized. Reapply those settings after loading if the restored scene
 needs them. Loading also resets the step statistics. Tendons attached to the
-replaced particles are not remapped; remove them before loading.
+particles stay on them: every particle keeps the id it got when it was added,
+the checkpoint stores it, and loading moves each tendon end to the loaded
+particle with that id. A tendon on a particle the checkpoint does not hold is
+removed.
 
 ### World XML
 

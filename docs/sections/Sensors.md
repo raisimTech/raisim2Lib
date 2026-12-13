@@ -5,6 +5,13 @@ RaiSim supports these sensor workflows:
 - **URDF-attached sensors** for robots. Sensor metadata is loaded from a sensor
   XML file attached to a URDF link. This is the right workflow for IMU, RGB,
   depth, and spinning LiDAR sensors that should move with an articulated system.
+- **[Navigation sensors](#magnetometer-barometer-and-gnss)** for magnetic field,
+  pressure, geodetic position and velocity. Read the acquisition and delivery
+  times separately when modeling latency.
+- **[Thermal cameras](#thermal-camera)** for apparent surface temperatures
+  in kelvin, and **[event cameras](#event-camera)** for timestamped changes in
+  brightness. Use the CPU or in-process rayrai for thermal images. Event
+  cameras need luminance frames from rayrai or your own code.
 - **rayrai-rendered RGB, depth and segmentation sensors** for camera
   observations. When rayrai is available, use in-process rayrai rendering with
   `Sensor::MeasurementSource::MANUAL` for camera sensor buffers. This is
@@ -297,15 +304,16 @@ The update method is selected with `raisim::Sensor::setMeasurementSource`:
 - `RAISIM`: measurement is computed by RaiSim. The owning articulated system
   refreshes it during `World::integrate()` on a fixed grid of deadlines
   `1 / update_rate` apart, at the first step that reaches each deadline
-  (see [Update timing](#update-timing)). This is the default for IMU
-  and spinning LiDAR sensors. `DepthCamera` and `SegmentationCamera` support
+  (see [Update timing](#update-timing)). This is the default for IMU,
+  spinning LiDAR, magnetometer, barometer and GNSS sensors. `DepthCamera` and `SegmentationCamera` support
   RaiSim-side CPU ray updates, but use this for headless fallback rather than
   for rendered camera images when rayrai is available. `NormalCamera` and
-  `OpticalFlowCamera` support it too. `RGBCamera` cannot use it, and neither can
+  `OpticalFlowCamera` support it too, and `ThermalCamera` ray-casts the
+  temperatures. `RGBCamera` and `EventCamera` cannot use it, and neither can
   a camera with a [rolling shutter](#rolling-shutter): a ray cast sees the world at
   one instant, so selecting `RAISIM` for it is a fatal error.
 - `MANUAL`: user code writes the buffers. This is the default for RGB, depth,
-  segmentation, normal and optical-flow cameras. Use it for in-process rayrai
+  segmentation, normal, optical-flow, thermal and event cameras. Use it for in-process rayrai
   rendering or real hardware integration.
 
 ### Update timing
@@ -319,6 +327,12 @@ grid. It takes at most one sample per step, so its long-run rate equals
 the time step. A 30 Hz depth camera at 1000 Hz is updated 34, 33, 33, 34, 33,
 33, ... steps apart, 30 times per simulated second, and a 500 Hz IMU at
 2000 Hz exactly every fourth step, without slipping.
+
+A sample is stamped with the world time at the end of its step and describes
+the world at that instant: ray-cast cameras and LiDARs run after every object
+of the step has moved, and IMUs and navigation sensors read their system after
+it moved, so all sensors of a step agree with each other and with a manual
+`update()` or a rayrai render made after the step.
 
 The world time stamps the samples (`getUpdateTimeStamp()`). Changing it with
 `World::setWorldTime()` between steps does not move the grid, so a world clock
@@ -451,12 +465,12 @@ World XML files store the fields as `shutter` (0: global, 1: rolling),
 ## Capture latency
 
 A real camera or LiDAR delivers a measurement some time after it was taken.
-RGB, depth, segmentation, normal and optical-flow cameras and spinning LiDARs
-have two properties for this, as the IMU and the load sensors have:
+RGB, depth, segmentation, normal, optical-flow and thermal cameras and spinning
+LiDARs have two properties for this, as the IMU and the load sensors have:
 
 - `latency`: the constant delay $L$ from acquisition to delivery, in seconds;
 - `latencyJitter`: the width $J$ of an extra delay drawn uniformly from
-  $[0, J)$ for every capture.
+  $(0, J)$ for every capture.
 
 Both default to zero, and together they may not exceed 60 s. A capture taken
 at world time $t_i$ is delivered at the first physics step whose world time
@@ -512,8 +526,9 @@ The capture buffers are `getCaptureImageBuffer()` (RGB),
 `getCaptureNormalArray()`, `getCaptureFlowArray()`, `getCaptureMaskArray()` and
 `getCaptureScan()` (LiDAR). Without latency they are the delivered buffers
 themselves, so committing copies nothing and the sensor behaves exactly as
-before. A capture needs a finite acquisition time once the sensor has a
-latency. The manual setters (`setDepthArray()`, `setImageBuffer()`,
+before. A capture needs a finite acquisition time, and a commit whose time or
+capture buffers are invalid is rejected before it acknowledges the sample, so
+the sensor's timestamps and `MANUAL` sample grid stay as they were. The manual setters (`setDepthArray()`, `setImageBuffer()`,
 `setScan()`, ...) still replace the delivered data at once, for hardware data
 and playback.
 
@@ -990,8 +1005,9 @@ previous capture. The history starts again at the first capture, after
 `resetHistory()` or `setProperties()`, and when the world time moves before
 the previous capture. A body moved with a setter between two captures, for
 example by an environment reset, appears to have moved: call
-`resetHistory()` after a reset. Deformable and granular objects have no rigid
-history, so their pixels lack `kHasHistory`. With a [latency](#capture-latency),
+`resetHistory()` after a reset. Deformable objects have no rigid history, so
+their pixels lack `kHasHistory`; granular particles are not ray targets, so
+ray-cast cameras and LiDARs see through them. With a [latency](#capture-latency),
 each capture's flow is relative to the previous *acquired* capture, delivered
 or not.
 
@@ -1010,6 +1026,193 @@ commits them; rayrai computes them with the same lens functions and flags
 ([normal and optical-flow images in rayrai](./rayrai/Sensors.md#normal-and-optical-flow-images)).
 The TCP viewer does not render optical-flow cameras; `RaisimServer` leaves them
 out of the frames it sends and warns once for each `MANUAL` one.
+
+## Thermal camera
+
+`raisim::ThermalCamera` (`raisim/sensors/ThermalSensor.hpp`, sensor type
+`thermal`) reports the apparent temperature, in kelvin, of the surface each
+pixel sees, as a long-wave infrared camera (an uncooled microbolometer)
+measures it. Its image holds `width * height` floats, row-major from the
+top-left pixel. The camera has the geometry of the other cameras: image size
+and offset, clip planes, field of view, [lens](#camera-lens-models) and
+[latency](#capture-latency). It has a global shutter.
+
+Start with [Rayrai Example: Thermal Camera](./examples/rayrai/rayrai_thermal_camera.md).
+
+### Surface temperatures and emissivity
+
+Every body has one uniform surface temperature $T$ and emissivity
+$\varepsilon$, the fraction of a black body's radiance it emits:
+
+| Call | Sets |
+| --- | --- |
+| `Object::setTemperature(T)`, `Object::setEmissivity(e)` | every body of the object |
+| `ArticulatedSystem::setBodyTemperature(body, T)`, `setBodyEmissivity(body, e)` | one body of an articulated system; `NaN` gives it the object's value again |
+| `World::setThermalEnvironment({ambient, sky})` | the air and sky temperatures |
+
+A body without a temperature is at the ambient temperature $T_a$ (default
+293.15 K). The default emissivity, 0.95, suits paint, plastics, skin and
+vegetation; bare aluminium is about 0.1 and polished metal about 0.05.
+
+A surface emits $\varepsilon$ of a black body's radiance and reflects the rest,
+which comes from its surroundings at the ambient temperature. The total radiance
+of a black body grows with $T^4$ (Stefan–Boltzmann), so the camera reads the
+temperature of the black body that is as bright as the surface:
+
+$$
+T_{\mathrm{app}} = \left(\varepsilon\, T^4 + (1-\varepsilon)\, T_a^4\right)^{1/4}.
+$$
+
+A shiny part therefore looks almost as warm as the room whatever its own
+temperature, as it does to a real thermal camera. A pixel that sees nothing
+within the clip planes reads the sky temperature (default 253.15 K; a clear
+sky is far colder than the air). The air between the surface and the camera
+absorbs nothing, which holds over tens of meters of dry air. Before its first
+capture, and after every `setProperties()`, the image reads the default sky
+temperature, 253.15 K, whatever the World's thermal environment.
+
+### Noise, quantization and range
+
+The camera adds white noise of standard deviation $\sigma$ (`noiseStd`, the
+noise-equivalent temperature difference, 0.03 to 0.1 K for uncooled cameras) to
+every pixel of every capture, rounds to the `resolution` $q$ and clamps to
+`[minTemperature, maxTemperature]`:
+
+$$
+T_{\mathrm{meas}} = \mathrm{clamp}\!\left(q\, \mathrm{round}\!\left(\frac{T_{\mathrm{app}} + n}{q}\right),\,
+T_{\min},\, T_{\max}\right), \qquad n \sim \mathcal{N}(0, \sigma^2).
+$$
+
+The noise stream derives from `seed`, the sensor identity and the
+[World sensor noise seed](#sensor-noise), like the other sensors.
+
+### Measuring
+
+With the `RAISIM` source, `update(world)` casts one ray per pixel against the
+collision geometry of the world (ignoring the body the camera is mounted on).
+With `MANUAL` (the default), rayrai renders it: `RayraiWindow::renderThermal()`
+draws the segmentation of the visual meshes and looks up the temperature of
+each pixel's body, so both sources give the same temperatures wherever they see
+the same body (see [Thermal and event cameras in rayrai](./rayrai/Sensors.md#thermal-and-event-cameras)).
+The TCP viewer does not render thermal cameras.
+
+```xml
+<sensor name="ir" type="thermal" update_rate="30" noise_std="0.05" resolution="0.01"
+        min_temperature="233" max_temperature="423">
+  <origin xyz="0.3 0 0.1"/>
+  <camera horizontal_fov="0.9">
+    <image width="320" height="256"/>
+    <clip near="0.1" far="100"/>
+  </camera>
+</sensor>
+```
+
+```cpp
+world.setThermalEnvironment({293.15, 240.0});        // ambient air and sky [K]
+robot->setTemperature(305.0);                         // the whole robot ...
+robot->setBodyTemperature("LF_HIP", 335.0);           // ... but a hot hip motor
+auto* ir = robot->getSensorSet("base")->getSensor<raisim::ThermalCamera>("ir");
+ir->setMeasurementSource(raisim::Sensor::MeasurementSource::RAISIM);
+world.integrate();                                    // updates at the camera's rate
+const std::vector<float>& kelvin = ir->getTemperatureImage();  // kelvin[row * width + col]
+std::vector<unsigned char> rgba;
+raisim::ThermalCamera::colorize(kelvin, rgba, 270.0, 345.0);   // iron palette for display
+```
+
+A body's temperature is a state you set; nothing heats or cools it. Raise a
+motor's temperature with its load in your own model if you need it to change.
+
+## Event camera
+
+`raisim::EventCamera` (`raisim/sensors/EventSensor.hpp`, sensor type `event`)
+is a dynamic vision sensor: instead of images it reports **events**, each a
+pixel whose log brightness has changed by a contrast threshold since its last
+event, with the time of the change and its polarity. An event is
+`{time, x, y, polarity}`: world time in seconds, the column and row (row 0 at
+the top) and `+1` for brighter (ON) or `-1` for darker (OFF).
+
+Start with [Rayrai Example: Event Camera](./examples/rayrai/rayrai_event_camera.md).
+
+### Events from brightness frames
+
+The camera turns a sequence of brightness frames into events
+(`addFrame(luminance, count, time)`; rayrai renders the frames). A pixel's
+log brightness is
+
+$$
+L = \ln(Y + \epsilon),
+$$
+
+where $Y$ is its linear luminance and $\epsilon$ is `logEpsilon` (default
+$10^{-3}$), which keeps black pixels finite. Each pixel keeps a reference
+$L_{\mathrm{ref}}$, its log brightness at its last event. It fires ON events
+while $L - L_{\mathrm{ref}} \ge C_+$ and OFF events while
+$L_{\mathrm{ref}} - L \ge C_-$, and each event moves the reference by the
+threshold, so a change of $\Delta L$ fires $\lfloor \Delta L / C \rfloor$ events.
+Between two frames at $t_0$ and $t_1$ the log brightness of a pixel is taken to
+change linearly, and every event is timed where its level is crossed:
+
+$$
+t_k = t_0 + \frac{L_{\mathrm{ref}} + k\,C - L_0}{L_1 - L_0}\,(t_1 - t_0), \qquad k = 1, 2, \ldots
+$$
+
+with $C = C_+$ for ON events and $C = -C_-$ for OFF events. Real sensors respond
+to logarithmic contrast, so a dim edge fires as many events as a bright one.
+
+A pixel's first frame sets its reference without events; so does a frame at
+or before the previous one, and `resetHistory()` starts over. `getEvents()`
+holds the events of the last frame, sorted by time (then row, column and
+polarity). `resetNoise()` redraws pixel thresholds and restarts the noise
+stream while keeping the previous frame. Use `resetHistory()` as well to
+start a fresh episode. `setProperties()` resets both.
+
+**Frame rate.** Interpolation is linear, so render frames often enough that a
+pixel's brightness changes smoothly between them. An edge moving at $v$ pixels
+per second crosses $v / f$ pixels per frame at frame rate $f$; keep that below
+a few pixels (500 Hz to 2 kHz for moving robots), or events of fast edges arrive
+in bursts timed at the wrong instants.
+
+### Sensor imperfections
+
+| Property | Effect |
+| --- | --- |
+| `positiveThreshold`, `negativeThreshold` | $C_+$, $C_-$ (default 0.2, about 22% brightness change; at least 0.01) |
+| `thresholdStd` | pixel-to-pixel mismatch: each pixel draws its thresholds once, $C_\pm + \sigma_C\,\mathcal{N}(0,1)$, at least 0.01 |
+| `refractoryPeriod` | a crossing within this time after the pixel's previous event is dropped and the reference moves past it |
+| `backgroundActivityRate` | noise events per pixel per second, at random pixels, times and polarities. The count follows a Poisson distribution with a normal approximation for means of 50 or more. These events leave the reference and refractory clock unchanged. The total per frame is capped at `kMaxNoiseEventsPerPixel` (64) times the pixel count. Individual pixels can receive more. |
+| `seed` | the stream of the thresholds and noise; see [Sensor noise](#sensor-noise) |
+
+In URDF, an event camera is a `<sensor>` of type `event` (or its alias `dvs`)
+with a `<camera>` element, as for the other cameras. Its properties are
+attributes of the `<sensor>` element in snake case:
+
+```xml
+<sensor name="dvs" type="event" update_rate="1000" positive_threshold="0.2"
+        negative_threshold="0.2" threshold_std="0.03" refractory_period="0.0005"
+        background_activity_rate="0.1" log_epsilon="0.001" seed="7">
+  <origin xyz="0.3 0 0.1"/>
+  <camera horizontal_fov="1.2">
+    <image width="346" height="260"/>
+    <clip near="0.05" far="50"/>
+  </camera>
+</sensor>
+```
+
+The measurement source is always `MANUAL`: the events need rendered
+brightness. The TCP viewer does not render event cameras.
+
+```cpp
+raisin::Camera camera(*dvs);  // a rayrai render camera with the event camera's projection
+for (int frame = 0; frame < 10; ++frame) {
+  world.integrate();
+  viewer.renderEvents(*dvs, camera);  // renders brightness, adds a frame at the world time
+  for (const auto& e : dvs->getEvents())
+    use(e.time, e.x, e.y, e.polarity);
+}
+```
+
+`EventCamera::drawEvents(events, width, height, rgba)` draws events on white,
+ON events blue and OFF events red.
 
 ## Bounding boxes
 
@@ -1136,8 +1339,10 @@ and performance considerations.
 
 `update()` first advances the spinning head with `advanceSweep(worldTime)`,
 which returns the yaw columns swept since the last update (`first`, `count`
-and `direction`; a sweep longer than one turn repeats columns) and sets the
-current yaw and timestamps, and then casts those columns. The first update after the
+and `direction`; a sweep longer than one turn covers its last turn, each
+column once, and a column on the boundary of two sweeps belongs to the
+earlier one) and sets the current yaw and timestamps, and then casts those
+columns. The first update after the
 sensor is created or loaded, or after `World::setWorldTime()` moved the time back
 before the last update, sweeps the time since world time 0, at most one update
 interval (`1 / update_rate`). The rays ignore the collision bodies of the body
@@ -1234,11 +1439,11 @@ auto* pane = world.addBox(0.01, 1.0, 1.0, 1.0, "glass");
 A ray meets a surface at the angle $\theta$ from its normal. With the sensor's
 glint angle $\theta_g$ (`glintAngle`, 0.035 rad by default):
 
-- a surface with `transmission` of 0.5 or more and $\theta > \theta_g$ lets the
-  ray pass; the sensor sees what is behind it, and no point appears on the
-  glass;
-- otherwise, a surface with `specularity` of 0.5 or more and $\theta > \theta_g$
-  reflects the light away and returns nothing;
+- a surface with `transmission` of 0.5 or more, $\theta > \theta_g$ and
+  `retroreflectivity` 0 lets the ray pass; the sensor sees what is behind it,
+  and no point appears on the glass;
+- otherwise, a surface with `specularity` of 0.5 or more, $\theta > \theta_g$
+  and `retroreflectivity` 0 reflects the light away and returns nothing;
 - otherwise the surface returns light with the effective reflectance
 
 $$
@@ -1787,6 +1992,173 @@ For engine-side timing, the `imu_sensor_benchmark` target compares baseline
 integration, ideal IMUs and the full model on one thread:
 `build-benchmark/benchmark/imu_sensor_benchmark --steps=500000 --robots=16`.
 
+## Magnetometer, barometer and GNSS
+
+`raisim::Magnetometer`, `raisim::Barometer` and `raisim::GnssReceiver`
+(`raisim/sensors/NavigationSensors.hpp`; sensor types `magnetometer`,
+`barometer` and `gnss`) give drones, field robots and boats the measurements a
+state estimator fuses with the [IMU](#imu). Start with
+[Server Example: Drone Navigation Sensors](./examples/server/drone_navigation_sensors.md).
+
+### Where the world is on the Earth
+
+`World::setGeodeticReference({latitude, longitude, altitude, heading})` places
+the world origin on the WGS84 ellipsoid (latitude and longitude in degrees,
+altitude in meters above the ellipsoid). The world $z$ axis points up, along the
+ellipsoid normal there, and the world $x$ axis points `heading` radians
+counterclockwise from east; with heading 0, $x$ is east and $y$ north (ENU).
+The sensors take gravity to point along $-z$.
+
+`raisim::geodesy::worldToGeodetic()` and `geodeticToWorld()` convert exactly,
+through Earth-centered coordinates: the world frame is the tangent plane at the
+origin, so a point 10 km away along $x$ is 7.8 m above the ellipsoid. Use them to
+turn waypoints into world coordinates or fixes back into the world.
+
+`World::setMagneticField(B)` sets the uniform magnetic flux density, in tesla
+in the world frame. The default,
+$(5.5645, 22.8758, -42.3884)\,\mu\mathrm{T}$, is a mid-latitude northern field
+with $x$ east and $y$ north. Look up your site's field (for example in the World
+Magnetic Model) and rotate it by the heading.
+
+### Noise model
+
+Every measured value $x$ goes through the same model, with the parameters of its
+channel (`SensorChannelNoise`), as Gazebo's sensors do:
+
+$$
+y_k = x_k + b + d_k + n_k, \qquad
+d_{k+1} = e^{-\Delta/\tau} d_k + \sigma_d \sqrt{1 - e^{-2\Delta/\tau}}\; w_k,
+$$
+
+then rounded to `resolution`. Here $b \sim \mathcal{N}(0, \sigma_b^2)$ is a
+turn-on bias drawn with the first sample after a reset (`biasStd`), $d$ a first-order Gauss–Markov
+drift with stationary standard deviation $\sigma_d$ (`driftStd`) and correlation
+time $\tau$ (`driftCorrelationTime`), $n_k \sim \mathcal{N}(0, \sigma_n^2)$ white
+noise of each sample (`noiseStd`), $w_k \sim \mathcal{N}(0, 1)$ and $\Delta$ the
+time between samples. The drift update is exact for any $\Delta$, so it does not
+depend on the update rate. Each axis draws its own bias, drift and noise. The
+random stream derives from `seed`, the sensor identity and the World sensor
+noise seed; moving the world time back (a new episode) resets it.
+
+### Magnetometer
+
+The magnetometer measures the World's field in its own frame, through a
+soft-iron matrix $\boldsymbol{S}$ (`softIron`) and a hard-iron offset
+$\boldsymbol{o}$ (`bias`), in tesla:
+
+$$
+\boldsymbol{m} = \boldsymbol{S}\; {}^{SW\!}\boldsymbol{R}\, \boldsymbol{B} + \boldsymbol{o} + \text{noise},
+$$
+
+where ${}^{SW\!}\boldsymbol{R} = {}^{WS\!}\boldsymbol{R}^{T}$ rotates world vectors
+into the sensor frame. The noise is the [noise model](#noise-model)'s turn-on
+bias $b$, drift and white noise; unlike $b$, the hard-iron offset is fixed. The
+reading saturates at `range` on each axis. Nothing in the world disturbs the field:
+motors, magnetic grippers and steel do not bend it.
+
+### Barometer
+
+The barometer measures the static pressure of the International Standard
+Atmosphere at its geometric height $z$ = `GeodeticReference::altitude` + the
+world $z$ of the sensor, taken as the height above mean sea level. The standard
+is written in geopotential altitude
+
+$$
+H = \frac{r z}{r + z}, \qquad r = 6356766\ \mathrm{m}
+$$
+
+(`raisim::atmosphere::geopotentialAltitude()`), which is 4 m below $z$ at 5 km
+and 19 m below at 11 km:
+
+$$
+p(H) = p_0 \left(1 - \frac{L H}{T_0}\right)^{\frac{g_0 M}{R L}} \quad (H \le 11\ \mathrm{km}),
+\qquad
+p(H) = p_{11}\, e^{-\frac{g_0 M}{R T_{11}}(H - 11\ \mathrm{km})} \quad (H > 11\ \mathrm{km}),
+$$
+
+with $p_0 = 101325$ Pa, $T_0 = 288.15$ K, $L = 6.5$ K/km, $T_{11} = 216.65$ K
+and $g_0 M / (R L) = 5.2559$. The isothermal layer is used above its 20 km top as well.
+Near sea level 1 Pa is about 8.3 cm. `bias` adds a
+constant offset in pascals; weather drifts the real pressure by hundreds of
+pascals over hours, which the drift of the noise model can stand in for.
+`getPressureAltitude()` turns the delivered pressure back into a geometric height
+(`raisim::atmosphere::standardAltitude()`, then `geometricAltitude()`). Liquid volumes and wind do not
+change the reading.
+
+### GNSS receiver
+
+The GNSS receiver measures the geodetic position and the east, north, up
+velocity of its antenna, the origin of the sensor frame, so a lever arm from the
+body's center adds the velocity of the body's rotation. The position is exact on
+the WGS84 ellipsoid; the velocity, and the noise of both, are along the east,
+north and up axes at the geodetic reference (the world origin). Far from the
+origin these axes turn away from the local east, north and up by the angle the
+surface curves, about 1 mrad per 6.4 km, so a receiver 10 km away reads a
+vertical velocity off by about 1.6 mm/s per m/s of horizontal speed. The noise is
+added in meters (and meters per second) before the position is converted to
+latitude, longitude and altitude, with separate channels for the
+`horizontalPosition`, `verticalPosition`, `horizontalVelocity` and
+`verticalVelocity`. A drift with a correlation time of tens of seconds models
+the slowly wandering error of an unaugmented receiver. The receiver always has a
+fix: buildings and terrain do not block the sky.
+
+### Sampling, latency and XML
+
+The three sensors sample on the step-counted grid of the IMU (see
+[Sampling and delivery](#sampling-and-delivery)) at their `update_rate`, from
+the completed physics state, also while their system sleeps. A positive
+`latency` (0 to 60 s) delivers each sample that long after its acquisition:
+`getUpdateTimeStamp()` is the acquisition time of the delivered sample and
+`getDeliveryTimeStamp()` the time it was delivered. With the `MANUAL` source,
+user code writes hardware measurements (`setMagneticField()`, `setPressure()`,
+`setGeodeticPosition()`, `setEnuVelocity()`).
+
+For example, with a 1 ms step and the GNSS settings below, the receiver
+acquires its first fix at 0.001 s and delivers it at 0.101 s. Both timestamps
+start at −1. Between deliveries the receiver keeps the previous reading.
+Check for a change in `getUpdateTimeStamp()` before feeding a fix to an
+estimator. `getDroppedMeasurementCount()` counts samples lost when the
+latency queue fills.
+
+```xml
+<sensor name="gnss" type="gnss" update_rate="10" latency="0.1">
+  <origin xyz="0 0 0.1"/>
+  <horizontal_position noise_std="0.3" drift_std="0.8" drift_correlation_time="20"/>
+  <vertical_position noise_std="0.6" drift_std="1.5" drift_correlation_time="20"/>
+  <horizontal_velocity noise_std="0.05"/>
+  <vertical_velocity noise_std="0.1"/>
+</sensor>
+<sensor name="barometer" type="barometer" update_rate="50" bias="0">
+  <noise noise_std="1.5" drift_std="3" drift_correlation_time="60" resolution="0.25"/>
+</sensor>
+<sensor name="magnetometer" type="magnetometer" update_rate="100" bias="2e-6 -1e-6 0"
+        soft_iron_x="1 0 0" soft_iron_y="0 1 0" soft_iron_z="0 0 1" range="8e-4">
+  <noise noise_std="2e-7" resolution="5e-8"/>
+</sensor>
+```
+
+`gps` and `navsat` are accepted for `gnss`, and `air_pressure` for
+`barometer`, the names of Gazebo's sensors. The noise attributes of the
+children (`bias_std`, `noise_std`, `drift_std`, `drift_correlation_time`,
+`resolution`) can also be written on the `<sensor>` element, prefixed for
+the GNSS channels (`horizontal_position_noise_std`, ...), as world XML exports
+them.
+
+```cpp
+world.setGeodeticReference({47.3769, 8.5417, 408.0, 0.0});  // Zurich, x east
+auto* set = drone->getSensorSet("base");
+auto* gnss = set->getSensor<raisim::GnssReceiver>("gnss");
+world.setTimeStep(0.001);
+for (int step = 0; step < 200 && gnss->getDeliveryTimeStamp() < 0.; ++step)
+  world.integrate();
+if (gnss->getDeliveryTimeStamp() < 0.)
+  throw std::runtime_error("No GNSS fix in the first 200 ms");
+const raisim::GeodeticPosition& fix = gnss->getGeodeticPosition();  // degrees, degrees, m
+const Eigen::Vector3d& enu = gnss->getEnuVelocity();                  // m/s
+const double height = set->getSensor<raisim::Barometer>("barometer")->getPressureAltitude();
+const Eigen::Vector3d& field = set->getSensor<raisim::Magnetometer>("magnetometer")->getMagneticField();
+```
+
 ## CPU depth camera fallback
 
 Prefer rayrai sensor rendering for RGB/depth observations when rayrai is
@@ -2126,6 +2498,22 @@ viewer->measureSpinningLidarSingleDrawGPU(*lidar, posW, rotW);
 ## Inertial Measurement Unit API
 
 - [`raisim::InertialMeasurementUnit`](/api/raisim/InertialMeasurementUnit.md)
+
+## Navigation Sensor API
+
+- [`raisim::Magnetometer`](/api/raisim/Magnetometer.md)
+- [`raisim::Barometer`](/api/raisim/Barometer.md)
+- [`raisim::GnssReceiver`](/api/raisim/GnssReceiver.md)
+- [`raisim::NavigationSensor`](/api/raisim/NavigationSensor.md)
+- [`raisim::SensorChannelNoise`](/api/raisim/SensorChannelNoise.md)
+- [`raisim::GeodeticReference`](/api/raisim/GeodeticReference.md)
+
+## Thermal and Event Camera API
+
+- [`raisim::ThermalCamera`](/api/raisim/ThermalCamera.md)
+- [`raisim::ThermalEnvironment`](/api/raisim/ThermalEnvironment.md)
+- [`raisim::ThermalScene`](/api/raisim/ThermalScene.md)
+- [`raisim::EventCamera`](/api/raisim/EventCamera.md)
 
 ## Force/torque and tactile sensors
 

@@ -5,6 +5,13 @@ Their sources live in `examples/tools/debug`. Enable the optional
 `RAISIM_DEBUG_TOOLS` CMake option to build them with the examples project.
 The option is disabled by default.
 
+## Model checks and replay
+
+Use [the Python development tools](./DeveloperWorkflow.md) to check URDF and
+MJCF models, simplify collision geometry, compare time steps, replay a
+recording or generate a physics validation gallery. The headless workflow
+does not require the C++ debug tools.
+
 ## Build
 
 From the `raisim2Lib` root:

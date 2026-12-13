@@ -105,9 +105,9 @@ void init_world(py::module_ &m) {
             self.points = ndarray_to_vec3_list(array);
           }, py::for_getter(py::rv_policy::move))
       .def_rw("width", &raisim::PolyLine::width)
-      .def("lockMutex", &raisim::PolyLine::lockMutex)
+      .def("lockMutex", &raisim::PolyLine::lockMutex, py::call_guard<py::gil_scoped_release>())
       .def("unlockMutex", &raisim::PolyLine::unlockMutex)
-      .def("lock", &raisim::PolyLine::lock)
+      .def("lock", &raisim::PolyLine::lock, py::call_guard<py::gil_scoped_release>())
       .def("unlock", &raisim::PolyLine::unlock)
       .def("clearPoints", &raisim::PolyLine::clearPoints, R"mydelimiter(
 	    Clear points.
@@ -146,9 +146,9 @@ void init_world(py::module_ &m) {
         Args:
             gc: the generalizedCoordinate.
 	    )mydelimiter", py::arg("gc"))
-      .def("lockMutex", &raisim::ArticulatedSystemVisual::lockMutex)
+      .def("lockMutex", &raisim::ArticulatedSystemVisual::lockMutex, py::call_guard<py::gil_scoped_release>())
       .def("unlockMutex", &raisim::ArticulatedSystemVisual::unlockMutex)
-      .def("lock", &raisim::ArticulatedSystemVisual::lock)
+      .def("lock", &raisim::ArticulatedSystemVisual::lock, py::call_guard<py::gil_scoped_release>())
       .def("unlock", &raisim::ArticulatedSystemVisual::unlock);
 
   py::class_<raisim::Visuals>(m, "Visual")
@@ -221,9 +221,9 @@ void init_world(py::module_ &m) {
 	    )mydelimiter", py::arg("radius"))
       .def("getPosition", &raisim::Visuals::getPosition)
       .def("getOrientation", &raisim::Visuals::getOrientation)
-      .def("lockMutex", &raisim::Visuals::lockMutex)
+      .def("lockMutex", &raisim::Visuals::lockMutex, py::call_guard<py::gil_scoped_release>())
       .def("unlockMutex", &raisim::Visuals::unlockMutex)
-      .def("lock", &raisim::Visuals::lock)
+      .def("lock", &raisim::Visuals::lock, py::call_guard<py::gil_scoped_release>())
       .def("unlock", &raisim::Visuals::unlock);
 
   py::class_<raisim::VisualMesh, raisim::Visuals>(m, "VisualMesh")
@@ -253,9 +253,9 @@ void init_world(py::module_ &m) {
       .def("update", &raisim::HeightMapVisual::update,
            py::arg("centerX"), py::arg("centerY"), py::arg("sizeX"),
            py::arg("sizeY"), py::arg("height"))
-      .def("lockMutex", &raisim::HeightMapVisual::lockMutex)
+      .def("lockMutex", &raisim::HeightMapVisual::lockMutex, py::call_guard<py::gil_scoped_release>())
       .def("unlockMutex", &raisim::HeightMapVisual::unlockMutex)
-      .def("lock", &raisim::HeightMapVisual::lock)
+      .def("lock", &raisim::HeightMapVisual::lock, py::call_guard<py::gil_scoped_release>())
       .def("unlock", &raisim::HeightMapVisual::unlock);
 
   py::class_<raisim::InstancedVisuals>(m, "InstancedVisuals")
@@ -284,9 +284,9 @@ void init_world(py::module_ &m) {
       .def("getPosition", &raisim::InstancedVisuals::getPosition, py::arg("id"))
       .def("getOrientation", &raisim::InstancedVisuals::getOrientation, py::arg("id"))
       .def("getScale", &raisim::InstancedVisuals::getScale, py::arg("id"))
-      .def("lockMutex", &raisim::InstancedVisuals::lockMutex)
+      .def("lockMutex", &raisim::InstancedVisuals::lockMutex, py::call_guard<py::gil_scoped_release>())
       .def("unlockMutex", &raisim::InstancedVisuals::unlockMutex)
-      .def("lock", &raisim::InstancedVisuals::lock)
+      .def("lock", &raisim::InstancedVisuals::lock, py::call_guard<py::gil_scoped_release>())
       .def("unlock", &raisim::InstancedVisuals::unlock);
 
   py::class_<raisim::PointCloud>(m, "PointCloud")
@@ -306,15 +306,15 @@ void init_world(py::module_ &m) {
           [ndarray_to_vec4_list](raisim::PointCloud &self, const NDArray &array) {
             self.color = ndarray_to_vec4_list(array);
           }, py::for_getter(py::rv_policy::move))
-      .def("lockMutex", &raisim::PointCloud::lockMutex)
+      .def("lockMutex", &raisim::PointCloud::lockMutex, py::call_guard<py::gil_scoped_release>())
       .def("unlockMutex", &raisim::PointCloud::unlockMutex)
-      .def("lock", &raisim::PointCloud::lock)
+      .def("lock", &raisim::PointCloud::lock, py::call_guard<py::gil_scoped_release>())
       .def("unlock", &raisim::PointCloud::unlock);
 
   py::class_<raisim::Chart> chart(m, "Chart");
-  chart.def("lockMutex", &raisim::Chart::lockMutex)
+  chart.def("lockMutex", &raisim::Chart::lockMutex, py::call_guard<py::gil_scoped_release>())
       .def("unlockMutex", &raisim::Chart::unlockMutex)
-      .def("lock", &raisim::Chart::lock)
+      .def("lock", &raisim::Chart::lock, py::call_guard<py::gil_scoped_release>())
       .def("unlock", &raisim::Chart::unlock)
       .def("getType", [](raisim::Chart &self) {
             return static_cast<int>(self.getType());
@@ -346,28 +346,40 @@ void init_world(py::module_ &m) {
       .def("resumeSimulation", &raisim::RaisimServer::resumeSimulation)
       .def("isSimulationPaused", &raisim::RaisimServer::isSimulationPaused)
       .def("stepSimulation", &raisim::RaisimServer::stepSimulation, py::arg("n") = 1)
-      .def("killServer", &raisim::RaisimServer::killServer)
+      .def("killServer", &raisim::RaisimServer::killServer, py::call_guard<py::gil_scoped_release>())
       .def("integrateWorldThreadSafe",
-           static_cast<void (raisim::RaisimServer::*)()>(&raisim::RaisimServer::integrateWorldThreadSafe))
+           static_cast<void (raisim::RaisimServer::*)()>(&raisim::RaisimServer::integrateWorldThreadSafe),
+           py::call_guard<py::gil_scoped_release>(), R"mydelimiter(
+        Integrate the world while holding the World mutex (see the C++ documentation). The call releases the
+        GIL; Python callbacks of the step, such as fluid samplers, take it while they run.
+        )mydelimiter")
       .def("applyInteractionForce", &raisim::RaisimServer::applyInteractionForce)
-      .def("lockVisualizationServerMutex", &raisim::RaisimServer::lockVisualizationServerMutex)
+      .def("lockVisualizationServerMutex", &raisim::RaisimServer::lockVisualizationServerMutex,
+           py::call_guard<py::gil_scoped_release>())
       .def("unlockVisualizationServerMutex", &raisim::RaisimServer::unlockVisualizationServerMutex)
-      .def("hibernate", &raisim::RaisimServer::hibernate)
-      .def("wakeup", &raisim::RaisimServer::wakeup)
+      .def("hibernate", &raisim::RaisimServer::hibernate, py::call_guard<py::gil_scoped_release>())
+      .def("wakeup", &raisim::RaisimServer::wakeup, py::call_guard<py::gil_scoped_release>())
       .def("isConnected", &raisim::RaisimServer::isConnected)
       .def("isTerminateRequested", &raisim::RaisimServer::isTerminateRequested)
-      .def("needsSensorUpdate", &raisim::RaisimServer::needsSensorUpdate)
-      .def("processRequests", &raisim::RaisimServer::processRequests)
-      .def("requestSaveScreenshot", &raisim::RaisimServer::requestSaveScreenshot)
+      .def("needsSensorUpdate", &raisim::RaisimServer::needsSensorUpdate, py::call_guard<py::gil_scoped_release>(),
+           R"mydelimiter(
+          Whether a camera of a world robot or a visual articulated system is due for a viewer update. It locks each
+          camera and visual articulated system and walks the World's objects without the World lock: while the server
+          is running, call it between lockVisualizationServerMutex() and unlockVisualizationServerMutex(), because the
+          server thread adds and removes the objects the viewer requests. The GIL is released while it runs.
+          )mydelimiter")
+      .def("processRequests", &raisim::RaisimServer::processRequests, py::call_guard<py::gil_scoped_release>())
+      .def("requestSaveScreenshot", &raisim::RaisimServer::requestSaveScreenshot,
+           py::call_guard<py::gil_scoped_release>())
 
       .def("startRecordingVideo", &raisim::RaisimServer::startRecordingVideo, R"mydelimiter(
           Start recording RaisimUnity visualization. RaisimUnity only supports video recording in linux.
           Args:
             videoName: name of the video file
 	    )mydelimiter",
-           py::arg("videoName"))
+           py::arg("videoName"), py::call_guard<py::gil_scoped_release>())
 
-      .def("stopRecordingVideo", &raisim::RaisimServer::stopRecordingVideo)
+      .def("stopRecordingVideo", &raisim::RaisimServer::stopRecordingVideo, py::call_guard<py::gil_scoped_release>())
       .def("addSlider", &raisim::RaisimServer::addSlider, py::arg("name"), py::arg("min"), py::arg("max"),
            py::arg("value"), R"mydelimiter(
     Add a slider to the Controls window of the rayrai TCP viewer: a value the viewer's user sets within
@@ -379,17 +391,14 @@ void init_world(py::module_ &m) {
       .def("getSlider", &raisim::RaisimServer::getSlider, py::arg("index"),
            "The value of a slider (addSlider()), as the viewer's user last set it.")
       .def("setCameraPositionAndLookAt", &raisim::RaisimServer::setCameraPositionAndLookAt,
-           py::arg("position"), py::arg("lookAt"))
+           py::arg("position"), py::arg("lookAt"), py::call_guard<py::gil_scoped_release>())
 
-      .def("focusOn", [](raisim::RaisimServer& self, raisim::Object& object) {
-          // convert the arrays to Vec<3>
-          // return the stiff wire instance.
-          return self.focusOn(&object);
-        },R"mydelimiter(Focus camera on an object
+      .def("focusOn", [](raisim::RaisimServer& self, raisim::Object& object) { self.focusOn(&object); },
+           R"mydelimiter(Focus camera on an object
             Args:
               object: name
 	    )mydelimiter",
-           py::arg("object"))
+           py::arg("object"), py::call_guard<py::gil_scoped_release>())
 
       .def("addVisualArticulatedSystem",
           &raisim::RaisimServer::addVisualArticulatedSystem,

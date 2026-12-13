@@ -2,6 +2,19 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_046(py::module_& m) {
+{auto c=bound_class<raisin::Material::TextureBindingInfo>(m.attr("Material"), "TextureBindingInfo"); field(c,"presenceUniform", &raisin::Material::TextureBindingInfo::presenceUniform);}
+{auto c=bound_class<raisin::Material::TextureBindingInfo>(m.attr("Material"), "TextureBindingInfo"); field(c,"target", &raisin::Material::TextureBindingInfo::target);}
+{auto c=bound_class<raisin::Material::TextureBindingInfo>(m.attr("Material"), "TextureBindingInfo"); field(c,"textureUnit", &raisin::Material::TextureBindingInfo::textureUnit);}
+{auto c=bound_class<raisin::Material::TextureSlotInfo>(m.attr("Material"), "TextureSlotInfo"); default_constructor(c);}
+{auto c=bound_class<raisin::Material::TextureSlotInfo>(m.attr("Material"), "TextureSlotInfo"); field(c,"name", &raisin::Material::TextureSlotInfo::name);}
+{auto c=bound_class<raisin::Material::TextureSlotInfo>(m.attr("Material"), "TextureSlotInfo"); field(c,"isSrgb", &raisin::Material::TextureSlotInfo::isSrgb);}
+{auto c=bound_class<raisin::Material::TextureSlotInfo>(m.attr("Material"), "TextureSlotInfo"); field(c,"hasUvTransform", &raisin::Material::TextureSlotInfo::hasUvTransform);}
+{auto c=bound_class<raisin::Material::UvTransform>(m.attr("Material"), "UvTransform"); default_constructor(c);}
+{auto c=bound_class<raisin::Material::UvTransform>(m.attr("Material"), "UvTransform"); field(c,"scaleOffset", &raisin::Material::UvTransform::scaleOffset);}
+{auto c=bound_class<raisin::Material::UvTransform>(m.attr("Material"), "UvTransform"); field(c,"rotation", &raisin::Material::UvTransform::rotation);}
+{auto c=bound_class<raisin::Material::UvTransform>(m.attr("Material"), "UvTransform"); field(c,"authored", &raisin::Material::UvTransform::authored);}
+{auto c=bound_class<raisin::Material::VertexDisplacementSettings>(m.attr("Material"), "VertexDisplacementSettings"); default_constructor(c);}
+{auto c=bound_class<raisin::Material::VertexDisplacementSettings>(m.attr("Material"), "VertexDisplacementSettings"); field(c,"scale", &raisin::Material::VertexDisplacementSettings::scale);}
 {auto c=bound_class<raisin::Material::VertexDisplacementSettings>(m.attr("Material"), "VertexDisplacementSettings"); field(c,"midlevel", &raisin::Material::VertexDisplacementSettings::midlevel);}
 {auto c=bound_class<raisin::PbrEnvironment::LoadOptions>(m.attr("PbrEnvironment"), "LoadOptions"); default_constructor(c);}
 {auto c=bound_class<raisin::PbrEnvironment::LoadOptions>(m.attr("PbrEnvironment"), "LoadOptions"); field(c,"environmentFaceSize", &raisin::PbrEnvironment::LoadOptions::environmentFaceSize);}
@@ -44,18 +57,5 @@ bound_class<Handle<raisin::RayraiGlobalAsset::MeshLodChain>>(m.attr("RayraiGloba
 {auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"candidates", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::candidates);}
 {auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"queries", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::queries);}
 {auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"occluded", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::occluded);}
-{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"drawn", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::drawn);}
-{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"hizTests", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::hizTests);}
-{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"hizOccluded", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::hizOccluded);}
-{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"hizDepthReadbacks", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::hizDepthReadbacks);}
-{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"hizMipLevels", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::hizMipLevels);}
-{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"gpuHizDrawCalls", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::gpuHizDrawCalls);}
-{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"gpuHizDepthBuilds", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::gpuHizDepthBuilds);}
-{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"gpuHizComputeDepthBuilds", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::gpuHizComputeDepthBuilds);}
-{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"gpuHizRasterDepthBuilds", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::gpuHizRasterDepthBuilds);}
-{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"gpuHizMipLevels", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::gpuHizMipLevels);}
-{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"fallbackCode", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::fallbackCode);}
-{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"hizFallbackCode", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::hizFallbackCode);}
-{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"gpuHizFallbackCode", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::gpuHizFallbackCode);}
 }
 }

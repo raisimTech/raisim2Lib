@@ -64,6 +64,11 @@ The corresponding URDF template format is shown by resources such as
 
 In RaiSim, each body of an articulated system has a set of collision bodies and visual objects.
 Collision bodies contain a collision object of one of the following shapes: *mesh*, *sphere*, *box*, *cylinder*, *capsule*.
+
+A relative mesh `filename` is relative to the resource directory: the URDF file's folder, or the `resDir` argument of `addArticulatedSystem()`.
+`file://path` names `path`.
+`package://name/path` is looked for as `name/path`, as `path` and then as the file name alone, in the resource directory, its `meshes` and `mesh` folders, its parent folder and the parent's `meshes` and `mesh` folders, in that order, so a URDF in a ROS package's `urdf` folder finds the package's meshes.
+A collision mesh that is not found there is a fatal error that names the folder searched.
 Visual objects store specifications for visualization; the actual visualization happens in a visualizer.
 For details, check the [URDF protocol](http://wiki.ros.org/urdf/XML).
 
@@ -172,9 +177,11 @@ The URDF loader used by `ArticulatedSystem` has a few behaviors worth noting:
   acceleration is undefined: stepping such a system is a fatal error naming the
   joint. It still loads, for its kinematics.
 - **Sensors:** `<link sensor="...">` loads a sensor set XML (see [Sensors](../Sensors.md)) and instantiates
-  sensors of type `rgb`, `depth`, `imu`, or `spinning_lidar`. The
-  `update_rate` attribute in the sensor XML is applied to each sensor. IMU
-  sensors enable inverse dynamics internally.
+  its sensors: `depth`, `rgb`, `segmentation`, `normal`, `optical_flow`, `imu`,
+  `force` (or `force_torque`), `tactile`, `thermal`, `event` (or `dvs`),
+  `magnetometer`, `barometer` (or `air_pressure`), `gnss` (or `navsat`, `gps`)
+  and `spinning_lidar`. The `update_rate` attribute in the sensor XML is applied
+  to each sensor. No sensor enables inverse dynamics.
 - **Actuators:** `<actuator>` elements directly under `<robot>` attach actuators to joints,
   with their parameters inline or in a linked file that is searched like a sensor file (see
   [Actuators](../Actuators.md)).

@@ -124,7 +124,7 @@ Joint limits can be defined in a URDF file **per joint** as follows:
 <limit effort="80" lower="-6.28" upper="6.28" velocity="15"/>
 ```
 
-The `lower` and `upper` are joint position limits and the `velocity` is the joint velocity limit.
+The `lower` and `upper` are joint position limits and the `velocity` is the joint velocity limit; a joint without `velocity` has no velocity limit (`getJointVelocityLimits()` reports infinity).
 The joint limits are implemented as if there is a hard stop at the limits.
 This means that there is a hard collision (with a restitution coefficient of 0) when the joint hits a limit.
 A revolute or prismatic joint that something pushes past its limit (contacts, a hard landing) is moved back to it the way a contact separates penetrating bodies: at the error-reduction rate of `World::setERP()` times the violation, and no faster than the joint's velocity limit.

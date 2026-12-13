@@ -9384,7 +9384,8 @@ class RayraiWindow:
         /**
            * @brief Move a Gaussian-splat scene.
            * @param id Id from addGaussianSplatScene().
-           * @param pose New placement; fatal (RSFATAL) for a non-positive scale or zero rotation.
+           * @param pose New placement; fatal (RSFATAL) for a non-positive scale, a non-finite position or a
+           * zero rotation.
            * @return false if no scene has the id.
            */
         C++: bool (GaussianSplatSceneId, const GaussianSplatPose &)
@@ -9417,6 +9418,7 @@ class RayraiWindow:
     def gaussianSplatBackend(self) -> GaussianSplatBackend:
         """
         /// @return The pipeline that draws Gaussian splats in this window's OpenGL context.
+          /// @throws std::runtime_error in a context that cannot draw them (the browser's WebGL 2 backend).
         C++: GaussianSplatBackend ()
         """
 
@@ -11305,6 +11307,30 @@ class RayraiWindow:
     def synchronousMeshLoading(self) -> RayraiWindow.SynchronousMeshLoadingScope: ...
 
     def setWeatherThunderCallback(self, callback: object | None) -> None: ...
+
+    @overload
+    def renderThermal(self, sensorCam: raisimpy.ThermalCamera, cam: Camera, drawVisualizationObjects: bool = False) -> None:
+        """
+        Render a raisimpy.ThermalCamera from its pose and commit its capture at the world time.
+        """
+
+    @overload
+    def renderThermal(self, cam: Camera, drawVisualizationObjects: bool = False) -> None:
+        """
+        Render the thermal image of the camera's pose; read it with Camera.getRawImage(thermalCamera).
+        """
+
+    @overload
+    def renderEvents(self, sensorCam: raisimpy.EventCamera, cam: Camera) -> None:
+        """
+        Render a raisimpy.EventCamera's next brightness frame at the world time and turn it into events.
+        """
+
+    @overload
+    def renderEvents(self, sensorCam: raisimpy.EventCamera, cam: Camera, ov: RayraiWindow.RenderOverrides) -> None:
+        """
+        renderEvents() with render overrides (sensor-safe, as for renderWithExternalCamera()).
+        """
 
 Viewer: TypeAlias = RayraiWindow
 
@@ -13573,6 +13599,18 @@ class Camera:
     @overload
     def __init__(self, viewer: RayraiWindow, properties: raisimpy.OpticalFlowCameraProperties) -> None: ...
 
+    @overload
+    def __init__(self, viewer: RayraiWindow, thermalCam: raisimpy.ThermalCamera) -> None: ...
+
+    @overload
+    def __init__(self, viewer: RayraiWindow, properties: raisimpy.ThermalCameraProperties) -> None: ...
+
+    @overload
+    def __init__(self, viewer: RayraiWindow, eventCam: raisimpy.EventCamera) -> None: ...
+
+    @overload
+    def __init__(self, viewer: RayraiWindow, properties: raisimpy.EventCameraProperties) -> None: ...
+
     class ProjectionMode(enum.Enum):
         PERSPECTIVE = 0
 
@@ -13830,6 +13868,22 @@ class Camera:
         /// @brief Project as an optical-flow camera with @p properties, without allocating render targets.
           /// @param properties Optical-flow camera calibration.
         C++: void (const raisim::OpticalFlowCamera::OpticalFlowCameraProperties &)
+        """
+
+    @overload
+    def setSensorProjection(self, properties: raisimpy.ThermalCameraProperties) -> None:
+        """
+        /// @brief Project as a thermal camera with @p properties, without allocating render targets.
+          /// @param properties Thermal camera calibration.
+        C++: void (const raisim::ThermalCamera::ThermalCameraProperties &)
+        """
+
+    @overload
+    def setSensorProjection(self, properties: raisimpy.EventCameraProperties) -> None:
+        """
+        /// @brief Project as an event camera with @p properties, without allocating render targets.
+          /// @param properties Event camera calibration.
+        C++: void (const raisim::EventCamera::EventCameraProperties &)
         """
 
     def imageWindowOffset(self) -> numpy.ndarray:
@@ -14779,7 +14833,8 @@ class Camera:
     def setGamma(self, g: float) -> None:
         """
         /**
-           * @brief Set the display gamma (output encoded as `c^(1/g)`; default 1).
+           * @brief Set the display gamma: 2.2 (the default) encodes with the exact sRGB transfer function, any other value
+           * as `c^(1/g)` (1 leaves the output linear).
            *
            * Applied to the background clear color and passed to the scene shaders.
            * @param g Gamma value.
@@ -14882,6 +14937,18 @@ class Camera:
     @overload
     def getRawImage(self, sensor: raisimpy.SegmentationCamera, mode: Camera.SensorStorageMode = Camera.SensorStorageMode.SENSOR_SETTER, flipVertical: bool = True) -> tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray] | None: ...
 
+    @overload
+    def getRawImage(self, sensor: raisimpy.ThermalCamera, flipVertical: bool = True) -> None:
+        """
+        Write the thermal camera's capture from the last renderThermal() of this camera.
+        """
+
+    @overload
+    def getRawImage(self, sensor: raisimpy.EventCamera, frameTime: float = float('nan'), flipVertical: bool = True) -> None:
+        """
+        Turn this camera's color image into the event camera's next frame, at the render's capture time or frameTime.
+        """
+
     def readSegmentation(self, flipVertical: bool = True) -> tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]:
         """
         Return int32 (objects, bodies, labels) images of the last renderSegmentation().
@@ -14896,6 +14963,9 @@ class Camera:
         """
         Return the float32 (height, width, 3) normals of the last renderNormals().
         """
+
+    def readSceneLuminance(self, flipVertical: bool = True) -> None:
+        """Return the scene color as float32 linear luminance."""
 
 class CameraFrustum:
     def __init__(self, viewer: RayraiWindow, visual: Visuals, mesh: OpenGLMesh) -> None: ...
@@ -20573,16 +20643,16 @@ class PhysicsObjectSnapshot:
     def angularVelocity(self, arg: numpy.ndarray, /) -> None: ...
 
     @property
-    def description(self) -> PhysicsRenderDescription: ...
+    def description(self) -> PhysicsRenderDescription | None: ...
 
     @description.setter
-    def description(self, arg: PhysicsRenderDescription, /) -> None: ...
+    def description(self, value: PhysicsRenderDescription | None) -> None: ...
 
     @property
-    def geometry(self) -> PhysicsMeshSnapshot: ...
+    def geometry(self) -> PhysicsMeshSnapshot | None: ...
 
     @geometry.setter
-    def geometry(self, arg: PhysicsMeshSnapshot, /) -> None: ...
+    def geometry(self, value: PhysicsMeshSnapshot | None) -> None: ...
 
     @property
     def links(self) -> list[PhysicsLinkPose]: ...
@@ -20780,16 +20850,30 @@ class PhysicsSnapshot:
     def wind(self, arg: numpy.ndarray, /) -> None: ...
 
     @property
-    def sensorMaterials(self) -> PhysicsSensorMaterials: ...
+    def sensorMaterials(self) -> PhysicsSensorMaterials | None: ...
 
     @sensorMaterials.setter
-    def sensorMaterials(self, arg: PhysicsSensorMaterials, /) -> None: ...
+    def sensorMaterials(self, value: PhysicsSensorMaterials | None) -> None: ...
+
+    @property
+    def thermal(self) -> raisimpy.ThermalScene | None: ...
+
+    @thermal.setter
+    def thermal(self, value: raisimpy.ThermalScene | None) -> None: ...
 
 class PhysicsSnapshotCapture:
     def __init__(self) -> None: ...
 
     def capture(self, world: raisimpy.World) -> PhysicsSnapshot:
         """C++: std::shared_ptr<const PhysicsSnapshot> (raisim::World &)"""
+
+    def setThermalCaptureEnabled(self, enabled: bool) -> None:
+        """
+        /// Whether capture() fills PhysicsSnapshot::thermal, the apparent temperatures thermal cameras
+          /// render (default true). A renderer without thermal cameras can turn it off to skip the scan of
+          /// every object.
+        C++: void (bool)
+        """
 
 class PhysicsTendonSnapshot:
     def __init__(self) -> None: ...
@@ -24949,7 +25033,10 @@ class SensorBatchRenderer:
            * lidar tiles. Results are noise-free; see the apply*Noise() and write*ToSensor() calls.
            * Active-stereo cameras see the sensor materials of the bodies as capture() copied them.
            * @throws std::runtime_error if a World with active-stereo cameras sets sensor materials and has
-           *         more objects (or an articulated system more bodies) than GL_MAX_TEXTURE_SIZE.
+           *         more objects (or an articulated system more bodies) than GL_MAX_TEXTURE_SIZE, or if
+           *         OpenGL fails while rendering or reading back a page (an OpenGL error, a transfer buffer
+           *         it cannot allocate or map, or a mapping lost while it was read). The images of a
+           *         render() that throws are not all new; render again (see the class description).
            */
         C++: void ()
         """
@@ -25268,6 +25355,40 @@ class SensorBatchRenderer:
         /// Internal (tests): render into targets of at most @p extent pixels a side, so groups need
           /// several tile columns and pages. Throws std::logic_error after a camera or lidar was added.
         C++: void (int)
+        """
+
+    def debugLimitReadbackQueue(self, bytes: int) -> None:
+        """
+        /// Internal (tests): queue at most @p bytes of image transfers in render() at a time; a page of
+          /// more is read at once.
+        C++: void (size_t)
+        """
+
+    def debugReadbackBufferBytes(self) -> int:
+        """
+        /// Internal (tests): bytes held by render()'s transfer buffers.
+        C++: size_t () const
+        """
+
+    def debugFailReadbackUnmap(self, transfer: int) -> None:
+        """
+        /// Internal (tests): the next render() reports the mapping of its queued transfer @p transfer
+          /// (counted from 0 in completion order) lost and throws std::runtime_error.
+        C++: void (size_t)
+        """
+
+    def debugFailReadbackSubmission(self, transfer: int) -> None:
+        """
+        /// Internal (tests): the next render() issues its queued transfer @p transfer (counted from 0 in
+          /// submission order) as a read that fails and throws std::runtime_error.
+        C++: void (size_t)
+        """
+
+    def debugFailRenderSetup(self) -> None:
+        """
+        /// Internal (tests): the next render() raises an OpenGL error after its uploads and throws
+          /// std::runtime_error.
+        C++: void ()
         """
 
     def addWorld(self, world: raisimpy.World) -> int:

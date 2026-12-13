@@ -9,6 +9,24 @@ The full notices, including every change made to the originals, ship with the
 assets in the `rsc` folder of
 [raisim2Lib](https://github.com/raisimTech/raisim2Lib).
 
+## Rayrai lighting examples
+
+These models came from Sketchfab through [Objaverse 1.0](https://objaverse.allenai.org/docs/objaverse-1.0/).
+All five are licensed under CC BY 4.0. The full change notices and download links
+ship in `rsc/rayrai/showcase/ATTRIBUTION.md`.
+
+| Work | Author | Example |
+| --- | --- | --- |
+| [Casio Edifice watch](https://sketchfab.com/3d-models/casio-edifice-watch-996400a75cf14ba59b338a8f1d63c7ab) | [gorzi](https://sketchfab.com/gorzi90) | [Watch Close-Up](./examples/rayrai/rayrai_watch_macro.md) |
+| [Robot dog](https://sketchfab.com/3d-models/robot-dog-4bcea11f2e394c2aac635ba752030a61) | [anima_illustration](https://sketchfab.com/anima_illustration) | [Robot Studio Portrait](./examples/rayrai/rayrai_robot_portrait.md) |
+| [Corinthian column](https://sketchfab.com/3d-models/corinthian-column-f284020df0874c2ab493c4e96d054422) | [hippolyte.bouillard](https://sketchfab.com/hippolyte.bouillard) | [Sunlit Arcade](./examples/rayrai/rayrai_sunlit_arcade.md) |
+| [Athena #3DST8](https://sketchfab.com/3d-models/athena-3dst8-6e77248670c64c478ac556ba64f250aa) | [Digitage](https://sketchfab.com/digitage) | [Sunlit Arcade](./examples/rayrai/rayrai_sunlit_arcade.md) |
+| [Date Palm](https://sketchfab.com/3d-models/date-palm-11acf710e6c149daa8d6fb8cdc5d087f) | [evolveduk](https://sketchfab.com/evolveduk) | [Sunlit Arcade](./examples/rayrai/rayrai_sunlit_arcade.md) |
+
+The watch has new finishes, separate hands and no branding, stand or crystal.
+The robot dog has revised materials and corrected mirrored surfaces.
+The column and statue were scaled and recentered. The palm file is unchanged.
+
 ## Off-road buggy and race venue
 
 Seen in the off-road clips of the home page, the

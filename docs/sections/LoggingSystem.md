@@ -67,6 +67,26 @@ id, so remove one (pass an empty function, or let the scoped helper do it)
 before its thread exits; a callback left behind would be inherited by a later
 thread that is given the same id.
 
+## Thread message sink
+
+`RaiSimMsg::setThreadMessageSink(sink)` sends the messages of the calling
+thread to `sink` instead of `std::cout`: each message arrives as its printed
+line (time stamp, source location and text, without color codes) with its
+severity. Messages of other threads still go to `std::cout`, and a fatal message
+still calls the fatal callback after the sink. `raisim::ScopedRaiSimMessageSink`
+installs a sink and restores the previous one at the end of its scope; like
+thread fatal callbacks, sinks are kept by thread id. The
+[MCP server](./AiAgents.md) uses one to return RaiSim's messages with a tool
+call's result:
+
+```cpp
+std::string messages;
+{
+  raisim::ScopedRaiSimMessageSink sink([&](const std::string& line, int) { messages += line; });
+  world.integrate();
+}
+```
+
 ## Debug-only macros
 
 These macros impact performance; for example, all `_IF` macros involve boolean checks and potential branching.

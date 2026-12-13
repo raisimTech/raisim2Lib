@@ -276,7 +276,7 @@ void init_single_bodies(py::module_ &m) {
 
 
         .def("setOrientation", py::overload_cast<double, double, double, double>(&raisim::SingleBodyObject::setOrientation), R"mydelimiter(
-	    Set the specified orientation (expressed as a quaternion [x,y,z,w]) for the body.
+	    Set the specified orientation (expressed as a quaternion [w,x,y,z]) for the body.
 
 	    Args:
 	        w (float): scalar component of the quaternion.
@@ -300,10 +300,10 @@ void init_single_bodies(py::module_ &m) {
             Eigen::Quaterniond quat = convert_np_to_quaternion(quaternion);
             self.setOrientation(quat);
         }, R"mydelimiter(
-	    Set the specified orientation (expressed as a quaternion [x,y,z,w]) for the body.
+	    Set the specified orientation (expressed as a quaternion [w,x,y,z]) for the body.
 
 	    Args:
-	        quaternion (np.array[float[4]]): quaternion [x,y,z,w].
+	        quaternion (np.array[float[4]]): quaternion [w,x,y,z].
 	    )mydelimiter",
 	    py::arg("quaternion"))
 

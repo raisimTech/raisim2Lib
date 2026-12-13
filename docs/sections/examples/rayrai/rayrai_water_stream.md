@@ -1,6 +1,6 @@
 # Rayrai Example: Water Stream
 
-<video class="doc-video" src="../../../../rsc/docs/video/examples/rayrai_water_stream.mp4" loop muted playsinline preload="metadata" aria-label="A creek runs down a grassy hillside between mossy rocks into a pool; wooden balls float down it"></video>
+<video class="doc-video" src="../../../../rsc/docs/video/examples/rayrai_water_stream.mp4" poster="../../../../rsc/docs/video/examples/rayrai_water_stream.jpg" loop muted playsinline preload="metadata" aria-label="A creek runs down a grassy hillside between mossy rocks into a pool; wooden balls float down it"></video>
 
 ## Overview
 

@@ -423,7 +423,12 @@ if(RAISIMGYM_BUILD_TESTS)
     add_executable(raisimgym_openmp_test raisimGymTorch/env/tests/openmp_test.cpp raisimGymTorch/env/Yaml.cpp)
     target_link_libraries(raisimgym_openmp_test PRIVATE raisim::raisim ${Dependencies})
     target_include_directories(raisimgym_openmp_test PRIVATE ${EIGEN3_INCLUDE_DIRS})
-    foreach(test raisimgym_yaml_test raisimgym_video_test raisimgym_depth_camera_count_test raisimgym_openmp_test)
+    add_executable(raisimgym_normal_sampler_test raisimGymTorch/env/tests/normal_sampler_test.cpp
+        raisimGymTorch/env/Yaml.cpp)
+    target_link_libraries(raisimgym_normal_sampler_test PRIVATE raisim::raisim ${Dependencies})
+    target_include_directories(raisimgym_normal_sampler_test PRIVATE ${EIGEN3_INCLUDE_DIRS})
+    foreach(test raisimgym_yaml_test raisimgym_video_test raisimgym_depth_camera_count_test raisimgym_openmp_test
+            raisimgym_normal_sampler_test)
         target_include_directories(${test} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/raisimGymTorch/env)
         set_target_properties(${test} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
         add_test(NAME ${test} COMMAND ${test})

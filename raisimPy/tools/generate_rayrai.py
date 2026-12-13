@@ -78,8 +78,8 @@ def arg_annotation(a,q):
  return f'py::arg({quote(n)})'+suffix+f' = {d}'
 
 manual={
- 'raisin::RayraiWindow':{'createOffscreenGlContext','makeOffscreenContextCurrent','detachOffscreenGlContext','updateSingleChannelTexture','setExternalFont','getExternalFont','debugObjectFor','modelHandle','swapWorld','invalidateExternalFrameCache','setWeatherThunderCallback','setTargetVisual'},
- 'raisin::Camera':{'getRawImage','readSceneColorBgra','readLinearDepth','readSegmentation','readSceneColorRgbaAsync','readLinearDepthAsync','readReturnStrength','readNormals'},
+ 'raisin::RayraiWindow':{'createOffscreenGlContext','makeOffscreenContextCurrent','detachOffscreenGlContext','updateSingleChannelTexture','setExternalFont','getExternalFont','debugObjectFor','modelHandle','swapWorld','invalidateExternalFrameCache','setWeatherThunderCallback','setTargetVisual','renderThermal','renderEvents'},
+ 'raisin::Camera':{'getRawImage','readSceneColorBgra','readLinearDepth','readSegmentation','readSceneColorRgbaAsync','readLinearDepthAsync','readReturnStrength','readNormals','readSceneLuminance'},
  'raisin::SensorBatchRenderer':{'addWorld','addDepthCamera','addRgbCamera','addSegmentationCamera','addSpinningLidar','depthImage','rgbImage','segmentationImages'},
  'raisin::GaussianSplatChunk':{'boundsMin','boundsMax'},
  'raisin::countingSortGaussianSplatKeys':{'countingSortGaussianSplatKeys'},

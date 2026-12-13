@@ -344,6 +344,10 @@ Container semantics:
   any hit you need before the next ray test.
 - It contains **at most one item** because RaiSim keeps only the closest hit
   along the ray. Use `list.size()` to check whether a hit occurred (0 or 1).
+- The particles of a `GranularSystem` are not ray targets: `rayTest`, the other
+  ray queries and the sensors that cast rays on the CPU (cameras with the
+  `RAISIM` measurement source, spinning LiDARs and `World::captureDepthCamera`)
+  see through them.
 
 ## API
 

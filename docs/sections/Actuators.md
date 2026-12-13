@@ -30,6 +30,10 @@ The MOR applies only to actuator torques. Torques from `setGeneralizedForce()`, 
 controller, damping, springs and friction add on top and are not clipped by it, and the joint
 effort limits do not clip actuator torques (see [What happens in a simulation step](#what-happens-in-a-simulation-step)).
 
+Actuator torques, like the other commands, can reach the joints late: see
+[Command delay](./articulated_system/DynamicsAndControl.md#command-delay). A delayed torque
+is clipped to the region at the motor speed of the step it acts in.
+
 ## The motor model
 
 Under quasi-static conditions (the current changes slowly compared to the simulation step, the same

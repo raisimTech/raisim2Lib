@@ -47,8 +47,8 @@ int main(int argc, char* argv[]) {
   raisim_examples::warnIfNoClientConnected(server);
   for (int i = 0; i < 20000; i++) {
     RS_TIMED_LOOP(int(world.getTimeStep() * 1e6))
-    movingGround->setLinearVelocity({0, 0, 3. * sin(double(i) / 3000. * M_PI)});
-    server.integrateWorldThreadSafe();
+    server.integrateWorldThreadSafe(
+        [&] { movingGround->setLinearVelocity({0, 0, 3. * sin(double(i) / 3000. * M_PI)}); });
     //    world.integrate();
   }
 

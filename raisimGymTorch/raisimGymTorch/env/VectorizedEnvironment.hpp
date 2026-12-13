@@ -19,6 +19,7 @@
 #define RAISIMGYM_OPENMP_FALLBACK_HPP
 inline void omp_set_num_threads(int) {}
 inline int omp_get_thread_num() { return 0; }
+inline int omp_get_max_threads() { return 1; }
 #endif
 #else
 #include "omp.h"
@@ -533,33 +534,33 @@ class VectorizedEnvironment {
 };
 
 
+/// A standard normal stream with its own generator.
 class NormalDistribution {
  public:
-  NormalDistribution() : normDist_(0.f, 1.f) {}
+  explicit NormalDistribution(std::uint32_t seed) : normDist_(0.f, 1.f), gen_(seed) {}
 
   float sample() { return normDist_(gen_); }
-  void seed(int i) { gen_.seed(i); }
+  void seed(std::uint32_t seed) {
+    gen_.seed(seed);
+    normDist_.reset();
+  }
 
  private:
   std::normal_distribution<float> normDist_;
-  static thread_local std::mt19937 gen_;
+  std::mt19937 gen_;
 };
-thread_local std::mt19937 raisim::NormalDistribution::gen_;
 
 
+/// Gaussian action noise. OpenMP thread i draws from stream i, seeded with seed + i, and streams are added when the
+/// OpenMP team grows, so the noise of an agent depends on the thread count and on how OpenMP schedules the agents.
 class NormalSampler {
  public:
-  NormalSampler(int dim) {
-    dim_ = dim;
-    normal_.resize(THREAD_COUNT);
-    seed(0);
-  }
+  explicit NormalSampler(int dim) : dim_(dim) {}
 
   void seed(int seed) {
-    // this ensures that every thread gets a different seed
-#pragma omp parallel for schedule(static, 1)
-    for (int i = 0; i < THREAD_COUNT; i++)
-      normal_[0].seed(i + seed);
+    seed_ = static_cast<std::uint32_t>(seed);
+    for (size_t i = 0; i < normal_.size(); i++)
+      normal_[i].seed(streamSeed(i));
   }
 
   inline void sample(Eigen::Ref<EigenRowMajorMat> mean,
@@ -567,8 +568,11 @@ class NormalSampler {
                      Eigen::Ref<EigenRowMajorMat> samples,
                      Eigen::Ref<EigenVec> log_prob) {
     int agentNumber = log_prob.rows();
+    const int threads = omp_get_max_threads();
+    while (int(normal_.size()) < threads)
+      normal_.emplace_back(streamSeed(normal_.size()));
 
-#pragma omp parallel for schedule(auto)
+#pragma omp parallel for schedule(auto) num_threads(threads)
     for (int agentId = 0; agentId < agentNumber; agentId++) {
       log_prob(agentId) = 0;
       for (int i = 0; i < dim_; i++) {
@@ -581,6 +585,12 @@ class NormalSampler {
   }
   int dim_;
   std::vector<NormalDistribution> normal_;
+
+ private:
+  /// Seed of stream i, in unsigned arithmetic so that seeds near INT_MAX wrap instead of overflowing.
+  std::uint32_t streamSeed(size_t stream) const { return seed_ + static_cast<std::uint32_t>(stream); }
+
+  std::uint32_t seed_ = 0;
 };
 
 }

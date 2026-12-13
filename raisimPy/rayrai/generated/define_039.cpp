@@ -2,6 +2,19 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_039(py::module_& m) {
+{auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"scatteringAnisotropy", &raisin::WaterBody::scatteringAnisotropy);}
+{auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"indexOfRefraction", &raisin::WaterBody::indexOfRefraction);}
+{auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"roughness", &raisin::WaterBody::roughness);}
+{auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"rippleStrength", &raisin::WaterBody::rippleStrength);}
+{auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"rippleScale", &raisin::WaterBody::rippleScale);}
+{auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"rippleDirection", &raisin::WaterBody::rippleDirection);}
+{auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"foamColor", &raisin::WaterBody::foamColor);}
+{auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"shorelineFoamDepth", &raisin::WaterBody::shorelineFoamDepth);}
+{auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"crestFoamStrength", &raisin::WaterBody::crestFoamStrength);}
+{auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"crestFoamThreshold", &raisin::WaterBody::crestFoamThreshold);}
+{auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"causticStrength", &raisin::WaterBody::causticStrength);}
+{auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"causticScale", &raisin::WaterBody::causticScale);}
+{auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"shorelineFadeDepth", &raisin::WaterBody::shorelineFadeDepth);}
 {auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"flow", &raisin::WaterBody::flow);}
 {auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"surfaceBubbleDensity", &raisin::WaterBody::surfaceBubbleDensity);}
 {auto c=bound_class<raisin::WaterBody>(m, "WaterBody"); field(c,"surfaceBubbleRadius", &raisin::WaterBody::surfaceBubbleRadius);}
@@ -44,18 +57,5 @@ void define_039(py::module_& m) {
 {auto c=bound_class<raisin::WaterFlowSource>(m, "WaterFlowSource"); field(c,"velocity", &raisin::WaterFlowSource::velocity);}
 {auto c=bound_class<raisin::WaterSurfaceSample>(m, "WaterSurfaceSample"); default_constructor(c);}
 {auto c=bound_class<raisin::WaterSurfaceSample>(m, "WaterSurfaceSample"); field(c,"inside", &raisin::WaterSurfaceSample::inside);}
-{auto c=bound_class<raisin::WaterSurfaceSample>(m, "WaterSurfaceSample"); field(c,"height", &raisin::WaterSurfaceSample::height);}
-{auto c=bound_class<raisin::WaterSurfaceSample>(m, "WaterSurfaceSample"); field(c,"normal", &raisin::WaterSurfaceSample::normal);}
-{auto c=bound_class<raisin::WaterSurfaceSample>(m, "WaterSurfaceSample"); field(c,"compression", &raisin::WaterSurfaceSample::compression);}
-{auto c=bound_class<raisin::WaterWaveSpectrum>(m, "WaterWaveSpectrum"); default_constructor(c);}
-{auto c=bound_class<raisin::WaterWaveSpectrum>(m, "WaterWaveSpectrum"); field(c,"waveCount", &raisin::WaterWaveSpectrum::waveCount);}
-{auto c=bound_class<raisin::WaterWaveSpectrum>(m, "WaterWaveSpectrum"); field(c,"seed", &raisin::WaterWaveSpectrum::seed);}
-{auto c=bound_class<raisin::WaterWaveSpectrum>(m, "WaterWaveSpectrum"); field(c,"windAngleRadians", &raisin::WaterWaveSpectrum::windAngleRadians);}
-{auto c=bound_class<raisin::WaterWaveSpectrum>(m, "WaterWaveSpectrum"); field(c,"directionSpreadRadians", &raisin::WaterWaveSpectrum::directionSpreadRadians);}
-{auto c=bound_class<raisin::WaterWaveSpectrum>(m, "WaterWaveSpectrum"); field(c,"minWavelength", &raisin::WaterWaveSpectrum::minWavelength);}
-{auto c=bound_class<raisin::WaterWaveSpectrum>(m, "WaterWaveSpectrum"); field(c,"maxWavelength", &raisin::WaterWaveSpectrum::maxWavelength);}
-{auto c=bound_class<raisin::WaterWaveSpectrum>(m, "WaterWaveSpectrum"); field(c,"wavelengthFalloff", &raisin::WaterWaveSpectrum::wavelengthFalloff);}
-{auto c=bound_class<raisin::WaterWaveSpectrum>(m, "WaterWaveSpectrum"); field(c,"minAmplitude", &raisin::WaterWaveSpectrum::minAmplitude);}
-{auto c=bound_class<raisin::WaterWaveSpectrum>(m, "WaterWaveSpectrum"); field(c,"maxAmplitude", &raisin::WaterWaveSpectrum::maxAmplitude);}
 }
 }

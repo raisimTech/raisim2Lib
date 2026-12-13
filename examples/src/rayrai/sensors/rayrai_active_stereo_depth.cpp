@@ -204,8 +204,8 @@ void run(ExampleApp& app) {
     ImGui::Begin("Active stereo", nullptr,
                  ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
                      ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings);
-    ImGui::Text("RealSense D435 preset, 848 x 480, baseline %.0f mm. Glass (left), mirror "
-                "(right), dark box (front left). Depth from %.1f m (red) to %.1f m (blue), black = "
+    ImGui::Text("RealSense D435 preset, 848 x 480, baseline %.0f mm. Mirror (left), glass "
+                "(right), dark box (far right). Depth from %.1f m (red) to %.1f m (blue), black = "
                 "no return.",
                 1000. * stereo->getProperties().activeStereo.baseline, kNearColor, kFarColor);
     if (ImGui::BeginTable("Images", 2, ImGuiTableFlags_SizingStretchSame)) {

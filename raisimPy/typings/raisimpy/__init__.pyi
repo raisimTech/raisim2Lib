@@ -6,9 +6,11 @@ import numpy
 from numpy.typing import NDArray
 
 from . import (
+    atmosphere as atmosphere,
     blast as blast,
     constraints as constraints,
     contact as contact,
+    geodesy as geodesy,
     rayrai as rayrai
 )
 
@@ -1154,6 +1156,16 @@ class SensorType(enum.IntEnum):
 
     NORMAL = 8
 
+    MAGNETOMETER = 10
+
+    BAROMETER = 11
+
+    GNSS = 12
+
+    THERMAL = 13
+
+    EVENT = 14
+
     OPTICAL_FLOW = 9
 
 class SensorMeasurementSource(enum.IntEnum):
@@ -1206,7 +1218,7 @@ class Sensor:
 
     def getMeasurementSource(self) -> SensorMeasurementSource: ...
 
-    def setMeasurementSource(self, arg: SensorMeasurementSource, /) -> None: ...
+    def setMeasurementSource(self, source: SensorMeasurementSource) -> None: ...
 
     def getFrameId(self) -> int: ...
 
@@ -3099,6 +3111,613 @@ def writeCocoDetectionJson(path: str, images: Sequence[CocoImage], categories: S
 def readCocoDetectionJson(path: str) -> tuple[list[CocoImage], list[CocoCategory]]:
     """Read a COCO detection JSON file as (images, categories)."""
 
+class GeodeticPosition:
+    @overload
+    def __init__(self) -> None: ...
+
+    @overload
+    def __init__(self, latitude: float, longitude: float, altitude: float = 0.0) -> None: ...
+
+    @property
+    def latitude(self) -> float:
+        """Degrees, positive north."""
+
+    @latitude.setter
+    def latitude(self, arg: float, /) -> None: ...
+
+    @property
+    def longitude(self) -> float:
+        """Degrees, positive east."""
+
+    @longitude.setter
+    def longitude(self, arg: float, /) -> None: ...
+
+    @property
+    def altitude(self) -> float:
+        """Meters above the WGS84 ellipsoid."""
+
+    @altitude.setter
+    def altitude(self, arg: float, /) -> None: ...
+
+class GeodeticReference:
+    @overload
+    def __init__(self) -> None: ...
+
+    @overload
+    def __init__(self, latitude: float, longitude: float, altitude: float = 0.0, heading: float = 0.0) -> None: ...
+
+    @property
+    def latitude(self) -> float: ...
+
+    @latitude.setter
+    def latitude(self, arg: float, /) -> None: ...
+
+    @property
+    def longitude(self) -> float: ...
+
+    @longitude.setter
+    def longitude(self, arg: float, /) -> None: ...
+
+    @property
+    def altitude(self) -> float: ...
+
+    @altitude.setter
+    def altitude(self, arg: float, /) -> None: ...
+
+    @property
+    def heading(self) -> float:
+        """Angle from east to the world x axis, counterclockwise about up [rad]."""
+
+    @heading.setter
+    def heading(self, arg: float, /) -> None: ...
+
+class SensorChannelNoise:
+    def __init__(self) -> None: ...
+
+    @property
+    def biasStd(self) -> float: ...
+
+    @biasStd.setter
+    def biasStd(self, arg: float, /) -> None: ...
+
+    @property
+    def noiseStd(self) -> float: ...
+
+    @noiseStd.setter
+    def noiseStd(self, arg: float, /) -> None: ...
+
+    @property
+    def driftStd(self) -> float: ...
+
+    @driftStd.setter
+    def driftStd(self, arg: float, /) -> None: ...
+
+    @property
+    def driftCorrelationTime(self) -> float: ...
+
+    @driftCorrelationTime.setter
+    def driftCorrelationTime(self, arg: float, /) -> None: ...
+
+    @property
+    def resolution(self) -> float: ...
+
+    @resolution.setter
+    def resolution(self, arg: float, /) -> None: ...
+
+    def isValid(self) -> bool: ...
+
+class NavigationSensor(Sensor):
+    def getDeliveryTimeStamp(self) -> float: ...
+
+    def getDroppedMeasurementCount(self) -> int: ...
+
+    def resetNoise(self) -> None: ...
+
+    def reset(self) -> None: ...
+
+    def update(self, world: World) -> None: ...
+
+class MagnetometerProperties:
+    def __init__(self) -> None: ...
+
+    @property
+    def name(self) -> str: ...
+
+    @name.setter
+    def name(self, arg: str, /) -> None: ...
+
+    @property
+    def full_name(self) -> str: ...
+
+    @full_name.setter
+    def full_name(self, arg: str, /) -> None: ...
+
+    @property
+    def bias(self) -> Annotated[NDArray[numpy.float64], dict(shape=(3), order='C')]:
+        """Hard-iron offset in the sensor frame [T]."""
+
+    @bias.setter
+    def bias(self, arg: Annotated[NDArray[numpy.float64], dict(shape=(3), order='C')], /) -> None: ...
+
+    @property
+    def softIron(self) -> Annotated[NDArray[numpy.float64], dict(shape=(3, 3), order='F')]: ...
+
+    @softIron.setter
+    def softIron(self, arg: Annotated[NDArray[numpy.float64], dict(shape=(3, 3), order='F')], /) -> None: ...
+
+    @property
+    def noise(self) -> SensorChannelNoise: ...
+
+    @noise.setter
+    def noise(self, arg: SensorChannelNoise, /) -> None: ...
+
+    @property
+    def range(self) -> float: ...
+
+    @range.setter
+    def range(self, arg: float, /) -> None: ...
+
+    @property
+    def latency(self) -> float: ...
+
+    @latency.setter
+    def latency(self, arg: float, /) -> None: ...
+
+    @property
+    def seed(self) -> int: ...
+
+    @seed.setter
+    def seed(self, arg: int, /) -> None: ...
+
+class Magnetometer(NavigationSensor):
+    @staticmethod
+    def getStaticType() -> SensorType: ...
+
+    def getProperties(self) -> MagnetometerProperties: ...
+
+    def setProperties(self, properties: MagnetometerProperties) -> None:
+        """Validate and replace the model, then reset; ValueError if invalid."""
+
+    def getMagneticField(self) -> Annotated[NDArray[numpy.float64], dict(shape=(3), order='C')]:
+        """Delivered field in the sensor frame [T]."""
+
+    def setMagneticField(self, field: Annotated[NDArray[numpy.float64], dict(shape=(3), order='C')]) -> None: ...
+
+class BarometerProperties:
+    def __init__(self) -> None: ...
+
+    @property
+    def name(self) -> str: ...
+
+    @name.setter
+    def name(self, arg: str, /) -> None: ...
+
+    @property
+    def full_name(self) -> str: ...
+
+    @full_name.setter
+    def full_name(self, arg: str, /) -> None: ...
+
+    @property
+    def bias(self) -> float: ...
+
+    @bias.setter
+    def bias(self, arg: float, /) -> None: ...
+
+    @property
+    def noise(self) -> SensorChannelNoise: ...
+
+    @noise.setter
+    def noise(self, arg: SensorChannelNoise, /) -> None: ...
+
+    @property
+    def latency(self) -> float: ...
+
+    @latency.setter
+    def latency(self, arg: float, /) -> None: ...
+
+    @property
+    def seed(self) -> int: ...
+
+    @seed.setter
+    def seed(self, arg: int, /) -> None: ...
+
+class Barometer(NavigationSensor):
+    @staticmethod
+    def getStaticType() -> SensorType: ...
+
+    def getProperties(self) -> BarometerProperties: ...
+
+    def setProperties(self, properties: BarometerProperties) -> None:
+        """Validate and replace the model, then reset; ValueError if invalid."""
+
+    def getPressure(self) -> float: ...
+
+    def getPressureAltitude(self) -> float: ...
+
+    def setPressure(self, pressure: float) -> None: ...
+
+class GnssProperties:
+    def __init__(self) -> None: ...
+
+    @property
+    def name(self) -> str: ...
+
+    @name.setter
+    def name(self, arg: str, /) -> None: ...
+
+    @property
+    def full_name(self) -> str: ...
+
+    @full_name.setter
+    def full_name(self, arg: str, /) -> None: ...
+
+    @property
+    def horizontalPosition(self) -> SensorChannelNoise: ...
+
+    @horizontalPosition.setter
+    def horizontalPosition(self, arg: SensorChannelNoise, /) -> None: ...
+
+    @property
+    def verticalPosition(self) -> SensorChannelNoise: ...
+
+    @verticalPosition.setter
+    def verticalPosition(self, arg: SensorChannelNoise, /) -> None: ...
+
+    @property
+    def horizontalVelocity(self) -> SensorChannelNoise: ...
+
+    @horizontalVelocity.setter
+    def horizontalVelocity(self, arg: SensorChannelNoise, /) -> None: ...
+
+    @property
+    def verticalVelocity(self) -> SensorChannelNoise: ...
+
+    @verticalVelocity.setter
+    def verticalVelocity(self, arg: SensorChannelNoise, /) -> None: ...
+
+    @property
+    def latency(self) -> float: ...
+
+    @latency.setter
+    def latency(self, arg: float, /) -> None: ...
+
+    @property
+    def seed(self) -> int: ...
+
+    @seed.setter
+    def seed(self, arg: int, /) -> None: ...
+
+class GnssReceiver(NavigationSensor):
+    @staticmethod
+    def getStaticType() -> SensorType: ...
+
+    def getProperties(self) -> GnssProperties: ...
+
+    def setProperties(self, properties: GnssProperties) -> None:
+        """Validate and replace the model, then reset; ValueError if invalid."""
+
+    def getGeodeticPosition(self) -> GeodeticPosition: ...
+
+    def getEnuVelocity(self) -> Annotated[NDArray[numpy.float64], dict(shape=(3), order='C')]: ...
+
+    def setGeodeticPosition(self, position: GeodeticPosition) -> None: ...
+
+    def setEnuVelocity(self, velocity: Annotated[NDArray[numpy.float64], dict(shape=(3), order='C')]) -> None: ...
+
+class ThermalEnvironment:
+    @overload
+    def __init__(self) -> None: ...
+
+    @overload
+    def __init__(self, ambientTemperature: float, skyTemperature: float) -> None: ...
+
+    @property
+    def ambientTemperature(self) -> float: ...
+
+    @ambientTemperature.setter
+    def ambientTemperature(self, arg: float, /) -> None: ...
+
+    @property
+    def skyTemperature(self) -> float: ...
+
+    @skyTemperature.setter
+    def skyTemperature(self, arg: float, /) -> None: ...
+
+class ThermalScene:
+    def __init__(self) -> None: ...
+
+    @property
+    def environment(self) -> ThermalEnvironment: ...
+
+    @environment.setter
+    def environment(self, arg: ThermalEnvironment, /) -> None: ...
+
+    def capture(self, world: World) -> None: ...
+
+    def lookup(self, object: int, body: int) -> float: ...
+
+class ThermalCameraProperties:
+    def __init__(self) -> None: ...
+
+    @property
+    def name(self) -> str: ...
+
+    @name.setter
+    def name(self, arg: str, /) -> None: ...
+
+    @property
+    def full_name(self) -> str: ...
+
+    @full_name.setter
+    def full_name(self, arg: str, /) -> None: ...
+
+    @property
+    def width(self) -> int: ...
+
+    @width.setter
+    def width(self, arg: int, /) -> None: ...
+
+    @property
+    def height(self) -> int: ...
+
+    @height.setter
+    def height(self, arg: int, /) -> None: ...
+
+    @property
+    def xOffset(self) -> int: ...
+
+    @xOffset.setter
+    def xOffset(self, arg: int, /) -> None: ...
+
+    @property
+    def yOffset(self) -> int: ...
+
+    @yOffset.setter
+    def yOffset(self, arg: int, /) -> None: ...
+
+    @property
+    def clipNear(self) -> float: ...
+
+    @clipNear.setter
+    def clipNear(self, arg: float, /) -> None: ...
+
+    @property
+    def clipFar(self) -> float: ...
+
+    @clipFar.setter
+    def clipFar(self, arg: float, /) -> None: ...
+
+    @property
+    def hFOV(self) -> float: ...
+
+    @hFOV.setter
+    def hFOV(self, arg: float, /) -> None: ...
+
+    @property
+    def lens(self) -> CameraLensModel: ...
+
+    @lens.setter
+    def lens(self, arg: CameraLensModel, /) -> None: ...
+
+    @property
+    def noiseStd(self) -> float: ...
+
+    @noiseStd.setter
+    def noiseStd(self, arg: float, /) -> None: ...
+
+    @property
+    def resolution(self) -> float: ...
+
+    @resolution.setter
+    def resolution(self, arg: float, /) -> None: ...
+
+    @property
+    def minTemperature(self) -> float: ...
+
+    @minTemperature.setter
+    def minTemperature(self, arg: float, /) -> None: ...
+
+    @property
+    def maxTemperature(self) -> float: ...
+
+    @maxTemperature.setter
+    def maxTemperature(self, arg: float, /) -> None: ...
+
+    @property
+    def latency(self) -> float: ...
+
+    @latency.setter
+    def latency(self, arg: float, /) -> None: ...
+
+    @property
+    def latencyJitter(self) -> float: ...
+
+    @latencyJitter.setter
+    def latencyJitter(self, arg: float, /) -> None: ...
+
+    @property
+    def seed(self) -> int: ...
+
+    @seed.setter
+    def seed(self, arg: int, /) -> None: ...
+
+class ThermalCamera(Sensor):
+    @staticmethod
+    def getStaticType() -> SensorType: ...
+
+    def getProperties(self) -> ThermalCameraProperties: ...
+
+    def setProperties(self, properties: ThermalCameraProperties) -> None: ...
+
+    def getTemperatureImage(self) -> Annotated[NDArray[numpy.float32], dict(order='C')]:
+        """
+        Delivered apparent temperatures as a (height, width) float32 array [K].
+        """
+
+    def setCaptureTemperatureImage(self, image: Annotated[NDArray[numpy.float32], dict(order='C', device='cpu', writable=False)]) -> None: ...
+
+    def captureFromSegmentation(self, scene: ThermalScene, objects: Annotated[NDArray[numpy.int32], dict(order='C', device='cpu', writable=False)], bodies: Annotated[NDArray[numpy.int32], dict(order='C', device='cpu', writable=False)]) -> None:
+        """
+        Write the next capture from object and body images; then call commitCapture(time).
+        """
+
+    def update(self, world: World) -> None: ...
+
+    def resetNoise(self) -> None: ...
+
+    @staticmethod
+    def apparentTemperature(temperature: float, emissivity: float, surroundings: float) -> float: ...
+
+    @staticmethod
+    def colorize(image: Annotated[NDArray[numpy.float32], dict(order='C', device='cpu', writable=False)], minTemperature: float, maxTemperature: float) -> Annotated[NDArray[numpy.uint8], dict(order='C')]:
+        """Iron-palette RGBA uint8 image of a temperature image (shape + (4,))."""
+
+    def commitCapture(self, acquisitionTime: float) -> None:
+        """
+        Commit the capture written with the setCapture...() methods as acquired at this world time; with a latency it is delivered later (in World.integrate()).
+        """
+
+    def getDeliveryTimeStamp(self) -> float:
+        """
+        World time at which the delivered capture was delivered; negative before the first.
+        """
+
+    def getDroppedCaptureCount(self) -> int:
+        """Captures dropped because the latency queue was full."""
+
+    def getPendingCaptureCount(self) -> int:
+        """Captures waiting for delivery."""
+
+class EventCameraProperties:
+    def __init__(self) -> None: ...
+
+    @property
+    def name(self) -> str: ...
+
+    @name.setter
+    def name(self, arg: str, /) -> None: ...
+
+    @property
+    def full_name(self) -> str: ...
+
+    @full_name.setter
+    def full_name(self, arg: str, /) -> None: ...
+
+    @property
+    def width(self) -> int: ...
+
+    @width.setter
+    def width(self, arg: int, /) -> None: ...
+
+    @property
+    def height(self) -> int: ...
+
+    @height.setter
+    def height(self, arg: int, /) -> None: ...
+
+    @property
+    def xOffset(self) -> int: ...
+
+    @xOffset.setter
+    def xOffset(self, arg: int, /) -> None: ...
+
+    @property
+    def yOffset(self) -> int: ...
+
+    @yOffset.setter
+    def yOffset(self, arg: int, /) -> None: ...
+
+    @property
+    def clipNear(self) -> float: ...
+
+    @clipNear.setter
+    def clipNear(self, arg: float, /) -> None: ...
+
+    @property
+    def clipFar(self) -> float: ...
+
+    @clipFar.setter
+    def clipFar(self, arg: float, /) -> None: ...
+
+    @property
+    def hFOV(self) -> float: ...
+
+    @hFOV.setter
+    def hFOV(self, arg: float, /) -> None: ...
+
+    @property
+    def lens(self) -> CameraLensModel: ...
+
+    @lens.setter
+    def lens(self, arg: CameraLensModel, /) -> None: ...
+
+    @property
+    def positiveThreshold(self) -> float: ...
+
+    @positiveThreshold.setter
+    def positiveThreshold(self, arg: float, /) -> None: ...
+
+    @property
+    def negativeThreshold(self) -> float: ...
+
+    @negativeThreshold.setter
+    def negativeThreshold(self, arg: float, /) -> None: ...
+
+    @property
+    def thresholdStd(self) -> float: ...
+
+    @thresholdStd.setter
+    def thresholdStd(self, arg: float, /) -> None: ...
+
+    @property
+    def refractoryPeriod(self) -> float: ...
+
+    @refractoryPeriod.setter
+    def refractoryPeriod(self, arg: float, /) -> None: ...
+
+    @property
+    def backgroundActivityRate(self) -> float: ...
+
+    @backgroundActivityRate.setter
+    def backgroundActivityRate(self, arg: float, /) -> None: ...
+
+    @property
+    def logEpsilon(self) -> float: ...
+
+    @logEpsilon.setter
+    def logEpsilon(self, arg: float, /) -> None: ...
+
+    @property
+    def seed(self) -> int: ...
+
+    @seed.setter
+    def seed(self, arg: int, /) -> None: ...
+
+class EventCamera(Sensor):
+    @staticmethod
+    def getStaticType() -> SensorType: ...
+
+    def getProperties(self) -> EventCameraProperties: ...
+
+    def setProperties(self, properties: EventCameraProperties) -> None: ...
+
+    def addFrame(self, luminance: Annotated[NDArray[numpy.float32], dict(order='C', device='cpu', writable=False)], time: float) -> None:
+        """
+        Turn a (height, width) linear luminance frame into the events since the previous frame.
+        """
+
+    def getEvents(self) -> dict:
+        """
+        Events of the last frame as a dict of arrays t (float64 s), x, y (uint16) and p (int8 +-1).
+        """
+
+    def resetHistory(self) -> None: ...
+
+    def hasHistory(self) -> bool: ...
+
+    def resetNoise(self) -> None: ...
+
 class ObjectType(enum.IntEnum):
     SPHERE = 0
 
@@ -3200,6 +3819,18 @@ class Object:
         Returns:
             int: the label (0 if none).
         """
+
+    def setTemperature(self, temperature: float) -> None:
+        """
+        Surface temperature thermal cameras see [K]; NaN uses the ambient temperature of the world.
+        """
+
+    def getTemperature(self) -> float: ...
+
+    def setEmissivity(self, emissivity: float) -> None:
+        """Thermal emissivity in [0, 1] (default 0.95)."""
+
+    def getEmissivity(self) -> float: ...
 
     def setIndexInWorld(self, index: int) -> None:
         """
@@ -3568,7 +4199,7 @@ class SingleBodyObject(Object):
     @overload
     def setOrientation(self, w: float = 1.0, x: float = 0.0, y: float = 0.0, z: float = 0.0) -> None:
         """
-        Set the specified orientation (expressed as a quaternion [x,y,z,w]) for the body.
+        Set the specified orientation (expressed as a quaternion [w,x,y,z]) for the body.
 
         Args:
             w (float): scalar component of the quaternion.
@@ -3589,10 +4220,10 @@ class SingleBodyObject(Object):
     @overload
     def setOrientation(self, quaternion: Annotated[NDArray[numpy.float64], dict(order='C')]) -> None:
         """
-        Set the specified orientation (expressed as a quaternion [x,y,z,w]) for the body.
+        Set the specified orientation (expressed as a quaternion [w,x,y,z]) for the body.
 
         Args:
-            quaternion (np.array[float[4]]): quaternion [x,y,z,w].
+            quaternion (np.array[float[4]]): quaternion [w,x,y,z].
         """
 
     @overload
@@ -4927,6 +5558,33 @@ class ArticulatedSystem(Object):
 
     @overload
     def clearBodySegmentationLabels(self) -> None: ...
+
+    @overload
+    def setBodyTemperature(self, body_idx: int, temperature: float) -> None:
+        """Body surface temperature [K]; NaN uses the object's."""
+
+    @overload
+    def setBodyTemperature(self, body_name: str, temperature: float) -> None: ...
+
+    def getBodyTemperature(self, body_idx: int) -> float: ...
+
+    @overload
+    def setBodyEmissivity(self, body_idx: int, emissivity: float) -> None:
+        """Body emissivity in [0, 1]; NaN uses the object's."""
+
+    @overload
+    def setBodyEmissivity(self, body_name: str, emissivity: float) -> None: ...
+
+    def getBodyEmissivity(self, body_idx: int) -> float: ...
+
+    def setCommandDelay(self, delay: float) -> None:
+        """
+        Delay the PD targets, feedforward force, actuator torques and thrusts by this many seconds of physics steps (0 to 60). Waiting commands are discarded.
+        """
+
+    def getCommandDelay(self) -> float: ...
+
+    def getPendingCommandCount(self) -> int: ...
 
     def getDOF(self) -> int:
         """
@@ -8117,7 +8775,11 @@ class RaisimServer:
 
     def killServer(self) -> None: ...
 
-    def integrateWorldThreadSafe(self) -> None: ...
+    def integrateWorldThreadSafe(self) -> None:
+        """
+        Integrate the world while holding the World mutex (see the C++ documentation). The call releases the
+        GIL; Python callbacks of the step, such as fluid samplers, take it while they run.
+        """
 
     def applyInteractionForce(self) -> None: ...
 
@@ -8133,7 +8795,13 @@ class RaisimServer:
 
     def isTerminateRequested(self) -> bool: ...
 
-    def needsSensorUpdate(self) -> bool: ...
+    def needsSensorUpdate(self) -> bool:
+        """
+        Whether a camera of a world robot or a visual articulated system is due for a viewer update. It locks each
+        camera and visual articulated system and walks the World's objects without the World lock: while the server
+        is running, call it between lockVisualizationServerMutex() and unlockVisualizationServerMutex(), because the
+        server thread adds and removes the objects the viewer requests. The GIL is released while it runs.
+        """
 
     def processRequests(self) -> bool: ...
 
@@ -9321,6 +9989,19 @@ class World:
         """
         Collision bodies as ray tests see them, with their poses and sensor materials. Like getObject(), each body's object belongs to the World: use it only while the World holds it.
         """
+
+    def setGeodeticReference(self, reference: GeodeticReference) -> None: ...
+
+    def getGeodeticReference(self) -> GeodeticReference: ...
+
+    def setMagneticField(self, field: Annotated[NDArray[numpy.float64], dict(order='C')]) -> None:
+        """Uniform magnetic field in the world frame [T]."""
+
+    def getMagneticField(self) -> Annotated[NDArray[numpy.float64], dict(order='C')]: ...
+
+    def setThermalEnvironment(self, environment: ThermalEnvironment) -> None: ...
+
+    def getThermalEnvironment(self) -> ThermalEnvironment: ...
 
     @overload
     def addVoxelMap(self, voxel_size: float, min_key: Sequence[int], size: Sequence[int], material: str = 'default', collision_group: int = 9223372036854775808, collision_mask: int = 18446744073709551615) -> VoxelMap: ...

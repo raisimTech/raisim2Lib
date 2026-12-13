@@ -96,26 +96,6 @@ raisim::MatDyn convert_np_to_matdyn(const NDArray &array) {
 }
 
 
-/// \brief: convert from np.array[float[n,m]] to raisim::Vec<3>
-raisim::Vec<3> convert_np_to_vec3(const NDArray &array) {
-  // check dimensions and shape
-  if (array.size() != 3) {
-    std::ostringstream s;
-    s << "error: the vector should have 3 elements"
-      << array.ndim() << ".";
-    throw std::domain_error(s.str());
-  }
-
-  // create raisim matrix
-  raisim::Vec<3> vec;
-  vec[0] = *ndarray_data(array, 0);
-  vec[1] = *ndarray_data(array, 1);
-  vec[2] = *ndarray_data(array, 2);
-
-  // return matrix
-  return vec;
-}
-
 /// \brief: convert from raisim::Transformation to np.array[float[4,4]]
 NDArray convert_transformation_to_np(const raisim::Transformation &transfo) {
 
@@ -148,41 +128,6 @@ NDArray convert_transformation_to_np(const raisim::Transformation &transfo) {
 }
 
 
-/// \brief: convert from np.array[float[4,4]] to raisim::Transformation
-raisim::Transformation convert_np_to_transformation(const NDArray &array) {
-
-    // check dimensions and shape
-    if (array.ndim() != 2) {
-        std::ostringstream s;
-        s << "error: expecting the given array to have a dimension of 2, but got instead a dimension of "
-            << array.ndim() << ".";
-        throw std::domain_error(s.str());
-    }
-    if (array.shape(0) != 4 || array.shape(1) != 4) {
-        std::ostringstream s;
-        s << "error: expecting the given array to have a shape (4,4), but got instead a shape of ("
-            << array.shape(0) << "," << array.shape(1) << ").";
-        throw std::domain_error(s.str());
-    }
-
-    // create transformation
-    raisim::Transformation transfo;
-    raisim::Mat<3,3> rot = transfo.rot;
-    raisim::Vec<3> pos = transfo.pos;
-
-    // fill rotation matrix
-    for (size_t i=0; i<3; i++)
-        for (size_t j=0; j<3; j++)
-            rot(i, j) = *ndarray_data(array, i, j);
-
-    // fill position vector
-    for (size_t i=0; i<3; i++)
-        pos[i] = *ndarray_data(array, i, 3);
-
-    return transfo;
-}
-
-
 /// \brief: convert from Eigen::Quaterniond to np.array[float[4]]
 NDArray convert_quaternion_to_np(const Eigen::Quaterniond &quaternion) {
     // create vector of size 4
@@ -199,23 +144,8 @@ NDArray convert_quaternion_to_np(const Eigen::Quaterniond &quaternion) {
 }
 
 
-/// \brief: convert from np.array[float[4]] to Eigen::Quaterniond
+/// \brief: convert from np.array[float[4]] ([w, x, y, z]) to Eigen::Quaterniond
 Eigen::Quaterniond convert_np_to_quaternion(const NDArray &array) {
-
-    // check dimensions and shape
-    if (array.size() != 4) {
-        std::ostringstream s;
-        s << "error: expecting the given array to have a size of 4, but got instead a size of "
-            << array.size() << ".";
-        throw std::domain_error(s.str());
-    }
-
-    // create quaternion
-    Eigen::Quaterniond quaternion(*ndarray_data(array, 0),
-                                  *ndarray_data(array, 1),
-                                  *ndarray_data(array, 2),
-                                  *ndarray_data(array, 3));
-
-    // return quaternion
-    return quaternion;
+    const raisim::Vec<4> quaternion = convert_np_to_vec<4>(array);
+    return Eigen::Quaterniond(quaternion[0], quaternion[1], quaternion[2], quaternion[3]);
 }

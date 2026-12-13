@@ -48,6 +48,9 @@ void init_wrench_sensors(py::module_& m);
 void init_segmentation(py::module_& m);
 void init_sensor_models(py::module_& m);
 void init_ground_truth(py::module_& m);
+#if RAISIMPY_HAS_EXTRA_SENSORS
+void init_extra_sensors(py::module_& m);
+#endif
 
 void init_sensors(py::module_ &m) {
     init_sensor_models(m);
@@ -66,6 +69,13 @@ void init_sensors(py::module_ &m) {
         .value("SEGMENTATION", raisim::Sensor::Type::SEGMENTATION)
 #endif
         .value("NORMAL", raisim::Sensor::Type::NORMAL)
+#if RAISIMPY_HAS_EXTRA_SENSORS
+        .value("MAGNETOMETER", raisim::Sensor::Type::MAGNETOMETER)
+        .value("BAROMETER", raisim::Sensor::Type::BAROMETER)
+        .value("GNSS", raisim::Sensor::Type::GNSS)
+        .value("THERMAL", raisim::Sensor::Type::THERMAL)
+        .value("EVENT", raisim::Sensor::Type::EVENT)
+#endif
         .value("OPTICAL_FLOW", raisim::Sensor::Type::OPTICAL_FLOW);
 
     py::enum_<raisim::Sensor::MeasurementSource>(m, "SensorMeasurementSource", py::is_arithmetic())
@@ -95,11 +105,13 @@ void init_sensors(py::module_ &m) {
         .def("setUpdateTimeStamp", &raisim::Sensor::setUpdateTimeStamp)
         .def("updatePose", &raisim::Sensor::updatePose)
         .def("getMeasurementSource", &raisim::Sensor::getMeasurementSource)
-        .def("setMeasurementSource", &raisim::Sensor::setMeasurementSource)
+        .def("setMeasurementSource", [](raisim::Sensor& self, raisim::Sensor::MeasurementSource source) {
+            raisingFatal([&] { self.setMeasurementSource(source); });
+          }, py::arg("source"))
         .def("getFrameId", &raisim::Sensor::getFrameId)
-        .def("lockMutex", &raisim::Sensor::lockMutex)
+        .def("lockMutex", &raisim::Sensor::lockMutex, py::call_guard<py::gil_scoped_release>())
         .def("unlockMutex", &raisim::Sensor::unlockMutex)
-        .def("lock", &raisim::Sensor::lock)
+        .def("lock", &raisim::Sensor::lock, py::call_guard<py::gil_scoped_release>())
         .def("unlock", &raisim::Sensor::unlock);
 
     py::class_<raisim::SensorSet>(m, "SensorSet")
@@ -484,4 +496,7 @@ void init_sensors(py::module_ &m) {
     init_segmentation(m);
 #endif
     init_ground_truth(m);
+#if RAISIMPY_HAS_EXTRA_SENSORS
+    init_extra_sensors(m);
+#endif
 }

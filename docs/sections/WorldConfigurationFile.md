@@ -16,6 +16,8 @@ locale the application runs in. Vector-valued attributes (`Vec<3>`,
 commas, e.g. `pos="0 0 1"` or `pos="0, 0, 1"`. The token `[THIS_DIR]` anywhere in the file is replaced by
 the directory that contains the file, so resource paths can be written relative
 to the file, e.g. `urdf_path="[THIS_DIR]/../anymal/urdf/anymal.urdf"`.
+It is replaced after the [templates](#configuration-template) are expanded, so
+the folder name is used as it is, also when it contains `&`, `{...}` or `@@`.
 A relative `urdf_path` or `include` path names a file in the process working
 directory or, if there is none, a file relative to the folder of the XML file
 that names it. Other relative paths without `[THIS_DIR]` are resolved against
@@ -208,10 +210,12 @@ A single rigid body made of several primitive collision shapes. `com` and the
 
 [Example](https://github.com/raisimTech/raisim2Lib/blob/main/rsc/xmlScripts/material/material.xml)
 
-An infinite static plane. Its collision group is fixed, so only the mask can be set.
+An infinite static plane.
 
 **attributes**: `name` [string], (optional, default=0) `height` [float],
-(optional, default `default`) `material` [string], (optional, default=-1) `collision_mask`, (optional) `appearance` [string\]
+(optional, default `default`) `material` [string],
+(optional, default=the static collision group `RAISIM_STATIC_COLLISION_GROUP`) `collision_group`,
+(optional, default=-1) `collision_mask`, (optional) `appearance` [string\]
 
 ### heightmap
 
@@ -220,7 +224,8 @@ An infinite static plane. Its collision group is fixed, so only the mask can be 
 **attributes (all options)**: `name` [string],
 (optional, default `default`) `material` [string],
 (optional) `appearance` [string],
-(optional, default=1) `collision_group`, (optional, default=-1) `collision_mask`,
+(optional, default=the static collision group `RAISIM_STATIC_COLLISION_GROUP`) `collision_group`,
+(optional, default=-1) `collision_mask`,
 (optional, default=0) `center_x`, `center_y`, `center_z` [float],
 (optional, default=identity) `quat` [w, x, y, z].
 `center_x` and `center_y` place the grid center in the height map's frame, `center_z`
@@ -237,12 +242,17 @@ are present, the first one in this list is used.
    `terrain_properties` (alias `terrainProperties`) with the attributes
    `frequency` [float], `z_scale` [float], `fractal_octaves` [int],
    `fractal_lacunarity` [float], `fractal_gain` [float], `step_size` [float], `seed` [int], and (optional, default=0) `height_offset` [float].
-   This option currently ignores `collision_group` and `collision_mask`.
 3. PNG image: `png` [string], (optional, default=10) `x_size` and `y_size` [float], `z_scale` (alias `height_scale`) [float], and `z_offset`
    (alias `height_offset`) [float]. The sample counts come from the image
    resolution.
 4. Text file: `text` [string], the path of a height-map text file, which also
    stores the sample counts and sizes.
+
+(optional) `visual_height` [list of float] with `x_sample * y_sample` values
+replaces only the drawn heights, as `HeightMap::updateVisualHeight()` does; the
+heights above stay the collision surface. `exportToXml` writes it for a height
+map whose drawn heights differ from its collision heights. A height map with
+`soil` takes none.
 
 ### articulatedSystem / articulated_system
 
@@ -266,7 +276,14 @@ relative to the folder of the XML file, also when that file is included by
 another. A URDF found in neither place is a fatal error.
 
 1. \<child> `state`: \<attribute> `qpos` [VecDyn], the generalized coordinate,
-   (optional, default=zeros) `qvel` [VecDyn], the generalized velocity
+   (optional, default=zeros) `qvel` [VecDyn], the generalized velocity,
+   (optional, default=the URDF's) `base_pos` [Vec<3>] and `base_quat` [Vec<4>],
+   the pose of a fixed base (`setBasePos()`, `setBaseOrientation()`). Only a
+   fixed-base system takes them.
+
+The robot is built from its URDF when the file loads. Changes made to its model
+at run time, such as joint limits, damping, masses or collision shapes, are not
+saved by `exportToXml`.
 
 ### object_class
 
@@ -305,6 +322,15 @@ with `exportToXml`.
   scheme, control mode, PD gains, targets, and feedforward force of
   articulated systems (`kp`, `kd`, `qref`, `uref`, and `feedforward`
   are then required).
+- `command_delay` attribute of the `tuning` child of an articulated system
+  (seconds, `ArticulatedSystem::setCommandDelay`); omitted when zero.
+- `temperature` and `emissivity` attributes of an object, and `body_thermal`
+  children of an articulated system (`body`, `temperature`, `emissivity`): the
+  thermal properties thermal cameras see. Omitted when unset.
+- `geodetic_reference` (`latitude`, `longitude`, `altitude`, `heading`),
+  `magnetic_field` (`value`) and `thermal_environment` (`ambient`, `sky`)
+  under `raisim`: `World::setGeodeticReference`, `World::setMagneticField` and
+  `World::setThermalEnvironment`.
 - `sensors` and `actuators` children of an articulated system. See
   [Sensors](./Sensors.md) and [Actuators](./Actuators.md). Cameras keep their
   lens, shutter, latency and depth model, and LiDARs their latency and return

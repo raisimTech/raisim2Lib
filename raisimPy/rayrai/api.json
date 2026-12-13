@@ -2995,10 +2995,56 @@
     ]
   },
   {
+    "name": "raisin::color::encodeDisplayChannel",
+    "kind": "FunctionDecl",
+    "file": "rayrai/include/rayrai/Color.hpp",
+    "line": 44,
+    "source": "inline float encodeDisplayChannel(float linear, float gamma)",
+    "type": "float (float, float)",
+    "resultcanonical": "float",
+    "args": [
+      {
+        "name": "linear",
+        "type": "float",
+        "canonical": "float",
+        "source": "float linear"
+      },
+      {
+        "name": "gamma",
+        "type": "float",
+        "canonical": "float",
+        "source": "float gamma"
+      }
+    ]
+  },
+  {
+    "name": "raisin::color::decodeDisplayChannel",
+    "kind": "FunctionDecl",
+    "file": "rayrai/include/rayrai/Color.hpp",
+    "line": 52,
+    "source": "inline float decodeDisplayChannel(float encoded, float gamma)",
+    "type": "float (float, float)",
+    "resultcanonical": "float",
+    "args": [
+      {
+        "name": "encoded",
+        "type": "float",
+        "canonical": "float",
+        "source": "float encoded"
+      },
+      {
+        "name": "gamma",
+        "type": "float",
+        "canonical": "float",
+        "source": "float gamma"
+      }
+    ]
+  },
+  {
     "name": "raisin::color::applyDisplayGamma",
     "kind": "FunctionDecl",
     "file": "rayrai/include/rayrai/Color.hpp",
-    "line": 43,
+    "line": 60,
     "source": "inline glm::vec4 applyDisplayGamma(const glm::vec4& linearColor, float gamma)",
     "type": "glm::vec4 (const glm::vec4 &, float)",
     "resultcanonical": "glm::vec<4, float>",
@@ -3021,7 +3067,7 @@
     "name": "raisim::DepthCamera",
     "kind": "ClassDecl",
     "file": "rayrai/include/rayrai/Camera.hpp",
-    "line": 36,
+    "line": 38,
     "public": true,
     "members": [
       {
@@ -3038,7 +3084,7 @@
     "name": "raisin::Camera::RenderTargetDiagnostics",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/Camera.hpp",
-    "line": 60,
+    "line": 62,
     "public": true,
     "members": [
       {
@@ -3175,7 +3221,7 @@
     "name": "raisin::Camera::ProjectionMode",
     "kind": "EnumDecl",
     "file": "rayrai/include/rayrai/Camera.hpp",
-    "line": 82,
+    "line": 84,
     "public": true,
     "members": [
       {
@@ -3200,7 +3246,7 @@
     "name": "raisin::Camera::SensorStorageMode",
     "kind": "EnumDecl",
     "file": "rayrai/include/rayrai/Camera.hpp",
-    "line": 90,
+    "line": 92,
     "public": true,
     "members": [
       {
@@ -3225,7 +3271,7 @@
     "name": "raisin::Camera::ShutterImage",
     "kind": "EnumDecl",
     "file": "rayrai/include/rayrai/Camera.hpp",
-    "line": 498,
+    "line": 526,
     "public": true,
     "members": [
       {
@@ -3282,7 +3328,7 @@
     "name": "raisin::Camera::LensSource",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/Camera.hpp",
-    "line": 1346,
+    "line": 1414,
     "public": false,
     "members": [
       {
@@ -3331,7 +3377,7 @@
     "name": "raisin::Camera::LensSourceFormat",
     "kind": "EnumDecl",
     "file": "rayrai/include/rayrai/Camera.hpp",
-    "line": 1357,
+    "line": 1425,
     "public": false,
     "members": []
   },
@@ -3339,7 +3385,7 @@
     "name": "raisin::Camera::ReadbackRing",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/Camera.hpp",
-    "line": 1451,
+    "line": 1526,
     "public": false,
     "members": [
       {
@@ -3396,7 +3442,7 @@
     "name": "raisin::Camera",
     "kind": "ClassDecl",
     "file": "rayrai/include/rayrai/Camera.hpp",
-    "line": 56,
+    "line": 58,
     "public": true,
     "members": [
       {
@@ -3760,6 +3806,94 @@
       {
         "name": "Camera",
         "kind": "CXXConstructor",
+        "type": "void (raisim::ThermalCamera &)",
+        "canonical": "void (raisim::ThermalCamera &)",
+        "source": "explicit Camera(raisim::ThermalCamera& thermalCam)",
+        "comment": "/**\n   * @brief Construct a camera for a raisim thermal camera and allocate its segmentation target\n   * (RayraiWindow::renderThermal()). Requires a current GL context; projection setup is as for the\n   * RGB overload.\n   * @param thermalCam Raisim thermal camera to mirror.\n   */",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "thermalCam",
+            "type": "raisim::ThermalCamera &",
+            "canonical": "raisim::ThermalCamera &",
+            "source": "raisim::ThermalCamera& thermalCam"
+          }
+        ]
+      },
+      {
+        "name": "Camera",
+        "kind": "CXXConstructor",
+        "type": "void (const raisim::ThermalCamera::ThermalCameraProperties &)",
+        "canonical": "void (const raisim::ThermalCamera::ThermalCameraProperties &)",
+        "source": "explicit Camera(const raisim::ThermalCamera::ThermalCameraProperties& properties)",
+        "comment": "/// Build the segmentation target from copied calibration; never accesses a live sensor.\n  /// @param properties Thermal camera calibration.",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "properties",
+            "type": "const raisim::ThermalCamera::ThermalCameraProperties &",
+            "canonical": "const raisim::ThermalCamera::ThermalCameraProperties &",
+            "source": "const raisim::ThermalCamera::ThermalCameraProperties& properties"
+          }
+        ]
+      },
+      {
+        "name": "Camera",
+        "kind": "CXXConstructor",
+        "type": "void (raisim::EventCamera &)",
+        "canonical": "void (raisim::EventCamera &)",
+        "source": "explicit Camera(raisim::EventCamera& eventCam)",
+        "comment": "/**\n   * @brief Construct a camera for a raisim event camera and allocate its color targets\n   * (RayraiWindow::renderEvents()). Requires a current GL context; projection setup is as for the\n   * RGB overload.\n   * @param eventCam Raisim event camera to mirror.\n   */",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "eventCam",
+            "type": "raisim::EventCamera &",
+            "canonical": "raisim::EventCamera &",
+            "source": "raisim::EventCamera& eventCam"
+          }
+        ]
+      },
+      {
+        "name": "Camera",
+        "kind": "CXXConstructor",
+        "type": "void (const raisim::EventCamera::EventCameraProperties &)",
+        "canonical": "void (const raisim::EventCamera::EventCameraProperties &)",
+        "source": "explicit Camera(const raisim::EventCamera::EventCameraProperties& properties)",
+        "comment": "/// Build the color targets from copied calibration; never accesses a live sensor.\n  /// @param properties Event camera calibration.",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "properties",
+            "type": "const raisim::EventCamera::EventCameraProperties &",
+            "canonical": "const raisim::EventCamera::EventCameraProperties &",
+            "source": "const raisim::EventCamera::EventCameraProperties& properties"
+          }
+        ]
+      },
+      {
+        "name": "Camera",
+        "kind": "CXXConstructor",
         "type": "void (const Camera &)",
         "canonical": "void (const raisin::Camera &)",
         "source": "Camera(const Camera&) = delete",
@@ -4116,6 +4250,50 @@
             "type": "const raisim::OpticalFlowCamera::OpticalFlowCameraProperties &",
             "canonical": "const raisim::OpticalFlowCamera::OpticalFlowCameraProperties &",
             "source": "const raisim::OpticalFlowCamera::OpticalFlowCameraProperties& properties"
+          }
+        ]
+      },
+      {
+        "name": "setSensorProjection",
+        "kind": "CXXMethod",
+        "type": "void (const raisim::ThermalCamera::ThermalCameraProperties &)",
+        "canonical": "void (const raisim::ThermalCamera::ThermalCameraProperties &)",
+        "source": "void setSensorProjection(const raisim::ThermalCamera::ThermalCameraProperties& properties)",
+        "comment": "/// @brief Project as a thermal camera with @p properties, without allocating render targets.\n  /// @param properties Thermal camera calibration.",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "properties",
+            "type": "const raisim::ThermalCamera::ThermalCameraProperties &",
+            "canonical": "const raisim::ThermalCamera::ThermalCameraProperties &",
+            "source": "const raisim::ThermalCamera::ThermalCameraProperties& properties"
+          }
+        ]
+      },
+      {
+        "name": "setSensorProjection",
+        "kind": "CXXMethod",
+        "type": "void (const raisim::EventCamera::EventCameraProperties &)",
+        "canonical": "void (const raisim::EventCamera::EventCameraProperties &)",
+        "source": "void setSensorProjection(const raisim::EventCamera::EventCameraProperties& properties)",
+        "comment": "/// @brief Project as an event camera with @p properties, without allocating render targets.\n  /// @param properties Event camera calibration.",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "properties",
+            "type": "const raisim::EventCamera::EventCameraProperties &",
+            "canonical": "const raisim::EventCamera::EventCameraProperties &",
+            "source": "const raisim::EventCamera::EventCameraProperties& properties"
           }
         ]
       },
@@ -6958,6 +7136,68 @@
         ]
       },
       {
+        "name": "getRawImage",
+        "kind": "CXXMethod",
+        "type": "void (raisim::ThermalCamera &, bool) const",
+        "canonical": "void (raisim::ThermalCamera &, bool) const",
+        "source": "void getRawImage(raisim::ThermalCamera& sensor, bool flipVertical = true) const",
+        "comment": "/**\n   * @brief Write a raisim thermal camera's capture from the last RayraiWindow::renderThermal() of\n   * this camera and commit it at that render's capture time (getSensorCaptureTime() of\n   * SEGMENTATION; a render without a sensor leaves the sensor's time stamps).\n   *\n   * Reads the segmentation target and turns each pixel's object and body into the apparent\n   * temperature of the physics snapshot the last segmentation render of this camera drew\n   * (raisim::ThermalCamera::captureFromSegmentation()). Fatal unless the sizes match and this camera\n   * was rendered with renderThermal() or renderSegmentation().\n   * @param sensor Raisim thermal camera that receives the capture.\n   * @param flipVertical Whether to flip rows from GL origin to image origin.\n   */",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": true,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "sensor",
+            "type": "raisim::ThermalCamera &",
+            "canonical": "raisim::ThermalCamera &",
+            "source": "raisim::ThermalCamera& sensor"
+          },
+          {
+            "name": "flipVertical",
+            "type": "bool",
+            "canonical": "bool",
+            "source": "bool flipVertical = true"
+          }
+        ]
+      },
+      {
+        "name": "getRawImage",
+        "kind": "CXXMethod",
+        "type": "void (raisim::EventCamera &, double, bool) const",
+        "canonical": "void (raisim::EventCamera &, double, bool) const",
+        "source": "void getRawImage(raisim::EventCamera& sensor, double frameTime = std::numeric_limits<double>::quiet_NaN(),\n                   bool flipVertical = true) const",
+        "comment": "/**\n   * @brief Turn the color image of this camera into a raisim event camera's next frame of events.\n   *\n   * Reads the scene color as linear luminance (readSceneLuminance(), with the camera's current\n   * gamma: read before changing it) and passes it to\n   * raisim::EventCamera::addFrame() at the COLOR capture time (getSensorCaptureTime()), or at\n   * @p frameTime when the render had no sensor. Fatal unless the sizes match and a time is finite.\n   * @param sensor Raisim event camera that receives the frame.\n   * @param frameTime World time of the frame when the render left no capture time [s].\n   * @param flipVertical Whether to flip rows from GL origin to image origin.\n   */",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": true,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "sensor",
+            "type": "raisim::EventCamera &",
+            "canonical": "raisim::EventCamera &",
+            "source": "raisim::EventCamera& sensor"
+          },
+          {
+            "name": "frameTime",
+            "type": "double",
+            "canonical": "double",
+            "source": "double frameTime = std::numeric_limits<double>::quiet_NaN()"
+          },
+          {
+            "name": "flipVertical",
+            "type": "bool",
+            "canonical": "bool",
+            "source": "bool flipVertical = true"
+          }
+        ]
+      },
+      {
         "name": "readNormals",
         "kind": "CXXMethod",
         "type": "void (float *, size_t, bool) const",
@@ -7112,6 +7352,40 @@
             "type": "size_t",
             "canonical": "unsigned long",
             "source": "size_t bytes"
+          },
+          {
+            "name": "flipVertical",
+            "type": "bool",
+            "canonical": "bool",
+            "source": "bool flipVertical = true"
+          }
+        ]
+      },
+      {
+        "name": "readSceneLuminance",
+        "kind": "CXXMethod",
+        "type": "void (float *, size_t, bool) const",
+        "canonical": "void (float *, unsigned long, bool) const",
+        "source": "void readSceneLuminance(float* destination, size_t samples, bool flipVertical = true) const",
+        "comment": "/**\n   * Synchronous readback of the scene color (the image getRawImage() reads for an RGB camera) as\n   * linear luminance, 0.2126 R + 0.7152 G + 0.0722 B of the color with this camera's display gamma\n   * undone (none with linear HDR rendering, whose scene color is linear).\n   * @param destination width * height floats, row-major from the top row with @p flipVertical.\n   * @param samples Capacity of @p destination in floats.\n   * @param flipVertical Whether to flip rows from GL origin to image origin.\n   */",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": true,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "destination",
+            "type": "float *",
+            "canonical": "float *",
+            "source": "float* destination"
+          },
+          {
+            "name": "samples",
+            "type": "size_t",
+            "canonical": "unsigned long",
+            "source": "size_t samples"
           },
           {
             "name": "flipVertical",
@@ -7356,7 +7630,7 @@
         "type": "void (float)",
         "canonical": "void (float)",
         "source": "void setGamma(float g)",
-        "comment": "/**\n   * @brief Set the display gamma (output encoded as `c^(1/g)`; default 1).\n   *\n   * Applied to the background clear color and passed to the scene shaders.\n   * @param g Gamma value.\n   */",
+        "comment": "/**\n   * @brief Set the display gamma: 2.2 (the default) encodes with the exact sRGB transfer function, any other value\n   * as `c^(1/g)` (1 leaves the output linear).\n   *\n   * Applied to the background clear color and passed to the scene shaders.\n   * @param g Gamma value.\n   */",
         "result": "void",
         "resultcanonical": "void",
         "static": false,
@@ -16892,7 +17166,7 @@
     "name": "raisin::RenderQualitySettings::ShadowsSettings",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RenderQuality.hpp",
-    "line": 694,
+    "line": 696,
     "public": true,
     "members": [
       {
@@ -17053,7 +17327,7 @@
     "name": "raisin::RenderQualitySettings::BloomSettings",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RenderQuality.hpp",
-    "line": 716,
+    "line": 718,
     "public": true,
     "members": [
       {
@@ -17166,7 +17440,7 @@
     "name": "raisin::RenderQualitySettings::DepthOfFieldSettings",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RenderQuality.hpp",
-    "line": 732,
+    "line": 734,
     "public": true,
     "members": [
       {
@@ -17207,7 +17481,7 @@
     "name": "raisin::RenderQualitySettings::FogSettings",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RenderQuality.hpp",
-    "line": 739,
+    "line": 741,
     "public": true,
     "members": [
       {
@@ -17303,7 +17577,7 @@
         "kind": "FieldDecl",
         "type": "glm::vec3",
         "canonical": "glm::vec<3, float>",
-        "source": "glm::vec3 volumetricColor{0.72f, 0.80f, 0.90f}",
+        "source": "glm::vec3 volumetricColor{0.477f, 0.604f, 0.787f}",
         "comment": "///< Mirrors volumetricFogColor."
       },
       {
@@ -17320,7 +17594,7 @@
     "name": "raisin::RenderQualitySettings::ToneMappingSettings",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RenderQuality.hpp",
-    "line": 755,
+    "line": 757,
     "public": true,
     "members": [
       {
@@ -17417,7 +17691,7 @@
     "name": "raisin::RenderQualitySettings::TemporalAaSettings",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RenderQuality.hpp",
-    "line": 769,
+    "line": 771,
     "public": true,
     "members": [
       {
@@ -17490,7 +17764,7 @@
         "kind": "FieldDecl",
         "type": "glm::vec4",
         "canonical": "glm::vec<4, float>",
-        "source": "glm::vec4 backgroundColorRgb255{20.0f, 20.0f, 30.0f, 255.0f}",
+        "source": "glm::vec4 backgroundColorRgb255{1.78f, 1.78f, 3.31f, 255.0f}",
         "comment": "///< Clear color, RGBA in 0..255 (shown where no sky/environment is drawn)."
       },
       {
@@ -17498,7 +17772,7 @@
         "kind": "FieldDecl",
         "type": "glm::vec3",
         "canonical": "glm::vec<3, float>",
-        "source": "glm::vec3 mainLightAmbient{0.38f, 0.40f, 0.45f}",
+        "source": "glm::vec3 mainLightAmbient{0.14f, 0.15f, 0.17f}",
         "comment": "///< Main light ambient color (linear RGB); also the sky fill on the simple-shading path."
       },
       {
@@ -17666,7 +17940,7 @@
         "kind": "FieldDecl",
         "type": "glm::vec3",
         "canonical": "glm::vec<3, float>",
-        "source": "glm::vec3 fogColor{0.72f, 0.80f, 0.90f}",
+        "source": "glm::vec3 fogColor{0.477f, 0.604f, 0.787f}",
         "comment": "///< Distance/height fog color when fogColorOverrideEnabled (linear RGB, >= 0)."
       },
       {
@@ -17738,7 +18012,7 @@
         "kind": "FieldDecl",
         "type": "glm::vec3",
         "canonical": "glm::vec<3, float>",
-        "source": "glm::vec3 volumetricFogColor{0.72f, 0.80f, 0.90f}",
+        "source": "glm::vec3 volumetricFogColor{0.477f, 0.604f, 0.787f}",
         "comment": "///< Volumetric fog color (linear RGB, >= 0)."
       },
       {
@@ -17826,8 +18100,8 @@
         "kind": "FieldDecl",
         "type": "float",
         "canonical": "float",
-        "source": "float gamma = 1.0f",
-        "comment": "///< Display gamma: output = pow(color, 1 / gamma); at least 0.01."
+        "source": "float gamma = 2.2f",
+        "comment": "///@}\n  /** @name Shading, tone mapping and color\n   *\n   *  Shading path selection, tone curve, exposure and post-process color controls.\n   */\n  ///@{\n  /// Display gamma: 2.2 (the default) encodes linear colour with the exact sRGB transfer function, any other\n  /// value with pow(color, 1 / gamma) (1 leaves it linear); at least 0.01."
       },
       {
         "name": "highFidelityPbr",
@@ -18130,7 +18404,7 @@
         "kind": "FieldDecl",
         "type": "glm::vec3",
         "canonical": "glm::vec<3, float>",
-        "source": "glm::vec3 proceduralCloudTint{0.84f, 0.86f, 0.88f}",
+        "source": "glm::vec3 proceduralCloudTint{0.674f, 0.711f, 0.748f}",
         "comment": "///< Cloud color (linear RGB, >= 0)."
       },
       {
@@ -18658,7 +18932,7 @@
         "kind": "FieldDecl",
         "type": "glm::vec3",
         "canonical": "glm::vec<3, float>",
-        "source": "glm::vec3 underwaterTint{0.30f, 0.60f, 0.85f}",
+        "source": "glm::vec3 underwaterTint{0.073f, 0.319f, 0.692f}",
         "comment": "///< Water color (linear RGB)."
       },
       {
@@ -20130,7 +20404,7 @@
         "kind": "StructDecl",
         "type": "raisin::RenderQualitySettings::FogSettings",
         "canonical": "raisin::RenderQualitySettings::FogSettings",
-        "source": "struct FogSettings {\n    float density = 0.01f;  ///< Mirrors fogDensity.\n    bool colorOverrideEnabled = false;  ///< Mirrors fogColorOverrideEnabled.\n    glm::vec3 color{0.72f, 0.80f, 0.90f};  ///< Mirrors fogColor.\n    bool heightEnabled = false;  ///< Mirrors heightFogEnabled.\n    float heightDensity = 0.0f;  ///< Mirrors heightFogDensity.\n    float heightBaseHeight = 0.0f;  ///< Mirrors heightFogBaseHeight.\n    float heightFalloff = 0.35f;  ///< Mirrors heightFogFalloff.\n    bool volumetricEnabled = false;  ///< Mirrors volumetricFogEnabled.\n    float volumetricDensity = 0.0f;  ///< Mirrors volumetricFogDensity.\n    float volumetricNoiseScale = 6.0f;  ///< Mirrors volumetricFogNoiseScale.\n    float volumetricNoiseStrength = 0.55f;  ///< Mirrors volumetricFogNoiseStrength.\n    glm::vec3 volumetricColor{0.72f, 0.80f, 0.90f};  ///< Mirrors volumetricFogColor.\n    float volumetricAnisotropy = 0.0f;  ///< Mirrors volumetricFogAnisotropy.\n  }",
+        "source": "struct FogSettings {\n    float density = 0.01f;  ///< Mirrors fogDensity.\n    bool colorOverrideEnabled = false;  ///< Mirrors fogColorOverrideEnabled.\n    glm::vec3 color{0.72f, 0.80f, 0.90f};  ///< Mirrors fogColor.\n    bool heightEnabled = false;  ///< Mirrors heightFogEnabled.\n    float heightDensity = 0.0f;  ///< Mirrors heightFogDensity.\n    float heightBaseHeight = 0.0f;  ///< Mirrors heightFogBaseHeight.\n    float heightFalloff = 0.35f;  ///< Mirrors heightFogFalloff.\n    bool volumetricEnabled = false;  ///< Mirrors volumetricFogEnabled.\n    float volumetricDensity = 0.0f;  ///< Mirrors volumetricFogDensity.\n    float volumetricNoiseScale = 6.0f;  ///< Mirrors volumetricFogNoiseScale.\n    float volumetricNoiseStrength = 0.55f;  ///< Mirrors volumetricFogNoiseStrength.\n    glm::vec3 volumetricColor{0.477f, 0.604f, 0.787f};  ///< Mirrors volumetricFogColor.\n    float volumetricAnisotropy = 0.0f;  ///< Mirrors volumetricFogAnisotropy.\n  }",
         "comment": "/** @brief Distance / height / volumetric fog controls. */"
       },
       {
@@ -29766,7 +30040,7 @@
     "name": "raisin::PhysicsShapeSnapshot",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/PhysicsSnapshot.hpp",
-    "line": 25,
+    "line": 26,
     "public": true,
     "members": [
       {
@@ -29847,7 +30121,7 @@
     "name": "raisin::PhysicsRenderDescription",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/PhysicsSnapshot.hpp",
-    "line": 34,
+    "line": 35,
     "public": true,
     "members": [
       {
@@ -29935,7 +30209,7 @@
     "name": "raisin::PhysicsMeshSnapshot",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/PhysicsSnapshot.hpp",
-    "line": 49,
+    "line": 50,
     "public": true,
     "members": [
       {
@@ -30036,7 +30310,7 @@
     "name": "raisin::PhysicsLinkPose",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/PhysicsSnapshot.hpp",
-    "line": 60,
+    "line": 61,
     "public": true,
     "members": [
       {
@@ -30099,7 +30373,7 @@
     "name": "raisin::PhysicsObjectSnapshot",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/PhysicsSnapshot.hpp",
-    "line": 73,
+    "line": 74,
     "public": true,
     "members": [
       {
@@ -30220,7 +30494,7 @@
     "name": "raisin::PhysicsTendonSnapshot",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/PhysicsSnapshot.hpp",
-    "line": 97,
+    "line": 98,
     "public": true,
     "members": [
       {
@@ -30253,7 +30527,7 @@
     "name": "raisin::PhysicsSensorMaterials",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/PhysicsSnapshot.hpp",
-    "line": 105,
+    "line": 106,
     "public": true,
     "members": [
       {
@@ -30300,7 +30574,7 @@
     "name": "raisin::PhysicsSnapshot",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/PhysicsSnapshot.hpp",
-    "line": 118,
+    "line": 119,
     "public": true,
     "members": [
       {
@@ -30414,6 +30688,14 @@
         "canonical": "std::shared_ptr<const raisin::PhysicsSensorMaterials>",
         "source": "std::shared_ptr<const PhysicsSensorMaterials> sensorMaterials",
         "comment": ""
+      },
+      {
+        "name": "thermal",
+        "kind": "FieldDecl",
+        "type": "std::shared_ptr<const raisim::ThermalScene>",
+        "canonical": "std::shared_ptr<const raisim::ThermalScene>",
+        "source": "std::shared_ptr<const raisim::ThermalScene> thermal",
+        "comment": ""
       }
     ]
   },
@@ -30421,7 +30703,7 @@
     "name": "raisin::PhysicsSnapshotCapture",
     "kind": "ClassDecl",
     "file": "rayrai/include/rayrai/PhysicsSnapshot.hpp",
-    "line": 144,
+    "line": 148,
     "public": true,
     "members": [
       {
@@ -30518,6 +30800,28 @@
             "type": "raisim::World &",
             "canonical": "raisim::World &",
             "source": "raisim::World& world"
+          }
+        ]
+      },
+      {
+        "name": "setThermalCaptureEnabled",
+        "kind": "CXXMethod",
+        "type": "void (bool)",
+        "canonical": "void (bool)",
+        "source": "void setThermalCaptureEnabled(bool enabled)",
+        "comment": "/// Whether capture() fills PhysicsSnapshot::thermal, the apparent temperatures thermal cameras\n  /// render (default true). A renderer without thermal cameras can turn it off to skip the scan of\n  /// every object.",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "enabled",
+            "type": "bool",
+            "canonical": "bool",
+            "source": "bool enabled"
           }
         ]
       },
@@ -42567,7 +42871,7 @@
     "name": "raisin::RayraiWindow::ImportVisualSceneOptions",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 3329,
+    "line": 3331,
     "public": true,
     "members": [
       {
@@ -42616,7 +42920,7 @@
     "name": "raisin::RayraiWindow::VisualMeshBuilder",
     "kind": "ClassDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 3376,
+    "line": 3378,
     "public": true,
     "members": [
       {
@@ -42958,7 +43262,7 @@
     "name": "raisin::RayraiWindow::RenderObjectItem",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4875,
+    "line": 4918,
     "public": false,
     "members": [
       {
@@ -43141,7 +43445,7 @@
     "name": "raisin::RayraiWindow::ShadowRenderPolicy",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4909,
+    "line": 4952,
     "public": false,
     "members": [
       {
@@ -43246,7 +43550,7 @@
     "name": "raisin::RayraiWindow::ShadowObjectCandidate",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4927,
+    "line": 4970,
     "public": false,
     "members": [
       {
@@ -43327,7 +43631,7 @@
     "name": "raisin::RayraiWindow::ShadowVisualCandidate",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4939,
+    "line": 4982,
     "public": false,
     "members": [
       {
@@ -43376,7 +43680,7 @@
     "name": "raisin::RayraiWindow::ShadowInstancedCandidate",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4948,
+    "line": 4991,
     "public": false,
     "members": [
       {
@@ -43409,7 +43713,7 @@
     "name": "raisin::RayraiWindow::SceneVisualCandidate",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4954,
+    "line": 4997,
     "public": false,
     "members": [
       {
@@ -43501,6 +43805,14 @@
         "comment": ""
       },
       {
+        "name": "hasWeatherEligiblePbrMeshes",
+        "kind": "FieldDecl",
+        "type": "bool",
+        "canonical": "bool",
+        "source": "bool hasWeatherEligiblePbrMeshes = false",
+        "comment": ""
+      },
+      {
         "name": "hasSimpleMeshes",
         "kind": "FieldDecl",
         "type": "bool",
@@ -43522,7 +43834,7 @@
     "name": "raisin::RayraiWindow::SceneInstancedCandidate",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4970,
+    "line": 5014,
     "public": false,
     "members": [
       {
@@ -43579,7 +43891,7 @@
     "name": "raisin::RayraiWindow::InstancedFrontToBackOrderItem",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4979,
+    "line": 5023,
     "public": false,
     "members": [
       {
@@ -43628,7 +43940,7 @@
     "name": "raisin::RayraiWindow::CandidateListBounds",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4987,
+    "line": 5031,
     "public": false,
     "members": [
       {
@@ -43677,7 +43989,7 @@
     "name": "raisin::RayraiWindow::ShadowCasterMotionState",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4995,
+    "line": 5039,
     "public": false,
     "members": [
       {
@@ -43750,7 +44062,7 @@
     "name": "raisin::RayraiWindow::VisualSortKey",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5006,
+    "line": 5050,
     "public": false,
     "members": [
       {
@@ -43799,7 +44111,7 @@
     "name": "raisin::RayraiWindow::TransparentItem",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5014,
+    "line": 5058,
     "public": false,
     "members": [
       {
@@ -43848,7 +44160,7 @@
     "name": "raisin::RayraiWindow::ShadowLightCandidateDiagnostic",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5022,
+    "line": 5066,
     "public": false,
     "members": [
       {
@@ -43993,7 +44305,7 @@
     "name": "raisin::RayraiWindow::SceneColorRenderPolicy::WorldLayer",
     "kind": "EnumDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5043,
+    "line": 5087,
     "public": true,
     "members": [
       {
@@ -44026,7 +44338,7 @@
     "name": "raisin::RayraiWindow::SceneColorRenderPolicy",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5042,
+    "line": 5086,
     "public": false,
     "members": [
       {
@@ -44179,7 +44491,7 @@
     "name": "raisin::RayraiWindow::PickingRenderPolicy",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5073,
+    "line": 5117,
     "public": false,
     "members": [
       {
@@ -44204,7 +44516,7 @@
     "name": "raisin::RayraiWindow::RenderPassTimingMode",
     "kind": "EnumDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5078,
+    "line": 5122,
     "public": false,
     "members": []
   },
@@ -44212,7 +44524,7 @@
     "name": "raisin::RayraiWindow::ShadowCasterDrawMode",
     "kind": "EnumDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5084,
+    "line": 5128,
     "public": false,
     "members": []
   },
@@ -44220,7 +44532,7 @@
     "name": "raisin::RayraiWindow::ShadowCasterCensus",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5134,
+    "line": 5178,
     "public": false,
     "members": [
       {
@@ -44253,7 +44565,7 @@
     "name": "raisin::RayraiWindow::PrimitiveBatchInstance",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5273,
+    "line": 5317,
     "public": false,
     "members": [
       {
@@ -44278,7 +44590,7 @@
     "name": "raisin::RayraiWindow::EnvironmentBackgroundView",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5306,
+    "line": 5350,
     "public": false,
     "members": [
       {
@@ -44326,7 +44638,7 @@
         "kind": "FieldDecl",
         "type": "float",
         "canonical": "float",
-        "source": "float gamma = 1.0f",
+        "source": "float gamma = 2.2f",
         "comment": ""
       },
       {
@@ -44351,7 +44663,7 @@
     "name": "raisin::RayraiWindow::EnvironmentBackgroundBindings",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5323,
+    "line": 5367,
     "public": false,
     "members": [
       {
@@ -44406,7 +44718,7 @@
     "name": "raisin::RayraiWindow::PendingEnvironmentBackground",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5332,
+    "line": 5376,
     "public": false,
     "members": [
       {
@@ -44439,7 +44751,7 @@
     "name": "raisin::RayraiWindow::ExplosionRenderStateDeleter",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5410,
+    "line": 5454,
     "public": false,
     "members": [
       {
@@ -44470,7 +44782,7 @@
     "name": "raisin::RayraiWindow::ExplosionSceneEffects",
     "kind": "ClassDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5424,
+    "line": 5468,
     "public": false,
     "members": [
       {
@@ -44561,7 +44873,7 @@
     "name": "raisin::RayraiWindow::HoldPhysicsFrame",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5455,
+    "line": 5499,
     "public": false,
     "members": [
       {
@@ -44616,7 +44928,7 @@
     "name": "raisin::RayraiWindow::ObjectPointerHash",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5495,
+    "line": 5539,
     "public": false,
     "members": [
       {
@@ -44647,7 +44959,7 @@
     "name": "raisin::RayraiWindow::PrimitiveBatchGpuBuffer",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5543,
+    "line": 5587,
     "public": false,
     "members": [
       {
@@ -44680,7 +44992,7 @@
     "name": "raisin::RayraiWindow::GaussianSplatRendererDeleter",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5632,
+    "line": 5677,
     "public": false,
     "members": [
       {
@@ -44711,7 +45023,7 @@
     "name": "raisin::RayraiWindow::WaterSkySource",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5673,
+    "line": 5718,
     "public": false,
     "members": [
       {
@@ -44752,7 +45064,7 @@
     "name": "raisin::RayraiWindow::HizDepthPyramidLevel",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5681,
+    "line": 5726,
     "public": false,
     "members": [
       {
@@ -44785,7 +45097,7 @@
     "name": "raisin::RayraiWindow::ShadowVisualRevision",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5804,
+    "line": 5849,
     "public": false,
     "members": [
       {
@@ -44826,7 +45138,7 @@
     "name": "raisin::RayraiWindow::ComposedShadowTile",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5847,
+    "line": 5892,
     "public": false,
     "members": [
       {
@@ -44859,7 +45171,7 @@
     "name": "raisin::RayraiWindow::ActiveAdditionalLightCandidate",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5855,
+    "line": 5900,
     "public": false,
     "members": [
       {
@@ -44884,7 +45196,7 @@
     "name": "raisin::RayraiWindow::SceneHdrCubemapEntry",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5974,
+    "line": 6019,
     "public": false,
     "members": [
       {
@@ -49389,7 +49701,7 @@
         "type": "bool (GaussianSplatSceneId, const GaussianSplatPose &)",
         "canonical": "bool (unsigned long, const raisin::GaussianSplatPose &)",
         "source": "bool setGaussianSplatScenePose(GaussianSplatSceneId id, const GaussianSplatPose& pose)",
-        "comment": "/**\n   * @brief Move a Gaussian-splat scene.\n   * @param id Id from addGaussianSplatScene().\n   * @param pose New placement; fatal (RSFATAL) for a non-positive scale or zero rotation.\n   * @return false if no scene has the id.\n   */",
+        "comment": "/**\n   * @brief Move a Gaussian-splat scene.\n   * @param id Id from addGaussianSplatScene().\n   * @param pose New placement; fatal (RSFATAL) for a non-positive scale, a non-finite position or a\n   * zero rotation.\n   * @return false if no scene has the id.\n   */",
         "result": "bool",
         "resultcanonical": "bool",
         "static": false,
@@ -49484,7 +49796,7 @@
         "type": "GaussianSplatBackend ()",
         "canonical": "raisin::GaussianSplatBackend ()",
         "source": "GaussianSplatBackend gaussianSplatBackend()",
-        "comment": "/// @return The pipeline that draws Gaussian splats in this window's OpenGL context.",
+        "comment": "/// @return The pipeline that draws Gaussian splats in this window's OpenGL context.\n  /// @throws std::runtime_error in a context that cannot draw them (the browser's WebGL 2 backend).",
         "result": "GaussianSplatBackend",
         "resultcanonical": "raisin::GaussianSplatBackend",
         "static": false,
@@ -51303,6 +51615,130 @@
             "type": "bool",
             "canonical": "bool",
             "source": "bool visualizationObjectsMustBeDetectable = true"
+          }
+        ]
+      },
+      {
+        "name": "renderThermal",
+        "kind": "CXXMethod",
+        "type": "void (raisim::ThermalCamera &, Camera &, bool)",
+        "canonical": "void (raisim::ThermalCamera &, raisin::Camera &, bool)",
+        "source": "void renderThermal(raisim::ThermalCamera& sensorCam, Camera& cam, bool drawVisualizationObjects = false)",
+        "comment": "/**\n   * @brief Render a raisim thermal camera from its pose and commit its capture at the world time.\n   *\n   * Copies the sensor's pose into @p cam, calls the Camera overload and\n   * Camera::getRawImage(raisim::ThermalCamera&). Reads the live World (not with an applied physics\n   * snapshot). Fatal error unless @p cam was built from the sensor's size.\n   * @param sensorCam Raisim thermal camera; its pose is updated and its capture written.\n   * @param cam Render camera built from the sensor (Camera(raisim::ThermalCamera&)).\n   * @param drawVisualizationObjects Also draw rayrai visuals; they read the ambient temperature.\n   */",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "sensorCam",
+            "type": "raisim::ThermalCamera &",
+            "canonical": "raisim::ThermalCamera &",
+            "source": "raisim::ThermalCamera& sensorCam"
+          },
+          {
+            "name": "cam",
+            "type": "Camera &",
+            "canonical": "raisin::Camera &",
+            "source": "Camera& cam"
+          },
+          {
+            "name": "drawVisualizationObjects",
+            "type": "bool",
+            "canonical": "bool",
+            "source": "bool drawVisualizationObjects = false"
+          }
+        ]
+      },
+      {
+        "name": "renderThermal",
+        "kind": "CXXMethod",
+        "type": "void (Camera &, bool)",
+        "canonical": "void (raisin::Camera &, bool)",
+        "source": "void renderThermal(Camera& cam, bool drawVisualizationObjects = false)",
+        "comment": "/**\n   * @brief Render the thermal image of @p cam's pose: the segmentation of renderSegmentation(),\n   * which also keeps the apparent temperatures of the bodies of the shown physics snapshot\n   * (PhysicsSnapshot::thermal; with a snapshot without one, bodies read the default ambient\n   * temperature and pixels that see nothing the default sky temperature) with @p cam. Read it with Camera::getRawImage(raisim::ThermalCamera&). The image\n   * agrees with raisim::ThermalCamera's CPU ray cast except where raster and ray cast see different\n   * geometry (silhouette edges, rayrai-only visuals). Requires this renderer's GL context.\n   * @param cam Render camera; receives the segmentation image.\n   * @param drawVisualizationObjects Also draw rayrai visuals; a visual reads the temperature of the\n   * world body whose segmentation ids it carries, and the ambient temperature without one.\n   */",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "cam",
+            "type": "Camera &",
+            "canonical": "raisin::Camera &",
+            "source": "Camera& cam"
+          },
+          {
+            "name": "drawVisualizationObjects",
+            "type": "bool",
+            "canonical": "bool",
+            "source": "bool drawVisualizationObjects = false"
+          }
+        ]
+      },
+      {
+        "name": "renderEvents",
+        "kind": "CXXMethod",
+        "type": "void (raisim::EventCamera &, Camera &, const RenderOverrides &)",
+        "canonical": "void (raisim::EventCamera &, raisin::Camera &, const raisin::RayraiWindow::RenderOverrides &)",
+        "source": "void renderEvents(raisim::EventCamera& sensorCam, Camera& cam, const RenderOverrides& ov)",
+        "comment": "/**\n   * @brief Render a raisim event camera's next brightness frame and turn it into events.\n   *\n   * Renders the color image an RGB camera at the sensor's pose would see (renderWithExternalCamera()\n   * with sensor-safe overrides) and passes it to Camera::getRawImage(raisim::EventCamera&) at the\n   * world time. Call it at the rate the brightness changes need (see raisim::EventCamera). Reads the\n   * live World (not with an applied physics snapshot; render the Camera overload of\n   * renderWithExternalCamera() and call Camera::getRawImage() with the frame time instead).\n   * Requires this renderer's GL context. Fatal error unless @p cam was built from the sensor's size.\n   * @param sensorCam Raisim event camera; its pose is updated and its events replaced.\n   * @param cam Render camera built from the sensor (Camera(raisim::EventCamera&)).\n   * @param ov Shader/toggle overrides (see RenderOverrides).\n   */",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "sensorCam",
+            "type": "raisim::EventCamera &",
+            "canonical": "raisim::EventCamera &",
+            "source": "raisim::EventCamera& sensorCam"
+          },
+          {
+            "name": "cam",
+            "type": "Camera &",
+            "canonical": "raisin::Camera &",
+            "source": "Camera& cam"
+          },
+          {
+            "name": "ov",
+            "type": "const RenderOverrides &",
+            "canonical": "const raisin::RayraiWindow::RenderOverrides &",
+            "source": "const RenderOverrides& ov"
+          }
+        ]
+      },
+      {
+        "name": "renderEvents",
+        "kind": "CXXMethod",
+        "type": "void (raisim::EventCamera &, Camera &)",
+        "canonical": "void (raisim::EventCamera &, raisin::Camera &)",
+        "source": "void renderEvents(raisim::EventCamera& sensorCam, Camera& cam)",
+        "comment": "/// renderEvents() with the default RenderOverrides.",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "sensorCam",
+            "type": "raisim::EventCamera &",
+            "canonical": "raisim::EventCamera &",
+            "source": "raisim::EventCamera& sensorCam"
+          },
+          {
+            "name": "cam",
+            "type": "Camera &",
+            "canonical": "raisin::Camera &",
+            "source": "Camera& cam"
           }
         ]
       },
@@ -53552,7 +53988,7 @@
     "name": "raisin::rayraiProcessIsMultiThreaded",
     "kind": "FunctionDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 6101,
+    "line": 6146,
     "source": "bool rayraiProcessIsMultiThreaded()",
     "type": "bool ()",
     "resultcanonical": "bool",
@@ -54055,7 +54491,7 @@
     "name": "raisin::SensorBatchRenderer::DepthGroup",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/SensorBatchRenderer.hpp",
-    "line": 126,
+    "line": 129,
     "public": true,
     "members": [
       {
@@ -54128,7 +54564,7 @@
     "name": "raisin::SensorBatchRenderer::RgbGroup",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/SensorBatchRenderer.hpp",
-    "line": 146,
+    "line": 149,
     "public": true,
     "members": [
       {
@@ -54185,7 +54621,7 @@
     "name": "raisin::SensorBatchRenderer::SegmentationGroup",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/SensorBatchRenderer.hpp",
-    "line": 160,
+    "line": 163,
     "public": true,
     "members": [
       {
@@ -54242,7 +54678,7 @@
     "name": "raisin::SensorBatchRenderer::NormalGroup",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/SensorBatchRenderer.hpp",
-    "line": 174,
+    "line": 177,
     "public": true,
     "members": [
       {
@@ -54299,7 +54735,7 @@
     "name": "raisin::SensorBatchRenderer::OpticalFlowGroup",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/SensorBatchRenderer.hpp",
-    "line": 189,
+    "line": 192,
     "public": true,
     "members": [
       {
@@ -54364,7 +54800,7 @@
     "name": "raisin::SensorBatchRenderer::RgbLighting",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/SensorBatchRenderer.hpp",
-    "line": 205,
+    "line": 208,
     "public": true,
     "members": [
       {
@@ -54413,7 +54849,7 @@
     "name": "raisin::SensorBatchRenderer::Distribution::Type",
     "kind": "EnumDecl",
     "file": "rayrai/include/rayrai/SensorBatchRenderer.hpp",
-    "line": 225,
+    "line": 228,
     "public": true,
     "members": [
       {
@@ -54454,7 +54890,7 @@
     "name": "raisin::SensorBatchRenderer::Distribution",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/SensorBatchRenderer.hpp",
-    "line": 223,
+    "line": 226,
     "public": true,
     "members": [
       {
@@ -54629,7 +55065,7 @@
     "name": "raisin::SensorBatchRenderer::AppearanceRandomization",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/SensorBatchRenderer.hpp",
-    "line": 267,
+    "line": 270,
     "public": true,
     "members": [
       {
@@ -54734,7 +55170,7 @@
     "name": "raisin::SensorBatchRenderer::AppearanceSample",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/SensorBatchRenderer.hpp",
-    "line": 301,
+    "line": 304,
     "public": true,
     "members": [
       {
@@ -54759,7 +55195,7 @@
     "name": "raisin::SensorBatchRenderer::LidarSweep",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/SensorBatchRenderer.hpp",
-    "line": 309,
+    "line": 312,
     "public": true,
     "members": [
       {
@@ -54792,7 +55228,7 @@
     "name": "raisin::SensorBatchRenderer",
     "kind": "ClassDecl",
     "file": "rayrai/include/rayrai/SensorBatchRenderer.hpp",
-    "line": 123,
+    "line": 126,
     "public": true,
     "members": [
       {
@@ -55174,7 +55610,7 @@
         "type": "void ()",
         "canonical": "void ()",
         "source": "void render()",
-        "comment": "/**\n   * @brief Render every camera and lidar and read the results into the groups and range images.\n   *\n   * Uploads what changed in the captured Worlds, then draws and reads back each group and the\n   * lidar tiles. Results are noise-free; see the apply*Noise() and write*ToSensor() calls.\n   * Active-stereo cameras see the sensor materials of the bodies as capture() copied them.\n   * @throws std::runtime_error if a World with active-stereo cameras sets sensor materials and has\n   *         more objects (or an articulated system more bodies) than GL_MAX_TEXTURE_SIZE.\n   */",
+        "comment": "/**\n   * @brief Render every camera and lidar and read the results into the groups and range images.\n   *\n   * Uploads what changed in the captured Worlds, then draws and reads back each group and the\n   * lidar tiles. Results are noise-free; see the apply*Noise() and write*ToSensor() calls.\n   * Active-stereo cameras see the sensor materials of the bodies as capture() copied them.\n   * @throws std::runtime_error if a World with active-stereo cameras sets sensor materials and has\n   *         more objects (or an articulated system more bodies) than GL_MAX_TEXTURE_SIZE, or if\n   *         OpenGL fails while rendering or reading back a page (an OpenGL error, a transfer buffer\n   *         it cannot allocate or map, or a mapping lost while it was read). The images of a\n   *         render() that throws are not all new; render again (see the class description).\n   */",
         "result": "void",
         "resultcanonical": "void",
         "static": false,
@@ -56037,6 +56473,102 @@
             "source": "int extent"
           }
         ]
+      },
+      {
+        "name": "debugLimitReadbackQueue",
+        "kind": "CXXMethod",
+        "type": "void (size_t)",
+        "canonical": "void (unsigned long)",
+        "source": "void debugLimitReadbackQueue(size_t bytes)",
+        "comment": "/// Internal (tests): queue at most @p bytes of image transfers in render() at a time; a page of\n  /// more is read at once.",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "bytes",
+            "type": "size_t",
+            "canonical": "unsigned long",
+            "source": "size_t bytes"
+          }
+        ]
+      },
+      {
+        "name": "debugReadbackBufferBytes",
+        "kind": "CXXMethod",
+        "type": "size_t () const",
+        "canonical": "unsigned long () const",
+        "source": "size_t debugReadbackBufferBytes() const",
+        "comment": "/// Internal (tests): bytes held by render()'s transfer buffers.",
+        "result": "size_t",
+        "resultcanonical": "unsigned long",
+        "static": false,
+        "const": true,
+        "deleted": false,
+        "default_ctor": false,
+        "args": []
+      },
+      {
+        "name": "debugFailReadbackUnmap",
+        "kind": "CXXMethod",
+        "type": "void (size_t)",
+        "canonical": "void (unsigned long)",
+        "source": "void debugFailReadbackUnmap(size_t transfer)",
+        "comment": "/// Internal (tests): the next render() reports the mapping of its queued transfer @p transfer\n  /// (counted from 0 in completion order) lost and throws std::runtime_error.",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "transfer",
+            "type": "size_t",
+            "canonical": "unsigned long",
+            "source": "size_t transfer"
+          }
+        ]
+      },
+      {
+        "name": "debugFailReadbackSubmission",
+        "kind": "CXXMethod",
+        "type": "void (size_t)",
+        "canonical": "void (unsigned long)",
+        "source": "void debugFailReadbackSubmission(size_t transfer)",
+        "comment": "/// Internal (tests): the next render() issues its queued transfer @p transfer (counted from 0 in\n  /// submission order) as a read that fails and throws std::runtime_error.",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "transfer",
+            "type": "size_t",
+            "canonical": "unsigned long",
+            "source": "size_t transfer"
+          }
+        ]
+      },
+      {
+        "name": "debugFailRenderSetup",
+        "kind": "CXXMethod",
+        "type": "void ()",
+        "canonical": "void ()",
+        "source": "void debugFailRenderSetup()",
+        "comment": "/// Internal (tests): the next render() raises an OpenGL error after its uploads and throws\n  /// std::runtime_error.",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": []
       }
     ]
   },

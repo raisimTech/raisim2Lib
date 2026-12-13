@@ -117,20 +117,26 @@ int main(int argc, char** argv) {
   auto* actuator = world.addSpatialTendon("robot_lift", {Path::via({pin7}), Path::via({anymalB})});
   actuator->setTension(310.);
 
+  world.exportToXml(binaryPath.getDirectory(), "exportedWorld.xml");
+
   /// launch raisim server
   raisim::RaisimServer server(&world);
   server.launchServer(8080);
 
   raisim_examples::warnIfNoClientConnected(server, 8080);
-  world.exportToXml(binaryPath.getDirectory(), "exportedWorld.xml");
 
+  /// the lift lets go of anymalB after 5 s of simulated time
+  constexpr double kReleaseTime = 5.;
   for (int i = 0; i < 5000000; i++) {
     RS_TIMED_LOOP(int(world.getTimeStep() * 1e6))
     if (server.isConnected()) {
-      server.integrateWorldThreadSafe();
+      server.integrateWorldThreadSafe([&] {
+        if (actuator && world.getWorldTime() >= kReleaseTime - 0.5 * world.getTimeStep()) {
+          world.removeTendon(actuator);
+          actuator = nullptr;
+        }
+      });
     }
-
-    if (i == 5000) world.removeTendon(actuator);
   }
 
   server.killServer();

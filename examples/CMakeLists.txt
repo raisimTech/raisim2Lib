@@ -156,6 +156,8 @@ create_executable(force_tactile_sensors src/server/sensors/force_tactile_sensors
 target_compile_features(force_tactile_sensors PRIVATE cxx_std_20)
 create_executable(imu_sensor_model src/server/sensors/imu_sensor_model.cpp)
 target_compile_features(imu_sensor_model PRIVATE cxx_std_20)
+create_executable(drone_navigation_sensors src/server/sensors/drone_navigation_sensors.cpp)
+target_compile_features(drone_navigation_sensors PRIVATE cxx_std_20)
 
 # Robots and control.
 create_executable(wheeled_robot_force_control src/server/robots/wheeled_robot_force_control.cpp)
@@ -168,6 +170,7 @@ create_executable(strandbeest_closed_loops src/server/robots/strandbeest_closed_
 create_executable(inverse_dynamics src/server/robots/inverse_dynamics.cpp)
 create_executable(shadow_hand_usd_cube src/server/robots/shadow_hand_usd_cube.cpp)
 create_executable(nvidia_usd_robots src/server/robots/nvidia_usd_robots.cpp)
+create_executable(actuator_command_delay src/server/robots/actuator_command_delay.cpp)
 set_target_properties(robotiq_gripper_mimic shadow_hand_usd_cube nvidia_usd_robots PROPERTIES
     CXX_STANDARD 20
     CXX_STANDARD_REQUIRED ON)
@@ -252,6 +255,10 @@ create_rayrai_executable(rayrai_depth_camera src/rayrai/sensors/rayrai_depth_cam
 
 create_rayrai_executable(rayrai_segmentation_camera src/rayrai/sensors/rayrai_segmentation_camera.cpp)
 target_compile_features(rayrai_segmentation_camera PRIVATE cxx_std_20)
+create_rayrai_executable(rayrai_thermal_camera src/rayrai/sensors/rayrai_thermal_camera.cpp)
+target_compile_features(rayrai_thermal_camera PRIVATE cxx_std_20)
+create_rayrai_executable(rayrai_event_camera src/rayrai/sensors/rayrai_event_camera.cpp)
+target_compile_features(rayrai_event_camera PRIVATE cxx_std_20)
 create_rayrai_executable(rayrai_sensor_noise src/rayrai/sensors/rayrai_sensor_noise.cpp)
 target_compile_features(rayrai_sensor_noise PRIVATE cxx_std_20)
 create_rayrai_executable(rayrai_lens_distortion src/rayrai/sensors/rayrai_lens_distortion.cpp)
@@ -347,6 +354,12 @@ set_target_properties(rayrai_tendons PROPERTIES
 create_rayrai_executable(rayrai_pbr_material_grid src/rayrai/materials/rayrai_pbr_material_grid.cpp)
 create_rayrai_executable(rayrai_pbr_texture_maps src/rayrai/materials/rayrai_pbr_texture_maps.cpp)
 create_rayrai_executable(rayrai_quality_lighting src/rayrai/materials/rayrai_quality_lighting.cpp)
+create_rayrai_executable(rayrai_robot_portrait src/rayrai/robots/rayrai_robot_portrait.cpp)
+create_rayrai_executable(rayrai_watch_macro src/rayrai/materials/rayrai_watch_macro.cpp)
+create_rayrai_executable(rayrai_sunlit_arcade src/rayrai/worlds/rayrai_sunlit_arcade.cpp)
+foreach(target IN ITEMS rayrai_robot_portrait rayrai_watch_macro rayrai_sunlit_arcade)
+    target_compile_features(${target} PRIVATE cxx_std_20)
+endforeach()
 create_rayrai_executable(rayrai_nested_glass src/rayrai/materials/rayrai_nested_glass.cpp)
 create_rayrai_executable(rayrai_coacd_mesh_approximation src/rayrai/assets/rayrai_coacd_mesh_approximation.cpp)
 create_rayrai_executable(rayrai_visual_asset_support src/rayrai/assets/rayrai_visual_asset_support.cpp)
@@ -354,10 +367,12 @@ create_rayrai_executable(rayrai_blue_wall_scene src/rayrai/assets/rayrai_blue_wa
 
 # Runtime scene editing and collision detection.
 create_rayrai_executable(rayrai_runtime_scene_editing src/rayrai/runtime/rayrai_runtime_scene_editing.cpp)
+create_rayrai_executable(rayrai_mcp_server src/rayrai/runtime/rayrai_mcp_server.cpp)
 create_rayrai_executable(rayrai_swept_ccd src/rayrai/collision/rayrai_swept_ccd.cpp)
 
 # Tools.
 create_rayrai_executable(rayrai_tcp_viewer src/rayrai/tools/rayrai_tcp_viewer.cpp)
+create_rayrai_executable(raisim_mcp src/rayrai/tools/raisim_mcp.cpp)
 
 # Optional desktop integration: install a launcher for the viewer into
 # ~/.local/share/applications and pin it to the GNOME / Ubuntu dock after each
@@ -425,7 +440,7 @@ create_rayrai_executable(rayrai_offroad_buggy src/rayrai/worlds/rayrai_offroad_b
 # desktop executable and the browser page (raisim2Lib/wasm with the WebAssembly SDK).
 create_rayrai_executable(rayrai_tank_survival ${CMAKE_CURRENT_SOURCE_DIR}/../wasm/src/tank_survival/main.cpp)
 target_compile_features(rayrai_tank_survival PRIVATE cxx_std_20)
-target_compile_definitions(rayrai_tank_survival PRIVATE TANK_SURVIVAL_ASSETS="${CMAKE_CURRENT_SOURCE_DIR}/../rsc")
+target_compile_definitions(rayrai_tank_survival PRIVATE TANK_SURVIVAL_EXAMPLE)
 # A gun firing a solid round and an explosive shell at a wall of crates, and a charge going off beside it.
 create_rayrai_executable(rayrai_explosion_projectile src/rayrai/dynamics/rayrai_explosion_projectile.cpp)
 # Three spherical pendulums with no, a little and a lot of joint friction, coming to rest inside their friction cones.

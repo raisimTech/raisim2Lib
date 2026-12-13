@@ -2,6 +2,19 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_057(py::module_& m) {
+{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"weightedBlendedOitAvailable", &raisin::RayraiWindow::TransparentDrawDebugView::weightedBlendedOitAvailable);}
+{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"transparentDepthPrepass", &raisin::RayraiWindow::TransparentDrawDebugView::transparentDepthPrepass);}
+{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"transparentShadowDithering", &raisin::RayraiWindow::TransparentDrawDebugView::transparentShadowDithering);}
+{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"transparentShadowOpacityScale", &raisin::RayraiWindow::TransparentDrawDebugView::transparentShadowOpacityScale);}
+{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"screenSpaceRefraction", &raisin::RayraiWindow::TransparentDrawDebugView::screenSpaceRefraction);}
+{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"screenSpaceRefractionAvailable", &raisin::RayraiWindow::TransparentDrawDebugView::screenSpaceRefractionAvailable);}
+{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"screenSpaceRefractionStrength", &raisin::RayraiWindow::TransparentDrawDebugView::screenSpaceRefractionStrength);}
+{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"screenSpaceRefractionMaxPixels", &raisin::RayraiWindow::TransparentDrawDebugView::screenSpaceRefractionMaxPixels);}
+{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"transparentFogAlphaWeighted", &raisin::RayraiWindow::TransparentDrawDebugView::transparentFogAlphaWeighted);}
+{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"transparentFogStrength", &raisin::RayraiWindow::TransparentDrawDebugView::transparentFogStrength);}
+{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"alphaToCoverage", &raisin::RayraiWindow::TransparentDrawDebugView::alphaToCoverage);}
+{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"depthWrite", &raisin::RayraiWindow::TransparentDrawDebugView::depthWrite);}
+{auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"depthTest", &raisin::RayraiWindow::TransparentDrawDebugView::depthTest);}
 {auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"overdrawTileSize", &raisin::RayraiWindow::TransparentDrawDebugView::overdrawTileSize);}
 {auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"overdrawTileColumns", &raisin::RayraiWindow::TransparentDrawDebugView::overdrawTileColumns);}
 {auto c=bound_class<raisin::RayraiWindow::TransparentDrawDebugView>(m.attr("RayraiWindow"), "TransparentDrawDebugView"); field(c,"overdrawTileRows", &raisin::RayraiWindow::TransparentDrawDebugView::overdrawTileRows);}
@@ -44,18 +57,5 @@ bound_class<Handle<raisin::RayraiWindow::VisualMeshBuilder>>(m.attr("RayraiWindo
 {auto c=bound_class<raisin::RayraiWindow::WeatherSidecarSettings>(m.attr("RayraiWindow"), "WeatherSidecarSettings"); field(c,"weather", &raisin::RayraiWindow::WeatherSidecarSettings::weather);}
 {auto c=bound_class<raisin::RayraiWindow::WeatherSidecarSettings>(m.attr("RayraiWindow"), "WeatherSidecarSettings"); field(c,"hasLocalFogVolumes", &raisin::RayraiWindow::WeatherSidecarSettings::hasLocalFogVolumes);}
 {auto c=bound_class<raisin::RayraiWindow::WeatherSidecarSettings>(m.attr("RayraiWindow"), "WeatherSidecarSettings"); field(c,"localFogVolumes", &raisin::RayraiWindow::WeatherSidecarSettings::localFogVolumes);}
-{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); default_constructor(c);}
-{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"enabled", &raisin::RenderQualitySettings::BloomSettings::enabled);}
-{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"threshold", &raisin::RenderQualitySettings::BloomSettings::threshold);}
-{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"strength", &raisin::RenderQualitySettings::BloomSettings::strength);}
-{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"radius", &raisin::RenderQualitySettings::BloomSettings::radius);}
-{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"knee", &raisin::RenderQualitySettings::BloomSettings::knee);}
-{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"quality", &raisin::RenderQualitySettings::BloomSettings::quality);}
-{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"sourceClamp", &raisin::RenderQualitySettings::BloomSettings::sourceClamp);}
-{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"anamorphic", &raisin::RenderQualitySettings::BloomSettings::anamorphic);}
-{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"dirtStrength", &raisin::RenderQualitySettings::BloomSettings::dirtStrength);}
-{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"dirtScale", &raisin::RenderQualitySettings::BloomSettings::dirtScale);}
-{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"dirtTexture", &raisin::RenderQualitySettings::BloomSettings::dirtTexture);}
-{auto c=bound_class<raisin::RenderQualitySettings::BloomSettings>(m.attr("RenderQualitySettings"), "BloomSettings"); field(c,"blendMode", &raisin::RenderQualitySettings::BloomSettings::blendMode);}
 }
 }

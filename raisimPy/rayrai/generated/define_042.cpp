@@ -2,6 +2,19 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_042(py::module_& m) {
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"lightningPointLightIntensity", &raisin::WeatherDiagnostics::lightningPointLightIntensity);}
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"thunderDelaySeconds", &raisin::WeatherDiagnostics::thunderDelaySeconds);}
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"precipitationParticlesActive", &raisin::WeatherDiagnostics::precipitationParticlesActive);}
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"snowParticlesActive", &raisin::WeatherDiagnostics::snowParticlesActive);}
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"rainParticlesActive", &raisin::WeatherDiagnostics::rainParticlesActive);}
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"precipitationParticleBudget", &raisin::WeatherDiagnostics::precipitationParticleBudget);}
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"precipitationParticlesRendered", &raisin::WeatherDiagnostics::precipitationParticlesRendered);}
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"precipitationParticleSizePixels", &raisin::WeatherDiagnostics::precipitationParticleSizePixels);}
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"precipitationParticleDepthMeters", &raisin::WeatherDiagnostics::precipitationParticleDepthMeters);}
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"precipitationParticleAlpha", &raisin::WeatherDiagnostics::precipitationParticleAlpha);}
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"precipitationParticleColor", &raisin::WeatherDiagnostics::precipitationParticleColor);}
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"rainSplashParticlesActive", &raisin::WeatherDiagnostics::rainSplashParticlesActive);}
+{auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"rainSplashParticlesRendered", &raisin::WeatherDiagnostics::rainSplashParticlesRendered);}
 {auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"rainSplashParticleSizePixels", &raisin::WeatherDiagnostics::rainSplashParticleSizePixels);}
 {auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"rainSplashParticleAlpha", &raisin::WeatherDiagnostics::rainSplashParticleAlpha);}
 {auto c=bound_class<raisin::WeatherDiagnostics>(m, "WeatherDiagnostics"); field(c,"rainSplashParticleColor", &raisin::WeatherDiagnostics::rainSplashParticleColor);}
@@ -44,18 +57,5 @@ void define_042(py::module_& m) {
 {auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"visibilityMeters", &raisin::WeatherSettings::visibilityMeters);}
 {auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"fogColor", &raisin::WeatherSettings::fogColor);}
 {auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"fogAnisotropy", &raisin::WeatherSettings::fogAnisotropy);}
-{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"humidity", &raisin::WeatherSettings::humidity);}
-{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"wetness", &raisin::WeatherSettings::wetness);}
-{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"wetnessAccumulationEnabled", &raisin::WeatherSettings::wetnessAccumulationEnabled);}
-{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"wetnessAccumulationRate", &raisin::WeatherSettings::wetnessAccumulationRate);}
-{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"wetnessDryingRate", &raisin::WeatherSettings::wetnessDryingRate);}
-{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"snowCoverage", &raisin::WeatherSettings::snowCoverage);}
-{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"lightningRate", &raisin::WeatherSettings::lightningRate);}
-{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"lightningLocalPointLightEnabled", &raisin::WeatherSettings::lightningLocalPointLightEnabled);}
-{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"lightningLocalPointDistance", &raisin::WeatherSettings::lightningLocalPointDistance);}
-{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"lightningLocalPointRadius", &raisin::WeatherSettings::lightningLocalPointRadius);}
-{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"lightningLocalPointIntensity", &raisin::WeatherSettings::lightningLocalPointIntensity);}
-{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"thunderSpeedOfSound", &raisin::WeatherSettings::thunderSpeedOfSound);}
-{auto c=bound_class<raisin::WeatherSettings>(m, "WeatherSettings"); field(c,"airTurbidity", &raisin::WeatherSettings::airTurbidity);}
 }
 }

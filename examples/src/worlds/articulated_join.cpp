@@ -5,6 +5,7 @@
 #include "raisim/World.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -235,11 +236,17 @@ int main(int argc, char** argv) {
   raisim::RaisimServer server(&world);
   server.launchServer();
   std::cout << "Connect rayrai_tcp_viewer to port " << server.getPort() << ". The six-second scene repeats.\n";
-  int step = 0;
+  int previousStep = -1;
+  const auto beforeStep = [&] {
+    const int step = static_cast<int>(std::lround(world.getWorldTime() / world.getTimeStep()));
+    if (step == previousStep) return;
+    previousStep = step;
+    stations.update(world, step);
+  };
   try {
     while (!server.isTerminateRequested()) {
       RS_TIMED_LOOP(1000)
-      server.integrateWorldThreadSafe([&] { stations.update(world, step++); });
+      server.integrateWorldThreadSafe(beforeStep);
     }
   } catch (...) {
     server.killServer();

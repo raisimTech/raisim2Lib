@@ -78,7 +78,7 @@ with a [latency](./Sensors.md#capture-latency) delivers the image later.
 
 The server does not ask the viewer for a `MANUAL` camera it cannot render:
 
-- normal and optical-flow cameras, which it leaves out of the frames;
+- normal, optical-flow, thermal and event cameras, which it leaves out of the frames;
 - rolling-shutter cameras (`shutter.isRolling()`: a `ROLLING` shutter with a
   positive `readoutTime`): the viewer has no body velocities to sweep the rows
   with and renders every camera with a global shutter, so it also refuses such
@@ -94,15 +94,15 @@ longer current: for a camera the last frame did not ask for, or whose
 properties or measurement source changed after the request (a new baseline or
 lens, a switch to `RAISIM`, or a restored `World` checkpoint). Render these cameras in the process with rayrai. The
 `RAISIM` measurement source is an alternative only for global-shutter depth,
-segmentation, normal and optical-flow cameras: RGB cameras have no CPU source,
-and a rolling-shutter camera cannot use it. Fisheye lenses, which every viewer
+segmentation, normal and optical-flow cameras and for thermal cameras: RGB and
+event cameras have no CPU source, and a rolling-shutter camera cannot use it. Fisheye lenses, which every viewer
 renders, are asked for as before.
 
 Requests retain a nominal grid counted in physics time, including cameras on
 visual-only articulated systems. A 30 Hz camera at 1000 Hz therefore uses mixed
 33/34-step intervals and averages 30 Hz. The server records the acquisition time
 with each request. Late replies leave future deadlines on the same grid; missed
-slots are skipped when a later acquisition is acknowledged. Repeated `needsSensorUpdate()` calls do not consume a deadline. See
+slots are skipped when a later acquisition is acknowledged. Repeated `needsSensorUpdate()` calls do not consume a deadline; it walks the World's objects, which the server thread changes for viewer requests, so call it while holding `lockVisualizationServerMutex()`. See
 [Update timing](./Sensors.md#update-timing) for clock edits, rate changes and
 manual scheduling outside the server. `World::integrate()` delivers the delayed
 captures of the world's robots; it does not step visual articulated systems,
@@ -342,7 +342,9 @@ if (server.isSimulationPaused()) { /* … */ }
 Pose and generalized-coordinate requests are applied at the next
 `integrateWorldThreadSafe()` call, also while paused. A force or torque
 request starts or refreshes a client force that is held for 0.12 s of
-simulation time and applied on every integration step until it expires. While
+simulation time and applied on every integration step until it expires. It
+also ends when the world clock moves back before the request
+(`setWorldTime()`, `restoreCheckpoint()`). While
 paused, the force can be refreshed, but it is not applied until a step or a
 resume lets `integrateWorldThreadSafe()` integrate the world.
 `stepSimulation(N)` queues N single steps; each paused
@@ -360,12 +362,15 @@ it. It rejects the frame when a request contains, for example:
   be zero);
 - a file that does not exist on the server; height maps must be PNG,
   articulated systems URDF or XML, and meshes need a file extension;
-- a force or torque target that does not exist, or a body index that does not
-  exist on a force, torque or wire target (a wire whose target no longer
-  exists is simply detached);
+- a body index that does not exist on a force, torque or wire target. A force,
+  torque or generalized-coordinate request whose target does not exist (the
+  application removed it after the viewer's last frame; an unknown tag is
+  treated the same) is dropped, and a wire whose target no longer exists is
+  simply detached;
 - a pose target with a zero tag or a tag belonging to a World object other
   than a single body, or a generalized-coordinate vector whose size does
   not match the articulated system;
+- an object removal with a zero tag;
 - a sim-control request on a connection that did not negotiate
   `PROTOCOL_FEATURE_SIM_CONTROL`, or a step count outside 1 to 1,000,000;
 - a `CR_SAVE_THE_WORLD` request that is not the only request in its frame.
@@ -384,9 +389,14 @@ forces are applied, and before `world_->integrate()` on calls that advance
 the world:
 
 ```cpp
-for (int i = 0;; i++) {
+int previousStep = -1;
+for (;;) {
   server.integrateWorldThreadSafe([&]() {
-    if (i % 600 == 0) {
+    // count simulated steps, not calls: the callback also runs while paused
+    const int step = int(std::lround(world.getWorldTime() / world.getTimeStep()));
+    if (step == previousStep) return;
+    previousStep = step;
+    if (step % 600 == 0) {
       auto* ball = world.addSphere(0.1, 1.0);
       ball->setPosition(0, -2, 0.8);
       ball->setVelocity(0, 10, 0, 0, 0, 0);
@@ -397,7 +407,16 @@ for (int i = 0;; i++) {
 
 The callback overload keeps all the pause, step, force and pose behavior of the
 overload without arguments, so the viewer can still drive the simulation while
-the program changes the world every tick. See
+the program changes the world every tick. A script that counts calls instead
+of simulated steps keeps running while the viewer pauses the world.
+
+The world mutex is not recursive. Inside the callback, do not call `World::lock()`
+or the server methods that take the world mutex: `lockVisualizationServerMutex()`,
+`integrateWorldThreadSafe()`, `focusOn()`, `setCameraPositionAndLookAt()`,
+`startRecordingVideo()`, `stopRecordingVideo()`, `requestSaveScreenshot()`,
+`hibernate()`, `wakeup()` and `killServer()`. They wait for the mutex the
+callback holds and never return; call them between `integrateWorldThreadSafe()`
+calls instead. See
 `examples/src/server/basics/dynamic_object_addition.cpp` and
 `examples/src/server/terrain/dynamic_heightmap.cpp` for working uses, and
 `examples/src/server/sim_control_demo.cpp` for a minimal scene to try the
@@ -412,10 +431,12 @@ carries these requests out on the next scene update (see [Rayrai TCP Viewer](./R
   folder, as its `F12` key does.
 - `startRecordingVideo(name)` / `stopRecordingVideo()`: record the scene
   to the viewer's output folder, using the file name and extension of
-  `name` (`.mp4` when it has none). A viewer without `ffmpeg` writes
-  numbered PNGs to `<stem>_frames/` in the output folder instead. The
-  viewer ignores the request while a recording started in the viewer is
-  running.
+  `name` (`.mp4` when it has none or one other than `.mp4`, `.m4v`, `.mov`,
+  `.mkv` and `.avi`; characters other than ASCII letters, digits, `.`, `_`
+  and `-` become `_`; a name already taken gets `_1`, `_2`, ...). A viewer
+  without `ffmpeg` writes numbered PNGs to `<stem>_frames/` in the output
+  folder instead. The viewer ignores the request while a recording started
+  in the viewer is running.
 - `setCameraPositionAndLookAt(pos, lookAt)`: place the viewer camera at
   `pos`, aimed at the point `lookAt`.
 - `focusOn(object)`: frame `object` in the viewer and select it.

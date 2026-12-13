@@ -247,11 +247,15 @@ world.setContactSettings(settings);
 ```
 
 When enabled, RaiSim adds speculative contacts for bodies whose speed (linear speed plus angular
-speed times the sweep radius) is at least `sweptCcdMinSpeed`. Such a contact lets the body approach
-the surface at up to the speed that carries it there by the end of the step. A body approaching
-faster reaches the surface within the step: without restitution it stops there, and with
-restitution it bounces off with the surface's restitution, starting up to the gap early (its
-height is then off by up to the gap times one plus the restitution). A body within
+speed times the sweep radius) is at least `sweptCcdMinSpeed`. A collision body away from the point
+whose velocity its object reports, the joint origin of its link or the center of mass of a single
+body (a foot at the end of a leg link, a child of a compound), is swept first as moving with that
+point and, when that finds no contact, along the arc it turns about the point, where its distance
+from the point counts in its sweep radius. Such a contact lets
+the body approach the surface at up to the speed that carries it there by the end of the step. A
+body approaching faster reaches the surface within the step: without restitution it stops there,
+and with restitution it bounces off with the surface's restitution, starting up to the gap early
+(its height is then off by up to the gap times one plus the restitution). A body within
 `sweptCcdSpeculativeMargin` of the terrain keeps speculative contacts whatever its speed, where
 touching contacts would be (a box lying flat keeps its four corners), so a body stopped at the
 surface stays on it when it is pushed down (a foot under its leg). A speculative contact holds a
@@ -261,6 +265,11 @@ already sank into the ground under a push (the default, 1.5/s, is far below). An
 articulated system integrated with `TRAPEZOID` moves by the mean of its start and end speeds, so
 on an impact it goes in by up to half the step's travel, swept CCD or not, and comes back out at
 the error-reduction rate; the default `SEMI_IMPLICIT` stops at the surface.
+A sweep too fast to sample (more than 4096 samples, for example a body spinning at thousands of
+radians per second) falls back to the body's enclosing sphere and one contact at the lower end of
+its path; over a height-map hole it takes the least clear point of the path that has a surface,
+sampled about twice per cell (at most 4096 samples), so a patch of surface between holes that the
+path only clips can be missed.
 Use `World::setCollisionCountersEnabled(true)` and `getLastCollisionCounters()` to inspect
 `sweptCcdCandidates` and `sweptCcdContacts` in benchmark or diagnostic code. Deformable contact
 generation includes speculative contacts for bodies a particle can reach during the step

@@ -49,11 +49,11 @@ int main(int argc, char* argv[]) {
     /// joint axis should be stored before integration because it changes after integration
     for (int j = 0; j < ANYmal->getDOF() - 6; j++) axes[j] = ANYmal->getJointAxis(j + 1).e();
 
-    ANYmal->setExternalForce(3, {0, 0, -0.1}, {1.5, 0, 0});
-    ANYmal->setExternalForce(2, {0, 0, -0.1}, {1.5, 0, 0});
-    ANYmal->setExternalForce(0, {0.1, 0, -0.1}, {1.5, 0, 10.});
-
-    server.integrateWorldThreadSafe();
+    server.integrateWorldThreadSafe([&] {
+      ANYmal->setExternalForce(3, {0, 0, -0.1}, {1.5, 0, 0});
+      ANYmal->setExternalForce(2, {0, 0, -0.1}, {1.5, 0, 0});
+      ANYmal->setExternalForce(0, {0.1, 0, -0.1}, {1.5, 0, 10.});
+    });
 
     /// retrieve force/torque acting at joints
     torqueFromInverseDynamics.head(3) = ANYmal->getForceAtJointInWorldFrame(0).e();

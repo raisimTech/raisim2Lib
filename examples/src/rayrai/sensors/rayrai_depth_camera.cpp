@@ -136,47 +136,6 @@ int main(int argc, char* argv[]) {
     depthPoints->clearInstances();
     depthPoints->addInstances(pointInstances.data(), pointInstances.size());
 
-    // Optional CPU depth camera path: run on the physics thread under the World lock.
-    // Keep this independent of the snapshot rendering above.
-    //
-    // This is disabled by default so the example remains buildable with older
-    // installed RaiSim packages. Uncomment this block after building against a
-    // RaiSim library that exposes World::captureDepthCamera. It does not use
-    // rayrai or the TCP visualizer. It casts CPU rays against collision geometry
-    // and returns depth, object segmentation ids, optional world-frame hit
-    // points, a timestamp, and deterministic depth noise.
-#if 0
-    depthCam->updatePose();
-    raisim::World::DepthCameraProperties cpuProp;
-    cpuProp.width = depthWidth;
-    cpuProp.height = depthHeight;
-    cpuProp.clipNear = depthCam->getProperties().clipNear;
-    cpuProp.clipFar = depthCam->getProperties().clipFar;
-    cpuProp.hFOV = depthCam->getProperties().hFOV;
-    cpuProp.captureDepth = true;
-    cpuProp.captureSegmentation = true;
-    cpuProp.capturePoints = true;
-    cpuProp.depthNoiseType = raisim::World::DepthCameraProperties::DepthNoiseType::GAUSSIAN;
-    cpuProp.depthNoiseMean = 0.0;
-    cpuProp.depthNoiseStd = 0.002;
-    cpuProp.depthNoiseSeed = 7;
-
-    raisim::World::DepthCameraFrame cpuFrame;
-    world->captureDepthCamera(depthCam->getPosition(),
-                              depthCam->getOrientation(),
-                              cpuProp,
-                              cpuFrame,
-                              go1->getIndexInWorld(),
-                              depthCam->getFrameId());
-
-    const int cpuCenter = (cpuProp.height / 2) * cpuProp.width + (cpuProp.width / 2);
-    const auto& hitPoint = cpuFrame.points[cpuCenter];
-    RSINFO("cpu depth camera t=" << cpuFrame.timeStamp
-           << " center_depth=" << cpuFrame.depth[cpuCenter]
-           << " center_object_id=" << cpuFrame.segmentation[cpuCenter]
-           << " center_hit_point=[" << hitPoint[0] << ", " << hitPoint[1] << ", " << hitPoint[2] << "]")
-#endif
-
     if (depthFrustum) {
       depthFrustum->updateFromCamera(*depthCamera);
     }

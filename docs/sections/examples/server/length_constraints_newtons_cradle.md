@@ -34,6 +34,7 @@ This example uses RaisimServer. Start `rayrai_tcp_viewer` and connect to port 80
   ball starts pulled out to the side.
 - Hangs a box and an ANYmal C from spring tendons (stiffness 200 and 1000).
 - Lifts an ANYmal B with a tendon driven by `Tendon::setTension` and removes
-  that tendon with `World::removeTendon` after 5000 loop iterations.
-- Exports the world to `exportedWorld.xml` next to the executable.
+  that tendon with `World::removeTendon` after 5 s of simulated time, inside the
+  `integrateWorldThreadSafe` callback so the server never streams a removed tendon.
+- Exports the world to `exportedWorld.xml` next to the executable before the server starts.
 - Integrates only while a viewer is connected.

@@ -81,7 +81,10 @@ void init_fluid(py::module_ &m) {
       .def_rw("waves", &FluidVolume::waves, "Waves on the surface (list of FluidWave); a sampler takes their place.")
       .def("setSampler",
           [](FluidVolume &self, std::function<FluidSample(NDArray)> sampler) {
-            self.sampler = [sampler = std::move(sampler)](const Vec<3> &point) { return sampler(convert_vec_to_np(point)); };
+            self.sampler = [sampler = std::move(sampler)](const Vec<3> &point) {
+              py::gil_scoped_acquire gil;
+              return sampler(convert_vec_to_np(point));
+            };
           },
           "Give the volume waves and currents: callable(point: np.array[3]) -> FluidSample, the surface and the "
           "velocity of the liquid around a point.", py::arg("sampler"))

@@ -36,19 +36,20 @@ int main(int argc, char* argv[]) {
 
   /// launch raisim server
   raisim::RaisimServer server(&world);
-  server.launchServer();
-  raisim_examples::warnIfNoClientConnected(server);
-  int counter = 0;
   auto line = server.addVisualPolyLine("ray");
   line->color = {1, 0, 0, 1};
   line->points.push_back({0, 0, 5});
   line->points.push_back({0, 0, 0});
   line->width = 0.05;
   auto visSphere = server.addVisualSphere("viz_sphere", 0.3, 1, 0, 0, 1);
+  server.launchServer();
+  raisim_examples::warnIfNoClientConnected(server);
+  int counter = 0;
 
   while (1) {
     RS_TIMED_LOOP(int(world.getTimeStep() * 1e6))
     server.integrateWorldThreadSafe();
+    server.lockVisualizationServerMutex();
     double angle = counter / 1000.;
     double magnitude = (counter % 3000) * 0.1;
     Eigen::Vector3d direction = {cos(angle) * magnitude, sin(angle) * magnitude, -100};
@@ -58,6 +59,7 @@ int main(int argc, char* argv[]) {
       line->points[1] = col[0].getPosition();
       visSphere->setPosition(col[0].getPosition()[0], col[0].getPosition()[1], col[0].getPosition()[2]);
     }
+    server.unlockVisualizationServerMutex();
     counter++;
   }
 

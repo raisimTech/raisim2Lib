@@ -48,7 +48,7 @@ In minimal coordinate simulation (such as RaiSim), these constraint forces/torqu
 These forces/torques can be computed after a simulation loop using the inverse dynamics pipeline.
 
 To enable inverse dynamics, call `raisim::ArticulatedSystem::setComputeInverseDynamics(true)`.
-**This flag is set automatically if the robot has an IMU sensor**.
+It is off by default, and no sensor turns it on: IMUs and the other sensors do not need it.
 Note that the inverse dynamics pipeline will slow down the simulation by about 10%.
 
 After a simulation loop, you can call `raisim::ArticulatedSystem::getForceAtJointInWorldFrame()` and `raisim::ArticulatedSystem::getTorqueAtJointInWorldFrame()` to get forces and torques acting at the specified joint.
@@ -119,6 +119,68 @@ effort clamp. Effort limits do not clip actuator torques, and MOR does not clip
 clamped again. To keep a PD controller inside the motor operating regions, compute its torques
 explicitly and send them with `setActuatorTorques()`. See [Actuators](../Actuators.md).
 
+## Command delay
+
+A real robot's commands reach its joints late: the controller computes them, a
+bus carries them to the motor drivers, and the drivers apply them at their next
+cycle. A policy trained without this transport latency can oscillate or fall on
+hardware. `setCommandDelay(delay)` delays every command of an articulated system
+by `delay` seconds, from 0 to 60:
+
+```cpp
+robot->setCommandDelay(0.02);  // 20 ms from controller to joints
+```
+
+The delayed commands are the PD targets (`setPdTarget()`, `setPTarget()`,
+`setDTarget()`), the feedforward generalized force (`setGeneralizedForce()`),
+the actuator torques (`setActuatorTorques()`) and the thrusts (`setThrust()`).
+A command set before a step acts from the first step that starts at least
+`delay` seconds of simulated steps later, so with a time step $\Delta t$ and
+$d = k\,\Delta t$ every command acts exactly $k$ steps after it was set; a
+delay between two multiples of $\Delta t$ acts as the next multiple (of the
+substep in a World that steps in substeps; see below). Commands
+set between `integrate1()` (or `integrateNoContactDetection()`) and `integrate2()`
+count as set before the step.
+Thrust acts from `integrate1()`, so a thrust set after it waits one more step,
+with or without a delay.
+
+What a delay changes and what it does not:
+
+- **Getters return what was set.** `getPdTarget()`,
+  `getFeedForwardGeneralizedForce()`, `getActuatorTorques()` and `getThrust()`
+  report the latest command. `getGeneralizedForce()` uses the command acting
+  now, and `getActuatorStates()` reports the last step's motor states.
+  `getPendingCommandCount()` counts queued snapshots of all command channels.
+  Holding a command unchanged adds no entries. If you set a torque before
+  `integrate1()` and revise it before `integrate2()`, the final torque occupies
+  one entry even when an older command arrives in that step.
+- **Gains act at once.** PD gains, the control mode and actuation limits are not
+  commands and are not delayed.
+- **The delay keeps running while the system sleeps.** It is counted in physics
+  steps, as the [sensor sample grid](../Sensors.md#sampling-and-delivery) is. A
+  sleeping system wakes when a delayed command arrives, before the step it acts
+  in, so even a command held for one step acts.
+- **Resets.** Calling `setCommandDelay()`, moving the world time back
+  (`World::setWorldTime()` before the last step, a new episode), replacing the
+  actuators or thrusters (`setActuators()`, `setThrusters()`, even with the same
+  ones) and changing the number of degrees of freedom discard the waiting
+  commands: the command set at that moment acts at once. Call
+  `setCommandDelay()` at the start of every episode to randomize the delay.
+- **Substeps.** A World that steps in substeps (a deformable with
+  `Material::substeps > 1`) counts the delay in substeps: a delay between two
+  multiples of the substep acts at the next one, which can fall inside a step.
+- **Joins and detaches.** [`World::joinObjects()`](../ArticulatedJoins.md) gives
+  the joined system the parent's delay (the child's when the parent is a single
+  body), and `World::detachJoint()` gives every part the system's delay. Both
+  discard the waiting commands: the commands set at that moment act at once.
+- **Checkpoints and world XML** keep the delay. Checkpoints also keep the
+  waiting commands; a world loaded from XML starts with its newest command
+  acting, as after `setCommandDelay()`.
+
+A delay is a pure transport delay, as an EtherCAT or CAN bus adds. The dynamics
+of the motor and its current loop are the [actuator model](../Actuators.md)'s.
+See [Server Example: Actuator Command Delay](../examples/server/actuator_command_delay.md).
+
 ## Apply External Forces/Torques
 
 The following two methods are used to apply external force and torque respectively
@@ -141,7 +203,9 @@ $\boldsymbol{u}_{t+1}$ is the velocity at its end. For a spherical joint,
 $\boldsymbol{q}_{ref} - \boldsymbol{q}_t$ stands for the rotation vector of
 $\boldsymbol{q}_t^{-1} \boldsymbol{q}_{ref}$, the shorter rotation (an angle of at most
 $\pi$): a quaternion and its negative are the same orientation, as the joint state or as the
-target.
+target. A PD target quaternion that is not of unit length is normalized when it is used, so any
+nonzero multiple of a rotation is that rotation; a zero target gives no position error, and a
+non-finite one a non-finite torque.
 
 **1. The command, clamped to the actuation limits.**
 
@@ -290,7 +354,9 @@ four stages, at the state of the stage; the actuator bounds use the motor speeds
 `getActuatorStates()` describes the last stage. In the PD control mode, `SEMI_IMPLICIT` replaces
 `EULER` and `RUNGE_KUTTA_4` once the robot has been in contact (from the step after its first
 contact), until its state is set again with `setState()`, `setGeneralizedCoordinate()` or an
-applied `solveIK()` solution. `SEMI_IMPLICIT` also replaces `RUNGE_KUTTA_4` while the robot has
+applied `solveIK()` solution, or until `World::discardPendingStep()` cancels a step: discarding
+clears the robot's contacts and with them this record, so its next step uses the chosen scheme
+until it touches something again. `SEMI_IMPLICIT` also replaces `RUNGE_KUTTA_4` while the robot has
 loop or mimic constraints, which are eliminated from the velocity of one step (see [Closed-Loop Systems](./ClosedLoopSystems.md)).
 
 `getGeneralizedForce()` returns $\boldsymbol{\tau}_{cmd} + \boldsymbol{\tau}_{act}$ at the

@@ -1,3 +1,4 @@
+#include "rayrai/CameraRig.hpp"
 #include <memory>
 #include <string>
 
@@ -9,7 +10,7 @@
 
 int main(int argc, char* argv[]) {
   ExampleApp app;
-  if (!app.init("rayrai_example_charging_station", 1280, 720)) return -1;
+  if (!app.init("rayrai_basic_scene", 1280, 720)) return -1;
 
   auto world = std::make_shared<raisim::World>();
   world->addGround();
@@ -19,22 +20,21 @@ int main(int argc, char* argv[]) {
   options.convexifyCollisionMeshes = true;
   auto robot = world->addArticulatedSystem(urdfPath, "", {}, raisim::CollisionGroup(1), raisim::CollisionGroup(-1), options);
   if (robot) {
-    robot->setGeneralizedCoordinate({0, 0, 0.32, 1.0, 0.0, 0.0, 0.0, 0, 0.67, -1.3, 0, 0.67, -1.3, 0, 0.67, -1.3, 0, 0.67, -1.3});
+    robot->setGeneralizedCoordinate({0, 0, 0.34, 1.0, 0.0, 0.0, 0.0, 0, 0.67, -1.3, 0, 0.67, -1.3, 0, 0.67, -1.3, 0, 0.67, -1.3});
+    Eigen::VectorXd kp = Eigen::VectorXd::Zero(robot->getDOF());
+    Eigen::VectorXd kd = kp;
+    kp.tail(12).setConstant(85.);
+    kd.tail(12).setConstant(2.5);
+    robot->setPdGains(kp, kd);
+    robot->setPdTarget(robot->getGeneralizedCoordinate().e(), Eigen::VectorXd::Zero(robot->getDOF()));
   }
 
   // The renderer owns an empty world; physics reaches it only through copied snapshots.
   raisin::PhysicsSnapshotCapture snapshotCapture;
   auto viewer = std::make_shared<raisin::RayraiWindow>(std::make_shared<raisim::World>(), 1280, 720);
-  viewer->setRenderQualitySettings(raisin::RayraiWindow::defaultRenderQualitySettings(raisin::RayraiWindow::RenderQualityPreset::Balanced));
-  raisim_examples::setRayraiBackgroundColorRgb255(*viewer, {30, 30, 40, 255});
-  viewer->setGroundPatternResourcePath(exampleRscPath(argv[0], "minitaur/vision/checker_blue.png"));
-
-  raisim_examples::addRayraiBasicSceneLights(*viewer);
-
-  auto& camera = viewer->getCamera();
-  camera.position = {0.0f, 1.55f, 0.75f};
-  camera.yaw = -90.0f;
-  camera.pitch = -14.0f;
+  viewer->setRenderQualityPreset(raisin::RenderQualityPreset::High);
+  viewer->setEnvironmentPreset(raisin::EnvironmentPreset::StudioDark, {0.f, 0.f, .23f}, .55f);
+  raisin::CameraShot{{.98f, .94f, .55f}, {0.f, 0.f, .21f}, 31.f}.apply(viewer->getCamera());
 
   while (!app.quit) {
     app.processEvents();

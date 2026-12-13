@@ -2,6 +2,12 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_015(py::module_& m) {
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"distanceFadeMode", &raisin::Material::distanceFadeMode);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"distanceFadeMin", &raisin::Material::distanceFadeMin);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"distanceFadeMax", &raisin::Material::distanceFadeMax);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"proximityFadeEnabled", &raisin::Material::proximityFadeEnabled);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"proximityFadeDistance", &raisin::Material::proximityFadeDistance);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"aoStrength", &raisin::Material::aoStrength);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"aoLightAffect", &raisin::Material::aoLightAffect);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"emissiveStrength", &raisin::Material::emissiveStrength);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"emissionOperator", &raisin::Material::emissionOperator);}
@@ -51,11 +57,5 @@ void define_015(py::module_& m) {
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"fixedSize", &raisin::Material::fixedSize);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"fixedSizeScale", &raisin::Material::fixedSizeScale);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"usePointSize", &raisin::Material::usePointSize);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"pointSize", &raisin::Material::pointSize);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"useZClipScale", &raisin::Material::useZClipScale);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"zClipScale", &raisin::Material::zClipScale);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"useFovOverride", &raisin::Material::useFovOverride);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"fovOverrideDegrees", &raisin::Material::fovOverrideDegrees);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"triplanarEnabled", &raisin::Material::triplanarEnabled);}
 }
 }
