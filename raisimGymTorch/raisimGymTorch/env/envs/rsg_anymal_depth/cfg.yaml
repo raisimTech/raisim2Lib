@@ -6,6 +6,7 @@ environment:
   num_envs: 1024
   eval_every_n: 200
   num_threads: 19
+  training_solver_iterations: 50  # Evaluation keeps the RaiSim default (150).
   simulation_dt: 0.0025
   control_dt: 0.02
   max_time: 20.0           # episode length (s)

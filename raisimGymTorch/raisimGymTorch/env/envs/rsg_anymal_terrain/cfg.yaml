@@ -6,30 +6,46 @@ environment:
   num_envs: 100
   eval_every_n: 200
   num_threads: 26
+  balance_steps: True  # Schedule worlds with more contacts first.
+  training_solver_iterations: 50  # Evaluation keeps the RaiSim default (150).
   simulation_dt: 0.0025
   control_dt: 0.01
   max_time: 4.0
   action_std: 0.3
+  height_scan: feet         # feet = 4 local scans + forward preview, grid = original 35 heights
+  command:
+    min_forward: 1.0         # m/s, also applies at the start of training
+    forward: 3.6             # m/s, sampled from min_forward to forward
+    lateral: 0.6             # m/s, either direction
+    yaw_rate: 1.0            # rad/s, either direction
+    standing_probability: 0.0
+    resample_time: 2.0       # seconds
+    initial_scale: 0.5       # scales the upper speed limit, lateral speed and yaw rate
   terrain:
     # All environments stand on one shared heightmap. Every randomize_every_n
     # training iterations, they all switch to a new one.
     randomize_every_n: 10
+    levels: 10               # 1 samples the full ranges without progression
+    promote_at: 0.8          # fraction of successful rollouts on this heightmap
+    min_tracking: 0.6        # minimum mean score for each of planar velocity and yaw
     seed: 1
     size: 40.0        # side length of the square terrain (m)
     samples: 401      # samples per side, 0.1 m apart
-    # Each new heightmap is fractal noise with parameters drawn uniformly from these ranges.
+    # Each level samples its own band of each range, from lowest to highest.
     frequency:        # cycles per meter of the coarsest noise octave
       min: 0.15
-      max: 0.35
+      max: 0.4
     height_scale:     # noise scale (m); the peak-to-peak height is about half of it
       min: 0.3
-      max: 1.0
+      max: 1.5
     step_size:        # quantizes heights into steps (m); 0 keeps the surface smooth
       min: 0.0
-      max: 0.08
+      max: 0.16
   reward:
-    forwardVel:
-      coeff: 0.3
+    trackLinearVelocity:
+      coeff: 1.0
+    trackYawRate:
+      coeff: 0.5
     torque:
       coeff: -4e-5
 

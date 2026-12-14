@@ -245,7 +245,7 @@ for update in range(1000000):
 
     # actual training
     obs = env.observe()
-    with torch.inference_mode():
+    with env.training_solver(cfg['environment']), torch.inference_mode():
         for step in range(n_steps):
             action = ppo.act_inference(obs)
             reward, dones, next_obs = env.step_and_observe(action)

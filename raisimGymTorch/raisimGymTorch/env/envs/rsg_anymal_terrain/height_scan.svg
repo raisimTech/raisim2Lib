@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1040" height="380" viewBox="0 0 1040 380" font-family="DejaVu Sans, sans-serif" fill="#21344b">
+  <title>ANYmal height samples in the reset pose, viewed from above</title>
+  <desc>Both panels face right at the same scale. A 35-point grid is compared to four moving foot scans and a 15-point forward preview.</desc>
+  <defs>
+    <g id="column" fill="#b75310">
+      <circle cy="-63" r="4"/><circle r="4"/><circle cy="63" r="4"/>
+    </g>
+    <g id="grid" fill="#b75310">
+      <circle cy="-54" r="3.6"/><circle cy="-27" r="3.6"/><circle r="3.6"/><circle cy="27" r="3.6"/><circle cy="54" r="3.6"/>
+    </g>
+    <g id="foot" fill="#007e80">
+      <circle r="3.6"/>
+      <circle cx="21.6" cy="0" r="3.6"/>
+      <circle cx="0" cy="21.6" r="3.6"/>
+      <circle cx="-21.6" cy="0" r="3.6"/>
+      <circle cx="0" cy="-21.6" r="3.6"/>
+      <circle cx="61.2" cy="0" r="3.6"/>
+      <circle cx="43.27" cy="43.27" r="3.6"/>
+      <circle cx="0" cy="61.2" r="3.6"/>
+      <circle cx="-43.27" cy="43.27" r="3.6"/>
+      <circle cx="-61.2" cy="0" r="3.6"/>
+      <circle cx="-43.27" cy="-43.27" r="3.6"/>
+      <circle cx="0" cy="-61.2" r="3.6"/>
+      <circle cx="43.27" cy="-43.27" r="3.6"/>
+    </g>
+    <g id="robot">
+      <path d="M-81,-47 -40,-15 M-81,47 -40,15 M81,-47 40,-15 M81,47 40,15" stroke="#a6b9c9" stroke-width="8"/>
+      <rect x="-50" y="-24" width="100" height="48" rx="12" fill="#d2e1ea"/>
+      <path d="M3,-10 17,0 3,10" fill="none" stroke="#536e89" stroke-width="4"/>
+      <g fill="white" stroke="#21344b" stroke-width="3">
+        <circle cx="-81" cy="-47" r="7"/><circle cx="-81" cy="47" r="7"/>
+        <circle cx="81" cy="-47" r="7"/><circle cx="81" cy="47" r="7"/>
+      </g>
+      <path d="M-167,139 H286 M0,135 v8 M90,135 v8 M180,135 v8 M270,135 v8 M-90,135 v8" fill="none" stroke="#71869a"/>
+      <g text-anchor="middle" font-size="15">
+        <text x="-90" y="161">−0.5</text><text y="161">Base</text><text x="90" y="161">0.5</text>
+        <text x="180" y="161">1.0</text><text x="270" y="161">1.5 m</text>
+      </g>
+    </g>
+  </defs>
+  <rect width="1040" height="380" fill="#f8fbfd" rx="12"/>
+  <path d="M520,24 V356" stroke="#cedde6"/>
+  <g font-size="20" font-weight="bold">
+    <text x="36" y="37">Original grid · 35 heights</text>
+    <text x="556" y="37" fill="#007e80">Foot scans · 52</text>
+    <text x="786" y="37" fill="#b75310">Preview · 15</text>
+  </g>
+  <g transform="translate(201 198)">
+    <use xlink:href="#robot"/>
+    <g>
+      <use xlink:href="#grid" x="-72"/>
+      <use xlink:href="#grid" x="-36"/>
+      <use xlink:href="#grid" x="0"/>
+      <use xlink:href="#grid" x="36"/>
+      <use xlink:href="#grid" x="72"/>
+      <use xlink:href="#grid" x="108"/>
+      <use xlink:href="#grid" x="144"/>
+    </g>
+  </g>
+  <g transform="translate(721 198)">
+    <use xlink:href="#robot"/>
+    <use xlink:href="#foot" x="-81" y="-47"/><use xlink:href="#foot" x="-81" y="47"/>
+    <use xlink:href="#foot" x="81" y="-47"/><use xlink:href="#foot" x="81" y="47"/>
+    <use xlink:href="#column" x="126"/>
+    <use xlink:href="#column" x="162"/>
+    <use xlink:href="#column" x="198"/>
+    <use xlink:href="#column" x="234"/>
+    <use xlink:href="#column" x="270"/>
+  </g>
+</svg>

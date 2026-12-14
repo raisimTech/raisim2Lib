@@ -54,6 +54,8 @@ NB_MODULE(RAISIMGYM_TORCH_ENV_NAME, m) {
     .def("isTerminalState", &EnvType::isTerminalState)
     .def("setSimulationTimeStep", &EnvType::setSimulationTimeStep)
     .def("setControlTimeStep", &EnvType::setControlTimeStep)
+    .def("getMaxSolverIterations", &EnvType::getMaxSolverIterations)
+    .def("setMaxSolverIterations", &EnvType::setMaxSolverIterations)
     .def("getObDim", &EnvType::getObDim)
     .def("getCriticObDim", &EnvType::getCriticObDim)
     .def("getActionDim", &EnvType::getActionDim)

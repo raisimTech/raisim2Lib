@@ -68,7 +68,7 @@ def tensorboard_launcher(directory_path):
     webbrowser.open_new(url)
 
 
-def load_param(weight_path, env, actor, critic, optimizer, data_dir):
+def load_param(weight_path, env, actor, critic, optimizer, data_dir, *, checkpoint=None):
     if weight_path == "":
         raise Exception("\nCan't find the pre-trained weight, please provide a pre-trained weight with --weight switch\n")
     print("\nRetraining from the checkpoint:", weight_path+"\n")
@@ -90,7 +90,8 @@ def load_param(weight_path, env, actor, critic, optimizer, data_dir):
     env.load_scaling(weight_dir, iteration_number)
 
     # load actor and critic parameters from full checkpoint
-    checkpoint = torch.load(weight_path)
+    if checkpoint is None:
+        checkpoint = torch.load(weight_path, map_location=actor.device)
     actor.architecture.load_state_dict(checkpoint['actor_architecture_state_dict'])
     actor.distribution.load_state_dict(checkpoint['actor_distribution_state_dict'])
     critic.architecture.load_state_dict(checkpoint['critic_architecture_state_dict'])
