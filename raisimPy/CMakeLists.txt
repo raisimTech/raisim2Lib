@@ -63,6 +63,14 @@ check_cxx_source_compiles("
         return world != nullptr && label != nullptr &&
                raisim::Sensor::Type::SEGMENTATION != raisim::Sensor::Type::SEGMENTATION;
     }" RAISIMPY_HAS_SEGMENTATION)
+unset(RAISIMPY_HAS_ENVIRONMENT CACHE)
+check_cxx_source_compiles("
+    #include <raisim/World.hpp>
+    int main() {
+        raisim::World world;
+        world.removeEnvironment();
+        return world.hasEnvironment();
+    }" RAISIMPY_HAS_ENVIRONMENT)
 unset(RAISIMPY_HAS_SHARED_RESOURCES CACHE)
 check_cxx_source_compiles("
     #include <raisim/World.hpp>
@@ -99,6 +107,7 @@ target_compile_definitions(raisimpy PRIVATE
     RAISIMPY_HAS_WRENCH_SENSORS=$<BOOL:${RAISIMPY_HAS_WRENCH_SENSORS}>
     RAISIMPY_HAS_SEGMENTATION=$<BOOL:${RAISIMPY_HAS_SEGMENTATION}>
     RAISIMPY_HAS_EXTRA_SENSORS=$<BOOL:${RAISIMPY_HAS_EXTRA_SENSORS}>
+    RAISIMPY_HAS_ENVIRONMENT=$<BOOL:${RAISIMPY_HAS_ENVIRONMENT}>
     RAISIMPY_HAS_SHARED_RESOURCES=$<BOOL:${RAISIMPY_HAS_SHARED_RESOURCES}>
     RAISIMPY_HAS_VOXEL_MAP=$<BOOL:${RAISIMPY_HAS_VOXEL_MAP}>)
 
@@ -126,6 +135,17 @@ if(RAISIM_PY_RAYRAI)
     endif()
     target_precompile_headers(raisimpy_rayrai PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/rayrai/runtime.hpp")
     set(CMAKE_REQUIRED_LIBRARIES rayrai)
+    unset(RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER CACHE)
+    check_cxx_source_compiles("#include <rayrai/RayraiWindow.hpp>
+        int main(int, char** argv) {
+            auto& viewer = *reinterpret_cast<raisin::RayraiWindow*>(argv);
+            viewer.setPointLightGrid({});
+            viewer.setPrecipitationRoofs({});
+            viewer.setWeatherAnimationTimeSeconds(0.);
+            return int(viewer.pointLightGridSize());
+        }" RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER)
+    target_compile_definitions(raisimpy_rayrai PRIVATE
+        RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER=$<BOOL:${RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER}>)
     unset(RAISIMPY_HAS_LAYER_CACHE_INVALIDATION CACHE)
     check_cxx_source_compiles("#include <rayrai/RayraiWindow.hpp>
         int main(int argc, char** argv) { reinterpret_cast<raisin::RayraiWindow*>(argv)->invalidateExternalFrameCache(argc > 0); }"

@@ -2,6 +2,7 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void declare_001(py::module_& m) {
+py::class_<raisin::GaussianSplatPose>(m, "GaussianSplatPose");
 py::class_<raisin::GaussianSplatReadOptions>(m, "GaussianSplatReadOptions");
 py::class_<raisin::GaussianSplatRenderSettings>(m, "GaussianSplatRenderSettings");
 py::class_<raisin::GaussianSplatSceneOptions>(m, "GaussianSplatSceneOptions");
@@ -11,6 +12,9 @@ py::class_<raisin::GeometryRefractionDiagnostics>(m, "GeometryRefractionDiagnost
 py::class_<raisin::GeometryRefractionSamplingStatistics>(m, "GeometryRefractionSamplingStatistics");
 py::class_<raisin::GerstnerWave>(m, "GerstnerWave");
 py::enum_<raisin::GlowBlendMode>(m, "GlowBlendMode").value("Additive", raisin::GlowBlendMode::Additive).value("Screen", raisin::GlowBlendMode::Screen).value("Softlight", raisin::GlowBlendMode::Softlight).value("Replace", raisin::GlowBlendMode::Replace).value("Mix", raisin::GlowBlendMode::Mix);
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+py::class_<raisin::GridPointLight>(m, "GridPointLight");
+#endif
 py::class_<Handle<raisin::InstancedVisuals>>(m, "InstancedVisuals");
 py::class_<raisin::IrradianceVolume>(m, "IrradianceVolume");
 py::class_<Handle<raisin::Light>>(m, "Light");
@@ -31,11 +35,13 @@ py::class_<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot");
 py::class_<raisin::PhysicsSnapshotCapture>(m, "PhysicsSnapshotCapture");
 py::class_<raisin::PhysicsTendonSnapshot>(m, "PhysicsTendonSnapshot");
 py::class_<Handle<raisin::PointCloud>>(m, "PointCloud");
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+py::class_<raisin::PointLightGrid>(m, "PointLightGrid");
+#endif
 py::enum_<raisin::PointShadowPolicy>(m, "PointShadowPolicy").value("Disabled", raisin::PointShadowPolicy::Disabled).value("StandaloneCubemap", raisin::PointShadowPolicy::StandaloneCubemap);
 py::enum_<raisin::PostProcessDebugMode>(m, "PostProcessDebugMode").value("Final", raisin::PostProcessDebugMode::Final).value("BloomSource", raisin::PostProcessDebugMode::BloomSource).value("AmbientOcclusion", raisin::PostProcessDebugMode::AmbientOcclusion).value("AmbientOcclusionRaw", raisin::PostProcessDebugMode::AmbientOcclusionRaw).value("FogTransmittance", raisin::PostProcessDebugMode::FogTransmittance).value("FogDensity", raisin::PostProcessDebugMode::FogDensity).value("FogScattering", raisin::PostProcessDebugMode::FogScattering).value("WorldNormal", raisin::PostProcessDebugMode::WorldNormal).value("DepthHeatmap", raisin::PostProcessDebugMode::DepthHeatmap).value("ScreenSpaceIndirectLighting", raisin::PostProcessDebugMode::ScreenSpaceIndirectLighting);
-py::class_<raisin::ProjectedDecal>(m, "ProjectedDecal");
-py::class_<Handle<raisin::RaisimObject>>(m, "RaisimObject");
-py::class_<Handle<raisin::RayraiGlobalAsset>>(m, "RayraiGlobalAsset");
-py::enum_<raisin::RenderQualityPreset>(m, "RenderQualityPreset").value("Fast", raisin::RenderQualityPreset::Fast).value("Balanced", raisin::RenderQualityPreset::Balanced).value("High", raisin::RenderQualityPreset::High).value("Ultra", raisin::RenderQualityPreset::Ultra).value("Custom", raisin::RenderQualityPreset::Custom);
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+py::class_<raisin::PrecipitationCover>(m, "PrecipitationCover");
+#endif
 }
 }

@@ -55,6 +55,40 @@ pass it `RayraiWindow::pendingAsyncMeshLoadCount()` every frame and draw it
 after the viewer. The fill uses the lime, coral, magenta, and violet gradient
 from `rsc/docs/image/logo.png`, with deep-purple text on a white band.
 
+## Compliant contact
+
+These three executables run their own simulation and Rayrai window. They need
+a RaiSim SDK with contact compliance and a matching Rayrai package. CMake
+skips them when the installed SDK predates the contact APIs.
+
+From the `raisim2Lib` root, build just these targets and run their physics
+checks without a display. For a local SDK set `CMAKE_PREFIX_PATH` to the
+installation directory. On Windows, pass `-DRAISIM_PREFIX=...` and
+`-DRAYRAI_PREFIX=...` with the corresponding installation directories so
+CMake also copies the runtime DLLs.
+
+```bash
+cmake -S examples -B build-contact -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build-contact --config Release -j12 --target \
+  rayrai_contact_drop rayrai_contact_corners rayrai_contact_shear
+ctest --test-dir build-contact -C Release -j1 -R '^rayrai_contact_' --output-on-failure
+```
+
+Launch the executables from `build-contact` (`build-contact/bin` on Windows).
+Each accepts `--self-test` to run the physics checks directly. In the window,
+use **Pause** to inspect a frame and **Replay** to repeat the experiment.
+Moving a slider restarts the simulation with the new parameters.
+
+| Example | What to try |
+| --- | --- |
+| [rayrai_contact_drop](rayrai/dynamics/rayrai_contact_drop.cpp) | Drop three 1 kg spheres onto hard, linear and Hunt–Crossley contacts. Change the middle sphere’s stiffness or damping and compare peak overlap and normal force. |
+| [rayrai_contact_corners](rayrai/dynamics/rayrai_contact_corners.cpp) | Select **Swap sides** to reverse the tilt of a 2 kg block. Each step assigns stiffness by world X position between `integrate1()` and `integrate2()`. |
+| [rayrai_contact_shear](rayrai/dynamics/rayrai_contact_shear.cpp) | Select **Magnify front left corner** and replay the push. The 20 cm square pad uses area-based normal compliance. At release after 300 ms, compare the centre displacement with the mean elastic deflection of its contacts. |
+
+[Build the WebAssembly versions](../../wasm/README.md#compliant-contact) to run the same demos in a browser.
+
+The graphs cover the elapsed simulation time. See the [material guide](../../docs/sections/MaterialSystem.md#soft-contact-per-point) for the contact laws and units.
+
 ## Directory groups
 
 - `server/basics`: primitive objects, mesh objects,

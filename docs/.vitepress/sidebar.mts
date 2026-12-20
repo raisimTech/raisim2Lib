@@ -29,6 +29,9 @@ export const docsSidebar: DefaultTheme.SidebarItem[] = [
               { text: 'City From XML', link: '/sections/examples/rayrai/rayrai_city_from_xml.md' },
               { text: 'CoACD Mesh Approximation', link: '/sections/examples/rayrai/rayrai_coacd_mesh_approximation.md' },
               { text: 'Complete Showcase', link: '/sections/examples/rayrai/rayrai_complete_showcase.md' },
+              { text: 'Compliant Sphere Drop', link: '/sections/examples/rayrai/rayrai_contact_drop.md' },
+              { text: 'Per-Contact Stiffness', link: '/sections/examples/rayrai/rayrai_contact_corners.md' },
+              { text: 'Elastic Shear and Recovery', link: '/sections/examples/rayrai/rayrai_contact_shear.md' },
               { text: 'Custom Visuals', link: '/sections/examples/rayrai/rayrai_custom_visuals.md' },
               { text: 'Deformable Terrain', link: '/sections/examples/rayrai/rayrai_deformable_terrain.md' },
               { text: 'FEM Workbench', link: '/sections/examples/rayrai/rayrai_fem_workbench.md' },
@@ -193,6 +196,7 @@ export const docsSidebar: DefaultTheme.SidebarItem[] = [
         link: '/sections/Changelog.md',
         collapsed: true,
         items: [
+          { text: 'Changelog: v2.23', link: '/sections/changelog/v2.23.md' },
           { text: 'Changelog: v2.22', link: '/sections/changelog/v2.22.md' },
           { text: 'Changelog: v2.21', link: '/sections/changelog/v2.21.md' },
           { text: 'Changelog: v2.20', link: '/sections/changelog/v2.20.md' },

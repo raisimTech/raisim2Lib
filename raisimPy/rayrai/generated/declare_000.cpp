@@ -23,6 +23,7 @@ py::class_<Handle<raisin::CameraFrustum>>(m, "CameraFrustum");
 py::enum_<raisin::CloudQuality>(m, "CloudQuality").value("Off", raisin::CloudQuality::Off).value("Texture", raisin::CloudQuality::Texture).value("Volumetric", raisin::CloudQuality::Volumetric);
 py::enum_<raisin::ColorGradePreset>(m, "ColorGradePreset").value("Neutral", raisin::ColorGradePreset::Neutral).value("Warm", raisin::ColorGradePreset::Warm).value("Cool", raisin::ColorGradePreset::Cool).value("Cinematic", raisin::ColorGradePreset::Cinematic).value("Bleach", raisin::ColorGradePreset::Bleach);
 py::class_<Handle<raisin::CoordinateFrame>>(m, "CoordinateFrame");
+py::enum_<raisin::EnvironmentPreset>(m, "EnvironmentPreset").value("Default", raisin::EnvironmentPreset::Default).value("StudioLight", raisin::EnvironmentPreset::StudioLight).value("StudioDark", raisin::EnvironmentPreset::StudioDark).value("RoboticsLab", raisin::EnvironmentPreset::RoboticsLab).value("Outdoor", raisin::EnvironmentPreset::Outdoor).value("Engineering", raisin::EnvironmentPreset::Engineering);
 py::class_<raisin::ExplosionEffect>(m, "ExplosionEffect");
 py::class_<raisin::ExplosionEffectSettings>(m, "ExplosionEffectSettings");
 py::class_<raisin::FireEffect>(m, "FireEffect");
@@ -36,6 +37,5 @@ py::class_<raisin::GaussianSplatCollisionOptions>(m, "GaussianSplatCollisionOpti
 py::enum_<raisin::GaussianSplatColorMethod>(m, "GaussianSplatColorMethod").value("RASTER", raisin::GaussianSplatColorMethod::RASTER).value("TILES", raisin::GaussianSplatColorMethod::TILES);
 py::enum_<raisin::GaussianSplatDepthMode>(m, "GaussianSplatDepthMode").value("MEDIAN", raisin::GaussianSplatDepthMode::MEDIAN).value("EXPECTED", raisin::GaussianSplatDepthMode::EXPECTED);
 py::enum_<raisin::GaussianSplatFileFormat>(m, "GaussianSplatFileFormat").value("AUTO", raisin::GaussianSplatFileFormat::AUTO).value("PLY", raisin::GaussianSplatFileFormat::PLY).value("COMPRESSED_PLY", raisin::GaussianSplatFileFormat::COMPRESSED_PLY).value("SPZ", raisin::GaussianSplatFileFormat::SPZ).value("SPLAT", raisin::GaussianSplatFileFormat::SPLAT);
-py::class_<raisin::GaussianSplatPose>(m, "GaussianSplatPose");
 }
 }

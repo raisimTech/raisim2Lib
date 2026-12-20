@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_015(py::module_& m) {
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"nextPass", &raisin::Material::nextPass);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"alphaCutoff", &raisin::Material::alphaCutoff);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"alphaHashScale", &raisin::Material::alphaHashScale);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"alphaAntialiasing", &raisin::Material::alphaAntialiasing);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"alphaAntialiasingEdge", &raisin::Material::alphaAntialiasingEdge);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"distanceFadeMode", &raisin::Material::distanceFadeMode);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"distanceFadeMin", &raisin::Material::distanceFadeMin);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"distanceFadeMax", &raisin::Material::distanceFadeMax);}
@@ -52,10 +57,5 @@ void define_015(py::module_& m) {
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"particlesAnimFrameProgress", &raisin::Material::particlesAnimFrameProgress);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"particleTrailsEnabled", &raisin::Material::particleTrailsEnabled);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"particleTrailLength", &raisin::Material::particleTrailLength);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"particleTrailTaper", &raisin::Material::particleTrailTaper);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"particleTrailWorldDirection", &raisin::Material::particleTrailWorldDirection);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"fixedSize", &raisin::Material::fixedSize);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"fixedSizeScale", &raisin::Material::fixedSizeScale);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"usePointSize", &raisin::Material::usePointSize);}
 }
 }

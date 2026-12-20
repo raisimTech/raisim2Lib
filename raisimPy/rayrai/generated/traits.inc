@@ -44,6 +44,9 @@ template<> inline constexpr bool value_type<raisin::GaussianSplatSceneOptions> =
 template<> inline constexpr bool value_type<raisin::GeometryRefractionDiagnostics> = true;
 template<> inline constexpr bool value_type<raisin::GeometryRefractionSamplingStatistics> = true;
 template<> inline constexpr bool value_type<raisin::GerstnerWave> = true;
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+template<> inline constexpr bool value_type<raisin::GridPointLight> = true;
+#endif
 template<> inline constexpr bool value_type<raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics> = true;
 template<> inline constexpr bool value_type<raisin::InstancedVisuals::FoliageBatchSupport> = true;
 template<> inline constexpr bool value_type<raisin::InstancedVisuals::FoliageImpostorDiagnostics> = true;
@@ -76,6 +79,18 @@ template<> inline constexpr bool value_type<raisin::PhysicsShapeSnapshot> = true
 template<> inline constexpr bool value_type<raisin::PhysicsSnapshot> = true;
 template<> inline constexpr bool value_type<raisin::PhysicsSnapshotCapture> = true;
 template<> inline constexpr bool value_type<raisin::PhysicsTendonSnapshot> = true;
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+template<> inline constexpr bool value_type<raisin::PointLightGrid> = true;
+#endif
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+template<> inline constexpr bool value_type<raisin::PointLightGrid::Data> = true;
+#endif
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+template<> inline constexpr bool value_type<raisin::PrecipitationCover> = true;
+#endif
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+template<> inline constexpr bool value_type<raisin::PrecipitationRoof> = true;
+#endif
 template<> inline constexpr bool value_type<raisin::ProjectedDecal> = true;
 template<> inline constexpr bool value_type<raisin::RaisimObject::Changes> = true;
 template<> inline constexpr bool value_type<raisin::RayraiGlobalAsset::SharedGpuAssetStats> = true;

@@ -2,6 +2,13 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void declare_002(py::module_& m) {
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+py::class_<raisin::PrecipitationRoof>(m, "PrecipitationRoof");
+#endif
+py::class_<raisin::ProjectedDecal>(m, "ProjectedDecal");
+py::class_<Handle<raisin::RaisimObject>>(m, "RaisimObject");
+py::class_<Handle<raisin::RayraiGlobalAsset>>(m, "RayraiGlobalAsset");
+py::enum_<raisin::RenderQualityPreset>(m, "RenderQualityPreset").value("Fast", raisin::RenderQualityPreset::Fast).value("Balanced", raisin::RenderQualityPreset::Balanced).value("High", raisin::RenderQualityPreset::High).value("Ultra", raisin::RenderQualityPreset::Ultra).value("Custom", raisin::RenderQualityPreset::Custom);
 py::class_<raisin::RenderQualitySettings>(m, "RenderQualitySettings");
 py::class_<Handle<raisin::SensorBatchRenderer>>(m, "SensorBatchRenderer");
 py::class_<raisin::SkyVisibilityGrid>(m, "SkyVisibilityGrid");
@@ -32,10 +39,5 @@ py::enum_<raisin::Camera::ShutterImage>(m.attr("Camera"), "ShutterImage").value(
 py::class_<raisin::CoordinateFrame::Pose>(m.attr("CoordinateFrame"), "Pose");
 py::class_<raisin::InstancedVisuals::AsyncFoliageClusterPrepDiagnostics>(m.attr("InstancedVisuals"), "AsyncFoliageClusterPrepDiagnostics");
 py::class_<raisin::InstancedVisuals::FoliageBatchSupport>(m.attr("InstancedVisuals"), "FoliageBatchSupport");
-py::class_<raisin::InstancedVisuals::FoliageImpostorDiagnostics>(m.attr("InstancedVisuals"), "FoliageImpostorDiagnostics");
-py::class_<raisin::InstancedVisuals::FoliageWindDiagnostics>(m.attr("InstancedVisuals"), "FoliageWindDiagnostics");
-py::class_<raisin::InstancedVisuals::GpuHizOcclusionConfig>(m.attr("InstancedVisuals"), "GpuHizOcclusionConfig");
-py::class_<raisin::InstancedVisuals::GrassPatchDiagnostics>(m.attr("InstancedVisuals"), "GrassPatchDiagnostics");
-py::class_<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics");
 }
 }

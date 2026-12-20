@@ -373,6 +373,9 @@ if(RAISIM_ALL)
 endif()
 
 if(RAISIM_EXAMPLE)
+    if(BUILD_TESTING)
+        enable_testing()
+    endif()
     add_subdirectory(examples)
 endif()
 

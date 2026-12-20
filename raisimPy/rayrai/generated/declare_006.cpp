@@ -2,6 +2,12 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void declare_006(py::module_& m) {
+py::class_<raisin::Visuals::FrameCacheMaterialStateMemo>(m.attr("Visuals"), "FrameCacheMaterialStateMemo");
+py::class_<raisin::Visuals::MaterialSortKeys>(m.attr("Visuals"), "MaterialSortKeys");
+py::enum_<raisin::Visuals::ShadowCastingMode>(m.attr("Visuals"), "ShadowCastingMode").value("Off", raisin::Visuals::ShadowCastingMode::Off).value("On", raisin::Visuals::ShadowCastingMode::On).value("DoubleSided", raisin::Visuals::ShadowCastingMode::DoubleSided).value("ShadowsOnly", raisin::Visuals::ShadowCastingMode::ShadowsOnly);
+py::enum_<raisin::Visuals::VisibilityRangeFadeMode>(m.attr("Visuals"), "VisibilityRangeFadeMode").value("Disabled", raisin::Visuals::VisibilityRangeFadeMode::Disabled).value("Self", raisin::Visuals::VisibilityRangeFadeMode::Self).value("Dependencies", raisin::Visuals::VisibilityRangeFadeMode::Dependencies);
+py::class_<raisin::assimp::AsyncModelLoadResult>(m.attr("assimp"), "AsyncModelLoadResult");
+py::class_<raisin::assimp::FallbackMaterial>(m.attr("assimp"), "FallbackMaterial");
 py::class_<raisin::assimp::ModelSourceFile>(m.attr("assimp"), "ModelSourceFile");
 py::enum_<raisin::SensorBatchRenderer::Distribution::Type>(m.attr("SensorBatchRenderer").attr("Distribution"), "Type").value("CONSTANT", raisin::SensorBatchRenderer::Distribution::Type::CONSTANT).value("UNIFORM", raisin::SensorBatchRenderer::Distribution::Type::UNIFORM).value("LOG_UNIFORM", raisin::SensorBatchRenderer::Distribution::Type::LOG_UNIFORM).value("NORMAL", raisin::SensorBatchRenderer::Distribution::Type::NORMAL);
 }

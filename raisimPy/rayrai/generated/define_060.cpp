@@ -2,6 +2,45 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_060(py::module_& m) {
+{auto c=bound_class<raisin::RenderQualitySettings::ToneMappingSettings>(m.attr("RenderQualitySettings"), "ToneMappingSettings"); field(c,"gradePreset", &raisin::RenderQualitySettings::ToneMappingSettings::gradePreset);}
+{auto c=bound_class<raisin::RenderQualitySettings::ToneMappingSettings>(m.attr("RenderQualitySettings"), "ToneMappingSettings"); field(c,"gradeStrength", &raisin::RenderQualitySettings::ToneMappingSettings::gradeStrength);}
+{auto c=bound_class<raisin::SensorBatchRenderer::AppearanceRandomization>(m.attr("SensorBatchRenderer"), "AppearanceRandomization"); default_constructor(c);}
+m.attr("SensorBatchRenderer").attr("AppearanceRandomization").attr("kMinLightTemperature")=py::cast(raisin::SensorBatchRenderer::AppearanceRandomization::kMinLightTemperature);
+m.attr("SensorBatchRenderer").attr("AppearanceRandomization").attr("kMaxLightTemperature")=py::cast(raisin::SensorBatchRenderer::AppearanceRandomization::kMaxLightTemperature);
+{auto c=bound_class<raisin::SensorBatchRenderer::AppearanceRandomization>(m.attr("SensorBatchRenderer"), "AppearanceRandomization"); field(c,"seed", &raisin::SensorBatchRenderer::AppearanceRandomization::seed);}
+{auto c=bound_class<raisin::SensorBatchRenderer::AppearanceRandomization>(m.attr("SensorBatchRenderer"), "AppearanceRandomization"); field(c,"lightDirectionMaxAngle", &raisin::SensorBatchRenderer::AppearanceRandomization::lightDirectionMaxAngle);}
+{auto c=bound_class<raisin::SensorBatchRenderer::AppearanceRandomization>(m.attr("SensorBatchRenderer"), "AppearanceRandomization"); field(c,"lightIntensityScale", &raisin::SensorBatchRenderer::AppearanceRandomization::lightIntensityScale);}
+{auto c=bound_class<raisin::SensorBatchRenderer::AppearanceRandomization>(m.attr("SensorBatchRenderer"), "AppearanceRandomization"); field(c,"lightTemperature", &raisin::SensorBatchRenderer::AppearanceRandomization::lightTemperature);}
+{auto c=bound_class<raisin::SensorBatchRenderer::AppearanceRandomization>(m.attr("SensorBatchRenderer"), "AppearanceRandomization"); field(c,"ambientScale", &raisin::SensorBatchRenderer::AppearanceRandomization::ambientScale);}
+{auto c=bound_class<raisin::SensorBatchRenderer::AppearanceRandomization>(m.attr("SensorBatchRenderer"), "AppearanceRandomization"); field(c,"backgroundMix", &raisin::SensorBatchRenderer::AppearanceRandomization::backgroundMix);}
+{auto c=bound_class<raisin::SensorBatchRenderer::AppearanceRandomization>(m.attr("SensorBatchRenderer"), "AppearanceRandomization"); field(c,"hueShift", &raisin::SensorBatchRenderer::AppearanceRandomization::hueShift);}
+{auto c=bound_class<raisin::SensorBatchRenderer::AppearanceRandomization>(m.attr("SensorBatchRenderer"), "AppearanceRandomization"); field(c,"saturationScale", &raisin::SensorBatchRenderer::AppearanceRandomization::saturationScale);}
+{auto c=bound_class<raisin::SensorBatchRenderer::AppearanceRandomization>(m.attr("SensorBatchRenderer"), "AppearanceRandomization"); field(c,"valueScale", &raisin::SensorBatchRenderer::AppearanceRandomization::valueScale);}
+{auto c=bound_class<raisin::SensorBatchRenderer::AppearanceRandomization>(m.attr("SensorBatchRenderer"), "AppearanceRandomization"); field(c,"colorMix", &raisin::SensorBatchRenderer::AppearanceRandomization::colorMix);}
+{auto c=bound_class<raisin::SensorBatchRenderer::AppearanceSample>(m.attr("SensorBatchRenderer"), "AppearanceSample"); default_constructor(c);}
+{auto c=bound_class<raisin::SensorBatchRenderer::AppearanceSample>(m.attr("SensorBatchRenderer"), "AppearanceSample"); field(c,"episode", &raisin::SensorBatchRenderer::AppearanceSample::episode);}
+{auto c=bound_class<raisin::SensorBatchRenderer::AppearanceSample>(m.attr("SensorBatchRenderer"), "AppearanceSample"); field(c,"lighting", &raisin::SensorBatchRenderer::AppearanceSample::lighting);}
+{auto c=bound_class<raisin::SensorBatchRenderer::DepthGroup>(m.attr("SensorBatchRenderer"), "DepthGroup"); default_constructor(c);}
+{auto c=bound_class<raisin::SensorBatchRenderer::DepthGroup>(m.attr("SensorBatchRenderer"), "DepthGroup"); field(c,"width", &raisin::SensorBatchRenderer::DepthGroup::width);}
+{auto c=bound_class<raisin::SensorBatchRenderer::DepthGroup>(m.attr("SensorBatchRenderer"), "DepthGroup"); field(c,"height", &raisin::SensorBatchRenderer::DepthGroup::height);}
+{auto c=bound_class<raisin::SensorBatchRenderer::DepthGroup>(m.attr("SensorBatchRenderer"), "DepthGroup"); field(c,"fisheye", &raisin::SensorBatchRenderer::DepthGroup::fisheye);}
+{auto c=bound_class<raisin::SensorBatchRenderer::DepthGroup>(m.attr("SensorBatchRenderer"), "DepthGroup"); field(c,"lensRemap", &raisin::SensorBatchRenderer::DepthGroup::lensRemap);}
+{auto c=bound_class<raisin::SensorBatchRenderer::DepthGroup>(m.attr("SensorBatchRenderer"), "DepthGroup"); field(c,"cameras", &raisin::SensorBatchRenderer::DepthGroup::cameras);}
+{auto c=bound_class<raisin::SensorBatchRenderer::DepthGroup>(m.attr("SensorBatchRenderer"), "DepthGroup"); field(c,"depth", &raisin::SensorBatchRenderer::DepthGroup::depth);}
+{auto c=bound_class<raisin::SensorBatchRenderer::DepthGroup>(m.attr("SensorBatchRenderer"), "DepthGroup"); field(c,"activeStereo", &raisin::SensorBatchRenderer::DepthGroup::activeStereo);}
+{auto c=bound_class<raisin::SensorBatchRenderer::DepthGroup>(m.attr("SensorBatchRenderer"), "DepthGroup"); field(c,"returnStrength", &raisin::SensorBatchRenderer::DepthGroup::returnStrength);}
+{auto c=bound_class<raisin::SensorBatchRenderer::Distribution>(m.attr("SensorBatchRenderer"), "Distribution"); default_constructor(c);}
+{auto c=bound_class<raisin::SensorBatchRenderer::Distribution>(m.attr("SensorBatchRenderer"), "Distribution"); field(c,"type", &raisin::SensorBatchRenderer::Distribution::type);}
+{auto c=bound_class<raisin::SensorBatchRenderer::Distribution>(m.attr("SensorBatchRenderer"), "Distribution"); field(c,"a", &raisin::SensorBatchRenderer::Distribution::a);}
+{auto c=bound_class<raisin::SensorBatchRenderer::Distribution>(m.attr("SensorBatchRenderer"), "Distribution"); field(c,"b", &raisin::SensorBatchRenderer::Distribution::b);}
+{auto c=bound_class<raisin::SensorBatchRenderer::Distribution>(m.attr("SensorBatchRenderer"), "Distribution"); field(c,"low", &raisin::SensorBatchRenderer::Distribution::low);}
+{auto c=bound_class<raisin::SensorBatchRenderer::Distribution>(m.attr("SensorBatchRenderer"), "Distribution"); field(c,"high", &raisin::SensorBatchRenderer::Distribution::high);}
+bound_class<raisin::SensorBatchRenderer::Distribution>(m.attr("SensorBatchRenderer"), "Distribution").def_static("constant", [](Arg<float> a0) { auto state=current_state(); Guard guard(state,false); decltype(auto) n0=unwrap<float>(a0,state); decltype(auto) result=raisin::SensorBatchRenderer::Distribution::constant(n0); return wrap(state,result); }, py::arg("value"), "/// @return CONSTANT value.\nC++: Distribution (float)");
+bound_class<raisin::SensorBatchRenderer::Distribution>(m.attr("SensorBatchRenderer"), "Distribution").def_static("uniform", [](Arg<float> a0, Arg<float> a1) { auto state=current_state(); Guard guard(state,false); decltype(auto) n0=unwrap<float>(a0,state); decltype(auto) n1=unwrap<float>(a1,state); decltype(auto) result=raisin::SensorBatchRenderer::Distribution::uniform(n0, n1); return wrap(state,result); }, py::arg("lower"), py::arg("upper"), "/// @return UNIFORM in [lower, upper].\nC++: Distribution (float, float)");
+bound_class<raisin::SensorBatchRenderer::Distribution>(m.attr("SensorBatchRenderer"), "Distribution").def_static("logUniform", [](Arg<float> a0, Arg<float> a1) { auto state=current_state(); Guard guard(state,false); decltype(auto) n0=unwrap<float>(a0,state); decltype(auto) n1=unwrap<float>(a1,state); decltype(auto) result=raisin::SensorBatchRenderer::Distribution::logUniform(n0, n1); return wrap(state,result); }, py::arg("lower"), py::arg("upper"), "/// @return LOG_UNIFORM in [lower, upper] (both positive).\nC++: Distribution (float, float)");
+bound_class<raisin::SensorBatchRenderer::Distribution>(m.attr("SensorBatchRenderer"), "Distribution").def_static("normal", [](Arg<float> a0, Arg<float> a1, Arg<float> a2, Arg<float> a3) { auto state=current_state(); Guard guard(state,false); decltype(auto) n0=unwrap<float>(a0,state); decltype(auto) n1=unwrap<float>(a1,state); decltype(auto) n2=unwrap<float>(a2,state); decltype(auto) n3=unwrap<float>(a3,state); decltype(auto) result=raisin::SensorBatchRenderer::Distribution::normal(n0, n1, n2, n3); return wrap(state,result); }, py::arg("mean"), py::arg("standardDeviation"), py::arg("lower") = -std::numeric_limits<float>::infinity(), py::arg("upper") = std::numeric_limits<float>::infinity(), "/// @return NORMAL(mean, standardDeviation) clamped to [lower, upper].\nC++: Distribution (float, float, float, float)");
+{auto c=bound_class<raisin::SensorBatchRenderer::LidarSweep>(m.attr("SensorBatchRenderer"), "LidarSweep"); default_constructor(c);}
+{auto c=bound_class<raisin::SensorBatchRenderer::LidarSweep>(m.attr("SensorBatchRenderer"), "LidarSweep"); field(c,"first", &raisin::SensorBatchRenderer::LidarSweep::first);}
 {auto c=bound_class<raisin::SensorBatchRenderer::LidarSweep>(m.attr("SensorBatchRenderer"), "LidarSweep"); field(c,"count", &raisin::SensorBatchRenderer::LidarSweep::count);}
 {auto c=bound_class<raisin::SensorBatchRenderer::LidarSweep>(m.attr("SensorBatchRenderer"), "LidarSweep"); field(c,"direction", &raisin::SensorBatchRenderer::LidarSweep::direction);}
 {auto c=bound_class<raisin::SensorBatchRenderer::NormalGroup>(m.attr("SensorBatchRenderer"), "NormalGroup"); default_constructor(c);}
@@ -18,44 +57,5 @@ void define_060(py::module_& m) {
 {auto c=bound_class<raisin::SensorBatchRenderer::OpticalFlowGroup>(m.attr("SensorBatchRenderer"), "OpticalFlowGroup"); field(c,"lensRemap", &raisin::SensorBatchRenderer::OpticalFlowGroup::lensRemap);}
 {auto c=bound_class<raisin::SensorBatchRenderer::OpticalFlowGroup>(m.attr("SensorBatchRenderer"), "OpticalFlowGroup"); field(c,"cameras", &raisin::SensorBatchRenderer::OpticalFlowGroup::cameras);}
 {auto c=bound_class<raisin::SensorBatchRenderer::OpticalFlowGroup>(m.attr("SensorBatchRenderer"), "OpticalFlowGroup"); field(c,"flow", &raisin::SensorBatchRenderer::OpticalFlowGroup::flow);}
-{auto c=bound_class<raisin::SensorBatchRenderer::OpticalFlowGroup>(m.attr("SensorBatchRenderer"), "OpticalFlowGroup"); field(c,"mask", &raisin::SensorBatchRenderer::OpticalFlowGroup::mask);}
-{auto c=bound_class<raisin::SensorBatchRenderer::RgbGroup>(m.attr("SensorBatchRenderer"), "RgbGroup"); default_constructor(c);}
-{auto c=bound_class<raisin::SensorBatchRenderer::RgbGroup>(m.attr("SensorBatchRenderer"), "RgbGroup"); field(c,"width", &raisin::SensorBatchRenderer::RgbGroup::width);}
-{auto c=bound_class<raisin::SensorBatchRenderer::RgbGroup>(m.attr("SensorBatchRenderer"), "RgbGroup"); field(c,"height", &raisin::SensorBatchRenderer::RgbGroup::height);}
-{auto c=bound_class<raisin::SensorBatchRenderer::RgbGroup>(m.attr("SensorBatchRenderer"), "RgbGroup"); field(c,"fisheye", &raisin::SensorBatchRenderer::RgbGroup::fisheye);}
-{auto c=bound_class<raisin::SensorBatchRenderer::RgbGroup>(m.attr("SensorBatchRenderer"), "RgbGroup"); field(c,"lensRemap", &raisin::SensorBatchRenderer::RgbGroup::lensRemap);}
-{auto c=bound_class<raisin::SensorBatchRenderer::RgbGroup>(m.attr("SensorBatchRenderer"), "RgbGroup"); field(c,"cameras", &raisin::SensorBatchRenderer::RgbGroup::cameras);}
-{auto c=bound_class<raisin::SensorBatchRenderer::RgbGroup>(m.attr("SensorBatchRenderer"), "RgbGroup"); field(c,"bgra", &raisin::SensorBatchRenderer::RgbGroup::bgra);}
-{auto c=bound_class<raisin::SensorBatchRenderer::RgbLighting>(m.attr("SensorBatchRenderer"), "RgbLighting"); default_constructor(c);}
-{auto c=bound_class<raisin::SensorBatchRenderer::RgbLighting>(m.attr("SensorBatchRenderer"), "RgbLighting"); field(c,"lightDirection", &raisin::SensorBatchRenderer::RgbLighting::lightDirection);}
-{auto c=bound_class<raisin::SensorBatchRenderer::RgbLighting>(m.attr("SensorBatchRenderer"), "RgbLighting"); field(c,"lightColor", &raisin::SensorBatchRenderer::RgbLighting::lightColor);}
-{auto c=bound_class<raisin::SensorBatchRenderer::RgbLighting>(m.attr("SensorBatchRenderer"), "RgbLighting"); field(c,"ambient", &raisin::SensorBatchRenderer::RgbLighting::ambient);}
-{auto c=bound_class<raisin::SensorBatchRenderer::RgbLighting>(m.attr("SensorBatchRenderer"), "RgbLighting"); field(c,"background", &raisin::SensorBatchRenderer::RgbLighting::background);}
-{auto c=bound_class<raisin::SensorBatchRenderer::RgbLighting>(m.attr("SensorBatchRenderer"), "RgbLighting"); field(c,"gamma", &raisin::SensorBatchRenderer::RgbLighting::gamma);}
-{auto c=bound_class<raisin::SensorBatchRenderer::SegmentationGroup>(m.attr("SensorBatchRenderer"), "SegmentationGroup"); default_constructor(c);}
-{auto c=bound_class<raisin::SensorBatchRenderer::SegmentationGroup>(m.attr("SensorBatchRenderer"), "SegmentationGroup"); field(c,"width", &raisin::SensorBatchRenderer::SegmentationGroup::width);}
-{auto c=bound_class<raisin::SensorBatchRenderer::SegmentationGroup>(m.attr("SensorBatchRenderer"), "SegmentationGroup"); field(c,"height", &raisin::SensorBatchRenderer::SegmentationGroup::height);}
-{auto c=bound_class<raisin::SensorBatchRenderer::SegmentationGroup>(m.attr("SensorBatchRenderer"), "SegmentationGroup"); field(c,"fisheye", &raisin::SensorBatchRenderer::SegmentationGroup::fisheye);}
-{auto c=bound_class<raisin::SensorBatchRenderer::SegmentationGroup>(m.attr("SensorBatchRenderer"), "SegmentationGroup"); field(c,"lensRemap", &raisin::SensorBatchRenderer::SegmentationGroup::lensRemap);}
-{auto c=bound_class<raisin::SensorBatchRenderer::SegmentationGroup>(m.attr("SensorBatchRenderer"), "SegmentationGroup"); field(c,"cameras", &raisin::SensorBatchRenderer::SegmentationGroup::cameras);}
-{auto c=bound_class<raisin::SensorBatchRenderer::SegmentationGroup>(m.attr("SensorBatchRenderer"), "SegmentationGroup"); field(c,"ids", &raisin::SensorBatchRenderer::SegmentationGroup::ids);}
-{auto c=bound_class<raisin::Visuals::FrameCacheMaterialState>(m.attr("Visuals"), "FrameCacheMaterialState"); default_constructor(c);}
-{auto c=bound_class<raisin::Visuals::FrameCacheMaterialState>(m.attr("Visuals"), "FrameCacheMaterialState"); field(c,"cacheable", &raisin::Visuals::FrameCacheMaterialState::cacheable);}
-{auto c=bound_class<raisin::Visuals::FrameCacheMaterialState>(m.attr("Visuals"), "FrameCacheMaterialState"); field(c,"hasTextures", &raisin::Visuals::FrameCacheMaterialState::hasTextures);}
-{auto c=bound_class<raisin::Visuals::FrameCacheMaterialState>(m.attr("Visuals"), "FrameCacheMaterialState"); field(c,"hasPbrMeshes", &raisin::Visuals::FrameCacheMaterialState::hasPbrMeshes);}
-{auto c=bound_class<raisin::Visuals::FrameCacheMaterialState>(m.attr("Visuals"), "FrameCacheMaterialState"); field(c,"transparent", &raisin::Visuals::FrameCacheMaterialState::transparent);}
-{auto c=bound_class<raisin::Visuals::FrameCacheMaterialState>(m.attr("Visuals"), "FrameCacheMaterialState"); field(c,"specialBlendMode", &raisin::Visuals::FrameCacheMaterialState::specialBlendMode);}
-{auto c=bound_class<raisin::Visuals::FrameCacheMaterialState>(m.attr("Visuals"), "FrameCacheMaterialState"); field(c,"renderPriority", &raisin::Visuals::FrameCacheMaterialState::renderPriority);}
-{auto c=bound_class<raisin::Visuals::FrameCacheMaterialState>(m.attr("Visuals"), "FrameCacheMaterialState"); field(c,"sortKeys", &raisin::Visuals::FrameCacheMaterialState::sortKeys);}
-bound_class<raisin::Visuals::FrameCacheMaterialStateMemo>(m.attr("Visuals"), "FrameCacheMaterialStateMemo").def("__init__", [](raisin::Visuals::FrameCacheMaterialStateMemo* self){ auto state=current_state(); Guard guard(state,false);  new(self) raisin::Visuals::FrameCacheMaterialStateMemo(); });
-{auto c=bound_class<raisin::Visuals::MaterialSortKeys>(m.attr("Visuals"), "MaterialSortKeys"); default_constructor(c);}
-{auto c=bound_class<raisin::Visuals::MaterialSortKeys>(m.attr("Visuals"), "MaterialSortKeys"); field(c,"all", &raisin::Visuals::MaterialSortKeys::all);}
-{auto c=bound_class<raisin::Visuals::MaterialSortKeys>(m.attr("Visuals"), "MaterialSortKeys"); field(c,"simpleOnly", &raisin::Visuals::MaterialSortKeys::simpleOnly);}
-{auto c=bound_class<raisin::Visuals::MaterialSortKeys>(m.attr("Visuals"), "MaterialSortKeys"); field(c,"pbrOnly", &raisin::Visuals::MaterialSortKeys::pbrOnly);}
-{auto c=bound_class<raisin::assimp::AsyncModelLoadResult>(m.attr("assimp"), "AsyncModelLoadResult"); default_constructor(c);}
-{auto c=bound_class<raisin::assimp::AsyncModelLoadResult>(m.attr("assimp"), "AsyncModelLoadResult"); field(c,"path", &raisin::assimp::AsyncModelLoadResult::path);}
-{auto c=bound_class<raisin::assimp::AsyncModelLoadResult>(m.attr("assimp"), "AsyncModelLoadResult"); field(c,"directory", &raisin::assimp::AsyncModelLoadResult::directory);}
-{auto c=bound_class<raisin::assimp::AsyncModelLoadResult>(m.attr("assimp"), "AsyncModelLoadResult"); field(c,"error", &raisin::assimp::AsyncModelLoadResult::error);}
-{auto c=bound_class<raisin::assimp::AsyncModelLoadResult>(m.attr("assimp"), "AsyncModelLoadResult"); field(c,"unsupportedGltfExtensionsNote", &raisin::assimp::AsyncModelLoadResult::unsupportedGltfExtensionsNote);}
 }
 }

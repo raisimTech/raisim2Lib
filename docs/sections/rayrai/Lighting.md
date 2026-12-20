@@ -290,6 +290,42 @@ shimmer when it rotates in place. `integratedAreaLights` integrates rectangular
 emitters over their area for standard GGX materials instead of shading from
 the nearest point on the rectangle.
 
+## Streetlamps and neon signs
+
+Use `RayraiWindow::setPointLightGrid` for up to 256 unshadowed point lights
+in addition to the 16 lights managed with `addAdditionalLight`. Keep spotlights,
+shadow casters and moving headlight beams in the existing light list.
+An emissive sign makes the sign face bright. Place a grid light just in
+front of it to illuminate nearby pavement and vehicles.
+
+```cpp
+std::vector<raisin::GridPointLight> lights;
+lights.push_back({{3.f, 5.f, 3.5f}, 19.f, {45.f, 33.f, 21.f}, 1.35f});
+lights.push_back({{6.f, 5.f, 2.7f}, 9.f, {1.f, 9.f, 14.f}, 1.f});
+viewer.setPointLightGrid(lights);
+```
+
+Each entry gives world position, range, linear RGB intensity, and source
+radius in that order. Range and radius use world units. Light fades smoothly
+to zero at the range. Radius softens the highlight and limits the brightness
+near the source. Use finite inputs, nonnegative intensities and radii between
+`1e-5` and the range, with a maximum range of `1e10`.
+
+The call replaces the whole grid. Call it when the selection or lights change.
+`pointLightGridSize()` reports the current count. `setPointLightGrid({})` or
+replacing the world clears the grid. `clearAdditionalLights()` leaves it intact.
+An oversized list throws `std::length_error`. Invalid light values throw
+`std::invalid_argument`. Both leave the previous grid intact.
+
+The renderer builds a 16 × 16 grid over the lights' world XY bounds. Each
+tile stores a 256-bit mask. Mesh and water shaders test the 3D distance to
+each candidate before shading. All overlapping lights contribute, so large
+ranges or vertically stacked lights increase the cost. For a large city,
+stream a local selection around the camera and fade out sources near its
+boundary. These lights do not cast shadows or produce volumetric beams.
+Run `rayrai_point_light_grid_benchmark --render` to measure grid construction
+and a moving camera over a lit PBR surface.
+
 ## Additional-light range cutoff
 
 Point, spot, and area lights normally shade every object in view. An opt-in

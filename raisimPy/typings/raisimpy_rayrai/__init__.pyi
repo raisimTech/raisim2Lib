@@ -4054,6 +4054,12 @@ class RayraiWindow:
             @volumetricAnisotropy.setter
             def volumetricAnisotropy(self, arg: float, /) -> None: ...
 
+            @property
+            def skyEnabled(self) -> bool: ...
+
+            @skyEnabled.setter
+            def skyEnabled(self, arg: bool, /) -> None: ...
+
         class ShadowsSettings:
             def __init__(self) -> None: ...
 
@@ -4416,6 +4422,12 @@ class RayraiWindow:
 
         @fogColorOverrideEnabled.setter
         def fogColorOverrideEnabled(self, arg: bool, /) -> None: ...
+
+        @property
+        def fogSkyEnabled(self) -> bool: ...
+
+        @fogSkyEnabled.setter
+        def fogSkyEnabled(self, arg: bool, /) -> None: ...
 
         @property
         def fogColor(self) -> numpy.ndarray: ...
@@ -5822,6 +5834,12 @@ class RayraiWindow:
         def instancedHdrLighting(self, arg: bool, /) -> None: ...
 
         @property
+        def continuousIrradiance(self) -> bool: ...
+
+        @continuousIrradiance.setter
+        def continuousIrradiance(self, arg: bool, /) -> None: ...
+
+        @property
         def runtimeIrradianceEnabled(self) -> bool: ...
 
         @runtimeIrradianceEnabled.setter
@@ -6348,6 +6366,30 @@ class RayraiWindow:
                */
             C++: RenderQualitySettings (RenderQualityPreset)
             """
+
+        @property
+        def environmentPreset(self) -> EnvironmentPreset: ...
+
+        @environmentPreset.setter
+        def environmentPreset(self, arg: EnvironmentPreset, /) -> None: ...
+
+        @property
+        def environmentCenter(self) -> numpy.ndarray: ...
+
+        @environmentCenter.setter
+        def environmentCenter(self, arg: numpy.ndarray, /) -> None: ...
+
+        @property
+        def environmentRadius(self) -> float: ...
+
+        @environmentRadius.setter
+        def environmentRadius(self, arg: float, /) -> None: ...
+
+        @property
+        def environmentFloorColor(self) -> numpy.ndarray: ...
+
+        @environmentFloorColor.setter
+        def environmentFloorColor(self, arg: numpy.ndarray, /) -> None: ...
 
     class WeatherPreset(enum.Enum):
         Clear = 0
@@ -9182,6 +9224,9 @@ class RayraiWindow:
         C++: void (const WeatherSettings &)
         """
 
+    def setPrecipitationRoofs(self, roofs: Sequence[PrecipitationRoof]) -> None:
+        """C++: void (const std::vector<PrecipitationRoof> &)"""
+
     def getWeatherSettings(self) -> WeatherSettings:
         """
         /// @return Current (clamped) weather settings; mid-transition this is the blended state.
@@ -9225,6 +9270,13 @@ class RayraiWindow:
            * Call once per frame from the render thread before rendering.
            * @param dt Elapsed time in seconds (negative values are treated as 0).
            */
+        C++: void (double)
+        """
+
+    def setWeatherAnimationTimeSeconds(self, seconds: float) -> None:
+        """
+        /// Lock precipitation, lens droplets and ripples to simulation time. Pass
+          /// -1 to restore real-time particles and the preset ripple phase.
         C++: void (double)
         """
 
@@ -10455,6 +10507,17 @@ class RayraiWindow:
         C++: void (const AdditionalLight &)
         """
 
+    def setPointLightGrid(self, lights: Sequence[GridPointLight]) -> None:
+        """
+        /// Replace the independent grid of up to 256 finite-range, unshadowed
+          /// point lights. Pass an empty vector to disable it. Invalid inputs throw
+          /// without changing the previous grid. Scene replacement clears the grid.
+        C++: void (const std::vector<GridPointLight> &)
+        """
+
+    def pointLightGridSize(self) -> int:
+        """C++: size_t () const"""
+
     def updateAdditionalLight(self, index: int, light: AdditionalLight) -> bool:
         """
         /**
@@ -10528,11 +10591,34 @@ class RayraiWindow:
         /**
            * @brief Apply a named viewer-quality preset at runtime.
            *
-           * Equivalent to setRenderQualitySettings(defaultRenderQualitySettings(preset))
-           * followed by recording @p preset as the active preset; the same side effects apply.
+           * Keeps the selected environment and its framing. Like setRenderQualitySettings(),
+           * this replaces additional lights.
            * @param preset Quality preset to apply.
            */
         C++: void (RenderQualityPreset)
+        """
+
+    @overload
+    def setEnvironmentPreset(self, preset: EnvironmentPreset) -> None:
+        """
+        /// Apply a lighting rig and style the procedural ground. Replaces additional lights.
+          /// Sizes lights to the current scene excluding the floor, or the given sphere in metres.
+          /// Default restores the original quality settings. Explicit settings replace the rig.
+        C++: void (EnvironmentPreset)
+        """
+
+    @overload
+    def setEnvironmentPreset(self, preset: EnvironmentPreset, center: numpy.ndarray, radius: float) -> None:
+        """C++: void (EnvironmentPreset, glm::vec3, float)"""
+
+    def getEnvironmentPreset(self) -> EnvironmentPreset:
+        """C++: EnvironmentPreset () const"""
+
+    def frameObject(self, object: raisimpy.Object | None) -> bool:
+        """
+        /// Frame a finite world object in the viewer, centering the active lighting rig too.
+          /// Synchronizes the world like updateObjectLists(). Returns false for missing bounds.
+        C++: bool (const raisim::Object *)
         """
 
     def getRenderQualityPreset(self) -> RenderQualityPreset:
@@ -15142,6 +15228,19 @@ class CoordinateFrame:
         C++: bool () const
         """
 
+class EnvironmentPreset(enum.Enum):
+    Default = 0
+
+    StudioLight = 1
+
+    StudioDark = 2
+
+    RoboticsLab = 3
+
+    Outdoor = 4
+
+    Engineering = 5
+
 class ExplosionEffect:
     def __init__(self) -> None: ...
 
@@ -15796,6 +15895,33 @@ class GlowBlendMode(enum.Enum):
     Replace = 3
 
     Mix = 4
+
+class GridPointLight:
+    def __init__(self) -> None: ...
+
+    @property
+    def position(self) -> numpy.ndarray: ...
+
+    @position.setter
+    def position(self, arg: numpy.ndarray, /) -> None: ...
+
+    @property
+    def range(self) -> float: ...
+
+    @range.setter
+    def range(self, arg: float, /) -> None: ...
+
+    @property
+    def intensity(self) -> numpy.ndarray: ...
+
+    @intensity.setter
+    def intensity(self, arg: numpy.ndarray, /) -> None: ...
+
+    @property
+    def radius(self) -> float: ...
+
+    @radius.setter
+    def radius(self, arg: float, /) -> None: ...
 
 class InstancedVisuals:
     @overload
@@ -21089,6 +21215,54 @@ class PointCloud:
         C++: void ()
         """
 
+class PointLightGrid:
+    def __init__(self, lights: Sequence[GridPointLight]) -> None: ...
+
+    class Data:
+        def __init__(self) -> None: ...
+
+        @property
+        def positionRange(self) -> list[numpy.ndarray]: ...
+
+        @positionRange.setter
+        def positionRange(self, arg: Sequence[numpy.ndarray], /) -> None: ...
+
+        @property
+        def intensityRadius(self) -> list[numpy.ndarray]: ...
+
+        @intensityRadius.setter
+        def intensityRadius(self, arg: Sequence[numpy.ndarray], /) -> None: ...
+
+        @property
+        def masks(self) -> list[int]: ...
+
+        @masks.setter
+        def masks(self, arg: Sequence[int], /) -> None: ...
+
+    capacity: int = 256
+
+    side: int = 16
+
+    words: int = 8
+
+    @property
+    def count(self) -> int: ...
+
+    @count.setter
+    def count(self, arg: int, /) -> None: ...
+
+    @property
+    def mapping(self) -> numpy.ndarray: ...
+
+    @mapping.setter
+    def mapping(self, arg: numpy.ndarray, /) -> None: ...
+
+    @property
+    def data(self) -> PointLightGrid.Data: ...
+
+    @data.setter
+    def data(self, arg: PointLightGrid.Data, /) -> None: ...
+
 class PointShadowPolicy(enum.Enum):
     Disabled = 0
 
@@ -21114,6 +21288,42 @@ class PostProcessDebugMode(enum.Enum):
     DepthHeatmap = 8
 
     ScreenSpaceIndirectLighting = 9
+
+class PrecipitationCover:
+    def __init__(self) -> None: ...
+
+    def set(self, roofs: Sequence[PrecipitationRoof]) -> None:
+        """C++: void (const std::vector<PrecipitationRoof> &)"""
+
+    def exposure(self, p: numpy.ndarray) -> float:
+        """C++: float (glm::vec3) const"""
+
+class PrecipitationRoof:
+    def __init__(self) -> None: ...
+
+    @property
+    def center(self) -> numpy.ndarray: ...
+
+    @center.setter
+    def center(self, arg: numpy.ndarray, /) -> None: ...
+
+    @property
+    def halfExtent(self) -> numpy.ndarray: ...
+
+    @halfExtent.setter
+    def halfExtent(self, arg: numpy.ndarray, /) -> None: ...
+
+    @property
+    def height(self) -> float: ...
+
+    @height.setter
+    def height(self, arg: float, /) -> None: ...
+
+    @property
+    def yaw(self) -> float: ...
+
+    @yaw.setter
+    def yaw(self, arg: float, /) -> None: ...
 
 class ProjectedDecal:
     def __init__(self) -> None: ...
@@ -22272,6 +22482,12 @@ class RenderQualitySettings:
         @volumetricAnisotropy.setter
         def volumetricAnisotropy(self, arg: float, /) -> None: ...
 
+        @property
+        def skyEnabled(self) -> bool: ...
+
+        @skyEnabled.setter
+        def skyEnabled(self, arg: bool, /) -> None: ...
+
     class ShadowsSettings:
         def __init__(self) -> None: ...
 
@@ -22634,6 +22850,12 @@ class RenderQualitySettings:
 
     @fogColorOverrideEnabled.setter
     def fogColorOverrideEnabled(self, arg: bool, /) -> None: ...
+
+    @property
+    def fogSkyEnabled(self) -> bool: ...
+
+    @fogSkyEnabled.setter
+    def fogSkyEnabled(self, arg: bool, /) -> None: ...
 
     @property
     def fogColor(self) -> numpy.ndarray: ...
@@ -24040,6 +24262,12 @@ class RenderQualitySettings:
     def instancedHdrLighting(self, arg: bool, /) -> None: ...
 
     @property
+    def continuousIrradiance(self) -> bool: ...
+
+    @continuousIrradiance.setter
+    def continuousIrradiance(self, arg: bool, /) -> None: ...
+
+    @property
     def runtimeIrradianceEnabled(self) -> bool: ...
 
     @runtimeIrradianceEnabled.setter
@@ -24566,6 +24794,30 @@ class RenderQualitySettings:
            */
         C++: RenderQualitySettings (RenderQualityPreset)
         """
+
+    @property
+    def environmentPreset(self) -> EnvironmentPreset: ...
+
+    @environmentPreset.setter
+    def environmentPreset(self, arg: EnvironmentPreset, /) -> None: ...
+
+    @property
+    def environmentCenter(self) -> numpy.ndarray: ...
+
+    @environmentCenter.setter
+    def environmentCenter(self, arg: numpy.ndarray, /) -> None: ...
+
+    @property
+    def environmentRadius(self) -> float: ...
+
+    @environmentRadius.setter
+    def environmentRadius(self, arg: float, /) -> None: ...
+
+    @property
+    def environmentFloorColor(self) -> numpy.ndarray: ...
+
+    @environmentFloorColor.setter
+    def environmentFloorColor(self, arg: numpy.ndarray, /) -> None: ...
 
 class SensorBatchRenderer:
     def __init__(self, viewer: RayraiWindow) -> None: ...

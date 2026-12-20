@@ -2,6 +2,35 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_030(py::module_& m) {
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"shadowCenterOffset", &raisin::RenderQualitySettings::shadowCenterOffset);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"fogDensity", &raisin::RenderQualitySettings::fogDensity);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"fogColorOverrideEnabled", &raisin::RenderQualitySettings::fogColorOverrideEnabled);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"fogSkyEnabled", &raisin::RenderQualitySettings::fogSkyEnabled);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"fogColor", &raisin::RenderQualitySettings::fogColor);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"heightFogEnabled", &raisin::RenderQualitySettings::heightFogEnabled);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"heightFogDensity", &raisin::RenderQualitySettings::heightFogDensity);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"heightFogBaseHeight", &raisin::RenderQualitySettings::heightFogBaseHeight);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"heightFogFalloff", &raisin::RenderQualitySettings::heightFogFalloff);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"volumetricFogEnabled", &raisin::RenderQualitySettings::volumetricFogEnabled);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"volumetricFogDensity", &raisin::RenderQualitySettings::volumetricFogDensity);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"volumetricFogNoiseScale", &raisin::RenderQualitySettings::volumetricFogNoiseScale);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"volumetricFogNoiseStrength", &raisin::RenderQualitySettings::volumetricFogNoiseStrength);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"volumetricFogColor", &raisin::RenderQualitySettings::volumetricFogColor);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"volumetricFogAnisotropy", &raisin::RenderQualitySettings::volumetricFogAnisotropy);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"volumetricFogAnimationTimeSeconds", &raisin::RenderQualitySettings::volumetricFogAnimationTimeSeconds);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"volumetricFogWindDirection", &raisin::RenderQualitySettings::volumetricFogWindDirection);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"volumetricFogWindSpeed", &raisin::RenderQualitySettings::volumetricFogWindSpeed);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"volumetricFogTurbulenceSpeed", &raisin::RenderQualitySettings::volumetricFogTurbulenceSpeed);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"volumetricLightingEnabled", &raisin::RenderQualitySettings::volumetricLightingEnabled);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"volumetricLightStrength", &raisin::RenderQualitySettings::volumetricLightStrength);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"volumetricLocalLightStrength", &raisin::RenderQualitySettings::volumetricLocalLightStrength);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"volumetricLightDecay", &raisin::RenderQualitySettings::volumetricLightDecay);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"volumetricLightSamples", &raisin::RenderQualitySettings::volumetricLightSamples);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"gamma", &raisin::RenderQualitySettings::gamma);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"highFidelityPbr", &raisin::RenderQualitySettings::highFidelityPbr);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"forceSimpleMaterialShading", &raisin::RenderQualitySettings::forceSimpleMaterialShading);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"pbrToneMapping", &raisin::RenderQualitySettings::pbrToneMapping);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"colorMode", &raisin::RenderQualitySettings::colorMode);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"pbrExposure", &raisin::RenderQualitySettings::pbrExposure);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"autoExposureEnabled", &raisin::RenderQualitySettings::autoExposureEnabled);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"autoExposureHdrMetering", &raisin::RenderQualitySettings::autoExposureHdrMetering);}
@@ -28,34 +57,5 @@ void define_030(py::module_& m) {
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"environmentBackgroundExposureScale", &raisin::RenderQualitySettings::environmentBackgroundExposureScale);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"proceduralSkyBackgroundEnabled", &raisin::RenderQualitySettings::proceduralSkyBackgroundEnabled);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"proceduralSkySunStrength", &raisin::RenderQualitySettings::proceduralSkySunStrength);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"proceduralSkySunSize", &raisin::RenderQualitySettings::proceduralSkySunSize);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"proceduralCloudLayerEnabled", &raisin::RenderQualitySettings::proceduralCloudLayerEnabled);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"proceduralCloudCoverage", &raisin::RenderQualitySettings::proceduralCloudCoverage);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"proceduralCloudDensity", &raisin::RenderQualitySettings::proceduralCloudDensity);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"proceduralCloudScale", &raisin::RenderQualitySettings::proceduralCloudScale);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"proceduralCloudSoftness", &raisin::RenderQualitySettings::proceduralCloudSoftness);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"proceduralCloudOffset", &raisin::RenderQualitySettings::proceduralCloudOffset);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"proceduralCloudTint", &raisin::RenderQualitySettings::proceduralCloudTint);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"cloudQuality", &raisin::RenderQualitySettings::cloudQuality);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"cloudShadowProjectionEnabled", &raisin::RenderQualitySettings::cloudShadowProjectionEnabled);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"cloudShadowStrength", &raisin::RenderQualitySettings::cloudShadowStrength);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"cloudShadowScale", &raisin::RenderQualitySettings::cloudShadowScale);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"pbrKeyLightIntensity", &raisin::RenderQualitySettings::pbrKeyLightIntensity);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"integratedAreaLights", &raisin::RenderQualitySettings::integratedAreaLights);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"specularAntiAliasing", &raisin::RenderQualitySettings::specularAntiAliasing);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"specularAntiAliasingStrength", &raisin::RenderQualitySettings::specularAntiAliasingStrength);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"reflectiveGround", &raisin::RenderQualitySettings::reflectiveGround);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"reflectiveGroundRoughness", &raisin::RenderQualitySettings::reflectiveGroundRoughness);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"reflectiveGroundMetallic", &raisin::RenderQualitySettings::reflectiveGroundMetallic);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"fxaaEnabled", &raisin::RenderQualitySettings::fxaaEnabled);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"viewerVignetteStrength", &raisin::RenderQualitySettings::viewerVignetteStrength);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"viewerChromaticAberrationStrength", &raisin::RenderQualitySettings::viewerChromaticAberrationStrength);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"viewerFilmGrainStrength", &raisin::RenderQualitySettings::viewerFilmGrainStrength);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"aerialPerspectiveEnabled", &raisin::RenderQualitySettings::aerialPerspectiveEnabled);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"aerialPerspectiveStrength", &raisin::RenderQualitySettings::aerialPerspectiveStrength);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"detailNormalEnabled", &raisin::RenderQualitySettings::detailNormalEnabled);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"detailNormalScale", &raisin::RenderQualitySettings::detailNormalScale);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"detailNormalStrength", &raisin::RenderQualitySettings::detailNormalStrength);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"viewerSubsurfaceWrap", &raisin::RenderQualitySettings::viewerSubsurfaceWrap);}
 }
 }

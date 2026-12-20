@@ -16,6 +16,8 @@ import numpy as np
 import raisimpy as raisim
 
 ROOT = Path(__file__).resolve().parents[2]
+SDK_ROOT = Path(os.environ.get('RAISIMPY_TEST_SDK_ROOT', ROOT))
+SCENE_LIGHTS = (SDK_ROOT / 'rayrai/include/rayrai/PointLightGrid.hpp').is_file()
 SHADER_CACHE = '/tmp/raisimpy-rayrai-test-shaders'
 
 
@@ -62,7 +64,10 @@ class RayraiApiTests(unittest.TestCase):
 
     def test_inventory_has_no_unimplemented_members(self):
         inventory = json.loads((ROOT / 'raisimPy/rayrai/coverage.json').read_text())
+        self.assertEqual(hasattr(self.rr, 'GridPointLight'), SCENE_LIGHTS)
         for entry in inventory:
+            if entry.get('requires') == 'scene_lights_and_weather' and not SCENE_LIGHTS:
+                continue
             self.assertIn(entry['status'], ('generated', 'manual', 'excluded'), entry)
             if entry['status'] == 'excluded':
                 self.assertTrue(entry['reason'])
@@ -78,8 +83,13 @@ class RayraiApiTests(unittest.TestCase):
 
     def test_inventory_matches_sdk_headers(self):
         headers = json.loads((ROOT / 'raisimPy/rayrai/header_hashes.json').read_text())
+        if not SCENE_LIGHTS:
+            headers.update(json.loads((ROOT / 'raisimPy/rayrai/legacy_header_overrides.json').read_text()))
         for path, expected in headers.items():
-            self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), expected,
+            if expected is None:
+                self.assertFalse((SDK_ROOT / path).exists(), path)
+                continue
+            self.assertEqual(hashlib.sha256((SDK_ROOT / path).read_bytes()).hexdigest(), expected,
                              f"SDK header changed: {path}; regenerate the bindings")
 
     def test_value_types_need_no_opengl_context(self):
@@ -90,6 +100,8 @@ class RayraiApiTests(unittest.TestCase):
         np.testing.assert_allclose(material.baseColorFactor, [1., .2, .3, 1.])
         self.assertAlmostEqual(material.roughnessFactor, .37, places=6)
         settings = rr.RayraiWindow.defaultRenderQualitySettings(rr.RenderQualityPreset.Fast)
+        settings.fogSkyEnabled = True
+        self.assertTrue(settings.fogSkyEnabled)
         settings.bloomEnabled = True
         self.assertTrue(settings.bloomEnabled)
         bloom = settings.bloom()
@@ -484,6 +496,20 @@ class RayraiRenderTests(unittest.TestCase):
             self.assertTrue(cached)
             self.assertEqual(key, assets.canonicalMeshKey(str(path)))
         v.removeVisualObject('python-mesh')
+
+    @unittest.skipUnless(SCENE_LIGHTS, 'SDK predates scene lights and weather')
+    def test_scene_lights_and_weather(self):
+        rr, v = self.rr, self.viewer
+        roof = rr.PrecipitationRoof()
+        roof.halfExtent = [2., 4.]
+        roof.height = 3.
+        v.setPrecipitationRoofs([roof])
+        v.setWeatherAnimationTimeSeconds(86400.001)
+        v.setPointLightGrid([rr.GridPointLight()])
+        self.assertEqual(v.pointLightGridSize(), 1)
+        v.setPointLightGrid([])
+        v.setPrecipitationRoofs([])
+        self.assertEqual(v.pointLightGridSize(), 0)
 
     def test_weather_water_and_diagnostics(self):
         rr, v = self.rr, self.viewer

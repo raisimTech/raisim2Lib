@@ -71,6 +71,7 @@ void define_059(py::module_&);
 void define_060(py::module_&);
 void define_061(py::module_&);
 void define_062(py::module_&);
+void define_063(py::module_&);
 void declare_generated(py::module_& m){
 declare_000(m);
 declare_001(m);
@@ -208,5 +209,6 @@ define_059(m);
 define_060(m);
 define_061(m);
 define_062(m);
+define_063(m);
 }
 }

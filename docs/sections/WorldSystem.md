@@ -410,6 +410,46 @@ finally:
 `RaisimServer`, prefer `RaisimServer::integrateWorldThreadSafe()` so the
 server's background reader and user interactions are synchronized.
 
+### Attach an environment
+
+A world can own one optional `raisim::Environment`. Construct it with
+`auto handle = world.addEnvironment<MyEnvironment>(args...)`. The constructor
+receives `raisim::World&` first, followed by your arguments. Borrow the world
+for the lifetime of the attachment. The world keeps the environment alive
+even if you drop the returned shared pointer.
+
+Implement `beforeIntegration(World&)` to update the scene before collision
+detection and `afterIntegration(World&)` to read contacts after integration.
+Both hooks run once per public step, even when a deformable requests multiple
+internal substeps. For split integration the first hook runs at `integrate1()`
+or `integrateNoContactDetection()` and the second at `integrate2()`. Discarding
+a step leaves its preparation in place until a retry completes. The next
+preparation runs after that step. Avoid changing the time step while prepared.
+
+Use `hasEnvironment()` and `removeEnvironment()` between steps. The optional
+`onDetach(World&) noexcept` hook runs while world objects are still alive, on
+explicit removal or world destruction. Clear borrowed references there even if
+a handle survives. Implement cleanup for objects the environment added.
+Recursive integration and attachment changes inside hooks throw
+`std::logic_error`. A physics checkpoint cannot capture an environment's
+private state. Capture and restore are unavailable during attachment.
+
+For example, applications linked with the separate RaiSim City SDK can keep
+calling `world.integrate()` after attaching a district.
+
+```cpp
+#include <raisimCity/CityEnvironment.hpp>
+
+raisim::World world;
+world.setTimeStep(0.002);
+auto city = world.addEnvironment<raisimCity::CityEnvironment>("worlds/seoul.yaml");
+world.integrate();
+```
+
+In Python, `world.addEnvironment(EnvironmentType, *args, **kwargs)` calls
+the native plugin's `EnvironmentType.attach(world, ...)` factory. For RaiSim
+City, import `CityEnvironment` from `_city`. The core has no city dependency.
+
 ## Collision Detection and Broadphase
 
 RaiSim performs collision detection in two stages: a broadphase pass that filters

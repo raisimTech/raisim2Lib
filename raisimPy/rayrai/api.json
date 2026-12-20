@@ -259,6 +259,149 @@
     ]
   },
   {
+    "name": "raisin::PrecipitationRoof",
+    "kind": "StructDecl",
+    "file": "rayrai/include/rayrai/PrecipitationCover.hpp",
+    "line": 15,
+    "public": true,
+    "members": [
+      {
+        "name": "center",
+        "kind": "FieldDecl",
+        "type": "glm::vec2",
+        "canonical": "glm::vec<2, float>",
+        "source": "glm::vec2 center{0}",
+        "comment": ""
+      },
+      {
+        "name": "halfExtent",
+        "kind": "FieldDecl",
+        "type": "glm::vec2",
+        "canonical": "glm::vec<2, float>",
+        "source": "glm::vec2 center{0}, halfExtent{0}",
+        "comment": ""
+      },
+      {
+        "name": "height",
+        "kind": "FieldDecl",
+        "type": "float",
+        "canonical": "float",
+        "source": "float height = 0",
+        "comment": ""
+      },
+      {
+        "name": "yaw",
+        "kind": "FieldDecl",
+        "type": "float",
+        "canonical": "float",
+        "source": "float height = 0, yaw = 0",
+        "comment": ""
+      }
+    ]
+  },
+  {
+    "name": "raisin::PrecipitationCover::Entry",
+    "kind": "StructDecl",
+    "file": "rayrai/include/rayrai/PrecipitationCover.hpp",
+    "line": 70,
+    "public": false,
+    "members": [
+      {
+        "name": "roof",
+        "kind": "FieldDecl",
+        "type": "PrecipitationRoof",
+        "canonical": "raisin::PrecipitationRoof",
+        "source": "PrecipitationRoof roof",
+        "comment": ""
+      },
+      {
+        "name": "axis",
+        "kind": "FieldDecl",
+        "type": "glm::vec2",
+        "canonical": "glm::vec<2, float>",
+        "source": "glm::vec2 axis",
+        "comment": ""
+      },
+      {
+        "name": "lower",
+        "kind": "FieldDecl",
+        "type": "glm::dvec2",
+        "canonical": "glm::vec<2, double>",
+        "source": "glm::dvec2 lower",
+        "comment": ""
+      },
+      {
+        "name": "upper",
+        "kind": "FieldDecl",
+        "type": "glm::dvec2",
+        "canonical": "glm::vec<2, double>",
+        "source": "glm::dvec2 lower, upper",
+        "comment": ""
+      }
+    ]
+  },
+  {
+    "name": "raisin::PrecipitationCover",
+    "kind": "ClassDecl",
+    "file": "rayrai/include/rayrai/PrecipitationCover.hpp",
+    "line": 20,
+    "public": true,
+    "members": [
+      {
+        "name": "",
+        "kind": "CXXAccessSpecifier",
+        "type": "",
+        "canonical": "",
+        "source": "public:",
+        "comment": ""
+      },
+      {
+        "name": "set",
+        "kind": "CXXMethod",
+        "type": "void (const std::vector<PrecipitationRoof> &)",
+        "canonical": "void (const std::vector<raisin::PrecipitationRoof> &)",
+        "source": "void set(const std::vector<PrecipitationRoof>& roofs)",
+        "comment": "",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "roofs",
+            "type": "const std::vector<PrecipitationRoof> &",
+            "canonical": "const std::vector<raisin::PrecipitationRoof> &",
+            "source": "const std::vector<PrecipitationRoof>& roofs"
+          }
+        ]
+      },
+      {
+        "name": "exposure",
+        "kind": "CXXMethod",
+        "type": "float (glm::vec3) const",
+        "canonical": "float (glm::vec<3, float>) const",
+        "source": "float exposure(glm::vec3 p) const",
+        "comment": "",
+        "result": "float",
+        "resultcanonical": "float",
+        "static": false,
+        "const": true,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "p",
+            "type": "glm::vec3",
+            "canonical": "glm::vec<3, float>",
+            "source": "glm::vec3 p"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "name": "raisin::BakedIrradianceGrid",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/BakedIrradiance.hpp",
@@ -8247,6 +8390,183 @@
         "deleted": false,
         "default_ctor": false,
         "args": []
+      }
+    ]
+  },
+  {
+    "name": "raisin::GridPointLight",
+    "kind": "StructDecl",
+    "file": "rayrai/include/rayrai/PointLightGrid.hpp",
+    "line": 17,
+    "public": true,
+    "members": [
+      {
+        "name": "position",
+        "kind": "FieldDecl",
+        "type": "glm::vec3",
+        "canonical": "glm::vec<3, float>",
+        "source": "glm::vec3 position{}",
+        "comment": ""
+      },
+      {
+        "name": "range",
+        "kind": "FieldDecl",
+        "type": "float",
+        "canonical": "float",
+        "source": "float range = 12.f",
+        "comment": ""
+      },
+      {
+        "name": "intensity",
+        "kind": "FieldDecl",
+        "type": "glm::vec3",
+        "canonical": "glm::vec<3, float>",
+        "source": "glm::vec3 intensity{1.f}",
+        "comment": ""
+      },
+      {
+        "name": "radius",
+        "kind": "FieldDecl",
+        "type": "float",
+        "canonical": "float",
+        "source": "float radius = .25f",
+        "comment": ""
+      }
+    ]
+  },
+  {
+    "name": "raisin::PointLightGrid::Data",
+    "kind": "StructDecl",
+    "file": "rayrai/include/rayrai/PointLightGrid.hpp",
+    "line": 31,
+    "public": true,
+    "members": [
+      {
+        "name": "positionRange",
+        "kind": "FieldDecl",
+        "type": "std::array<glm::vec4, capacity>",
+        "canonical": "std::array<glm::vec<4, float>, 256>",
+        "source": "std::array<glm::vec4, capacity> positionRange{}",
+        "comment": ""
+      },
+      {
+        "name": "intensityRadius",
+        "kind": "FieldDecl",
+        "type": "std::array<glm::vec4, capacity>",
+        "canonical": "std::array<glm::vec<4, float>, 256>",
+        "source": "std::array<glm::vec4, capacity> intensityRadius{}",
+        "comment": ""
+      },
+      {
+        "name": "masks",
+        "kind": "FieldDecl",
+        "type": "std::array<std::uint32_t, side * side * words>",
+        "canonical": "std::array<unsigned int, 2048>",
+        "source": "std::array<std::uint32_t, side * side * words> masks{}",
+        "comment": ""
+      }
+    ]
+  },
+  {
+    "name": "raisin::PointLightGrid",
+    "kind": "ClassDecl",
+    "file": "rayrai/include/rayrai/PointLightGrid.hpp",
+    "line": 26,
+    "public": true,
+    "members": [
+      {
+        "name": "",
+        "kind": "CXXAccessSpecifier",
+        "type": "",
+        "canonical": "",
+        "source": "public:",
+        "comment": ""
+      },
+      {
+        "name": "capacity",
+        "kind": "VarDecl",
+        "type": "const std::size_t",
+        "canonical": "const unsigned long",
+        "source": "static constexpr std::size_t capacity = 256",
+        "comment": ""
+      },
+      {
+        "name": "side",
+        "kind": "VarDecl",
+        "type": "const int",
+        "canonical": "const int",
+        "source": "static constexpr int side = 16",
+        "comment": ""
+      },
+      {
+        "name": "words",
+        "kind": "VarDecl",
+        "type": "const int",
+        "canonical": "const int",
+        "source": "static constexpr int words = capacity / 32",
+        "comment": ""
+      },
+      {
+        "name": "Data",
+        "kind": "StructDecl",
+        "type": "raisin::PointLightGrid::Data",
+        "canonical": "raisin::PointLightGrid::Data",
+        "source": "struct Data {\n    std::array<glm::vec4, capacity> positionRange{};\n    std::array<glm::vec4, capacity> intensityRadius{};\n    std::array<std::uint32_t, side * side * words> masks{};\n  }",
+        "comment": ""
+      },
+      {
+        "name": "",
+        "kind": "StaticAssert",
+        "type": "",
+        "canonical": "",
+        "source": "static_assert(sizeof(Data) == 16384)",
+        "comment": ""
+      },
+      {
+        "name": "PointLightGrid",
+        "kind": "CXXConstructor",
+        "type": "void (const std::vector<GridPointLight> &)",
+        "canonical": "void (const std::vector<raisin::GridPointLight> &)",
+        "source": "explicit PointLightGrid(const std::vector<GridPointLight>& lights)",
+        "comment": "",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "lights",
+            "type": "const std::vector<GridPointLight> &",
+            "canonical": "const std::vector<raisin::GridPointLight> &",
+            "source": "const std::vector<GridPointLight>& lights"
+          }
+        ]
+      },
+      {
+        "name": "count",
+        "kind": "FieldDecl",
+        "type": "std::size_t",
+        "canonical": "unsigned long",
+        "source": "std::size_t count",
+        "comment": ""
+      },
+      {
+        "name": "mapping",
+        "kind": "FieldDecl",
+        "type": "glm::vec4",
+        "canonical": "glm::vec<4, float>",
+        "source": "glm::vec4 mapping{0.f}",
+        "comment": ""
+      },
+      {
+        "name": "data",
+        "kind": "FieldDecl",
+        "type": "Data",
+        "canonical": "raisin::PointLightGrid::Data",
+        "source": "Data data{}",
+        "comment": ""
       }
     ]
   },
@@ -16762,10 +17082,67 @@
     ]
   },
   {
+    "name": "raisin::EnvironmentPreset",
+    "kind": "EnumDecl",
+    "file": "rayrai/include/rayrai/RenderQuality.hpp",
+    "line": 59,
+    "public": true,
+    "members": [
+      {
+        "name": "Default",
+        "kind": "EnumConstantDecl",
+        "type": "raisin::EnvironmentPreset",
+        "canonical": "raisin::EnvironmentPreset",
+        "source": "Default",
+        "comment": ""
+      },
+      {
+        "name": "StudioLight",
+        "kind": "EnumConstantDecl",
+        "type": "raisin::EnvironmentPreset",
+        "canonical": "raisin::EnvironmentPreset",
+        "source": "StudioLight",
+        "comment": ""
+      },
+      {
+        "name": "StudioDark",
+        "kind": "EnumConstantDecl",
+        "type": "raisin::EnvironmentPreset",
+        "canonical": "raisin::EnvironmentPreset",
+        "source": "StudioDark",
+        "comment": ""
+      },
+      {
+        "name": "RoboticsLab",
+        "kind": "EnumConstantDecl",
+        "type": "raisin::EnvironmentPreset",
+        "canonical": "raisin::EnvironmentPreset",
+        "source": "RoboticsLab",
+        "comment": ""
+      },
+      {
+        "name": "Outdoor",
+        "kind": "EnumConstantDecl",
+        "type": "raisin::EnvironmentPreset",
+        "canonical": "raisin::EnvironmentPreset",
+        "source": "Outdoor",
+        "comment": ""
+      },
+      {
+        "name": "Engineering",
+        "kind": "EnumConstantDecl",
+        "type": "raisin::EnvironmentPreset",
+        "canonical": "raisin::EnvironmentPreset",
+        "source": "Engineering",
+        "comment": ""
+      }
+    ]
+  },
+  {
     "name": "raisin::RenderQualityPreset",
     "kind": "EnumDecl",
     "file": "rayrai/include/rayrai/RenderQuality.hpp",
-    "line": 64,
+    "line": 67,
     "public": true,
     "members": [
       {
@@ -16814,7 +17191,7 @@
     "name": "raisin::ViewerColorMode",
     "kind": "EnumDecl",
     "file": "rayrai/include/rayrai/RenderQuality.hpp",
-    "line": 78,
+    "line": 81,
     "public": true,
     "members": [
       {
@@ -16863,7 +17240,7 @@
     "name": "raisin::ColorGradePreset",
     "kind": "EnumDecl",
     "file": "rayrai/include/rayrai/RenderQuality.hpp",
-    "line": 93,
+    "line": 96,
     "public": true,
     "members": [
       {
@@ -16912,7 +17289,7 @@
     "name": "raisin::CloudQuality",
     "kind": "EnumDecl",
     "file": "rayrai/include/rayrai/RenderQuality.hpp",
-    "line": 108,
+    "line": 111,
     "public": true,
     "members": [
       {
@@ -16945,7 +17322,7 @@
     "name": "raisin::GlowBlendMode",
     "kind": "EnumDecl",
     "file": "rayrai/include/rayrai/RenderQuality.hpp",
-    "line": 116,
+    "line": 119,
     "public": true,
     "members": [
       {
@@ -16994,7 +17371,7 @@
     "name": "raisin::ViewerUpscaleFilter",
     "kind": "EnumDecl",
     "file": "rayrai/include/rayrai/RenderQuality.hpp",
-    "line": 126,
+    "line": 129,
     "public": true,
     "members": [
       {
@@ -17027,7 +17404,7 @@
     "name": "raisin::TemporalAaMethod",
     "kind": "EnumDecl",
     "file": "rayrai/include/rayrai/RenderQuality.hpp",
-    "line": 139,
+    "line": 142,
     "public": true,
     "members": [
       {
@@ -17052,7 +17429,7 @@
     "name": "raisin::PostProcessDebugMode",
     "kind": "EnumDecl",
     "file": "rayrai/include/rayrai/RenderQuality.hpp",
-    "line": 142,
+    "line": 145,
     "public": true,
     "members": [
       {
@@ -17141,7 +17518,7 @@
     "name": "raisin::PointShadowPolicy",
     "kind": "EnumDecl",
     "file": "rayrai/include/rayrai/RenderQuality.hpp",
-    "line": 157,
+    "line": 160,
     "public": true,
     "members": [
       {
@@ -17166,7 +17543,7 @@
     "name": "raisin::RenderQualitySettings::ShadowsSettings",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RenderQuality.hpp",
-    "line": 696,
+    "line": 705,
     "public": true,
     "members": [
       {
@@ -17327,7 +17704,7 @@
     "name": "raisin::RenderQualitySettings::BloomSettings",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RenderQuality.hpp",
-    "line": 718,
+    "line": 727,
     "public": true,
     "members": [
       {
@@ -17440,7 +17817,7 @@
     "name": "raisin::RenderQualitySettings::DepthOfFieldSettings",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RenderQuality.hpp",
-    "line": 734,
+    "line": 743,
     "public": true,
     "members": [
       {
@@ -17481,7 +17858,7 @@
     "name": "raisin::RenderQualitySettings::FogSettings",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RenderQuality.hpp",
-    "line": 741,
+    "line": 750,
     "public": true,
     "members": [
       {
@@ -17587,6 +17964,14 @@
         "canonical": "float",
         "source": "float volumetricAnisotropy = 0.0f",
         "comment": "///< Mirrors volumetricFogAnisotropy."
+      },
+      {
+        "name": "skyEnabled",
+        "kind": "FieldDecl",
+        "type": "bool",
+        "canonical": "bool",
+        "source": "bool skyEnabled = false",
+        "comment": "///< Mirrors fogSkyEnabled."
       }
     ]
   },
@@ -17594,7 +17979,7 @@
     "name": "raisin::RenderQualitySettings::ToneMappingSettings",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RenderQuality.hpp",
-    "line": 757,
+    "line": 767,
     "public": true,
     "members": [
       {
@@ -17691,7 +18076,7 @@
     "name": "raisin::RenderQualitySettings::TemporalAaSettings",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RenderQuality.hpp",
-    "line": 771,
+    "line": 781,
     "public": true,
     "members": [
       {
@@ -17756,7 +18141,7 @@
     "name": "raisin::RenderQualitySettings",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RenderQuality.hpp",
-    "line": 178,
+    "line": 181,
     "public": true,
     "members": [
       {
@@ -17934,6 +18319,14 @@
         "canonical": "bool",
         "source": "bool fogColorOverrideEnabled = false",
         "comment": "///< Use fogColor instead of the background color (backgroundColorRgb255) for fog."
+      },
+      {
+        "name": "fogSkyEnabled",
+        "kind": "FieldDecl",
+        "type": "bool",
+        "canonical": "bool",
+        "source": "bool fogSkyEnabled = false",
+        "comment": "///< Apply distance and height fog to the visible sky and clouds."
       },
       {
         "name": "fogColor",
@@ -18324,8 +18717,8 @@
         "kind": "FieldDecl",
         "type": "float",
         "canonical": "float",
-        "source": "float environmentBackgroundExposureScale = 1.0f",
-        "comment": "///< Brightness multiplier of the drawn sky/environment background (>= 0)."
+        "source": "float environmentBackgroundExposureScale = 0.55f",
+        "comment": "/// Brightness multiplier of the drawn sky/environment background (>= 0). The default keeps the procedural sky's\n  /// look under the sRGB display encoding (1 was tuned for unencoded output)."
       },
       {
         "name": "proceduralSkyBackgroundEnabled",
@@ -19808,6 +20201,14 @@
         "comment": "///< Shade instanced PBR batches with their local HDR reflection probe."
       },
       {
+        "name": "continuousIrradiance",
+        "kind": "FieldDecl",
+        "type": "bool",
+        "canonical": "bool",
+        "source": "bool continuousIrradiance = false",
+        "comment": "/// Refresh one complete probe per frame, including emissive surfaces and moving occluders.\n  /// The first light with runtimeIrradianceRadius > 0 anchors the eight-probe volume."
+      },
+      {
         "name": "runtimeIrradianceEnabled",
         "kind": "FieldDecl",
         "type": "bool",
@@ -20404,7 +20805,7 @@
         "kind": "StructDecl",
         "type": "raisin::RenderQualitySettings::FogSettings",
         "canonical": "raisin::RenderQualitySettings::FogSettings",
-        "source": "struct FogSettings {\n    float density = 0.01f;  ///< Mirrors fogDensity.\n    bool colorOverrideEnabled = false;  ///< Mirrors fogColorOverrideEnabled.\n    glm::vec3 color{0.72f, 0.80f, 0.90f};  ///< Mirrors fogColor.\n    bool heightEnabled = false;  ///< Mirrors heightFogEnabled.\n    float heightDensity = 0.0f;  ///< Mirrors heightFogDensity.\n    float heightBaseHeight = 0.0f;  ///< Mirrors heightFogBaseHeight.\n    float heightFalloff = 0.35f;  ///< Mirrors heightFogFalloff.\n    bool volumetricEnabled = false;  ///< Mirrors volumetricFogEnabled.\n    float volumetricDensity = 0.0f;  ///< Mirrors volumetricFogDensity.\n    float volumetricNoiseScale = 6.0f;  ///< Mirrors volumetricFogNoiseScale.\n    float volumetricNoiseStrength = 0.55f;  ///< Mirrors volumetricFogNoiseStrength.\n    glm::vec3 volumetricColor{0.477f, 0.604f, 0.787f};  ///< Mirrors volumetricFogColor.\n    float volumetricAnisotropy = 0.0f;  ///< Mirrors volumetricFogAnisotropy.\n  }",
+        "source": "struct FogSettings {\n    float density = 0.01f;  ///< Mirrors fogDensity.\n    bool colorOverrideEnabled = false;  ///< Mirrors fogColorOverrideEnabled.\n    glm::vec3 color{0.72f, 0.80f, 0.90f};  ///< Mirrors fogColor.\n    bool heightEnabled = false;  ///< Mirrors heightFogEnabled.\n    float heightDensity = 0.0f;  ///< Mirrors heightFogDensity.\n    float heightBaseHeight = 0.0f;  ///< Mirrors heightFogBaseHeight.\n    float heightFalloff = 0.35f;  ///< Mirrors heightFogFalloff.\n    bool volumetricEnabled = false;  ///< Mirrors volumetricFogEnabled.\n    float volumetricDensity = 0.0f;  ///< Mirrors volumetricFogDensity.\n    float volumetricNoiseScale = 6.0f;  ///< Mirrors volumetricFogNoiseScale.\n    float volumetricNoiseStrength = 0.55f;  ///< Mirrors volumetricFogNoiseStrength.\n    glm::vec3 volumetricColor{0.477f, 0.604f, 0.787f};  ///< Mirrors volumetricFogColor.\n    float volumetricAnisotropy = 0.0f;  ///< Mirrors volumetricFogAnisotropy.\n    bool skyEnabled = false;  ///< Mirrors fogSkyEnabled.\n  }",
         "comment": "/** @brief Distance / height / volumetric fog controls. */"
       },
       {
@@ -20666,6 +21067,38 @@
             "source": "RenderQualityPreset p"
           }
         ]
+      },
+      {
+        "name": "environmentPreset",
+        "kind": "FieldDecl",
+        "type": "EnvironmentPreset",
+        "canonical": "raisin::EnvironmentPreset",
+        "source": "EnvironmentPreset environmentPreset = EnvironmentPreset::Default",
+        "comment": "/// Rig and procedural floor selected by RayraiWindow::setEnvironmentPreset()."
+      },
+      {
+        "name": "environmentCenter",
+        "kind": "FieldDecl",
+        "type": "glm::vec3",
+        "canonical": "glm::vec<3, float>",
+        "source": "glm::vec3 environmentCenter{0.f, 0.f, .5f}",
+        "comment": ""
+      },
+      {
+        "name": "environmentRadius",
+        "kind": "FieldDecl",
+        "type": "float",
+        "canonical": "float",
+        "source": "float environmentRadius = 1.f",
+        "comment": ""
+      },
+      {
+        "name": "environmentFloorColor",
+        "kind": "FieldDecl",
+        "type": "glm::vec3",
+        "canonical": "glm::vec<3, float>",
+        "source": "glm::vec3 environmentFloorColor{.5f}",
+        "comment": "///< Linear albedo. Default uses the original checker."
       }
     ]
   },
@@ -34876,7 +35309,7 @@
         "type": "float",
         "canonical": "float",
         "source": "float precipitationParticleSizePixels = 0.0f",
-        "comment": "///< Particle size, pixels."
+        "comment": "///< Maximum rain streak length or snowflake diameter, pixels."
       },
       {
         "name": "precipitationParticleDepthMeters",
@@ -34884,7 +35317,7 @@
         "type": "float",
         "canonical": "float",
         "source": "float precipitationParticleDepthMeters = 0.0f",
-        "comment": "///< Depth of the camera-relative particle volume, metres."
+        "comment": "///< Outer precipitation fade distance, metres."
       },
       {
         "name": "precipitationParticleAlpha",
@@ -37731,7 +38164,7 @@
     "name": "raisin::rayrai_internal::rendererCapabilityError",
     "kind": "FunctionDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 87,
+    "line": 89,
     "source": "std::string rendererCapabilityError(int fragmentTextureUnits)",
     "type": "std::string (int)",
     "resultcanonical": "std::basic_string<char>",
@@ -37748,7 +38181,7 @@
     "name": "raisin::syncRaisimCameraPose",
     "kind": "FunctionTemplate",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 113,
+    "line": 115,
     "source": "template <typename RaisimCamT>\nvoid syncRaisimCameraPose(RaisimCamT& sensorCam, Camera& renderCam)",
     "type": "void (RaisimCamT &, Camera &)",
     "resultcanonical": "void",
@@ -37758,7 +38191,7 @@
     "name": "raisin::RayraiWindow::ThreadingMode",
     "kind": "EnumDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 293,
+    "line": 295,
     "public": true,
     "members": [
       {
@@ -37783,7 +38216,7 @@
     "name": "raisin::RayraiWindow::SynchronousMeshLoadingScope",
     "kind": "ClassDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 603,
+    "line": 605,
     "public": true,
     "members": [
       {
@@ -37874,7 +38307,7 @@
     "name": "raisin::RayraiWindow::RenderOverrides",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1008,
+    "line": 1010,
     "public": true,
     "members": [
       {
@@ -38043,7 +38476,7 @@
     "name": "raisin::RayraiWindow::SupersampledCapture",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1054,
+    "line": 1056,
     "public": true,
     "members": [
       {
@@ -38084,7 +38517,7 @@
     "name": "raisin::RayraiWindow::DebugPassCapture",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1066,
+    "line": 1068,
     "public": true,
     "members": [
       {
@@ -38149,7 +38582,7 @@
     "name": "raisin::RayraiWindow::RgbaLuminanceMetrics",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1090,
+    "line": 1092,
     "public": true,
     "members": [
       {
@@ -38254,7 +38687,7 @@
     "name": "raisin::RayraiWindow::ExposureRecommendation",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1118,
+    "line": 1120,
     "public": true,
     "members": [
       {
@@ -38367,7 +38800,7 @@
     "name": "raisin::RayraiWindow::RgbaLuminanceHistogram",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1148,
+    "line": 1150,
     "public": true,
     "members": [
       {
@@ -38432,7 +38865,7 @@
     "name": "raisin::RayraiWindow::RgbaOutputTransform",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1172,
+    "line": 1174,
     "public": true,
     "members": [
       {
@@ -38473,7 +38906,7 @@
     "name": "raisin::RayraiWindow::RgbaCalibrationPatch",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1184,
+    "line": 1186,
     "public": true,
     "members": [
       {
@@ -38530,7 +38963,7 @@
     "name": "raisin::RayraiWindow::RgbaCalibrationPatchResult",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1200,
+    "line": 1202,
     "public": true,
     "members": [
       {
@@ -38611,7 +39044,7 @@
     "name": "raisin::RayraiWindow::RgbaCalibrationMetrics",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1222,
+    "line": 1224,
     "public": true,
     "members": [
       {
@@ -38700,7 +39133,7 @@
     "name": "raisin::RayraiWindow::RgbaCalibrationRecommendation",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1246,
+    "line": 1248,
     "public": true,
     "members": [
       {
@@ -38765,7 +39198,7 @@
     "name": "raisin::RayraiWindow::ReflectionProbeCaptureSettings",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1291,
+    "line": 1293,
     "public": true,
     "members": [
       {
@@ -38838,7 +39271,7 @@
     "name": "raisin::RayraiWindow::ReflectionProbeFilterSettings",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1316,
+    "line": 1318,
     "public": true,
     "members": [
       {
@@ -38903,7 +39336,7 @@
     "name": "raisin::RayraiWindow::ReflectionProbeSidecarProbe",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1336,
+    "line": 1338,
     "public": true,
     "members": [
       {
@@ -38992,7 +39425,7 @@
     "name": "raisin::RayraiWindow::ReflectionProbeSidecarSettings",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1360,
+    "line": 1362,
     "public": true,
     "members": [
       {
@@ -39065,7 +39498,7 @@
     "name": "raisin::RayraiWindow::EnvironmentSidecarSettings",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1388,
+    "line": 1390,
     "public": true,
     "members": [
       {
@@ -39618,7 +40051,7 @@
     "name": "raisin::RayraiWindow::WeatherSidecarSettings",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1528,
+    "line": 1530,
     "public": true,
     "members": [
       {
@@ -39659,7 +40092,7 @@
     "name": "raisin::RayraiWindow::ReflectionProbe",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1540,
+    "line": 1542,
     "public": true,
     "members": [
       {
@@ -39748,7 +40181,7 @@
     "name": "raisin::RayraiWindow::ReflectionProbeBlend",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1564,
+    "line": 1566,
     "public": true,
     "members": [
       {
@@ -39869,7 +40302,7 @@
     "name": "raisin::RayraiWindow::ReflectionProbePlacementSuggestion",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1596,
+    "line": 1598,
     "public": true,
     "members": [
       {
@@ -39942,7 +40375,7 @@
     "name": "raisin::RayraiWindow::ReflectionProbeDebugItem",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1616,
+    "line": 1618,
     "public": true,
     "members": [
       {
@@ -40047,7 +40480,7 @@
     "name": "raisin::RayraiWindow::ReflectionProbeDebugView",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1644,
+    "line": 1646,
     "public": true,
     "members": [
       {
@@ -40088,7 +40521,7 @@
     "name": "raisin::RayraiWindow::ReflectionProbeDebugOverlaySummary",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1656,
+    "line": 1658,
     "public": true,
     "members": [
       {
@@ -40233,7 +40666,7 @@
     "name": "raisin::RayraiWindow::SceneImportReport",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1694,
+    "line": 1696,
     "public": true,
     "members": [
       {
@@ -40298,7 +40731,7 @@
     "name": "raisin::RayraiWindow::RenderPassTiming",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1712,
+    "line": 1714,
     "public": true,
     "members": [
       {
@@ -40323,7 +40756,7 @@
     "name": "raisin::RayraiWindow::FoliageRenderDiagnostics",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1727,
+    "line": 1729,
     "public": true,
     "members": [
       {
@@ -40724,7 +41157,7 @@
     "name": "raisin::RayraiWindow::ShadowCacheDiagnostics",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1838,
+    "line": 1840,
     "public": true,
     "members": [
       {
@@ -40973,7 +41406,7 @@
     "name": "raisin::RayraiWindow::DynamicQualityRecommendation",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1903,
+    "line": 1905,
     "public": true,
     "members": [
       {
@@ -41110,7 +41543,7 @@
     "name": "raisin::RayraiWindow::RenderPassAccounting",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1939,
+    "line": 1941,
     "public": true,
     "members": [
       {
@@ -41319,7 +41752,7 @@
     "name": "raisin::RayraiWindow::ExternalFrameCache",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 1993,
+    "line": 1995,
     "public": true,
     "members": [
       {
@@ -41392,7 +41825,7 @@
     "name": "raisin::RayraiWindow::StaticSceneLayerCache",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 2013,
+    "line": 2015,
     "public": true,
     "members": [
       {
@@ -41457,7 +41890,7 @@
     "name": "raisin::RayraiWindow::TransparentDrawItem",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 2048,
+    "line": 2050,
     "public": true,
     "members": [
       {
@@ -41538,7 +41971,7 @@
     "name": "raisin::RayraiWindow::TransparentDrawDebugView",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 2077,
+    "line": 2079,
     "public": true,
     "members": [
       {
@@ -41771,7 +42204,7 @@
     "name": "raisin::RayraiWindow::DirectionalShadowCascade",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 2137,
+    "line": 2139,
     "public": true,
     "members": [
       {
@@ -41860,7 +42293,7 @@
     "name": "raisin::RayraiWindow::DirectionalShadowCascadePlan",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 2161,
+    "line": 2163,
     "public": true,
     "members": [
       {
@@ -41965,7 +42398,7 @@
     "name": "raisin::RayraiWindow::ShadowAtlasTile",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 2189,
+    "line": 2191,
     "public": true,
     "members": [
       {
@@ -42054,7 +42487,7 @@
     "name": "raisin::RayraiWindow::ShadowAtlasPlan",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 2213,
+    "line": 2215,
     "public": true,
     "members": [
       {
@@ -42151,7 +42584,7 @@
     "name": "raisin::RayraiWindow::ShadowDebugOverlaySummary",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 2239,
+    "line": 2241,
     "public": true,
     "members": [
       {
@@ -42368,7 +42801,7 @@
     "name": "raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 2302,
+    "line": 2304,
     "public": true,
     "members": [
       {
@@ -42561,7 +42994,7 @@
     "name": "raisin::RayraiWindow::ShaderWarmupDiagnostics",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 2352,
+    "line": 2354,
     "public": true,
     "members": [
       {
@@ -42618,7 +43051,7 @@
     "name": "raisin::RayraiWindow::MaterialTextureBudgetRecommendation",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 2368,
+    "line": 2370,
     "public": true,
     "members": [
       {
@@ -42723,7 +43156,7 @@
     "name": "raisin::RayraiWindow::EnvironmentBackgroundDiagnostics",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 2488,
+    "line": 2490,
     "public": true,
     "members": [
       {
@@ -42756,7 +43189,7 @@
     "name": "raisin::RayraiWindow::ReflectionProbeCaptureFrame",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 2549,
+    "line": 2551,
     "public": true,
     "members": [
       {
@@ -42789,7 +43222,7 @@
     "name": "raisin::RayraiWindow::CaptureFilteredReflectionProbeOptions",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 2630,
+    "line": 2632,
     "public": true,
     "members": [
       {
@@ -42838,7 +43271,7 @@
     "name": "raisin::RayraiWindow::ReflectionProbeSidecarLoadResult",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 2751,
+    "line": 2753,
     "public": true,
     "members": [
       {
@@ -42871,7 +43304,7 @@
     "name": "raisin::RayraiWindow::ImportVisualSceneOptions",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 3331,
+    "line": 3341,
     "public": true,
     "members": [
       {
@@ -42920,7 +43353,7 @@
     "name": "raisin::RayraiWindow::VisualMeshBuilder",
     "kind": "ClassDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 3378,
+    "line": 3388,
     "public": true,
     "members": [
       {
@@ -43262,7 +43695,7 @@
     "name": "raisin::RayraiWindow::RenderObjectItem",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4918,
+    "line": 4950,
     "public": false,
     "members": [
       {
@@ -43445,7 +43878,7 @@
     "name": "raisin::RayraiWindow::ShadowRenderPolicy",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4952,
+    "line": 4984,
     "public": false,
     "members": [
       {
@@ -43550,7 +43983,7 @@
     "name": "raisin::RayraiWindow::ShadowObjectCandidate",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4970,
+    "line": 5002,
     "public": false,
     "members": [
       {
@@ -43631,7 +44064,7 @@
     "name": "raisin::RayraiWindow::ShadowVisualCandidate",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4982,
+    "line": 5014,
     "public": false,
     "members": [
       {
@@ -43680,7 +44113,7 @@
     "name": "raisin::RayraiWindow::ShadowInstancedCandidate",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4991,
+    "line": 5023,
     "public": false,
     "members": [
       {
@@ -43713,7 +44146,7 @@
     "name": "raisin::RayraiWindow::SceneVisualCandidate",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 4997,
+    "line": 5029,
     "public": false,
     "members": [
       {
@@ -43834,7 +44267,7 @@
     "name": "raisin::RayraiWindow::SceneInstancedCandidate",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5014,
+    "line": 5046,
     "public": false,
     "members": [
       {
@@ -43891,7 +44324,7 @@
     "name": "raisin::RayraiWindow::InstancedFrontToBackOrderItem",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5023,
+    "line": 5055,
     "public": false,
     "members": [
       {
@@ -43940,7 +44373,7 @@
     "name": "raisin::RayraiWindow::CandidateListBounds",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5031,
+    "line": 5063,
     "public": false,
     "members": [
       {
@@ -43989,7 +44422,7 @@
     "name": "raisin::RayraiWindow::ShadowCasterMotionState",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5039,
+    "line": 5071,
     "public": false,
     "members": [
       {
@@ -44062,7 +44495,7 @@
     "name": "raisin::RayraiWindow::VisualSortKey",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5050,
+    "line": 5082,
     "public": false,
     "members": [
       {
@@ -44111,7 +44544,7 @@
     "name": "raisin::RayraiWindow::TransparentItem",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5058,
+    "line": 5090,
     "public": false,
     "members": [
       {
@@ -44160,7 +44593,7 @@
     "name": "raisin::RayraiWindow::ShadowLightCandidateDiagnostic",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5066,
+    "line": 5098,
     "public": false,
     "members": [
       {
@@ -44305,7 +44738,7 @@
     "name": "raisin::RayraiWindow::SceneColorRenderPolicy::WorldLayer",
     "kind": "EnumDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5087,
+    "line": 5119,
     "public": true,
     "members": [
       {
@@ -44338,7 +44771,7 @@
     "name": "raisin::RayraiWindow::SceneColorRenderPolicy",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5086,
+    "line": 5118,
     "public": false,
     "members": [
       {
@@ -44491,7 +44924,7 @@
     "name": "raisin::RayraiWindow::PickingRenderPolicy",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5117,
+    "line": 5149,
     "public": false,
     "members": [
       {
@@ -44516,7 +44949,7 @@
     "name": "raisin::RayraiWindow::RenderPassTimingMode",
     "kind": "EnumDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5122,
+    "line": 5154,
     "public": false,
     "members": []
   },
@@ -44524,7 +44957,7 @@
     "name": "raisin::RayraiWindow::ShadowCasterDrawMode",
     "kind": "EnumDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5128,
+    "line": 5160,
     "public": false,
     "members": []
   },
@@ -44532,7 +44965,7 @@
     "name": "raisin::RayraiWindow::ShadowCasterCensus",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5178,
+    "line": 5210,
     "public": false,
     "members": [
       {
@@ -44565,7 +44998,7 @@
     "name": "raisin::RayraiWindow::PrimitiveBatchInstance",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5317,
+    "line": 5353,
     "public": false,
     "members": [
       {
@@ -44590,7 +45023,7 @@
     "name": "raisin::RayraiWindow::EnvironmentBackgroundView",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5350,
+    "line": 5386,
     "public": false,
     "members": [
       {
@@ -44656,6 +45089,14 @@
         "canonical": "float",
         "source": "float cameraHeight = 0.0f",
         "comment": ""
+      },
+      {
+        "name": "fogColor",
+        "kind": "FieldDecl",
+        "type": "glm::vec3",
+        "canonical": "glm::vec<3, float>",
+        "source": "glm::vec3 fogColor{0.f}",
+        "comment": ""
       }
     ]
   },
@@ -44663,7 +45104,7 @@
     "name": "raisin::RayraiWindow::EnvironmentBackgroundBindings",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5367,
+    "line": 5404,
     "public": false,
     "members": [
       {
@@ -44718,7 +45159,7 @@
     "name": "raisin::RayraiWindow::PendingEnvironmentBackground",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5376,
+    "line": 5413,
     "public": false,
     "members": [
       {
@@ -44751,7 +45192,7 @@
     "name": "raisin::RayraiWindow::ExplosionRenderStateDeleter",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5454,
+    "line": 5491,
     "public": false,
     "members": [
       {
@@ -44782,7 +45223,7 @@
     "name": "raisin::RayraiWindow::ExplosionSceneEffects",
     "kind": "ClassDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5468,
+    "line": 5505,
     "public": false,
     "members": [
       {
@@ -44873,7 +45314,7 @@
     "name": "raisin::RayraiWindow::HoldPhysicsFrame",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5499,
+    "line": 5536,
     "public": false,
     "members": [
       {
@@ -44928,7 +45369,7 @@
     "name": "raisin::RayraiWindow::ObjectPointerHash",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5539,
+    "line": 5576,
     "public": false,
     "members": [
       {
@@ -44959,7 +45400,7 @@
     "name": "raisin::RayraiWindow::PrimitiveBatchGpuBuffer",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5587,
+    "line": 5624,
     "public": false,
     "members": [
       {
@@ -44992,7 +45433,7 @@
     "name": "raisin::RayraiWindow::GaussianSplatRendererDeleter",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5677,
+    "line": 5714,
     "public": false,
     "members": [
       {
@@ -45023,7 +45464,7 @@
     "name": "raisin::RayraiWindow::WaterSkySource",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5718,
+    "line": 5755,
     "public": false,
     "members": [
       {
@@ -45064,7 +45505,7 @@
     "name": "raisin::RayraiWindow::HizDepthPyramidLevel",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5726,
+    "line": 5763,
     "public": false,
     "members": [
       {
@@ -45097,7 +45538,7 @@
     "name": "raisin::RayraiWindow::ShadowVisualRevision",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5849,
+    "line": 5887,
     "public": false,
     "members": [
       {
@@ -45138,7 +45579,7 @@
     "name": "raisin::RayraiWindow::ComposedShadowTile",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5892,
+    "line": 5930,
     "public": false,
     "members": [
       {
@@ -45171,7 +45612,7 @@
     "name": "raisin::RayraiWindow::ActiveAdditionalLightCandidate",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 5900,
+    "line": 5938,
     "public": false,
     "members": [
       {
@@ -45196,7 +45637,7 @@
     "name": "raisin::RayraiWindow::SceneHdrCubemapEntry",
     "kind": "StructDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 6019,
+    "line": 6058,
     "public": false,
     "members": [
       {
@@ -45237,7 +45678,7 @@
     "name": "raisin::RayraiWindow",
     "kind": "ClassDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 186,
+    "line": 188,
     "public": true,
     "members": [
       {
@@ -49205,6 +49646,28 @@
         ]
       },
       {
+        "name": "setPrecipitationRoofs",
+        "kind": "CXXMethod",
+        "type": "void (const std::vector<PrecipitationRoof> &)",
+        "canonical": "void (const std::vector<raisin::PrecipitationRoof> &)",
+        "source": "void setPrecipitationRoofs(const std::vector<PrecipitationRoof>& roofs)",
+        "comment": "",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "roofs",
+            "type": "const std::vector<PrecipitationRoof> &",
+            "canonical": "const std::vector<raisin::PrecipitationRoof> &",
+            "source": "const std::vector<PrecipitationRoof>& roofs"
+          }
+        ]
+      },
+      {
         "name": "getWeatherSettings",
         "kind": "CXXMethod",
         "type": "const WeatherSettings &() const",
@@ -49346,6 +49809,28 @@
             "type": "double",
             "canonical": "double",
             "source": "double dt"
+          }
+        ]
+      },
+      {
+        "name": "setWeatherAnimationTimeSeconds",
+        "kind": "CXXMethod",
+        "type": "void (double)",
+        "canonical": "void (double)",
+        "source": "void setWeatherAnimationTimeSeconds(double seconds)",
+        "comment": "/// Lock precipitation, lens droplets and ripples to simulation time. Pass\n  /// -1 to restore real-time particles and the preset ripple phase.",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "seconds",
+            "type": "double",
+            "canonical": "double",
+            "source": "double seconds"
           }
         ]
       },
@@ -52323,6 +52808,43 @@
         ]
       },
       {
+        "name": "setPointLightGrid",
+        "kind": "CXXMethod",
+        "type": "void (const std::vector<GridPointLight> &)",
+        "canonical": "void (const std::vector<raisin::GridPointLight> &)",
+        "source": "void setPointLightGrid(const std::vector<GridPointLight>& lights)",
+        "comment": "/// Replace the independent grid of up to 256 finite-range, unshadowed\n  /// point lights. Pass an empty vector to disable it. Invalid inputs throw\n  /// without changing the previous grid. Scene replacement clears the grid.",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "lights",
+            "type": "const std::vector<GridPointLight> &",
+            "canonical": "const std::vector<raisin::GridPointLight> &",
+            "source": "const std::vector<GridPointLight>& lights"
+          }
+        ]
+      },
+      {
+        "name": "pointLightGridSize",
+        "kind": "CXXMethod",
+        "type": "size_t () const",
+        "canonical": "unsigned long () const",
+        "source": "size_t pointLightGridSize() const",
+        "comment": "",
+        "result": "size_t",
+        "resultcanonical": "unsigned long",
+        "static": false,
+        "const": true,
+        "deleted": false,
+        "default_ctor": false,
+        "args": []
+      },
+      {
         "name": "updateAdditionalLight",
         "kind": "CXXMethod",
         "type": "bool (size_t, const AdditionalLight &)",
@@ -52442,7 +52964,7 @@
         "type": "void (RenderQualityPreset)",
         "canonical": "void (raisin::RenderQualityPreset)",
         "source": "void setRenderQualityPreset(RenderQualityPreset preset)",
-        "comment": "/**\n   * @brief Apply a named viewer-quality preset at runtime.\n   *\n   * Equivalent to setRenderQualitySettings(defaultRenderQualitySettings(preset))\n   * followed by recording @p preset as the active preset; the same side effects apply.\n   * @param preset Quality preset to apply.\n   */",
+        "comment": "/**\n   * @brief Apply a named viewer-quality preset at runtime.\n   *\n   * Keeps the selected environment and its framing. Like setRenderQualitySettings(),\n   * this replaces additional lights.\n   * @param preset Quality preset to apply.\n   */",
         "result": "void",
         "resultcanonical": "void",
         "static": false,
@@ -52455,6 +52977,99 @@
             "type": "RenderQualityPreset",
             "canonical": "raisin::RenderQualityPreset",
             "source": "RenderQualityPreset preset"
+          }
+        ]
+      },
+      {
+        "name": "setEnvironmentPreset",
+        "kind": "CXXMethod",
+        "type": "void (EnvironmentPreset)",
+        "canonical": "void (raisin::EnvironmentPreset)",
+        "source": "void setEnvironmentPreset(EnvironmentPreset preset)",
+        "comment": "/// Apply a lighting rig and style the procedural ground. Replaces additional lights.\n  /// Sizes lights to the current scene excluding the floor, or the given sphere in metres.\n  /// Default restores the original quality settings. Explicit settings replace the rig.",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "preset",
+            "type": "EnvironmentPreset",
+            "canonical": "raisin::EnvironmentPreset",
+            "source": "EnvironmentPreset preset"
+          }
+        ]
+      },
+      {
+        "name": "setEnvironmentPreset",
+        "kind": "CXXMethod",
+        "type": "void (EnvironmentPreset, glm::vec3, float)",
+        "canonical": "void (raisin::EnvironmentPreset, glm::vec<3, float>, float)",
+        "source": "void setEnvironmentPreset(EnvironmentPreset preset, glm::vec3 center, float radius)",
+        "comment": "",
+        "result": "void",
+        "resultcanonical": "void",
+        "static": false,
+        "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "preset",
+            "type": "EnvironmentPreset",
+            "canonical": "raisin::EnvironmentPreset",
+            "source": "EnvironmentPreset preset"
+          },
+          {
+            "name": "center",
+            "type": "glm::vec3",
+            "canonical": "glm::vec<3, float>",
+            "source": "glm::vec3 center"
+          },
+          {
+            "name": "radius",
+            "type": "float",
+            "canonical": "float",
+            "source": "float radius"
+          }
+        ]
+      },
+      {
+        "name": "getEnvironmentPreset",
+        "kind": "CXXMethod",
+        "type": "EnvironmentPreset () const",
+        "canonical": "raisin::EnvironmentPreset () const",
+        "source": "EnvironmentPreset getEnvironmentPreset() const",
+        "comment": "",
+        "result": "EnvironmentPreset",
+        "resultcanonical": "raisin::EnvironmentPreset",
+        "static": false,
+        "const": true,
+        "deleted": false,
+        "default_ctor": false,
+        "args": []
+      },
+      {
+        "name": "frameObject",
+        "kind": "CXXMethod",
+        "type": "bool (const raisim::Object *)",
+        "canonical": "bool (const raisim::Object *)",
+        "source": "bool frameObject(const raisim::Object* object)",
+        "comment": "/// Frame a finite world object in the viewer, centering the active lighting rig too.\n  /// Synchronizes the world like updateObjectLists(). Returns false for missing bounds.",
+        "result": "bool",
+        "resultcanonical": "bool",
+        "static": false,
+        "const": false,
+        "deleted": false,
+        "default_ctor": false,
+        "args": [
+          {
+            "name": "object",
+            "type": "const raisim::Object *",
+            "canonical": "const raisim::Object *",
+            "source": "const raisim::Object* object"
           }
         ]
       },
@@ -53988,7 +54603,7 @@
     "name": "raisin::rayraiProcessIsMultiThreaded",
     "kind": "FunctionDecl",
     "file": "rayrai/include/rayrai/RayraiWindow.hpp",
-    "line": 6146,
+    "line": 6185,
     "source": "bool rayraiProcessIsMultiThreaded()",
     "type": "bool ()",
     "resultcanonical": "bool",

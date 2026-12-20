@@ -237,6 +237,73 @@ cmake -S . -B build -DCMAKE_PREFIX_PATH="$RAISIM_ROOT/raisim;$RAISIM_ROOT/rayrai
 cmake --build build --parallel 12
 ```
 
+## Shared simulation environments
+
+The optional `raisimEnvironment` package provides actor routes, obstacle
+avoidance, contact events, weather, elevation grids and camera frame export.
+It builds the C++20 sources with the consuming project. It can run without
+a viewer or a physics world.
+
+For an existing application target, add the following to its CMake file.
+
+```cmake
+find_package(raisimEnvironment CONFIG REQUIRED)
+target_link_libraries(my_sim PRIVATE raisim::environment)
+```
+
+Set `raisimEnvironment_DIR` to the directory containing
+`raisimEnvironmentConfig.cmake`. Look in `share/raisimEnvironment` under the
+RaiSim install prefix. If your package predates this component, use the
+`environment` directory in a current RaiSim source checkout. Its README
+includes a complete route example.
+
+Include headers under `raisim/environment/`. The optional `Survey.hpp`
+sensor adapter requires RaiSim and Eigen. The optional `Config.hpp` reader
+requires yaml-cpp and RapidJSON. Applications supply their own file schema,
+layout and assets.
+
+## Run a native city trial
+
+RaiSim City is a separate, optional C++20 project. It needs
+`raisimEnvironment` and a matching RaiSim SDK with contact compliance and
+anisotropic friction. The original 2.22.0 binary predates those APIs.
+The viewer also needs a matching RayRai SDK. The headless runner, dataset
+exporter and benchmarks run without a viewer.
+
+From the built RaiSim City checkout, set `B` to the build directory.
+These commands run a custom crossing, rescore a saved simulation, extract
+a reproducible plan and generate LiDAR scans with actor tracks.
+
+```sh
+B=/tmp/raisim-city
+out=$(mktemp -d /tmp/city-trial.XXXXXXXX)
+"$B/city_trial" worlds/crossing.yaml --counterfactual --record "$out/run.json"
+"$B/city_trial" --score "$out/run.json"
+"$B/city_trial" --repro "$out/run.json" "$out/plan.json"
+"$B/city_dataset" "$out/plan.json" "$out/data" 0 1 5
+```
+
+Open `city.html` in the city checkout to edit plans and inspect traces.
+See `worlds/steps.yaml` for a physical course and `worlds/demand.yaml`
+for a mapped district with seeded journeys. To attach your own URDF,
+add it to a shared RaiSim world, set `plan.start.world` to that world,
+construct `raisimCity::Simulation sim(plan.start)` and call
+`sim.watch(robot->getId(), radius)` with the footprint radius in metres.
+Use `sim.stepWithControl(callback)` to supply commands before each physics
+substep. The city advances physics and reports contact events.
+
+After installing both environment and city packages, add their prefixes to
+`CMAKE_PREFIX_PATH` and link the application.
+
+```cmake
+find_package(raisimCity CONFIG REQUIRED COMPONENTS physics traffic)
+target_link_libraries(my_sim PRIVATE raisimCity::physics)
+```
+
+The installed `share/raisimCity/RESEARCH.md` describes the trial formats,
+walking controller, benchmark splits and sensor data. `LIMITATIONS.md`
+covers the scope of the models and measurements.
+
 ## Rayrai
 
 rayrai is the supported visualizer for current RaiSim. There are two usage

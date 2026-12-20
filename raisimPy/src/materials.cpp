@@ -23,6 +23,7 @@
  */
 
 #include "nanobind_helpers.hpp"
+#include "anisotropic_friction.hpp"
 
 #include <iostream>
 
@@ -73,7 +74,9 @@ void init_materials(py::module_ &m) {
     /*******************/
     /* MaterialManager */
     /*******************/
-    py::class_<raisim::MaterialManager>(m, "MaterialManager", "Raisim Material Manager.")
+    py::class_<raisim::MaterialManager> manager(m, "MaterialManager", "Raisim Material Manager.");
+    bindContactMaterials(manager);
+    manager
         .def(py::init<>(), "Initialize the material pair manager.")
         .def(py::init<const std::string>(),
         "Initialize the material manager by uploading the material data from a file.\n\n"

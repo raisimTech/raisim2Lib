@@ -2,6 +2,52 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_047(py::module_& m) {
+{auto c=bound_class<raisin::PbrEnvironment::LoadOptions>(m.attr("PbrEnvironment"), "LoadOptions"); field(c,"brdfLutSize", &raisin::PbrEnvironment::LoadOptions::brdfLutSize);}
+{auto c=bound_class<raisin::PbrEnvironment::LoadOptions>(m.attr("PbrEnvironment"), "LoadOptions"); field(c,"brdfLutSampleCount", &raisin::PbrEnvironment::LoadOptions::brdfLutSampleCount);}
+{auto c=bound_class<raisin::PbrEnvironment::LoadOptions>(m.attr("PbrEnvironment"), "LoadOptions"); field(c,"strength", &raisin::PbrEnvironment::LoadOptions::strength);}
+{auto c=bound_class<raisin::PbrEnvironment::LoadOptions>(m.attr("PbrEnvironment"), "LoadOptions"); field(c,"generateEnvironmentMipmaps", &raisin::PbrEnvironment::LoadOptions::generateEnvironmentMipmaps);}
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+{auto c=bound_class<raisin::PointLightGrid::Data>(m.attr("PointLightGrid"), "Data"); default_constructor(c);}
+#endif
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+{auto c=bound_class<raisin::PointLightGrid::Data>(m.attr("PointLightGrid"), "Data"); field(c,"positionRange", &raisin::PointLightGrid::Data::positionRange);}
+#endif
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+{auto c=bound_class<raisin::PointLightGrid::Data>(m.attr("PointLightGrid"), "Data"); field(c,"intensityRadius", &raisin::PointLightGrid::Data::intensityRadius);}
+#endif
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+{auto c=bound_class<raisin::PointLightGrid::Data>(m.attr("PointLightGrid"), "Data"); field(c,"masks", &raisin::PointLightGrid::Data::masks);}
+#endif
+{auto c=bound_class<raisin::RaisimObject::Changes>(m.attr("RaisimObject"), "Changes"); default_constructor(c);}
+{auto c=bound_class<raisin::RaisimObject::Changes>(m.attr("RaisimObject"), "Changes"); field(c,"revision", &raisin::RaisimObject::Changes::revision);}
+{auto c=bound_class<raisin::RaisimObject::Changes>(m.attr("RaisimObject"), "Changes"); field(c,"candidate", &raisin::RaisimObject::Changes::candidate);}
+{auto c=bound_class<raisin::RaisimObject::Changes>(m.attr("RaisimObject"), "Changes"); field(c,"shadow", &raisin::RaisimObject::Changes::shadow);}
+bound_class<Handle<raisin::RayraiGlobalAsset::MeshLodChain>>(m.attr("RayraiGlobalAsset"), "MeshLodChain").def("__init__", [](Handle<raisin::RayraiGlobalAsset::MeshLodChain>* self, const Viewer& viewer) { Guard guard(viewer.state); new(self) Handle<raisin::RayraiGlobalAsset::MeshLodChain>(own(viewer.state, std::make_shared<raisin::RayraiGlobalAsset::MeshLodChain>())); }, py::arg("viewer"));
+{auto c=bound_class<Handle<raisin::RayraiGlobalAsset::MeshLodChain>>(m.attr("RayraiGlobalAsset"), "MeshLodChain"); field(c,"levels", &raisin::RayraiGlobalAsset::MeshLodChain::levels);}
+{auto c=bound_class<Handle<raisin::RayraiGlobalAsset::MeshLodChain>>(m.attr("RayraiGlobalAsset"), "MeshLodChain"); field(c,"triangleCounts", &raisin::RayraiGlobalAsset::MeshLodChain::triangleCounts);}
+{auto c=bound_class<raisin::RayraiGlobalAsset::SharedGpuAssetStats>(m.attr("RayraiGlobalAsset"), "SharedGpuAssetStats"); default_constructor(c);}
+{auto c=bound_class<raisin::RayraiGlobalAsset::SharedGpuAssetStats>(m.attr("RayraiGlobalAsset"), "SharedGpuAssetStats"); field(c,"cacheHits", &raisin::RayraiGlobalAsset::SharedGpuAssetStats::cacheHits);}
+{auto c=bound_class<raisin::RayraiGlobalAsset::SharedGpuAssetStats>(m.attr("RayraiGlobalAsset"), "SharedGpuAssetStats"); field(c,"cacheMisses", &raisin::RayraiGlobalAsset::SharedGpuAssetStats::cacheMisses);}
+{auto c=bound_class<raisin::RayraiGlobalAsset::SharedGpuAssetStats>(m.attr("RayraiGlobalAsset"), "SharedGpuAssetStats"); field(c,"gpuBufferBytesUploaded", &raisin::RayraiGlobalAsset::SharedGpuAssetStats::gpuBufferBytesUploaded);}
+{auto c=bound_class<raisin::RayraiGlobalAsset::SharedGpuAssetStats>(m.attr("RayraiGlobalAsset"), "SharedGpuAssetStats"); field(c,"gpuBufferBytesReused", &raisin::RayraiGlobalAsset::SharedGpuAssetStats::gpuBufferBytesReused);}
+{auto c=bound_class<raisin::RayraiGlobalAsset::SharedGpuAssetStats>(m.attr("RayraiGlobalAsset"), "SharedGpuAssetStats"); field(c,"cachedSnapshots", &raisin::RayraiGlobalAsset::SharedGpuAssetStats::cachedSnapshots);}
+{auto c=bound_class<raisin::RayraiWindow::CaptureFilteredReflectionProbeOptions>(m.attr("RayraiWindow"), "CaptureFilteredReflectionProbeOptions"); default_constructor(c);}
+{auto c=bound_class<raisin::RayraiWindow::CaptureFilteredReflectionProbeOptions>(m.attr("RayraiWindow"), "CaptureFilteredReflectionProbeOptions"); field(c,"position", &raisin::RayraiWindow::CaptureFilteredReflectionProbeOptions::position);}
+{auto c=bound_class<raisin::RayraiWindow::CaptureFilteredReflectionProbeOptions>(m.attr("RayraiWindow"), "CaptureFilteredReflectionProbeOptions"); field(c,"radius", &raisin::RayraiWindow::CaptureFilteredReflectionProbeOptions::radius);}
+{auto c=bound_class<raisin::RayraiWindow::CaptureFilteredReflectionProbeOptions>(m.attr("RayraiWindow"), "CaptureFilteredReflectionProbeOptions"); field(c,"strength", &raisin::RayraiWindow::CaptureFilteredReflectionProbeOptions::strength);}
+{auto c=bound_class<raisin::RayraiWindow::CaptureFilteredReflectionProbeOptions>(m.attr("RayraiWindow"), "CaptureFilteredReflectionProbeOptions"); field(c,"capture", &raisin::RayraiWindow::CaptureFilteredReflectionProbeOptions::capture);}
+{auto c=bound_class<raisin::RayraiWindow::CaptureFilteredReflectionProbeOptions>(m.attr("RayraiWindow"), "CaptureFilteredReflectionProbeOptions"); field(c,"filter", &raisin::RayraiWindow::CaptureFilteredReflectionProbeOptions::filter);}
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); default_constructor(c);}
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"enabled", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::enabled);}
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"used", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::used);}
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"supported", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::supported);}
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"hizEnabled", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::hizEnabled);}
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"hizUsed", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::hizUsed);}
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"gpuHizEnabled", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::gpuHizEnabled);}
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"gpuHizUsed", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::gpuHizUsed);}
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"candidates", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::candidates);}
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"queries", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::queries);}
+{auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"occluded", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::occluded);}
 {auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"drawn", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::drawn);}
 {auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"hizTests", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::hizTests);}
 {auto c=bound_class<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics"); field(c,"hizOccluded", &raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics::hizOccluded);}
@@ -19,43 +65,5 @@ void define_047(py::module_& m) {
 {auto c=bound_class<raisin::RayraiWindow::DebugPassCapture>(m.attr("RayraiWindow"), "DebugPassCapture"); field(c,"fileName", &raisin::RayraiWindow::DebugPassCapture::fileName);}
 {auto c=bound_class<raisin::RayraiWindow::DebugPassCapture>(m.attr("RayraiWindow"), "DebugPassCapture"); field(c,"label", &raisin::RayraiWindow::DebugPassCapture::label);}
 {auto c=bound_class<raisin::RayraiWindow::DebugPassCapture>(m.attr("RayraiWindow"), "DebugPassCapture"); field(c,"pbrDebugOutput", &raisin::RayraiWindow::DebugPassCapture::pbrDebugOutput);}
-{auto c=bound_class<raisin::RayraiWindow::DebugPassCapture>(m.attr("RayraiWindow"), "DebugPassCapture"); field(c,"postProcessDebugMode", &raisin::RayraiWindow::DebugPassCapture::postProcessDebugMode);}
-{auto c=bound_class<raisin::RayraiWindow::DebugPassCapture>(m.attr("RayraiWindow"), "DebugPassCapture"); field(c,"width", &raisin::RayraiWindow::DebugPassCapture::width);}
-{auto c=bound_class<raisin::RayraiWindow::DebugPassCapture>(m.attr("RayraiWindow"), "DebugPassCapture"); field(c,"height", &raisin::RayraiWindow::DebugPassCapture::height);}
-{auto c=bound_class<raisin::RayraiWindow::DebugPassCapture>(m.attr("RayraiWindow"), "DebugPassCapture"); field(c,"rgba", &raisin::RayraiWindow::DebugPassCapture::rgba);}
-{auto c=bound_class<raisin::RayraiWindow::DirectionalShadowCascade>(m.attr("RayraiWindow"), "DirectionalShadowCascade"); default_constructor(c);}
-{auto c=bound_class<raisin::RayraiWindow::DirectionalShadowCascade>(m.attr("RayraiWindow"), "DirectionalShadowCascade"); field(c,"index", &raisin::RayraiWindow::DirectionalShadowCascade::index);}
-{auto c=bound_class<raisin::RayraiWindow::DirectionalShadowCascade>(m.attr("RayraiWindow"), "DirectionalShadowCascade"); field(c,"nearPlane", &raisin::RayraiWindow::DirectionalShadowCascade::nearPlane);}
-{auto c=bound_class<raisin::RayraiWindow::DirectionalShadowCascade>(m.attr("RayraiWindow"), "DirectionalShadowCascade"); field(c,"farPlane", &raisin::RayraiWindow::DirectionalShadowCascade::farPlane);}
-{auto c=bound_class<raisin::RayraiWindow::DirectionalShadowCascade>(m.attr("RayraiWindow"), "DirectionalShadowCascade"); field(c,"splitDepth", &raisin::RayraiWindow::DirectionalShadowCascade::splitDepth);}
-{auto c=bound_class<raisin::RayraiWindow::DirectionalShadowCascade>(m.attr("RayraiWindow"), "DirectionalShadowCascade"); field(c,"texelWorldSize", &raisin::RayraiWindow::DirectionalShadowCascade::texelWorldSize);}
-{auto c=bound_class<raisin::RayraiWindow::DirectionalShadowCascade>(m.attr("RayraiWindow"), "DirectionalShadowCascade"); field(c,"center", &raisin::RayraiWindow::DirectionalShadowCascade::center);}
-{auto c=bound_class<raisin::RayraiWindow::DirectionalShadowCascade>(m.attr("RayraiWindow"), "DirectionalShadowCascade"); field(c,"lightSpaceMin", &raisin::RayraiWindow::DirectionalShadowCascade::lightSpaceMin);}
-{auto c=bound_class<raisin::RayraiWindow::DirectionalShadowCascade>(m.attr("RayraiWindow"), "DirectionalShadowCascade"); field(c,"lightSpaceMax", &raisin::RayraiWindow::DirectionalShadowCascade::lightSpaceMax);}
-{auto c=bound_class<raisin::RayraiWindow::DirectionalShadowCascade>(m.attr("RayraiWindow"), "DirectionalShadowCascade"); field(c,"lightSpaceHalfExtents", &raisin::RayraiWindow::DirectionalShadowCascade::lightSpaceHalfExtents);}
-{auto c=bound_class<raisin::RayraiWindow::DirectionalShadowCascade>(m.attr("RayraiWindow"), "DirectionalShadowCascade"); field(c,"lightSpaceMatrix", &raisin::RayraiWindow::DirectionalShadowCascade::lightSpaceMatrix);}
-{auto c=bound_class<raisin::RayraiWindow::DirectionalShadowCascadePlan>(m.attr("RayraiWindow"), "DirectionalShadowCascadePlan"); default_constructor(c);}
-{auto c=bound_class<raisin::RayraiWindow::DirectionalShadowCascadePlan>(m.attr("RayraiWindow"), "DirectionalShadowCascadePlan"); field(c,"enabled", &raisin::RayraiWindow::DirectionalShadowCascadePlan::enabled);}
-{auto c=bound_class<raisin::RayraiWindow::DirectionalShadowCascadePlan>(m.attr("RayraiWindow"), "DirectionalShadowCascadePlan"); field(c,"requestedCascadeCount", &raisin::RayraiWindow::DirectionalShadowCascadePlan::requestedCascadeCount);}
-{auto c=bound_class<raisin::RayraiWindow::DirectionalShadowCascadePlan>(m.attr("RayraiWindow"), "DirectionalShadowCascadePlan"); field(c,"cascadeCount", &raisin::RayraiWindow::DirectionalShadowCascadePlan::cascadeCount);}
-{auto c=bound_class<raisin::RayraiWindow::DirectionalShadowCascadePlan>(m.attr("RayraiWindow"), "DirectionalShadowCascadePlan"); field(c,"lambda_", &raisin::RayraiWindow::DirectionalShadowCascadePlan::lambda);}
-{auto c=bound_class<raisin::RayraiWindow::DirectionalShadowCascadePlan>(m.attr("RayraiWindow"), "DirectionalShadowCascadePlan"); field(c,"nearPlane", &raisin::RayraiWindow::DirectionalShadowCascadePlan::nearPlane);}
-{auto c=bound_class<raisin::RayraiWindow::DirectionalShadowCascadePlan>(m.attr("RayraiWindow"), "DirectionalShadowCascadePlan"); field(c,"farPlane", &raisin::RayraiWindow::DirectionalShadowCascadePlan::farPlane);}
-{auto c=bound_class<raisin::RayraiWindow::DirectionalShadowCascadePlan>(m.attr("RayraiWindow"), "DirectionalShadowCascadePlan"); field(c,"maxDistance", &raisin::RayraiWindow::DirectionalShadowCascadePlan::maxDistance);}
-{auto c=bound_class<raisin::RayraiWindow::DirectionalShadowCascadePlan>(m.attr("RayraiWindow"), "DirectionalShadowCascadePlan"); field(c,"shadowResolution", &raisin::RayraiWindow::DirectionalShadowCascadePlan::shadowResolution);}
-{auto c=bound_class<raisin::RayraiWindow::DirectionalShadowCascadePlan>(m.attr("RayraiWindow"), "DirectionalShadowCascadePlan"); field(c,"stableTexelSnap", &raisin::RayraiWindow::DirectionalShadowCascadePlan::stableTexelSnap);}
-{auto c=bound_class<raisin::RayraiWindow::DirectionalShadowCascadePlan>(m.attr("RayraiWindow"), "DirectionalShadowCascadePlan"); field(c,"splitOverridesEnabled", &raisin::RayraiWindow::DirectionalShadowCascadePlan::splitOverridesEnabled);}
-{auto c=bound_class<raisin::RayraiWindow::DirectionalShadowCascadePlan>(m.attr("RayraiWindow"), "DirectionalShadowCascadePlan"); field(c,"splitOverrides", &raisin::RayraiWindow::DirectionalShadowCascadePlan::splitOverrides);}
-{auto c=bound_class<raisin::RayraiWindow::DirectionalShadowCascadePlan>(m.attr("RayraiWindow"), "DirectionalShadowCascadePlan"); field(c,"cascades", &raisin::RayraiWindow::DirectionalShadowCascadePlan::cascades);}
-{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); default_constructor(c);}
-{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"changed", &raisin::RayraiWindow::DynamicQualityRecommendation::changed);}
-{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"fillRateBound", &raisin::RayraiWindow::DynamicQualityRecommendation::fillRateBound);}
-{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"shadowBound", &raisin::RayraiWindow::DynamicQualityRecommendation::shadowBound);}
-{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"postprocessBound", &raisin::RayraiWindow::DynamicQualityRecommendation::postprocessBound);}
-{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"totalGpuMs", &raisin::RayraiWindow::DynamicQualityRecommendation::totalGpuMs);}
-{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"shadowGpuMs", &raisin::RayraiWindow::DynamicQualityRecommendation::shadowGpuMs);}
-{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"sceneGpuMs", &raisin::RayraiWindow::DynamicQualityRecommendation::sceneGpuMs);}
-{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"postprocessGpuMs", &raisin::RayraiWindow::DynamicQualityRecommendation::postprocessGpuMs);}
-{auto c=bound_class<raisin::RayraiWindow::DynamicQualityRecommendation>(m.attr("RayraiWindow"), "DynamicQualityRecommendation"); field(c,"targetFrameMs", &raisin::RayraiWindow::DynamicQualityRecommendation::targetFrameMs);}
 }
 }
