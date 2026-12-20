@@ -3,6 +3,8 @@
 # // Copyright 2020, RaiSim Tech//
 # //----------------------------//
 
+from contextlib import contextmanager
+
 import numpy as np
 import platform
 import os
@@ -73,9 +75,13 @@ class RaisimGymVecEnv:
     def load_scaling(self, dir_name, iteration, count=1e5):
         mean_file_name = dir_name + "/mean" + str(iteration) + ".csv"
         var_file_name = dir_name + "/var" + str(iteration) + ".csv"
-        self.count = count
-        self.mean = np.loadtxt(mean_file_name, dtype=np.float32)
-        self.var = np.loadtxt(var_file_name, dtype=np.float32)
+        mean = np.loadtxt(mean_file_name, dtype=np.float32, ndmin=1)
+        var = np.loadtxt(var_file_name, dtype=np.float32, ndmin=1)
+        if mean.shape != (self.num_obs,) or var.shape != (self.num_obs,):
+            raise ValueError(f'Incompatible checkpoint scaling: expected {self.num_obs} observations, '
+                             f'got mean {mean.shape} and variance {var.shape}. '
+                             'Use a checkpoint trained with the current observation layout.')
+        self.mean, self.var, self.count = mean, var, count
         self.wrapper.setObStatistics(self.mean, self.var, self.count)
 
     def save_scaling(self, dir_name, iteration):
@@ -139,6 +145,29 @@ class RaisimGymVecEnv:
 
     def set_num_threads(self, thread_count):
         self.wrapper.setNumThreads(thread_count)
+
+    @property
+    def max_solver_iterations(self):
+        """Contact solver iteration limit of the first world."""
+        return self.wrapper.getMaxSolverIterations()
+
+    @max_solver_iterations.setter
+    def max_solver_iterations(self, iterations):
+        self.wrapper.setMaxSolverIterations(iterations)
+
+    @contextmanager
+    def training_solver(self, env_cfg):
+        """Apply the training limit just for rollout collection."""
+        previous = self.max_solver_iterations
+        limit = env_cfg.get('training_solver_iterations', previous)
+        if limit == previous:
+            yield previous
+            return
+        self.max_solver_iterations = limit
+        try:
+            yield limit
+        finally:
+            self.max_solver_iterations = previous
 
     @property
     def num_envs(self):

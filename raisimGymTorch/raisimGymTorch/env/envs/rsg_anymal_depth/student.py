@@ -219,7 +219,7 @@ def train():
         # good policy visits; after 300 iterations only the student drives.
         teacher_share = max(0., 1. - update / 300.)
         hidden_start, rollout = hidden.detach(), []
-        with torch.no_grad():
+        with env.training_solver(env_cfg), torch.no_grad():
             for _ in range(n_steps):
                 if global_step % depth_every_n == 0:
                     depth_features = preprocess_depth(env.render_depth(), True)

@@ -3,6 +3,7 @@ import copy
 import io
 import math
 import os
+import tempfile
 import time
 
 # Before torch: OpenMP reads these settings when it creates its first thread pool.
@@ -66,7 +67,15 @@ parser.add_argument('-m', '--mode', help='set mode either train or test', type=s
 parser.add_argument('-w', '--weight', help='pre-trained weight path', type=str, default='')
 parser.add_argument('--eval-backend', choices=('auto', 'cpp', 'python'), default='auto',
                     help='run deterministic visualization rollouts in one C++ call when available')
+parser.add_argument('--benchmark', type=int, metavar='N',
+                    help='time N headless training iterations after three warmups')
+parser.add_argument('--benchmark-static', action='store_true',
+                    help='use static world assignment for a baseline with --benchmark')
 args = parser.parse_args()
+if args.benchmark is not None and args.benchmark < 1:
+    parser.error('--benchmark requires a positive iteration count')
+if args.benchmark_static and not args.benchmark:
+    parser.error('--benchmark-static requires --benchmark')
 mode = args.mode
 weight_path = args.weight
 
@@ -94,6 +103,24 @@ home_path = task_path + "/../../../../.."
 # config
 yaml = YAML()
 cfg = yaml.load(open(task_path + "/cfg.yaml", 'r'))
+first_update = 0
+if mode == 'retrain':
+    # full_N.pt is saved before collecting update N.
+    name = os.path.splitext(os.path.basename(weight_path))[0]
+    if not name.startswith('full_') or not name[5:].isdigit():
+        parser.error('--mode retrain requires --weight /path/to/full_N.pt')
+    weight_path = os.path.abspath(weight_path)
+    first_update = int(name[5:])
+    cfg['environment']['curriculum_iteration'] = first_update
+    checkpoint = torch.load(weight_path, map_location=device)
+    # Checkpoints saved before foot scans used the 35-point grid.
+    cfg['environment']['height_scan'] = checkpoint.get('height_scan', 'grid')
+    cfg['environment']['terrain_state'] = checkpoint.get('terrain_state', {})
+if args.benchmark:
+    cfg['environment']['render'] = False
+    if args.benchmark_static:
+        cfg['environment']['balance_steps'] = False
+    torch.manual_seed(cfg['seed'])
 cfg_stream = io.StringIO()
 yaml.dump(cfg['environment'], cfg_stream)
 cfg_env_str = cfg_stream.getvalue()
@@ -101,9 +128,11 @@ cfg_env_str = cfg_stream.getvalue()
 # create environment from the configuration file
 env = VecEnv(RaisimGymEnv(home_path + "/rsc", cfg_env_str))
 env.seed(cfg['seed'])
+simulation_threads = env.wrapper.getNumThreads()
 
 # shortcuts
 ob_dim = env.num_obs
+print(f"[RAISIM_GYM] Height scan: {cfg['environment']['height_scan']} ({ob_dim} observations)")
 act_dim = env.num_acts
 
 # Training
@@ -120,9 +149,17 @@ actor = ppo_module.Actor(build_actor_network(ob_dim, act_dim),
 critic = ppo_module.Critic(build_critic_network(ob_dim), device)
 minimum_action_std = torch.full((act_dim,), 0.2, device=device)
 
-saver = ConfigurationSaver(log_dir=home_path + "/raisimGymTorch/data/"+task_name,
-                           save_items=[task_path + "/cfg.yaml", task_path + "/Environment.hpp"])
-tensorboard_launcher(saver.data_dir+"/..")  # press refresh (F5) after the first ppo update
+if args.benchmark:
+    benchmark_dir = tempfile.TemporaryDirectory()
+    log_dir = benchmark_dir.name
+else:
+    saver = ConfigurationSaver(log_dir=home_path + "/raisimGymTorch/data/"+task_name,
+                               save_items=[task_path + "/Environment.hpp"])
+    log_dir = saver.data_dir
+    # Resuming a policy can select a different height scan from the YAML default.
+    with open(os.path.join(log_dir, 'cfg.yaml'), 'w') as config_file:
+        yaml.dump(cfg, config_file)
+    tensorboard_launcher(log_dir+"/..")  # press refresh (F5) after the first ppo update
 
 ppo = PPO.PPO(actor=actor,
               critic=critic,
@@ -134,7 +171,7 @@ ppo = PPO.PPO(actor=actor,
               entropy_coef=0.0,
               num_mini_batches=4,
               device=device,
-              log_dir=saver.data_dir,
+              log_dir=log_dir,
               use_clipped_value_loss=False,
               shuffle_batch=True,
               shuffle_seed=cfg['seed'],
@@ -149,14 +186,15 @@ ppo = PPO.PPO(actor=actor,
 reward_analyzer = RewardAnalyzer(env, ppo.writer)
 reward_info_history = np.empty(
     (n_steps, env.num_envs, len(env.get_reward_names())), dtype=np.float32)
-if args.eval_backend != 'python':
+if not args.benchmark and args.eval_backend != 'python':
     if CppTorchPolicyRunner is not None:
         print('[RAISIM_GYM] Using single-call C++ evaluation with the Python TorchScript policy')
     else:
         print('[RAISIM_GYM] C++ TorchScript unavailable; using Python evaluation')
 
 if mode == 'retrain':
-    load_param(weight_path, env, actor, critic, ppo.optimizer, saver.data_dir)
+    load_param(weight_path, env, actor, critic, ppo.optimizer, log_dir, checkpoint=checkpoint)
+    del checkpoint
 
 if device.type == 'cpu':
     # TorchScript removes Python module dispatch from the 400 inference-only
@@ -167,15 +205,22 @@ if device.type == 'cpu':
     except Exception as error:
         print(f'[RAISIM_GYM] Policy is not TorchScript compatible; using eager rollout: {error}')
 
-for update in range(1000000):
-    start = time.time()
+warmup = 3
+timings = []
+stat_names = env.get_statistic_names()
+terrain = dict(zip(stat_names, env.get_statistics()[0]))
+iterations = warmup + args.benchmark if args.benchmark else 1000000
+for update in range(first_update, first_update + iterations):
+    start = time.perf_counter()
     env.reset()
-    reward_sum = 0
-    done_sum = 0
 
-    if update % cfg['environment']['eval_every_n'] == 0:
+    if not args.benchmark and update % cfg['environment']['eval_every_n'] == 0:
         print("Visualizing and evaluating the current policy")
         torch.save({
+            'height_scan': cfg['environment']['height_scan'],
+            'terrain_state': dict(level=int(terrain['terrainLevel']),
+                                  successes=int(terrain['terrainSuccesses']),
+                                  attempts=int(terrain['terrainAttempts'])),
             'actor_architecture_state_dict': actor.architecture.state_dict(),
             'actor_distribution_state_dict': actor.distribution.state_dict(),
             'critic_architecture_state_dict': critic.architecture.state_dict(),
@@ -245,14 +290,17 @@ for update in range(1000000):
 
     # actual training
     obs = env.observe()
-    with torch.inference_mode():
+    with env.training_solver(cfg['environment']) as training_solver_iterations, torch.inference_mode():
         for step in range(n_steps):
             action = ppo.act_inference(obs)
             reward, dones, next_obs = env.step_and_observe(action)
             ppo.step(value_obs=obs, rews=reward, dones=dones)
-            done_sum += np.count_nonzero(dones)
-            reward_sum += np.sum(reward)
             obs = next_obs
+
+    # Reduce the stored rollout once, preserving the per-step reward summation order.
+    done_sum = np.count_nonzero(ppo.storage.dones)
+    reward_sum = sum(ppo.storage.rewards.sum(axis=1).ravel())
+    rollout_end = time.perf_counter()
 
     # obs already contains the post-rollout value observation.
     if device.type == 'cpu':
@@ -268,20 +316,41 @@ for update in range(1000000):
         torch.set_num_threads(rollout_torch_threads)
         # torch.set_num_threads() also changes the process-wide OpenMP setting
         # used by RaiSim. Restore the independently tuned simulator pool.
-        env.set_num_threads(cfg['environment']['num_threads'])
+        env.set_num_threads(simulation_threads)
 
-    # curriculum update. Every terrain/randomize_every_n calls (iterations),
-    # Environment.hpp moves all environments onto a new shared heightmap.
+    # Report the level used for this rollout, before a possible promotion.
+    level = int(terrain['terrainLevel'])
     env.curriculum_callback()
+    terrain = dict(zip(stat_names, env.get_statistics()[0]))
 
-    end = time.time()
+    if args.benchmark and device.type == 'cuda':
+        torch.cuda.synchronize()
+    end = time.perf_counter()
+    if args.benchmark:
+        if update >= first_update + warmup:
+            timings.append((rollout_end - start, end - start))
+        continue
 
+    ppo.writer.add_scalar('Terrain/level', level, update)
+    ppo.writer.add_scalar('Terrain/success_rate', terrain['successRate'], update)
     print('----------------------------------------------------')
     print('{:>6}th iteration'.format(update))
     print('{:<40} {:>6}'.format("average ll reward: ", '{:0.10f}'.format(average_ll_performance)))
     print('{:<40} {:>6}'.format("dones: ", '{:0.6f}'.format(average_dones)))
+    print(f"terrain level {level}, success rate {terrain['successRate']:.1%}")
     print('{:<40} {:>6}'.format("time elapsed in this iteration: ", '{:6.4f}'.format(end - start)))
     print('{:<40} {:>6}'.format("fps: ", '{:6.0f}'.format(total_steps / (end - start))))
     print('{:<40} {:>6}'.format("real time factor: ", '{:6.0f}'.format(total_steps / (end - start)
                                                                        * cfg['environment']['control_dt'])))
     print('----------------------------------------------------\n')
+
+if args.benchmark:
+    rollout, iteration = np.mean(timings, axis=0)
+    print(f"{args.benchmark} iterations, {simulation_threads} threads, "
+          f"max_solver_iterations={training_solver_iterations}, "
+          f"balance_steps={cfg['environment'].get('balance_steps', False)}")
+    print(f"Mean rollout {rollout * 1000:.2f} ms, mean iteration {iteration * 1000:.2f} ms, "
+          f"{total_steps / iteration:.0f} transitions/s")
+    ppo.writer.close()
+    env.close()
+    benchmark_dir.cleanup()

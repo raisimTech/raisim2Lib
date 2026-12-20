@@ -1,7 +1,8 @@
 import gym
+import io
 import os
 
-from ruamel.yaml import YAML, dump, RoundTripDumper
+from ruamel.yaml import YAML
 from stable_baselines3 import PPO
 from stable_baselines3.ppo import MlpPolicy
 from raisimGymTorch.env.bin import rsg_anymal
@@ -15,10 +16,15 @@ rsc_path = stb_path + "/../../../rsc"
 task_path = stb_path + "/../env/envs/rsg_anymal"
 
 # config
-cfg = YAML().load(open(task_path + "/cfg.yaml", 'r'))
+yaml = YAML()
+cfg = yaml.load(open(task_path + "/cfg.yaml", 'r'))
 
 # create environment from the configuration file
-env = VecEnv(rsg_anymal.RaisimGymEnv(rsc_path, dump(cfg['environment'], Dumper=RoundTripDumper)), normalize_ob=True)
+stream = io.StringIO()
+yaml.dump(cfg['environment'], stream)
+env = VecEnv(rsg_anymal.RaisimGymEnv(rsc_path, stream.getvalue()), normalize_ob=True)
+if 'training_solver_iterations' in cfg['environment']:
+    env.wrapper.setMaxSolverIterations(cfg['environment']['training_solver_iterations'])
 obs = env.reset()
 
 n_steps = int(cfg['environment']['max_time'] / cfg['environment']['control_dt'])

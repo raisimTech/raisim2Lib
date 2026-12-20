@@ -47,7 +47,7 @@ print(f'[RAISIM_GYM] Saving to {saver.data_dir} (tensorboard --logdir {saver.dat
 ppo = PPO.PPO(actor=actor, critic=critic, num_envs=env.num_envs, num_transitions_per_env=n_steps,
               num_learning_epochs=teacher_cfg['learning_epochs'], num_mini_batches=teacher_cfg['mini_batches'],
               gamma=teacher_cfg['gamma'], lam=teacher_cfg['lam'], entropy_coef=teacher_cfg['entropy_coef'],
-              learning_rate=teacher_cfg['learning_rate'], value_loss_coef=1.0, max_grad_norm=1.0, device=device,
+              learning_rate=float(teacher_cfg['learning_rate']), value_loss_coef=1.0, max_grad_norm=1.0, device=device,
               log_dir=saver.data_dir, shuffle_batch=True, shared_observations=True,
               returns_calculator=getattr(rsg_anymal_depth, 'compute_returns', None))
 reward_analyzer = RewardAnalyzer(env, ppo.writer)
@@ -95,7 +95,7 @@ for update in range(first_update, first_update + teacher_cfg['iterations'] + 1):
         obs = env.observe()
 
     reward_sum, done_sum = 0., 0
-    with torch.inference_mode():
+    with env.training_solver(cfg['environment']), torch.inference_mode():
         for _ in range(n_steps):
             reward, dones, next_obs = env.step_and_observe(ppo.act_inference(obs))
             ppo.step(value_obs=obs, rews=reward, dones=dones)

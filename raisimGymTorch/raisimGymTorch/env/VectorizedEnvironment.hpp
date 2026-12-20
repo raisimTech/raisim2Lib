@@ -6,6 +6,7 @@
 #ifndef SRC_RAISIMGYMVECENV_HPP
 #define SRC_RAISIMGYMVECENV_HPP
 
+#include <algorithm>
 #include <cstdint>
 #include <cstdlib>
 #include <limits>
@@ -86,6 +87,11 @@ class VectorizedEnvironment {
   void init() {
     setNumThreads(cfg_["num_threads"].template As<int>());
     num_envs_ = cfg_["num_envs"].template As<int>();
+
+    if constexpr (requires(const ChildEnvironment& env) { env.stepCost(); }) {
+      if (cfg_["balance_steps"].template As<bool>(false))
+        stepOrder_.resize(num_envs_);
+    }
 
     environments_.reserve(num_envs_);
     for (int i = 0; i < num_envs_; i++) {
@@ -184,26 +190,7 @@ class VectorizedEnvironment {
   void step(Eigen::Ref<EigenRowMajorMat> action,
             Eigen::Ref<EigenVec> reward,
             Eigen::Ref<EigenBoolVec> done) {
-    if (render_ && num_envs_ > 0 && !ParallelizeVisualEnvironment) {
-      perAgentStep(0, action, reward, done);
-      if constexpr (StaticSchedule) {
-#pragma omp parallel for schedule(static)
-        for (int i = 1; i < num_envs_; i++)
-          perAgentStep(i, action, reward, done);
-      } else {
-#pragma omp parallel for schedule(auto)
-        for (int i = 1; i < num_envs_; i++)
-          perAgentStep(i, action, reward, done);
-      }
-    } else if constexpr (StaticSchedule) {
-#pragma omp parallel for schedule(static)
-      for (int i = 0; i < num_envs_; i++)
-        perAgentStep(i, action, reward, done);
-    } else {
-#pragma omp parallel for schedule(auto)
-      for (int i = 0; i < num_envs_; i++)
-        perAgentStep(i, action, reward, done);
-    }
+    forEachStep([&](int i) { perAgentStep(i, action, reward, done); });
     captureVideoFrame();
   }
 
@@ -216,26 +203,10 @@ class VectorizedEnvironment {
                       Eigen::Ref<EigenBoolVec> done,
                       Eigen::Ref<EigenRowMajorMat> observation,
                       bool updateStatistics) {
-    if (render_ && num_envs_ > 0 && !ParallelizeVisualEnvironment) {
-      perAgentStepAndObserve(0, action, reward, done, observation);
-      if constexpr (StaticSchedule) {
-#pragma omp parallel for schedule(static)
-        for (int i = 1; i < num_envs_; i++)
-          perAgentStepAndObserve(i, action, reward, done, observation);
-      } else {
-#pragma omp parallel for schedule(auto)
-        for (int i = 1; i < num_envs_; i++)
-          perAgentStepAndObserve(i, action, reward, done, observation);
-      }
-    } else if constexpr (StaticSchedule) {
-#pragma omp parallel for schedule(static)
-      for (int i = 0; i < num_envs_; i++)
-        perAgentStepAndObserve(i, action, reward, done, observation);
-    } else {
-#pragma omp parallel for schedule(auto)
-      for (int i = 0; i < num_envs_; i++)
-        perAgentStepAndObserve(i, action, reward, done, observation);
-    }
+    forEachStep([&](int i) {
+      perAgentStep(i, action, reward, done);
+      environments_[i]->observe(observation.row(i));
+    });
     captureVideoFrame();
 
     if (normalizeObservation_)
@@ -391,6 +362,17 @@ class VectorizedEnvironment {
       env->setControlTimeStep(dt);
   }
 
+  int getMaxSolverIterations() const {
+    return environments_.front()->getWorld()->getContactSolver().getConfig().maxIteration;
+  }
+
+  void setMaxSolverIterations(int iterations) {
+    if (iterations < 1)
+      throw std::invalid_argument("maximum solver iterations must be positive");
+    for (auto *env : environments_)
+      env->getWorld()->getContactSolver().getConfig().maxIteration = iterations;
+  }
+
   int getObDim() { return obDim_; }
   int getCriticObDim() { return criticObDim_; }
   int getActionDim() { return actionDim_; }
@@ -424,6 +406,8 @@ class VectorizedEnvironment {
 
   ////// optional methods //////
   void curriculumUpdate() {
+    if constexpr (requires { ChildEnvironment::updateSharedCurriculum(environments_); })
+      ChildEnvironment::updateSharedCurriculum(environments_);
     for (auto *env: environments_)
       env->curriculumUpdate();
   };
@@ -457,13 +441,36 @@ class VectorizedEnvironment {
         uint64_t(uint32_t(seed)) + uint64_t(index) + 1);
   }
 
-  inline void perAgentStepAndObserve(int agentId,
-                                     Eigen::Ref<EigenRowMajorMat> &action,
-                                     Eigen::Ref<EigenVec> &reward,
-                                     Eigen::Ref<EigenBoolVec> &done,
-                                     Eigen::Ref<EigenRowMajorMat> &observation) {
-    perAgentStep(agentId, action, reward, done);
-    environments_[agentId]->observe(observation.row(agentId));
+  template<typename Step>
+  void forEachStep(const Step& step) {
+    const int first = render_ && num_envs_ > 0 && !ParallelizeVisualEnvironment ? 1 : 0;
+    if (first == 1)
+      step(0);
+
+    // Opt-in for independent worlds with uneven step costs. Start the likely
+    // stragglers first, keeping every input and output indexed by environment.
+    if constexpr (requires(const ChildEnvironment& env) { env.stepCost(); }) {
+      if (!stepOrder_.empty() && omp_get_max_threads() > 1) {
+        for (int i = first; i < num_envs_; ++i)
+          stepOrder_[i] = {environments_[i]->stepCost(), i};
+        std::sort(stepOrder_.begin() + first, stepOrder_.end(),
+                  [](const auto& a, const auto& b) { return a.first > b.first; });
+#pragma omp parallel for schedule(dynamic, 1)
+        for (int i = first; i < num_envs_; ++i)
+          step(stepOrder_[i].second);
+        return;
+      }
+    }
+
+    if constexpr (StaticSchedule) {
+#pragma omp parallel for schedule(static)
+      for (int i = first; i < num_envs_; ++i)
+        step(i);
+    } else {
+#pragma omp parallel for schedule(auto)
+      for (int i = first; i < num_envs_; ++i)
+        step(i);
+    }
   }
 
   void updateObservationStatisticsAndNormalize(Eigen::Ref<EigenRowMajorMat> &ob, bool updateStatistics) {
@@ -507,6 +514,7 @@ class VectorizedEnvironment {
   }
 
   std::vector<ChildEnvironment *> environments_;
+  std::vector<std::pair<size_t, int>> stepOrder_;
 #ifdef RAISIMGYM_WITH_RAYRAI
   std::unique_ptr<VideoRecorder> videoRecorder_;
 #endif
