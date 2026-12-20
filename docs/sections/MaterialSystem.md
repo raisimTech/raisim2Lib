@@ -57,6 +57,214 @@ world.setMaterialPairProp(
     0.02);  // spinning friction mu_spin
 ```
 
+## Soft contact per point
+
+Try the [sphere drop](examples/rayrai/rayrai_contact_drop.md) to compare
+hard, linear and Hunt–Crossley contact. The [tilting block](examples/rayrai/rayrai_contact_corners.md)
+shows how to override individual points. The [push and release demo](examples/rayrai/rayrai_contact_shear.md)
+combines area-based pressure with elastic shear. All three run on desktop
+and in the browser.
+
+Rigid contacts are hard by default. A material pair can instead have a spring
+and damper at **each detected point**, including contacts on articulated links.
+For example, a 1 kg sphere supported by one point with stiffness 10,000 N/m
+settles about 0.981 mm into a level plane under gravity of 9.81 m/s².
+A level box of the same mass supported equally by four points settles about
+0.245 mm. A change in the number of contacts changes the combined stiffness.
+
+```cpp
+world.setMaterialPairCompliance("sole", "floor", 10000., 100.);
+world.setMaterialPairCompliance("ball", "floor", 200000., 1.5,
+                                raisim::ContactCompliance::Model::HuntCrossley);
+world.clearMaterialPairCompliance("sole", "floor");
+```
+
+The order of the materials is interchangeable. Friction, including anisotropic
+sliding and rolling or spinning resistance, is configured independently.
+While compliance is active the spring and damper govern rebound. Restitution
+and the global position correction do not add a second bounce. Clearing
+compliance restores the ordinary hard-contact response.
+
+For a positive overlap $x$ and normal separation speed $v$, the models are
+
+| Model | Compressive force | Stiffness | Damping |
+| --- | --- | --- | --- |
+| Linear | $\max(0, k x - c v)$ | N/m | N s/m |
+| Hunt–Crossley | $k x^{3/2} \max(0, 1 - c v)$ | N/m³ᐟ² | s/m |
+
+The normal solve uses backward Euler, evaluating speed and overlap at the end
+of the step. Hunt–Crossley gives zero force once the overlap vanishes. Neither
+model pulls on separating bodies. Stiffness must be positive and damping
+nonnegative. Smaller time steps resolve impacts more accurately. Use geometry
+thick enough to accommodate the expected compression. Soft contact allows
+overlap between rigid shapes and leaves the special particle and soil laws intact.
+
+Both `World` and `MaterialManager` offer these methods. In C++,
+`getMaterialPairCompliance()` reports zero stiffness for a hard pair. In
+raisimPy it returns a dictionary or `None` for a hard pair.
+
+```python
+world.setMaterialPairCompliance("sole", "floor", 10000., 100.)
+world.setMaterialPairCompliance("ball", "floor", 200000., 1.5, model="hunt_crossley")
+```
+
+In a world XML file add these entries inside `<material>` alongside any
+`<pair_prop>` friction settings. Omitting `model` selects linear contact.
+
+```xml
+<compliance name1="sole" name2="floor" stiffness="10000" damping="100"/>
+<compliance name1="ball" name2="floor" model="hunt_crossley" stiffness="200000" damping="1.5"/>
+```
+
+### Override individual points for one step
+
+Between `integrate1()` and `integrate2()`, use the current contact problem
+index to override a single rigid point. For example, give the points on one
+side of a box a softer response. All other points keep their material settings.
+
+```cpp
+world.integrate1();
+for (const auto& point : box->getContacts()) {
+  if (point.getPosition()[0] < 0.)
+    world.setContactCompliance(point.getIndexContactProblem(), 5000., 50.);
+}
+world.integrate2();
+```
+
+In raisimPy the same method takes `index`, `stiffness`, `damping` and an
+optional `model` string. Use `clearContactCompliance(index)` to force a hard
+response for one point. Both overrides expire after this step. Obtain fresh
+indices each step, as contact ordering and point count can change.
+
+## Area-based normal compliance
+
+Use a pressure law when you know a pad's effective loaded area. The following
+20 cm square pad has an area of 0.04 m², a stiffness of 250,000 Pa/m and
+damping of 2,500 Pa·s/m.
+
+```cpp
+world.setMaterialPairAreaCompliance("pad", "floor", 250000., 2500., .04);
+```
+
+For a sample of area $A_i$, overlap $x_i$ and separating speed $v_i$, the
+normal force is $A_i \max(0, k x_i - c v_i)$. Each pair of collision shapes
+shares its specified area equally among its samples. Under uniform compression,
+one, two or four points all give the same combined stiffness of 10,000 N/m
+in this example. A 1 kg level pad settles by 0.981 mm. Changing the points
+can still change moments, tilting and load distribution.
+
+This is a calibrated area. RaiSim does not infer the shape of a changing footprint
+or reduce the area automatically when a pad tips. A compound sole with two pads
+contacting the same floor receives the specified area for **each** pad. To use
+nonuniform areas from your own footprint calculation, call
+`world.setContactAreaCompliance(index, stiffness, damping, sampleArea)`
+between `integrate1()` and `integrate2()` for each sample. The supplied area
+is the weight of that single point in m². The override expires after the step.
+
+`getMaterialPairContactArea()` returns the configured area, or zero for a hard
+or ordinary per-point law. `getMaterialPairCompliance()` returns the pressure
+coefficients for an area law. Calling `setMaterialPairCompliance()` replaces
+the area law with a point law. `clearMaterialPairCompliance()` clears either
+normal law and leaves tangential compliance intact.
+
+## Tangential compliance
+
+A rubber pad can deflect sideways before it slides. A tangential spring and
+damper at each point store this elastic deflection. They work with either hard
+or compliant normal contact, and with isotropic or anisotropic sliding friction.
+
+```cpp
+world.setMaterialPairTangentialCompliance("pad", "floor", 1000., 10.);
+```
+
+Here each point has stiffness 1,000 N/m and damping 10 N·s/m. Four equally
+loaded sticking points deflect by 0.5 mm under a steady 2 N sideways load.
+These coefficients are per point, even when the normal law uses area.
+The solver transports the stored deflection to the current contact frame
+and uses backward Euler to solve the spring, damper and normal force
+together. The tangential impulse stays inside the friction circle or ellipse.
+During sliding, only the recoverable deflection implied by the bounded impulse
+is stored. Removing the normal load releases the stored shear.
+
+Use `getMaterialPairTangentialCompliance()` to inspect the law and
+`clearMaterialPairTangentialCompliance()` to restore ordinary friction.
+The two models automatically track their affected points. See
+[Persistent contact history](./Contact.md#persistent-contact-history)
+for the matching tolerance, units and reset behavior.
+
+The same calls are available in raisimPy.
+
+```python
+world.setMaterialPairAreaCompliance("pad", "floor", 250000., 2500., area=.04)
+world.setMaterialPairTangentialCompliance("pad", "floor", 1000., 10.)
+```
+
+In XML, use these entries inside `<material>`. The optional `area` attribute
+selects the linear pressure law.
+
+```xml
+<compliance name1="pad" name2="floor" stiffness="250000" damping="2500" area="0.04"/>
+<tangential_compliance name1="pad" name2="floor" stiffness="1000" damping="10"/>
+```
+
+## Anisotropic sliding friction
+
+For a ski that glides forward and grips sideways, set two coefficients and a local
+axis. The first material identifies the body or articulated link that carries the
+axis. Use distinct material names. Contact detection order does not affect the axes.
+
+```cpp
+world.setAnisotropicFriction("ski", "snow", {1., 0., 0.}, 0.05, 0.8);
+```
+
+The first tangent is the local axis projected onto the contact plane and normalized.
+The second is the contact normal crossed with the first tangent. When the axis is
+within a projected length of 1e-10 of the normal, all tangents use the across
+coefficient. Above that threshold the full ellipse applies. Near the threshold a
+small change of orientation can abruptly rotate the friction axes or switch to
+isotropic friction. Choose an axis that stays away from the normal. The axis follows
+the body or link frame, including for a sphere. For a wheel, use its axle as
+the first axis to keep the lateral direction fixed while the wheel rolls.
+
+The contact impulse obeys an ellipse. With normal impulse $p_n$ and tangential
+components $p_1$ and $p_2$, $(p_1 / \mu_1)^2 + (p_2 / \mu_2)^2 \le p_n^2$.
+A zero coefficient forbids impulse in that direction. Setting equal coefficients
+on both axes selects the ordinary circular cone.
+
+The longer overload takes static friction along and across the axis and the
+transition speed in m/s. Both coefficients blend with the same tangential speed.
+Static coefficients must be at least their nonnegative dynamic values.
+
+```cpp
+world.setAnisotropicFriction("ski", "snow", {1., 0., 0.}, 0.05, 0.8, 0.1, 1.0, 0.02);
+```
+
+In raisimPy, with NumPy imported as `np`, the equivalent call is
+
+```python
+world.setAnisotropicFriction("ski", "snow", np.array([1., 0., 0.]), 0.05, 0.8,
+                             static_along=0.1, static_across=1.0, transition_speed=0.02)
+```
+
+The XML equivalent goes inside `<material>`. The axis belongs to `name1`.
+
+```xml
+<pair_prop name1="ski" name2="snow" friction="0.05" friction_across="0.8"
+           friction_axis="1 0 0" static_friction="0.1" static_friction_across="1"
+           static_friction_velocity_threshold="0.02" restitution="0" restitution_threshold="0.01"/>
+```
+
+Both `World` and `MaterialManager` preserve restitution, rolling and spinning
+properties when setting anisotropy. A later `setMaterialPairProp()` clears the
+direction in either order. The ordinary material getter reports the along
+coefficients. `getAnisotropicFriction()` returns the local axis, material IDs
+and across coefficients, or `nullptr` (Python `None`) for isotropic pairs.
+
+Directional friction applies to rigid contacts, including articulated systems.
+Deformables, granular systems and deformable soil retain their own contact laws.
+Rebuild applications against the updated headers because the material manager
+and world layouts changed.
+
 ## Rolling and Spinning Friction
 
 ### Purpose

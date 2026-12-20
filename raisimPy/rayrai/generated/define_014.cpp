@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_014(py::module_& m) {
+bound_class<Handle<raisin::Light>>(m, "Light").def("setShadowsEnabled", [](Handle<raisin::Light>& self, Arg<bool> a0) { auto state=self.state; Guard guard(state); decltype(auto) n0=unwrap<bool>(a0,state); self.get().setShadowsEnabled(n0); return py::none(); }, py::arg("e"), "/**\n   * @brief Enable or disable shadow sampling.\n   * @param e True to enable shadows.\n   */\nC++: void (bool)");
+bound_class<Handle<raisin::Light>>(m, "Light").def("setShadowParams", [](Handle<raisin::Light>& self, Arg<float> a0, Arg<float> a1, Arg<float> a2) { auto state=self.state; Guard guard(state); decltype(auto) n0=unwrap<float>(a0,state); decltype(auto) n1=unwrap<float>(a1,state); decltype(auto) n2=unwrap<float>(a2,state); self.get().setShadowParams(n0, n1, n2); return py::none(); }, py::arg("bias"), py::arg("strength"), py::arg("pcfRadius"), "/**\n   * @brief Set shadow bias and filtering parameters.\n   * @param bias Depth bias to reduce acne.\n   * @param strength Shadow darkening strength.\n   * @param pcfRadius PCF filter radius in shadow-map texels.\n   */\nC++: void (float, float, float)");
+bound_class<Handle<raisin::Light>>(m, "Light").def("setShadowOrtho", [](Handle<raisin::Light>& self, Arg<float> a0, Arg<float> a1, Arg<float> a2) { auto state=self.state; Guard guard(state); decltype(auto) n0=unwrap<float>(a0,state); decltype(auto) n1=unwrap<float>(a1,state); decltype(auto) n2=unwrap<float>(a2,state); self.get().setShadowOrtho(n0, n1, n2); return py::none(); }, py::arg("halfSize"), py::arg("zNear"), py::arg("zFar"), "/**\n   * @brief Configure the shadow projection volume.\n   * @param halfSize Half-size of the orthographic box (directional lights only), in metres.\n   * @param zNear Near plane in metres (all light types).\n   * @param zFar Far plane in metres (all light types).\n   */\nC++: void (float, float, float)");
+bound_class<Handle<raisin::Light>>(m, "Light").def("setShadowCenter", [](Handle<raisin::Light>& self, Arg<const glm::vec<3, float> &> a0) { auto state=self.state; Guard guard(state); decltype(auto) n0=unwrap<const glm::vec<3, float> &>(a0,state); self.get().setShadowCenter(n0); return py::none(); }, py::arg("center"), "/**\n   * @brief Set the center point used for directional shadow projection.\n   * @param center World-space center.\n   */\nC++: void (const glm::vec3 &)");
+bound_class<Handle<raisin::Light>>(m, "Light").def("setShadowPosition", [](Handle<raisin::Light>& self, Arg<const glm::vec<3, float> &> a0, Arg<bool> a1) { auto state=self.state; Guard guard(state); decltype(auto) n0=unwrap<const glm::vec<3, float> &>(a0,state); decltype(auto) n1=unwrap<bool>(a1,state); self.get().setShadowPosition(n0, n1); return py::none(); }, py::arg("pos"), py::arg("enable") = true, "/**\n   * @brief Override the light position used for directional shadow projection.\n   * @param pos World-space light position.\n   * @param enable True to use the custom position, false to revert to auto position.\n   */\nC++: void (const glm::vec3 &, bool)");
 {auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"shadowFbo_", &raisin::Light::shadowFbo_);}
 {auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"shadowDepthTex_", &raisin::Light::shadowDepthTex_);}
 {auto c=bound_class<Handle<raisin::Light>>(m, "Light"); field(c,"shadowCubeDepthTex_", &raisin::Light::shadowCubeDepthTex_);}
@@ -52,10 +57,5 @@ void define_014(py::module_& m) {
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"alphaMode", &raisin::Material::alphaMode);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"blendMode", &raisin::Material::blendMode);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"renderPriority", &raisin::Material::renderPriority);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"nextPass", &raisin::Material::nextPass);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"alphaCutoff", &raisin::Material::alphaCutoff);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"alphaHashScale", &raisin::Material::alphaHashScale);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"alphaAntialiasing", &raisin::Material::alphaAntialiasing);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"alphaAntialiasingEdge", &raisin::Material::alphaAntialiasingEdge);}
 }
 }

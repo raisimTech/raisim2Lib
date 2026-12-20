@@ -122,10 +122,13 @@
     {
       "id": "contact",
       "title": "Contact",
-      "description": "Friction, restitution and continuous collision detection: how bodies interact when they touch.",
+      "description": "Explore friction, rebound, compliance and continuous collision detection.",
       "examples": [
         "server/material_restitution",
         "server/material_static_friction",
+        "rayrai/rayrai_contact_drop",
+        "rayrai/rayrai_contact_corners",
+        "rayrai/rayrai_contact_shear",
         "rayrai/rayrai_rolling_spinning_friction",
         "rayrai/rayrai_swept_ccd"
       ]

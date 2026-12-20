@@ -2,6 +2,35 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_032(py::module_& m) {
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"lensDistortionCenter", &raisin::RenderQualitySettings::lensDistortionCenter);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"pixelateEnabled", &raisin::RenderQualitySettings::pixelateEnabled);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"pixelateBlockSize", &raisin::RenderQualitySettings::pixelateBlockSize);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"nightVisionEnabled", &raisin::RenderQualitySettings::nightVisionEnabled);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"nightVisionStrength", &raisin::RenderQualitySettings::nightVisionStrength);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"nightVisionGain", &raisin::RenderQualitySettings::nightVisionGain);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"ditherEnabled", &raisin::RenderQualitySettings::ditherEnabled);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"ditherStrength", &raisin::RenderQualitySettings::ditherStrength);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"thermalEnabled", &raisin::RenderQualitySettings::thermalEnabled);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"thermalStrength", &raisin::RenderQualitySettings::thermalStrength);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"thermalGain", &raisin::RenderQualitySettings::thermalGain);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"scanlineEnabled", &raisin::RenderQualitySettings::scanlineEnabled);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"scanlineStrength", &raisin::RenderQualitySettings::scanlineStrength);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"scanlineFrequency", &raisin::RenderQualitySettings::scanlineFrequency);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"letterboxEnabled", &raisin::RenderQualitySettings::letterboxEnabled);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"letterboxAspect", &raisin::RenderQualitySettings::letterboxAspect);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"letterboxColor", &raisin::RenderQualitySettings::letterboxColor);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"underwaterEnabled", &raisin::RenderQualitySettings::underwaterEnabled);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"underwaterTint", &raisin::RenderQualitySettings::underwaterTint);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"underwaterCausticStrength", &raisin::RenderQualitySettings::underwaterCausticStrength);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"underwaterCausticScale", &raisin::RenderQualitySettings::underwaterCausticScale);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"underwaterDepthExtinction", &raisin::RenderQualitySettings::underwaterDepthExtinction);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"heatHazeEnabled", &raisin::RenderQualitySettings::heatHazeEnabled);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"heatHazeStrength", &raisin::RenderQualitySettings::heatHazeStrength);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"heatHazeFrequency", &raisin::RenderQualitySettings::heatHazeFrequency);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"heatHazeSpeed", &raisin::RenderQualitySettings::heatHazeSpeed);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"heatHazeMaxY", &raisin::RenderQualitySettings::heatHazeMaxY);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"zoomBlurEnabled", &raisin::RenderQualitySettings::zoomBlurEnabled);}
+{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"zoomBlurStrength", &raisin::RenderQualitySettings::zoomBlurStrength);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"zoomBlurCenter", &raisin::RenderQualitySettings::zoomBlurCenter);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"zoomBlurInnerRadius", &raisin::RenderQualitySettings::zoomBlurInnerRadius);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"posterizeEnabled", &raisin::RenderQualitySettings::posterizeEnabled);}
@@ -28,34 +57,5 @@ void define_032(py::module_& m) {
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"postProcessDebugMode", &raisin::RenderQualitySettings::postProcessDebugMode);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"screenSpaceAoEnabled", &raisin::RenderQualitySettings::screenSpaceAoEnabled);}
 {auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"screenSpaceGtaoEnabled", &raisin::RenderQualitySettings::screenSpaceGtaoEnabled);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"screenSpaceAoRadius", &raisin::RenderQualitySettings::screenSpaceAoRadius);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"screenSpaceAoStrength", &raisin::RenderQualitySettings::screenSpaceAoStrength);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"screenSpaceAoBias", &raisin::RenderQualitySettings::screenSpaceAoBias);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"screenSpaceAoSamples", &raisin::RenderQualitySettings::screenSpaceAoSamples);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"screenSpaceAoFalloff", &raisin::RenderQualitySettings::screenSpaceAoFalloff);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"screenSpaceAoRadiusWorldSpace", &raisin::RenderQualitySettings::screenSpaceAoRadiusWorldSpace);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"screenSpaceAoMaxPixelRadius", &raisin::RenderQualitySettings::screenSpaceAoMaxPixelRadius);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"screenSpaceAoGeometryAware", &raisin::RenderQualitySettings::screenSpaceAoGeometryAware);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"contactAoRadius", &raisin::RenderQualitySettings::contactAoRadius);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"contactAoStrength", &raisin::RenderQualitySettings::contactAoStrength);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"contactAoSamples", &raisin::RenderQualitySettings::contactAoSamples);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"contactAoFalloff", &raisin::RenderQualitySettings::contactAoFalloff);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"screenSpaceAoDenoiseEnabled", &raisin::RenderQualitySettings::screenSpaceAoDenoiseEnabled);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"screenSpaceAoDenoiseStrength", &raisin::RenderQualitySettings::screenSpaceAoDenoiseStrength);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"screenSpaceAoDenoiseRadius", &raisin::RenderQualitySettings::screenSpaceAoDenoiseRadius);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"screenSpaceAoDenoiseDepthSigma", &raisin::RenderQualitySettings::screenSpaceAoDenoiseDepthSigma);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"screenSpaceIndirectLightingEnabled", &raisin::RenderQualitySettings::screenSpaceIndirectLightingEnabled);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"screenSpaceIndirectLightingRadius", &raisin::RenderQualitySettings::screenSpaceIndirectLightingRadius);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"screenSpaceIndirectLightingStrength", &raisin::RenderQualitySettings::screenSpaceIndirectLightingStrength);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"screenSpaceIndirectLightingSamples", &raisin::RenderQualitySettings::screenSpaceIndirectLightingSamples);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"screenSpaceIndirectLightingFalloff", &raisin::RenderQualitySettings::screenSpaceIndirectLightingFalloff);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"screenSpaceIndirectLightingNormalRejection", &raisin::RenderQualitySettings::screenSpaceIndirectLightingNormalRejection);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"screenSpaceIndirectLightingSaturation", &raisin::RenderQualitySettings::screenSpaceIndirectLightingSaturation);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"opaqueDepthPrepass", &raisin::RenderQualitySettings::opaqueDepthPrepass);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"frontToBackOpaqueInstancedOrdering", &raisin::RenderQualitySettings::frontToBackOpaqueInstancedOrdering);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"foliageAlphaDepthPrepass", &raisin::RenderQualitySettings::foliageAlphaDepthPrepass);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"depthOfFieldEnabled", &raisin::RenderQualitySettings::depthOfFieldEnabled);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"depthOfFieldFocusDistance", &raisin::RenderQualitySettings::depthOfFieldFocusDistance);}
-{auto c=bound_class<raisin::RenderQualitySettings>(m, "RenderQualitySettings"); field(c,"depthOfFieldFocusRange", &raisin::RenderQualitySettings::depthOfFieldFocusRange);}
 }
 }

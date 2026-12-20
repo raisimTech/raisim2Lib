@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_020(py::module_& m) {
+{auto c=bound_class<raisin::PbrEnvironment>(m, "PbrEnvironment"); field(c,"boxMax", &raisin::PbrEnvironment::boxMax);}
+bound_class<raisin::PbrEnvironment>(m, "PbrEnvironment").def("isComplete", [](raisin::PbrEnvironment& self) { auto state=current_state(); Guard guard(state,false);  decltype(auto) result=self.isComplete(); return wrap(state,result); }, "/** @return True when all four texture handles are non-zero. */\nC++: bool () const");
+bound_class<raisin::PbrEnvironment>(m, "PbrEnvironment").def_static("loadFromHdrFile", [](Arg<const std::basic_string<char> &> a0) { auto state=current_state(); Guard guard(state,true); decltype(auto) n0=unwrap<const std::basic_string<char> &>(a0,state); decltype(auto) result=raisin::PbrEnvironment::loadFromHdrFile(n0); return wrap(state,result); }, py::arg("hdrPath"), "/**\n   * @brief Build a complete PbrEnvironment from a single Radiance .hdr file.\n   *\n   * Loads the equirectangular cubemap, integrates the diffuse irradiance,\n   * computes the GGX-prefiltered specular cubemap, and creates the split-sum\n   * BRDF LUT. All four handles are owned by the active GL context and remain\n   * valid for the lifetime of that context.\n   *\n   * Each handle that fails to build (for example because the file cannot be\n   * read) is 0, and `isComplete()` then returns false. Handles that did build,\n   * such as the file-independent BRDF LUT, are still returned.\n   *\n   * Defined inline in RayraiWindow.hpp so the static cubemap creators are\n   * visible.\n   *\n   * @param hdrPath Path to the equirectangular Radiance .hdr file.\n   * @return The baked environment; check isComplete() before use.\n   */\nC++: PbrEnvironment (const std::string &)");
+bound_class<raisin::PbrEnvironment>(m, "PbrEnvironment").def_static("loadFromHdrFile", [](Arg<const std::basic_string<char> &> a0, Arg<const raisin::PbrEnvironment::LoadOptions &> a1) { auto state=current_state(); Guard guard(state,true); decltype(auto) n0=unwrap<const std::basic_string<char> &>(a0,state); decltype(auto) n1=unwrap<const raisin::PbrEnvironment::LoadOptions &>(a1,state); decltype(auto) result=raisin::PbrEnvironment::loadFromHdrFile(n0, n1); return wrap(state,result); }, py::arg("hdrPath"), py::arg("opts"), "/// @copydoc loadFromHdrFile(const std::string&)\n  /// @param opts Face sizes, sample counts and strength used for the bake.\nC++: PbrEnvironment (const std::string &, const LoadOptions &)");
+{auto c=bound_class<raisin::PhysicsLinkPose>(m, "PhysicsLinkPose"); default_constructor(c);}
 {auto c=bound_class<raisin::PhysicsLinkPose>(m, "PhysicsLinkPose"); field(c,"position", &raisin::PhysicsLinkPose::position);}
 {auto c=bound_class<raisin::PhysicsLinkPose>(m, "PhysicsLinkPose"); field(c,"rotation", &raisin::PhysicsLinkPose::rotation);}
 {auto c=bound_class<raisin::PhysicsLinkPose>(m, "PhysicsLinkPose"); field(c,"linearVelocity", &raisin::PhysicsLinkPose::linearVelocity);}
@@ -52,10 +57,5 @@ bound_class<raisin::PhysicsRenderDescription>(m, "PhysicsRenderDescription").def
 {auto c=bound_class<raisin::PhysicsShapeSnapshot>(m, "PhysicsShapeSnapshot"); field(c,"localIdx", &raisin::PhysicsShapeSnapshot::localIdx);}
 {auto c=bound_class<raisin::PhysicsShapeSnapshot>(m, "PhysicsShapeSnapshot"); field(c,"fileName", &raisin::PhysicsShapeSnapshot::fileName);}
 {auto c=bound_class<raisin::PhysicsShapeSnapshot>(m, "PhysicsShapeSnapshot"); field(c,"resourceDirectory", &raisin::PhysicsShapeSnapshot::resourceDirectory);}
-{auto c=bound_class<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot"); default_constructor(c);}
-{auto c=bound_class<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot"); field(c,"simTime", &raisin::PhysicsSnapshot::simTime);}
-{auto c=bound_class<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot"); field(c,"configuration", &raisin::PhysicsSnapshot::configuration);}
-{auto c=bound_class<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot"); field(c,"topologyRevision", &raisin::PhysicsSnapshot::topologyRevision);}
-{auto c=bound_class<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot"); field(c,"objects", &raisin::PhysicsSnapshot::objects);}
 }
 }

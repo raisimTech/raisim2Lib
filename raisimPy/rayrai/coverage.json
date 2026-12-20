@@ -4191,6 +4191,38 @@
     "status": "generated"
   },
   {
+    "class": "raisin::GridPointLight",
+    "name": "position",
+    "kind": "FieldDecl",
+    "signature": "glm::vec<3, float>",
+    "status": "generated",
+    "requires": "scene_lights_and_weather"
+  },
+  {
+    "class": "raisin::GridPointLight",
+    "name": "range",
+    "kind": "FieldDecl",
+    "signature": "float",
+    "status": "generated",
+    "requires": "scene_lights_and_weather"
+  },
+  {
+    "class": "raisin::GridPointLight",
+    "name": "intensity",
+    "kind": "FieldDecl",
+    "signature": "glm::vec<3, float>",
+    "status": "generated",
+    "requires": "scene_lights_and_weather"
+  },
+  {
+    "class": "raisin::GridPointLight",
+    "name": "radius",
+    "kind": "FieldDecl",
+    "signature": "float",
+    "status": "generated",
+    "requires": "scene_lights_and_weather"
+  },
+  {
     "class": "raisin::InstancedVisuals",
     "name": "InstancedVisuals",
     "kind": "CXXConstructor",
@@ -8533,6 +8565,110 @@
     "status": "generated"
   },
   {
+    "class": "raisin::PointLightGrid",
+    "name": "capacity",
+    "kind": "VarDecl",
+    "signature": "const unsigned long",
+    "status": "generated",
+    "requires": "scene_lights_and_weather"
+  },
+  {
+    "class": "raisin::PointLightGrid",
+    "name": "side",
+    "kind": "VarDecl",
+    "signature": "const int",
+    "status": "generated",
+    "requires": "scene_lights_and_weather"
+  },
+  {
+    "class": "raisin::PointLightGrid",
+    "name": "words",
+    "kind": "VarDecl",
+    "signature": "const int",
+    "status": "generated",
+    "requires": "scene_lights_and_weather"
+  },
+  {
+    "class": "raisin::PointLightGrid",
+    "name": "PointLightGrid",
+    "kind": "CXXConstructor",
+    "signature": "void (const std::vector<raisin::GridPointLight> &)",
+    "status": "generated",
+    "requires": "scene_lights_and_weather"
+  },
+  {
+    "class": "raisin::PointLightGrid",
+    "name": "count",
+    "kind": "FieldDecl",
+    "signature": "unsigned long",
+    "status": "generated",
+    "requires": "scene_lights_and_weather"
+  },
+  {
+    "class": "raisin::PointLightGrid",
+    "name": "mapping",
+    "kind": "FieldDecl",
+    "signature": "glm::vec<4, float>",
+    "status": "generated",
+    "requires": "scene_lights_and_weather"
+  },
+  {
+    "class": "raisin::PointLightGrid",
+    "name": "data",
+    "kind": "FieldDecl",
+    "signature": "raisin::PointLightGrid::Data",
+    "status": "generated",
+    "requires": "scene_lights_and_weather"
+  },
+  {
+    "class": "raisin::PrecipitationCover",
+    "name": "set",
+    "kind": "CXXMethod",
+    "signature": "void (const std::vector<raisin::PrecipitationRoof> &)",
+    "status": "generated",
+    "requires": "scene_lights_and_weather"
+  },
+  {
+    "class": "raisin::PrecipitationCover",
+    "name": "exposure",
+    "kind": "CXXMethod",
+    "signature": "float (glm::vec<3, float>) const",
+    "status": "generated",
+    "requires": "scene_lights_and_weather"
+  },
+  {
+    "class": "raisin::PrecipitationRoof",
+    "name": "center",
+    "kind": "FieldDecl",
+    "signature": "glm::vec<2, float>",
+    "status": "generated",
+    "requires": "scene_lights_and_weather"
+  },
+  {
+    "class": "raisin::PrecipitationRoof",
+    "name": "halfExtent",
+    "kind": "FieldDecl",
+    "signature": "glm::vec<2, float>",
+    "status": "generated",
+    "requires": "scene_lights_and_weather"
+  },
+  {
+    "class": "raisin::PrecipitationRoof",
+    "name": "height",
+    "kind": "FieldDecl",
+    "signature": "float",
+    "status": "generated",
+    "requires": "scene_lights_and_weather"
+  },
+  {
+    "class": "raisin::PrecipitationRoof",
+    "name": "yaw",
+    "kind": "FieldDecl",
+    "signature": "float",
+    "status": "generated",
+    "requires": "scene_lights_and_weather"
+  },
+  {
     "class": "raisin::ProjectedDecal",
     "name": "center",
     "kind": "FieldDecl",
@@ -10426,6 +10562,14 @@
   },
   {
     "class": "raisin::RayraiWindow",
+    "name": "setPrecipitationRoofs",
+    "kind": "CXXMethod",
+    "signature": "void (const std::vector<raisin::PrecipitationRoof> &)",
+    "status": "generated",
+    "requires": "scene_lights_and_weather"
+  },
+  {
+    "class": "raisin::RayraiWindow",
     "name": "getWeatherSettings",
     "kind": "CXXMethod",
     "signature": "const raisin::WeatherSettings &() const",
@@ -10465,6 +10609,14 @@
     "kind": "CXXMethod",
     "signature": "void (double)",
     "status": "generated"
+  },
+  {
+    "class": "raisin::RayraiWindow",
+    "name": "setWeatherAnimationTimeSeconds",
+    "kind": "CXXMethod",
+    "signature": "void (double)",
+    "status": "generated",
+    "requires": "scene_lights_and_weather"
   },
   {
     "class": "raisin::RayraiWindow",
@@ -11182,6 +11334,22 @@
   },
   {
     "class": "raisin::RayraiWindow",
+    "name": "setPointLightGrid",
+    "kind": "CXXMethod",
+    "signature": "void (const std::vector<raisin::GridPointLight> &)",
+    "status": "generated",
+    "requires": "scene_lights_and_weather"
+  },
+  {
+    "class": "raisin::RayraiWindow",
+    "name": "pointLightGridSize",
+    "kind": "CXXMethod",
+    "signature": "unsigned long () const",
+    "status": "generated",
+    "requires": "scene_lights_and_weather"
+  },
+  {
+    "class": "raisin::RayraiWindow",
     "name": "updateAdditionalLight",
     "kind": "CXXMethod",
     "signature": "bool (unsigned long, const raisin::AdditionalLight &)",
@@ -11220,6 +11388,34 @@
     "name": "setRenderQualityPreset",
     "kind": "CXXMethod",
     "signature": "void (raisin::RenderQualityPreset)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::RayraiWindow",
+    "name": "setEnvironmentPreset",
+    "kind": "CXXMethod",
+    "signature": "void (raisin::EnvironmentPreset)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::RayraiWindow",
+    "name": "setEnvironmentPreset",
+    "kind": "CXXMethod",
+    "signature": "void (raisin::EnvironmentPreset, glm::vec<3, float>, float)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::RayraiWindow",
+    "name": "getEnvironmentPreset",
+    "kind": "CXXMethod",
+    "signature": "raisin::EnvironmentPreset () const",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::RayraiWindow",
+    "name": "frameObject",
+    "kind": "CXXMethod",
+    "signature": "bool (const raisim::Object *)",
     "status": "generated"
   },
   {
@@ -11820,6 +12016,13 @@
   {
     "class": "raisin::RenderQualitySettings",
     "name": "fogColorOverrideEnabled",
+    "kind": "FieldDecl",
+    "signature": "bool",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::RenderQualitySettings",
+    "name": "fogSkyEnabled",
     "kind": "FieldDecl",
     "signature": "bool",
     "status": "generated"
@@ -13464,6 +13667,13 @@
   },
   {
     "class": "raisin::RenderQualitySettings",
+    "name": "continuousIrradiance",
+    "kind": "FieldDecl",
+    "signature": "bool",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::RenderQualitySettings",
     "name": "runtimeIrradianceEnabled",
     "kind": "FieldDecl",
     "signature": "bool",
@@ -14048,6 +14258,34 @@
     "name": "preset",
     "kind": "CXXMethod",
     "signature": "raisin::RenderQualitySettings (raisin::RenderQualityPreset)",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::RenderQualitySettings",
+    "name": "environmentPreset",
+    "kind": "FieldDecl",
+    "signature": "raisin::EnvironmentPreset",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::RenderQualitySettings",
+    "name": "environmentCenter",
+    "kind": "FieldDecl",
+    "signature": "glm::vec<3, float>",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::RenderQualitySettings",
+    "name": "environmentRadius",
+    "kind": "FieldDecl",
+    "signature": "float",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::RenderQualitySettings",
+    "name": "environmentFloorColor",
+    "kind": "FieldDecl",
+    "signature": "glm::vec<3, float>",
     "status": "generated"
   },
   {
@@ -18219,6 +18457,30 @@
     "kind": "FieldDecl",
     "signature": "bool",
     "status": "generated"
+  },
+  {
+    "class": "raisin::PointLightGrid::Data",
+    "name": "positionRange",
+    "kind": "FieldDecl",
+    "signature": "std::array<glm::vec<4, float>, 256>",
+    "status": "generated",
+    "requires": "scene_lights_and_weather"
+  },
+  {
+    "class": "raisin::PointLightGrid::Data",
+    "name": "intensityRadius",
+    "kind": "FieldDecl",
+    "signature": "std::array<glm::vec<4, float>, 256>",
+    "status": "generated",
+    "requires": "scene_lights_and_weather"
+  },
+  {
+    "class": "raisin::PointLightGrid::Data",
+    "name": "masks",
+    "kind": "FieldDecl",
+    "signature": "std::array<unsigned int, 2048>",
+    "status": "generated",
+    "requires": "scene_lights_and_weather"
   },
   {
     "class": "raisin::RaisimObject::Changes",
@@ -22577,6 +22839,13 @@
     "name": "volumetricAnisotropy",
     "kind": "FieldDecl",
     "signature": "float",
+    "status": "generated"
+  },
+  {
+    "class": "raisin::RenderQualitySettings::FogSettings",
+    "name": "skyEnabled",
+    "kind": "FieldDecl",
+    "signature": "bool",
     "status": "generated"
   },
   {

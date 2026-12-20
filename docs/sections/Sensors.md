@@ -2022,8 +2022,8 @@ Magnetic Model) and rotate it by the heading.
 
 ### Noise model
 
-Every measured value $x$ goes through the same model, with the parameters of its
-channel (`SensorChannelNoise`), as Gazebo's sensors do:
+Each axis uses the parameters of its channel (`SensorChannelNoise`). With the
+optional random walk and outliers disabled, the measured value follows
 
 $$
 y_k = x_k + b + d_k + n_k, \qquad
@@ -2038,7 +2038,18 @@ noise of each sample (`noiseStd`), $w_k \sim \mathcal{N}(0, 1)$ and $\Delta$ the
 time between samples. The drift update is exact for any $\Delta$, so it does not
 depend on the update rate. Each axis draws its own bias, drift and noise. The
 random stream derives from `seed`, the sensor identity and the World sensor
-noise seed; moving the world time back (a new episode) resets it.
+noise seed. Moving world time back resets it for a new episode.
+
+Two optional terms add to this model before rounding. Both default to zero.
+
+- `randomWalk` sets the change in bias per square root second. After the
+  first sample, add a zero-mean Gaussian increment with standard deviation
+  `randomWalk * sqrt(elapsedSeconds)` to the accumulated bias. The bias can
+  grow without bound. Use `driftStd` for a stationary process.
+- `outlierProbability` gives each axis a chance from 0 to 1 per acquisition of
+  an extra zero-mean Gaussian error with standard deviation `outlierStd`.
+  Both parameters must be positive for spikes. Their frequency per second
+  depends on the sensor update rate.
 
 ### Magnetometer
 
@@ -2052,9 +2063,11 @@ $$
 
 where ${}^{SW\!}\boldsymbol{R} = {}^{WS\!}\boldsymbol{R}^{T}$ rotates world vectors
 into the sensor frame. The noise is the [noise model](#noise-model)'s turn-on
-bias $b$, drift and white noise; unlike $b$, the hard-iron offset is fixed. The
-reading saturates at `range` on each axis. Nothing in the world disturbs the field:
-motors, magnetic grippers and steel do not bend it.
+bias $b$, drift, white noise and optional random walk and spikes. The hard-iron offset stays fixed. The
+reading saturates at `range` on each axis. By default the field is uniform.
+An optional `NavigationEnvironment` supplies a world-frame field in tesla at the
+sensor position before the frame rotation, hard-iron and soft-iron corrections
+and noise.
 
 ### Barometer
 
@@ -2099,8 +2112,64 @@ added in meters (and meters per second) before the position is converted to
 latitude, longitude and altitude, with separate channels for the
 `horizontalPosition`, `verticalPosition`, `horizontalVelocity` and
 `verticalVelocity`. A drift with a correlation time of tens of seconds models
-the slowly wandering error of an unaugmented receiver. The receiver always has a
-fix: buildings and terrain do not block the sky.
+the slowly wandering error of an unaugmented receiver. Every sample has a fix
+by default. Check `hasFix()` after delivery. During an outage the receiver
+keeps the last valid position and velocity while its timestamp advances.
+`getVisibleSatellites()` returns the count at acquisition, or −1 before the
+first delivery or without a constellation model.
+
+### Navigation environment
+
+`world.setNavigationEnvironment(&model)` installs a borrowed
+`raisim::NavigationEnvironment`. Keep the model alive until you clear it
+with `world.setNavigationEnvironment(nullptr)`. At each scheduled acquisition,
+RaiSim calls the model after all bodies move. Its `gnss()` callback receives
+the antenna position and the indices of its owning object and link for ray
+tests. It returns fix validity, satellite count and a position bias in world
+axes in metres. The receiver applies the bias before its ordinary sensor
+noise. Validity, count and optional position dilution of precision (PDOP)
+travel with each delayed measurement. `getPdop()` returns −1 when unavailable. The
+`magneticField()` callback supplies the magnetic field at the sensor.
+RaiSim City manages this model automatically for attached worlds.
+Manual-source sensors and barometers do not call the model.
+
+### Custom navigation noise in C++
+
+This example adds a slowly wandering eastward error and rejects GNSS fixes when
+position dilution of precision (PDOP) exceeds 6. Include `<cmath>` and
+`<raisim/sensors/NavigationSensors.hpp>`. Install the model once before stepping.
+
+```cpp
+using Nav = raisim::NavigationSensor;
+gps->setNoiseModel([eastBias = 0.0](Nav::NoiseSample& s) mutable {
+  if (!s.first)
+    eastBias += 0.04 * std::sqrt(s.interval) * s.random.normal();
+  s.values[0] += eastBias;
+  if (s.pdop > 6.0) s.fix = false;
+}, Nav::NoiseMode::Add);
+```
+
+`NoiseMode::Add` runs after built-in channel noise and before quantization.
+Omit the mode for `Replace`, which skips built-in channel noise and quantization.
+Both modes keep scene effects, calibration, physical limits, GNSS coordinate
+conversion and delivery latency. A callback can reject a fix. An outage still
+takes precedence. Installing or clearing a model with `gps->clearNoiseModel()`
+resets the sensor and discards pending deliveries.
+
+The callback runs once per acquisition. Use `s.time` and `s.interval` in seconds,
+`s.position` and `s.orientation` in the world frame, and `s.random.normal()` or
+`s.random.uniform()` for repeatable draws. The first interval is the nominal
+sample period limited by the physics step. Subsequent intervals use elapsed
+simulation time. Edit only the first `s.count` entries of `s.values` and return
+finite numbers. GNSS uses east, north and up position in metres followed by
+velocity in m/s. A magnetometer uses three sensor-frame components in tesla.
+A barometer uses one pressure value in pascals.
+
+Keep private state in mutable **value captures** so reset and in-memory checkpoint
+restore reproduce it. External state accessed by pointer or reference stays
+under your control. Attach callbacks again after loading XML. Use sample
+references only during the callback and leave the world and sensor configuration
+unchanged until it returns.
 
 ### Sampling, latency and XML
 
@@ -2123,7 +2192,8 @@ latency queue fills.
 ```xml
 <sensor name="gnss" type="gnss" update_rate="10" latency="0.1">
   <origin xyz="0 0 0.1"/>
-  <horizontal_position noise_std="0.3" drift_std="0.8" drift_correlation_time="20"/>
+  <horizontal_position noise_std="0.3" drift_std="0.8" drift_correlation_time="20"
+                       random_walk="0.01" outlier_probability="0.001" outlier_std="3"/>
   <vertical_position noise_std="0.6" drift_std="1.5" drift_correlation_time="20"/>
   <horizontal_velocity noise_std="0.05"/>
   <vertical_velocity noise_std="0.1"/>
@@ -2140,7 +2210,8 @@ latency queue fills.
 `gps` and `navsat` are accepted for `gnss`, and `air_pressure` for
 `barometer`, the names of Gazebo's sensors. The noise attributes of the
 children (`bias_std`, `noise_std`, `drift_std`, `drift_correlation_time`,
-`resolution`) can also be written on the `<sensor>` element, prefixed for
+`random_walk`, `outlier_probability`, `outlier_std`, `resolution`) can also be
+written on the `<sensor>` element, prefixed for
 the GNSS channels (`horizontal_position_noise_std`, ...), as world XML exports
 them.
 
@@ -2149,9 +2220,9 @@ world.setGeodeticReference({47.3769, 8.5417, 408.0, 0.0});  // Zurich, x east
 auto* set = drone->getSensorSet("base");
 auto* gnss = set->getSensor<raisim::GnssReceiver>("gnss");
 world.setTimeStep(0.001);
-for (int step = 0; step < 200 && gnss->getDeliveryTimeStamp() < 0.; ++step)
+for (int step = 0; step < 200 && !gnss->hasFix(); ++step)
   world.integrate();
-if (gnss->getDeliveryTimeStamp() < 0.)
+if (!gnss->hasFix())
   throw std::runtime_error("No GNSS fix in the first 200 ms");
 const raisim::GeodeticPosition& fix = gnss->getGeodeticPosition();  // degrees, degrees, m
 const Eigen::Vector3d& enu = gnss->getEnuVelocity();                  // m/s

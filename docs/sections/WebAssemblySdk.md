@@ -66,6 +66,34 @@ Poly Haven under CC0; see `rsc/tank_survival/ATTRIBUTION.md`) are 273 files, 110
 before the game starts (`ASSETS`). The desktop build also plants broadleaf trees, whose mesh alone would be
 a 95 MB download. The game is published on this website: [play Tank Survival](https://raisim.com/games/tank-survival/).
 
+## Compliant contact
+
+The browser runs the same C++ simulations as the desktop examples, with
+live plots and adjustable parameters. The scenes use primitives and need
+no external models or textures. Use the full `raisim2Lib` checkout and an
+SDK with the contact compliance APIs. Older SDKs skip these targets.
+
+After configuring the Emscripten build above, run the following commands
+from `raisim2Lib/wasm`.
+
+```bash
+cmake --build build -j12 --target contact_examples
+python3 sdk/share/rayrai/web/serve.py --directory build
+```
+
+Open the path for a demo under `http://localhost:8000/`.
+
+| Demo | Page |
+| --- | --- |
+| [Compliant Sphere Drop](examples/rayrai/rayrai_contact_drop.md) | `rayrai_contact_drop/rayrai_contact_drop.html` |
+| [Per-Contact Stiffness](examples/rayrai/rayrai_contact_corners.md) | `rayrai_contact_corners/rayrai_contact_corners.html` |
+| [Elastic Shear and Recovery](examples/rayrai/rayrai_contact_shear.md) | `rayrai_contact_shear/rayrai_contact_shear.html` |
+
+To build one page, replace `contact_examples` with its target name, such
+as `rayrai_contact_drop`. Each output folder includes the runtime, license
+and notices. Append `?arg=--self-test` to a page URL to run the physics
+check twice and print the measurements in the browser console.
+
 ## Your own program
 
 ```cmake

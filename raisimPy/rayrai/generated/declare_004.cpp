@@ -2,6 +2,14 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void declare_004(py::module_& m) {
+py::class_<raisin::Material::VertexDisplacementSettings>(m.attr("Material"), "VertexDisplacementSettings");
+py::class_<raisin::PbrEnvironment::LoadOptions>(m.attr("PbrEnvironment"), "LoadOptions");
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+py::class_<raisin::PointLightGrid::Data>(m.attr("PointLightGrid"), "Data");
+#endif
+py::class_<raisin::RaisimObject::Changes>(m.attr("RaisimObject"), "Changes");
+py::class_<Handle<raisin::RayraiGlobalAsset::MeshLodChain>>(m.attr("RayraiGlobalAsset"), "MeshLodChain");
+py::class_<raisin::RayraiGlobalAsset::SharedGpuAssetStats>(m.attr("RayraiGlobalAsset"), "SharedGpuAssetStats");
 py::class_<raisin::RayraiWindow::CaptureFilteredReflectionProbeOptions>(m.attr("RayraiWindow"), "CaptureFilteredReflectionProbeOptions");
 py::class_<raisin::RayraiWindow::ConservativeOcclusionCullingDiagnostics>(m.attr("RayraiWindow"), "ConservativeOcclusionCullingDiagnostics");
 py::class_<raisin::RayraiWindow::DebugPassCapture>(m.attr("RayraiWindow"), "DebugPassCapture");
@@ -31,11 +39,5 @@ py::class_<raisin::RayraiWindow::RenderPassAccounting>(m.attr("RayraiWindow"), "
 py::class_<raisin::RayraiWindow::RenderPassTiming>(m.attr("RayraiWindow"), "RenderPassTiming");
 py::class_<raisin::RayraiWindow::RgbaCalibrationMetrics>(m.attr("RayraiWindow"), "RgbaCalibrationMetrics");
 py::class_<raisin::RayraiWindow::RgbaCalibrationPatch>(m.attr("RayraiWindow"), "RgbaCalibrationPatch");
-py::class_<raisin::RayraiWindow::RgbaCalibrationPatchResult>(m.attr("RayraiWindow"), "RgbaCalibrationPatchResult");
-py::class_<raisin::RayraiWindow::RgbaCalibrationRecommendation>(m.attr("RayraiWindow"), "RgbaCalibrationRecommendation");
-py::class_<raisin::RayraiWindow::RgbaLuminanceHistogram>(m.attr("RayraiWindow"), "RgbaLuminanceHistogram");
-py::class_<raisin::RayraiWindow::RgbaLuminanceMetrics>(m.attr("RayraiWindow"), "RgbaLuminanceMetrics");
-py::class_<raisin::RayraiWindow::RgbaOutputTransform>(m.attr("RayraiWindow"), "RgbaOutputTransform");
-py::class_<raisin::RayraiWindow::SceneImportReport>(m.attr("RayraiWindow"), "SceneImportReport");
 }
 }

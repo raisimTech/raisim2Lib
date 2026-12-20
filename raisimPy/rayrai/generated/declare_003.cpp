@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void declare_003(py::module_& m) {
+py::class_<raisin::InstancedVisuals::FoliageImpostorDiagnostics>(m.attr("InstancedVisuals"), "FoliageImpostorDiagnostics");
+py::class_<raisin::InstancedVisuals::FoliageWindDiagnostics>(m.attr("InstancedVisuals"), "FoliageWindDiagnostics");
+py::class_<raisin::InstancedVisuals::GpuHizOcclusionConfig>(m.attr("InstancedVisuals"), "GpuHizOcclusionConfig");
+py::class_<raisin::InstancedVisuals::GrassPatchDiagnostics>(m.attr("InstancedVisuals"), "GrassPatchDiagnostics");
+py::class_<raisin::InstancedVisuals::HierarchicalFoliageClusterDiagnostics>(m.attr("InstancedVisuals"), "HierarchicalFoliageClusterDiagnostics");
 py::class_<raisin::InstancedVisuals::InstanceSpec>(m.attr("InstancedVisuals"), "InstanceSpec");
 py::class_<raisin::InstancedVisuals::ShadowFoliageLodDiagnostics>(m.attr("InstancedVisuals"), "ShadowFoliageLodDiagnostics");
 py::enum_<raisin::Material::AlphaAntiAliasing>(m.attr("Material"), "AlphaAntiAliasing").value("Off", raisin::Material::AlphaAntiAliasing::Off).value("AlphaToCoverage", raisin::Material::AlphaAntiAliasing::AlphaToCoverage).value("AlphaToCoverageAndToOne", raisin::Material::AlphaAntiAliasing::AlphaToCoverageAndToOne);
@@ -32,10 +37,5 @@ py::class_<raisin::Material::TextureSlotInfo>(m.attr("Material"), "TextureSlotIn
 py::enum_<raisin::Material::Type>(m.attr("Material"), "Type").value("SIMPLE_COLOR", raisin::Material::Type::SIMPLE_COLOR).value("TEXTURED", raisin::Material::Type::TEXTURED).value("PBR", raisin::Material::Type::PBR);
 py::enum_<raisin::Material::UvLayer>(m.attr("Material"), "UvLayer").value("Uv1", raisin::Material::UvLayer::Uv1).value("Uv2", raisin::Material::UvLayer::Uv2);
 py::class_<raisin::Material::UvTransform>(m.attr("Material"), "UvTransform");
-py::class_<raisin::Material::VertexDisplacementSettings>(m.attr("Material"), "VertexDisplacementSettings");
-py::class_<raisin::PbrEnvironment::LoadOptions>(m.attr("PbrEnvironment"), "LoadOptions");
-py::class_<raisin::RaisimObject::Changes>(m.attr("RaisimObject"), "Changes");
-py::class_<Handle<raisin::RayraiGlobalAsset::MeshLodChain>>(m.attr("RayraiGlobalAsset"), "MeshLodChain");
-py::class_<raisin::RayraiGlobalAsset::SharedGpuAssetStats>(m.attr("RayraiGlobalAsset"), "SharedGpuAssetStats");
 }
 }

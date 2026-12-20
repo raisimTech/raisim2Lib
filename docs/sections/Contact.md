@@ -55,7 +55,7 @@ normal (`getNormal()`) are expressed in the world frame; the normal points from 
 The impulse (`getImpulse()`) is the impulse acting on objectA, expressed in the **contact frame**;
 objectB receives the negated impulse. Divide it by the time step to obtain a force.
 A contact frame is defined such that its z-axis is collinear with the contact normal and its origin is at the contact point.
-Its x- and y-axes are chosen arbitrarily.
+The tangents follow the material axis for anisotropic sliding friction. Otherwise their orientation is arbitrary.
 `getContactFrame()` returns the transpose of the contact frame's rotation: each row is a contact-frame axis in world coordinates.
 Here is a more detailed example:
 
@@ -89,6 +89,61 @@ for(auto& contact: anymal->getContacts()) {
 `getImpulse()` dereferences an internal pointer that is set only for contacts of awake dynamic
 objects during `World::integrate()`. Check `getImpulsePtr()` for `nullptr` before reading
 impulses on kinematic objects or before the first integration step.
+
+## Persistent contact history
+
+Enable tracking to follow a rigid contact across steps, even when collision
+detection returns the points in a different order. It is off by default.
+Area and tangential compliance automatically track their own contacts.
+
+```cpp
+world.setContactTrackingEnabled(true, .02);
+world.integrate();
+for (const auto& point : foot->getContacts()) {
+  const auto history = world.getContactHistory(point.getIndexContactProblem());
+  if (history) std::cout << history->id << " " << history->age << " s\n";
+}
+```
+
+```python
+world.setContactTrackingEnabled(True, max_distance=.02)
+world.integrate()
+for point in foot.getContacts():
+    h = world.getContactHistory(point.getIndexContactProblem())
+    if h is not None:
+        print(h["id"], h["age"], h["slip_distance"])
+```
+
+| C++ field | Python key | Meaning |
+| --- | --- | --- |
+| `id` | `id` | Nonzero world-local ID, shared by the two object entries |
+| `age` | `age` | Seconds since first detection, including the completed step |
+| `slipDistance` | `slip_distance` | Integrated magnitude of relative tangential velocity, in metres, including elastic motion |
+| `tangentialDisplacement` | `tangential_displacement` | Signed accumulated tangential motion in metres |
+| `elasticDisplacement` | `elastic_displacement` | Recoverable tangential spring displacement in metres |
+| `area` | `area` | Sample area in m², zero for ordinary point contact |
+
+Vectors are in world coordinates, with object A moving relative to B. Negate
+them for object B's perspective. The tracker transports them with the surface
+frames and integrates post-solve point velocity. The two objects may exchange
+roles across steps. The contact problem index is valid only for this step.
+
+The tracker considers the same two collision shapes, checks normal alignment,
+and matches points one-to-one in order of increasing distance. Both local
+anchors must stay within the matching tolerance (default 2 cm). A fast slide,
+a sharp change of normal or an ambiguous cluster of close points may start a
+new ID. Set the tolerance high enough for the expected travel in one step
+and small enough to distinguish nearby features. A gap in detection ends a
+track. Sleeping contacts retain their history and elastic deflection until
+wake-up, but supply no contact rows while asleep. Speculative CCD rows,
+particle contacts and deformable soil are excluded.
+
+`integrate1()` exposes the proposed ID and history through the previous step.
+`integrate2()` commits elapsed time and motion. Discarding preparation does
+not advance the history. Call `clearContactHistory()` outside a split step
+when resetting an episode. Checkpoints restore history and the next ID.
+XML stores the settings as `contact_tracking` and `contact_match_distance`
+on `<simulation>`. Solver warm starts are independent of this history.
 
 ## Collision detection details
 

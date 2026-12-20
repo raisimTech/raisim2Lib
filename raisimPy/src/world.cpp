@@ -8,6 +8,7 @@
 
 
 #include "nanobind_helpers.hpp"
+#include "anisotropic_friction.hpp"
 
 #include <cstdint>
 #include <iostream>
@@ -1233,9 +1234,18 @@ void init_world(py::module_ &m) {
 	    )mydelimiter",
            py::arg("obj"))
 
-      .def("integrate",
-           &raisim::World::integrate,
-           "this function is simply calling both `integrate1()` and `integrate2()` one-by-one.")
+#if RAISIMPY_HAS_ENVIRONMENT
+      .def("addEnvironment", [](raisim::World& self, py::type_object type, py::args args, py::kwargs kwargs) {
+        if (self.hasEnvironment()) throw std::logic_error("world already has an environment");
+        auto handle = type.attr("attach")(py::cast(&self, py::rv_policy::reference), *args, **kwargs);
+        if (!self.hasEnvironment()) throw std::logic_error("environment factory did not attach to the world");
+        return handle;
+      }, "Attach a native environment using its class's attach(world, ...) factory.")
+      .def("hasEnvironment", &raisim::World::hasEnvironment)
+      .def("removeEnvironment", &raisim::World::removeEnvironment)
+#endif
+      .def("integrate", &raisim::World::integrate,
+           "Advance one physics step, including any attached environment.")
 
       .def("integrate1", &raisim::World::integrate1, R"mydelimiter(
         It performs:
@@ -1700,6 +1710,7 @@ void init_world(py::module_ &m) {
            py::arg("material") = "", py::arg("collision_group") = 1,
            py::arg("collision_mask") = CollisionGroup(-1), py::rv_policy::reference_internal);
 #endif
+  bindContactMaterials(world);
   init_world_extensions(m, world);
   init_particle_world(world);
 

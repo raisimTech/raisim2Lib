@@ -30,6 +30,25 @@ if(EMSCRIPTEN)
     raisim_web_add_license(crate_blast)
 endif()
 
+if(EMSCRIPTEN)
+    file(STRINGS "${RAISIM_WASM_SDK}/include/raisim/World.hpp" contact_api
+         REGEX "void setMaterialPairTangentialCompliance")
+    if(contact_api)
+        add_custom_target(contact_examples)
+        function(add_contact_page name title)
+            add_executable(${name} EXCLUDE_FROM_ALL "../examples/src/rayrai/dynamics/${name}.cpp")
+            set_target_properties(${name} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${name}")
+            rayrai_add_web_app(${name} TITLE "${title}")
+            add_dependencies(contact_examples ${name})
+        endfunction()
+        add_contact_page(rayrai_contact_drop "RaiSim | Compliant sphere drop")
+        add_contact_page(rayrai_contact_corners "RaiSim | Per-contact stiffness")
+        add_contact_page(rayrai_contact_shear "RaiSim | Elastic shear and recovery")
+    else()
+        message(STATUS "Skipping compliant contact examples because the WebAssembly SDK lacks contact compliance")
+    endif()
+endif()
+
 # A tank survival game drawn by Rayrai. It reads its models, textures and font from raisim2Lib/rsc. On the
 # web page they are files next to the page (tank_survival-assets/, about 110 MB without Rayrai's local
 # mesh caches) that it downloads into /assets before the game starts; the page is tank_survival.html,

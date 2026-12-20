@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_016(py::module_& m) {
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"particleTrailTaper", &raisin::Material::particleTrailTaper);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"particleTrailWorldDirection", &raisin::Material::particleTrailWorldDirection);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"fixedSize", &raisin::Material::fixedSize);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"fixedSizeScale", &raisin::Material::fixedSizeScale);}
+{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"usePointSize", &raisin::Material::usePointSize);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"pointSize", &raisin::Material::pointSize);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"useZClipScale", &raisin::Material::useZClipScale);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"zClipScale", &raisin::Material::zClipScale);}
@@ -52,10 +57,5 @@ void define_016(py::module_& m) {
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"foliageDepthLodViewCount", &raisin::Material::foliageDepthLodViewCount);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"foliageDepthLodBlendWidth", &raisin::Material::foliageDepthLodBlendWidth);}
 {auto c=bound_class<raisin::Material>(m, "Material"); field(c,"foliageTransmissionStrength", &raisin::Material::foliageTransmissionStrength);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"foliageTransmissionColor", &raisin::Material::foliageTransmissionColor);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"foliageWeatherResponse", &raisin::Material::foliageWeatherResponse);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"foliageWetResponse", &raisin::Material::foliageWetResponse);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"foliageSnowResponse", &raisin::Material::foliageSnowResponse);}
-{auto c=bound_class<raisin::Material>(m, "Material"); field(c,"weatherAffectsWetness", &raisin::Material::weatherAffectsWetness);}
 }
 }

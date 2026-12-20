@@ -2,6 +2,11 @@
 #include "conversion.hpp"
 namespace rayrai_py {
 void define_021(py::module_& m) {
+{auto c=bound_class<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot"); default_constructor(c);}
+{auto c=bound_class<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot"); field(c,"simTime", &raisin::PhysicsSnapshot::simTime);}
+{auto c=bound_class<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot"); field(c,"configuration", &raisin::PhysicsSnapshot::configuration);}
+{auto c=bound_class<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot"); field(c,"topologyRevision", &raisin::PhysicsSnapshot::topologyRevision);}
+{auto c=bound_class<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot"); field(c,"objects", &raisin::PhysicsSnapshot::objects);}
 {auto c=bound_class<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot"); field(c,"tendons", &raisin::PhysicsSnapshot::tendons);}
 {auto c=bound_class<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot"); field(c,"explosions", &raisin::PhysicsSnapshot::explosions);}
 {auto c=bound_class<raisin::PhysicsSnapshot>(m, "PhysicsSnapshot"); field(c,"projectiles", &raisin::PhysicsSnapshot::projectiles);}
@@ -38,24 +43,47 @@ bound_class<Handle<raisin::PointCloud>>(m, "PointCloud").def("setRenderedPointSt
 bound_class<Handle<raisin::PointCloud>>(m, "PointCloud").def("renderedPointStride", [](Handle<raisin::PointCloud>& self) { auto state=self.state; Guard guard(state);  decltype(auto) result=self.get().renderedPointStride(); return wrap(state,result); }, "/// @return Current point stride (>= 1).\nC++: size_t () const");
 bound_class<Handle<raisin::PointCloud>>(m, "PointCloud").def("enable", [](Handle<raisin::PointCloud>& self, Arg<bool> a0) { auto state=self.state; Guard guard(state); decltype(auto) n0=unwrap<bool>(a0,state); self.get().enable(n0); return py::none(); }, py::arg("enable"), "/**\n   * @brief Enable or disable rendering.\n   * @param enable True to enable.\n   */\nC++: void (bool)");
 bound_class<Handle<raisin::PointCloud>>(m, "PointCloud").def("notifyDataChanged", [](Handle<raisin::PointCloud>& self) { auto state=self.state; Guard guard(state);  self.get().notifyDataChanged(); return py::none(); }, "/**\n   * @brief Bump the render revision after a direct mutation of `positions` or `colors`.\n   *\n   * `setCategory()`, `enable()`, `setMaxRenderedPoints()` already bump the\n   * revision themselves; this method is for the public `positions` /\n   * `colors` vectors, which the setter pattern does not cover.\n   */\nC++: void ()");
-{auto c=bound_class<raisin::ProjectedDecal>(m, "ProjectedDecal"); default_constructor(c);}
-{auto c=bound_class<raisin::ProjectedDecal>(m, "ProjectedDecal"); field(c,"center", &raisin::ProjectedDecal::center);}
-{auto c=bound_class<raisin::ProjectedDecal>(m, "ProjectedDecal"); field(c,"halfExtents", &raisin::ProjectedDecal::halfExtents);}
-{auto c=bound_class<raisin::ProjectedDecal>(m, "ProjectedDecal"); field(c,"orientation", &raisin::ProjectedDecal::orientation);}
-{auto c=bound_class<raisin::ProjectedDecal>(m, "ProjectedDecal"); field(c,"color", &raisin::ProjectedDecal::color);}
-{auto c=bound_class<raisin::ProjectedDecal>(m, "ProjectedDecal"); field(c,"edgeFade", &raisin::ProjectedDecal::edgeFade);}
-{auto c=bound_class<raisin::ProjectedDecal>(m, "ProjectedDecal"); field(c,"normalFade", &raisin::ProjectedDecal::normalFade);}
-{auto c=bound_class<raisin::ProjectedDecal>(m, "ProjectedDecal"); field(c,"upperFade", &raisin::ProjectedDecal::upperFade);}
-{auto c=bound_class<raisin::ProjectedDecal>(m, "ProjectedDecal"); field(c,"lowerFade", &raisin::ProjectedDecal::lowerFade);}
-{auto c=bound_class<raisin::ProjectedDecal>(m, "ProjectedDecal"); field(c,"albedoMap", &raisin::ProjectedDecal::albedoMap);}
-{auto c=bound_class<raisin::ProjectedDecal>(m, "ProjectedDecal"); field(c,"emissionMap", &raisin::ProjectedDecal::emissionMap);}
-{auto c=bound_class<raisin::ProjectedDecal>(m, "ProjectedDecal"); field(c,"normalMap", &raisin::ProjectedDecal::normalMap);}
-{auto c=bound_class<raisin::ProjectedDecal>(m, "ProjectedDecal"); field(c,"ormMap", &raisin::ProjectedDecal::ormMap);}
-{auto c=bound_class<raisin::ProjectedDecal>(m, "ProjectedDecal"); field(c,"textureUvScaleOffset", &raisin::ProjectedDecal::textureUvScaleOffset);}
-{auto c=bound_class<raisin::ProjectedDecal>(m, "ProjectedDecal"); field(c,"albedoMix", &raisin::ProjectedDecal::albedoMix);}
-{auto c=bound_class<raisin::ProjectedDecal>(m, "ProjectedDecal"); field(c,"emissionEnergy", &raisin::ProjectedDecal::emissionEnergy);}
-{auto c=bound_class<raisin::ProjectedDecal>(m, "ProjectedDecal"); field(c,"normalStrength", &raisin::ProjectedDecal::normalStrength);}
-{auto c=bound_class<raisin::ProjectedDecal>(m, "ProjectedDecal"); field(c,"ormStrength", &raisin::ProjectedDecal::ormStrength);}
-{auto c=bound_class<raisin::ProjectedDecal>(m, "ProjectedDecal"); field(c,"distanceFadeEnabled", &raisin::ProjectedDecal::distanceFadeEnabled);}
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+m.attr("PointLightGrid").attr("capacity")=py::cast(raisin::PointLightGrid::capacity);
+#endif
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+m.attr("PointLightGrid").attr("side")=py::cast(raisin::PointLightGrid::side);
+#endif
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+m.attr("PointLightGrid").attr("words")=py::cast(raisin::PointLightGrid::words);
+#endif
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+bound_class<raisin::PointLightGrid>(m, "PointLightGrid").def("__init__", [](raisin::PointLightGrid* self, Arg<const std::vector<raisin::GridPointLight> &> a0){ auto state=current_state(); Guard guard(state,false); decltype(auto) n0=unwrap<const std::vector<raisin::GridPointLight> &>(a0,state); new(self) raisin::PointLightGrid(n0); }, py::arg("lights"));
+#endif
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+{auto c=bound_class<raisin::PointLightGrid>(m, "PointLightGrid"); field(c,"count", &raisin::PointLightGrid::count);}
+#endif
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+{auto c=bound_class<raisin::PointLightGrid>(m, "PointLightGrid"); field(c,"mapping", &raisin::PointLightGrid::mapping);}
+#endif
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+{auto c=bound_class<raisin::PointLightGrid>(m, "PointLightGrid"); field(c,"data", &raisin::PointLightGrid::data);}
+#endif
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+{auto c=bound_class<raisin::PrecipitationCover>(m, "PrecipitationCover"); default_constructor(c);}
+#endif
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+bound_class<raisin::PrecipitationCover>(m, "PrecipitationCover").def("set", [](raisin::PrecipitationCover& self, Arg<const std::vector<raisin::PrecipitationRoof> &> a0) { auto state=current_state(); Guard guard(state,false); decltype(auto) n0=unwrap<const std::vector<raisin::PrecipitationRoof> &>(a0,state); self.set(n0); return py::none(); }, py::arg("roofs"), "\nC++: void (const std::vector<PrecipitationRoof> &)");
+#endif
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+bound_class<raisin::PrecipitationCover>(m, "PrecipitationCover").def("exposure", [](raisin::PrecipitationCover& self, Arg<glm::vec<3, float>> a0) { auto state=current_state(); Guard guard(state,false); decltype(auto) n0=unwrap<glm::vec<3, float>>(a0,state); decltype(auto) result=self.exposure(n0); return wrap(state,result); }, py::arg("p"), "\nC++: float (glm::vec3) const");
+#endif
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+{auto c=bound_class<raisin::PrecipitationRoof>(m, "PrecipitationRoof"); default_constructor(c);}
+#endif
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+{auto c=bound_class<raisin::PrecipitationRoof>(m, "PrecipitationRoof"); field(c,"center", &raisin::PrecipitationRoof::center);}
+#endif
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+{auto c=bound_class<raisin::PrecipitationRoof>(m, "PrecipitationRoof"); field(c,"halfExtent", &raisin::PrecipitationRoof::halfExtent);}
+#endif
+#if RAISIMPY_HAS_SCENE_LIGHTS_AND_WEATHER
+{auto c=bound_class<raisin::PrecipitationRoof>(m, "PrecipitationRoof"); field(c,"height", &raisin::PrecipitationRoof::height);}
+#endif
 }
 }
