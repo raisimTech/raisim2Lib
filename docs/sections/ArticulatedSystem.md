@@ -30,6 +30,7 @@ Here, a "body" denotes a rigid body composed of one or more "links" that are rig
 - [Closed-Loop Systems](./articulated_system/ClosedLoopSystems.md)
 - [Mimic Joints](./articulated_system/MimicJoints.md)
 - [Tracks](./articulated_system/Tracks.md)
+- [Mounted Lights](./articulated_system/MountedLights.md)
 - [ArticulatedSystem API](./articulated_system/API.md)
 
 **TL;DR**

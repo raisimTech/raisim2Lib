@@ -6203,6 +6203,23 @@ class ArticulatedSystem(Object):
             orientation (np.array[float[3]], np.array[float[4]], np.array[float[3,3]]): orientation offset.
         """
 
+    def setLights(self, lights: Sequence[LightDefinition]) -> None: ...
+    def getLights(self) -> list[LightDefinition]: ...
+    def getLightIndex(self, name: str) -> int: ...
+    def getLightPose(self, index: int) -> tuple[NDArray, NDArray]: ...
+    @overload
+    def setLightEnabled(self, index: int, enabled: bool) -> None: ...
+    @overload
+    def setLightEnabled(self, name: str, enabled: bool) -> None: ...
+    @overload
+    def setLightIntensity(self, index: int, intensity: float) -> None: ...
+    @overload
+    def setLightIntensity(self, name: str, intensity: float) -> None: ...
+    @overload
+    def setLightColor(self, index: int, color: Sequence[float]) -> None: ...
+    @overload
+    def setLightColor(self, name: str, color: Sequence[float]) -> None: ...
+
     def setThrusters(self, thrusters: Sequence[ThrusterDefinition]) -> None: ...
 
     def getThrusters(self) -> list[ThrusterDefinition]: ...
@@ -6558,6 +6575,28 @@ class JoinOptions:
 
     @childPrefix.setter
     def childPrefix(self, arg: str, /) -> None: ...
+
+class MountedDevice:
+    name: str
+    link: str
+    enabled: bool
+    position: NDArray
+    orientation: NDArray
+
+class LightDefinition(MountedDevice):
+    class Type(enum.Enum):
+        POINT = 0
+        SPOT = 1
+        AREA = 2
+
+    type: Type
+    color: NDArray
+    intensity: float
+    range: float
+    innerConeAngle: float
+    outerConeAngle: float
+    areaSize: NDArray
+    castsShadows: bool
 
 class ThrusterDefinition:
     """

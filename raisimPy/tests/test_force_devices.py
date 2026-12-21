@@ -39,6 +39,30 @@ class ForceDeviceTests(unittest.TestCase):
         self.world.setTimeStep(0.001)
         self.world.setGravity(np.zeros(3))
 
+    @unittest.skipUnless(hasattr(r, "LightDefinition"), "requires mounted lights")
+    def test_mounted_light(self):
+        robot = self.world.addArticulatedSystem(DRONE)
+        light = r.LightDefinition()
+        light.name, light.link = "beam", "base"
+        light.position = np.array([0.1, 0., 0.])
+        light.orientation = np.array([[0., -1., 0.], [1., 0., 0.], [0., 0., 1.]])
+        robot.setLights([light])
+        index = robot.getLightIndex("beam")
+        self.assertEqual(index, 0)
+        robot.setLightEnabled("beam", False)
+        robot.setLightColor(index, [0.5, 0.6, 0.7])
+        robot.setLightIntensity("beam", 2.)
+        state = robot.getLights()[0]
+        self.assertFalse(state.enabled)
+        self.assertEqual(state.intensity, 2.)
+        self.assertEqual(state.type, r.LightDefinition.Type.SPOT)
+        np.testing.assert_allclose(state.color, [0.5, 0.6, 0.7])
+        pos, rot = robot.getLightPose(index)
+        np.testing.assert_allclose(pos, light.position)
+        np.testing.assert_allclose(rot, light.orientation)
+        robot.setLights([])
+        self.assertEqual(robot.getLights(), [])
+
     def test_thruster_pushes_and_turns_its_link(self):
         drone = self.world.addArticulatedSystem(DRONE)
         drone.setGeneralizedCoordinate(np.array([0., 0., 1., 1., 0., 0., 0.]))

@@ -56,6 +56,7 @@
   "rayrai_pointcloud_animation": {"crop": {"cx": 0.5, "cy": 0.45, "zoom": 1.3}, "kind": "rayrai", "start": 1.5},
   "rayrai_quality_lighting": {"kind": "rayrai", "start": 1.5},
   "rayrai_watch_macro": {"kind": "rayrai", "start": 0.2, "seconds": 6},
+  "rayrai_mounted_lights": {"kind": "rayrai", "args": ["--sweep"], "start": 1.5, "crop": {"cx": 0.45}},
   "rayrai_rgb_camera": {"kind": "rayrai", "start": 1.5},
   "rayrai_contact_drop": {"kind": "rayrai", "start": 0, "seconds": 6, "every_frame": true, "fps": 40, "crop": {"trim": 0, "dur": 5.5}},
   "rayrai_contact_corners": {"kind": "rayrai", "start": 0, "seconds": 5, "every_frame": true, "fps": 40, "crop": {"trim": 0, "dur": 5}},
