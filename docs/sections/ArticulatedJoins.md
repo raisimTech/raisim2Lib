@@ -92,7 +92,7 @@ set.
 | Geometry | Collision shapes, materials, collision groups and masks, fluid coefficients, visual shapes and colors (a single body's numeric `"r, g, b, a"` appearance) |
 | Joints | Types, axes, limits, damping, friction, every spring, rotor inertia, effort and velocity limits, fixed-link frames, and the forces, damping and limits of a floating base that stays the base |
 | Control | Control mode, PD gains and targets, feedforward forces, actuators with their motor operating regions and torques |
-| Devices | [Thrusters and grippers](./articulated_system/ThrustersAndGrippers.md) on their links, with their thrusts and whether each gripper is on |
+| Devices | [Thrusters and grippers](./articulated_system/ThrustersAndGrippers.md) on their links, with their thrusts and whether each gripper is on. [Mounted lights](./articulated_system/MountedLights.md) keep their pose and current settings. |
 | Constraints | Pin, equality and mimic constraints of the robot descriptions, and earlier loop joints |
 | Other | Ignored collision pairs, body segmentation labels, body temperatures and emissivities (a body's own value stays its own), the parent's [command delay](./articulated_system/DynamicsAndControl.md#command-delay) (the child's when the parent is a single body or the world; waiting commands are discarded and the newest act at once), integration scheme, inverse-dynamics and motor-region settings |
 

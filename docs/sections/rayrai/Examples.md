@@ -25,6 +25,7 @@ Quick map to the current rayrai-related targets:
 - `rayrai_complete_showcase`: broad in-process scene with a sensored ANYmal
   that combines RGB/depth cameras, raw buffer readback, LiDAR visualization,
   camera frustums, instancing, and custom visuals.
+- [`rayrai_mounted_lights`](../examples/rayrai/rayrai_mounted_lights.md) shows two independently controlled spotlights and a live RGB view on a Go1.
 - `rayrai_rgb_camera` / `rayrai_depth_camera` /
   `rayrai_lidar_pointcloud` / `rayrai_aruco_marker`: robot-attached RGB
   rendering, depth readback, LiDAR point-cloud visualization, and marker

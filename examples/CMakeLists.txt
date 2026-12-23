@@ -249,6 +249,15 @@ target_compile_features(articulated_join PRIVATE cxx_std_20)
 create_rayrai_executable(rayrai_basic_scene src/rayrai/getting_started/rayrai_basic_scene.cpp)
 create_rayrai_executable(rayrai_complete_showcase src/rayrai/getting_started/rayrai_complete_showcase.cpp)
 
+# Devices.
+foreach(_dir IN LISTS _raisim_include_dirs)
+    if(EXISTS "${_dir}/raisim/devices/Light.hpp")
+        create_rayrai_executable(rayrai_mounted_lights src/rayrai/sensors/rayrai_mounted_lights.cpp)
+        target_compile_features(rayrai_mounted_lights PRIVATE cxx_std_20)
+        break()
+    endif()
+endforeach()
+
 # Sensors.
 create_rayrai_executable(rayrai_rgb_camera src/rayrai/sensors/rayrai_rgb_camera.cpp)
 create_rayrai_executable(rayrai_depth_camera src/rayrai/sensors/rayrai_depth_camera.cpp)

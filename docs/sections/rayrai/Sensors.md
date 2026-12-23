@@ -273,7 +273,8 @@ batch.writeLidarToSensor(0);  // optional: SpinningLidar::getScan() as the CPU c
   of its target matches exactly.
 - RGB cameras are shaded for training, not for looks: the albedo of each
   surface (object or mesh color, vertex colors, albedo texture) lit by an
-  ambient term and one directional light, without shadows, reflections, fog or
+  ambient term, one directional light and up to 16 [mounted lights](../articulated_system/MountedLights.md)
+  per World, without shadows, reflections, fog or
   post-processing, gamma encoded, on a uniform background (`setRgbLighting()`
   sets the light, the background and the gamma). Per-World
   [appearance randomization](#appearance-randomization) varies them and the
