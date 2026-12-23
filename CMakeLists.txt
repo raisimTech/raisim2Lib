@@ -24,6 +24,7 @@ if(DEFINED CACHE{RAISIM_VERSION} AND NOT "${RAISIM_VERSION}" VERSION_EQUAL "${_r
     )
 endif()
 set(RAISIM_VERSION 2.23.0 CACHE STRING "Raisim release version to download.")
+include("${CMAKE_CURRENT_LIST_DIR}/cmake/RaisimLinuxClang.cmake")
 project(raisim VERSION ${RAISIM_VERSION} LANGUAGES CXX)
 # Include CMake helper modules
 include(GNUInstallDirs)
