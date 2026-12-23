@@ -4,6 +4,21 @@
 
 *The parked cars in this scene are licensed under CC BY 4.0 and credited in [Asset Credits](../../AssetCredits.md#city-cars).*
 
+## Weathered surfaces
+
+Run `rayrai_city --weathered` with a Rayrai build that supports surface layers.
+Rain darkens the road and streaks the walls near ground level. The lighter fog keeps distant facades visible. A pair of tyre tracks curves past the robot in the bundled scene.
+ANYmal leaves marks where its feet press against the floor as it moves. The viewer keeps
+the marks until the decal list is cleared or the window closes. Once the list
+is full, it stops accepting new marks.
+
+![ANYmal on the rain-soaked street with tyre marks](../../../../rsc/docs/image/city_rain.png)
+
+Use `--live-gi` alone or with `--weathered` to capture
+[camera-following diffuse bounce](../../rayrai/Lighting.md#camera-following-diffuse-bounce).
+The renderer reuses stable probe grids. Moving objects refresh one face per frame.
+The image above uses `--weathered` alone.
+
 ## Overview
 
 A photoreal city of 17 blocks and 105 buildings, built only from free assets

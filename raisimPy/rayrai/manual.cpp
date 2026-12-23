@@ -167,9 +167,105 @@ void valid_resolution(int w, int h) {
     throw std::invalid_argument(
         "Resolution must be positive and no larger than GL_MAX_TEXTURE_SIZE.");
 }
+template<class Settings, class WindowHandle>
+void bind_path_tracing(py::module_& m, py::class_<WindowHandle>& window) {
+  if constexpr (requires(WindowHandle& view, Settings& q) {
+                  q.pathTracingEnabled;
+                  view.get().pathTracingSampleCount();
+                  view.get().setPathTracingSettings(q);
+                }) {
+    auto c = bound_class<Settings>(m, "RenderQualitySettings");
+    if (!py::hasattr(c, "pathTracingEnabled")) {
+      field(c, "pathTracingEnabled", &Settings::pathTracingEnabled);
+      field(c, "pathTracingSamples", &Settings::pathTracingSamples);
+      field(c, "pathTracingMaxSamples", &Settings::pathTracingMaxSamples);
+      field(c, "pathTracingMaxBounces", &Settings::pathTracingMaxBounces);
+      field(c, "pathTracingApertureRadius", &Settings::pathTracingApertureRadius);
+      field(c, "pathTracingSeed", &Settings::pathTracingSeed);
+      field(c, "pathTracingDenoise", &Settings::pathTracingDenoise);
+      field(c, "pathTracingRevision", &Settings::pathTracingRevision);
+    }
+    if constexpr (requires(Settings& q) { q.pathTracingTextureBudgetMiB; }) {
+      if (!py::hasattr(c, "pathTracingTextureBudgetMiB"))
+        field(c, "pathTracingTextureBudgetMiB", &Settings::pathTracingTextureBudgetMiB);
+    }
+    if constexpr (requires(WindowHandle& view) { view.get().pathTracingDiagnostics(); }) {
+      if (!py::hasattr(window, "pathTracingDiagnostics")) {
+        window.def("pathTracingDiagnostics", [](WindowHandle& view) {
+          Guard guard(view.state);
+          const auto stats = view.get().pathTracingDiagnostics();
+          py::dict result;
+          result["meshes"] = stats.meshes;
+          result["instances"] = stats.instances;
+          result["triangles"] = stats.triangles;
+          result["instancedTriangles"] = stats.instancedTriangles;
+          result["meshBuilds"] = stats.meshBuilds;
+          result["instanceBuild"] = stats.instanceBuild;
+          result["instanceRefit"] = stats.instanceRefit;
+          result["textureBytes"] = stats.textureBytes;
+          result["uploadedBytes"] = stats.uploadedBytes;
+          result["accumulatedSamples"] = stats.accumulatedSamples;
+          return result;
+        });
+      }
+    }
+    if (!py::hasattr(window, "setPathTracingSettings")) {
+      window.def("setPathTracingSettings", [](WindowHandle& view, const Settings& settings) {
+        Guard guard(view.state);
+        view.get().setPathTracingSettings(settings);
+      }, py::arg("settings"));
+    }
+    using Overrides = raisin::RayraiWindow::RenderOverrides;
+    if constexpr (requires(WindowHandle& view, raisin::Camera& camera, const Overrides& ov) {
+                    view.get().renderPathTracingExposureSample(camera, ov, 0, 1);
+                  }) {
+      if (!py::hasattr(window, "renderPathTracingExposureSample")) {
+        window.def("renderPathTracingExposureSample", [](WindowHandle& view, Arg<raisin::Camera&> camera,
+                                                        Arg<const Overrides&> options, int index, int timeSamples) {
+          Guard guard(view.state);
+          WorldLock worldLock(view.state);
+          view.get().renderPathTracingExposureSample(unwrap<raisin::Camera&>(camera, view.state),
+              unwrap<const Overrides&>(options, view.state), index, timeSamples);
+        }, py::arg("camera"), py::arg("ov"), py::arg("index"), py::arg("timeSamples"),
+           "Accumulate one motion-blur time sample. Set poses first and supply indices from zero in order.");
+      }
+    }
+    if (!py::hasattr(window, "pathTracingSampleCount")) {
+      window.def("pathTracingSampleCount", [](WindowHandle& view) {
+        Guard guard(view.state);
+        return view.get().pathTracingSampleCount();
+      });
+    }
+  }
+}
+template<class Settings, class WindowHandle>
+void bind_surface_settings(py::module_& m, py::class_<WindowHandle>& window) {
+  if constexpr (requires(WindowHandle& view, const Settings& settings) {
+                  view.get().setSurfaceAndBounceSettings(settings);
+                }) {
+    auto c = bound_class<Settings>(m, "RenderQualitySettings");
+    if (!py::hasattr(c, "surfaceVariation")) {
+      field(c, "surfaceVariation", &Settings::surfaceVariation);
+      field(c, "surfaceDust", &Settings::surfaceDust);
+      field(c, "surfaceStaining", &Settings::surfaceStaining);
+      field(c, "surfaceWaterline", &Settings::surfaceWaterline);
+      field(c, "surfaceFeatureSize", &Settings::surfaceFeatureSize);
+      field(c, "cameraIrradianceStrength", &Settings::cameraIrradianceStrength);
+      field(c, "cameraIrradianceRadius", &Settings::cameraIrradianceRadius);
+    }
+    if (!py::hasattr(window, "setSurfaceAndBounceSettings")) {
+      window.def("setSurfaceAndBounceSettings", [](WindowHandle& view, const Settings& settings) {
+        Guard guard(view.state);
+        view.get().setSurfaceAndBounceSettings(settings);
+      }, py::arg("settings"));
+    }
+  }
+}
 } // namespace
 void bind_manual(py::module_ &m) {
   auto c = bound_class<Viewer>(m, "RayraiWindow");
+  bind_path_tracing<raisin::RenderQualitySettings>(m, c);
+  bind_surface_settings<raisin::RenderQualitySettings>(m, c);
   c.def(
       "__init__",
       [](Viewer *self, std::shared_ptr<raisim::World> world, int width,

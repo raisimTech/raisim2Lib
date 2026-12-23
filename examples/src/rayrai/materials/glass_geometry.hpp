@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Raion Robotics Inc. All rights reserved.
 #pragma once
 #include <cmath>
+#include <utility>
 #include <vector>
 
 #include "rayrai/OpenGLMesh.hpp"
@@ -12,7 +13,9 @@ struct Geometry {
   std::shared_ptr<OpenGLMesh> cpuMesh() const { return OpenGLMesh::createCpuGeometry(vertices, indices, {}, glm::vec4(1), false); }
   std::shared_ptr<std::vector<std::shared_ptr<OpenGLMesh>>> meshes() const {
     auto result = std::make_shared<std::vector<std::shared_ptr<OpenGLMesh>>>();
-    result->push_back(std::make_shared<OpenGLMesh>(vertices, indices));
+    auto mesh = OpenGLMesh::createCpuGeometry(vertices, indices, {}, glm::vec4(1));
+    mesh->uploadPreparedGeometry(false);
+    result->push_back(std::move(mesh));
     return result;
   }
   void quad(const std::array<glm::vec3, 4>& p, const std::array<glm::vec3, 4>& n) {

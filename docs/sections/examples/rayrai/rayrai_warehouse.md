@@ -4,6 +4,31 @@
 
 *The forklift, pallet jack, pallets and cartons are licensed under CC BY 4.0 and credited in [Asset Credits](../../AssetCredits.md#warehouse).*
 
+## Weathered surfaces
+
+Run `rayrai_warehouse --weathered` with a Rayrai build that supports surface layers.
+The bundled warehouse uses cool pools of light under the ceiling fixtures
+and a warm spotlight on ANYmal. Elevated lights illuminate the carton faces
+without casting a stripe down the floor. A light coat of dust preserves the
+concrete texture beside the forklift scuffs and dashed lane marking.
+A custom scene keeps its own lighting and skips the warehouse markings.
+ANYmal leaves marks where its feet press against the floor as it moves. The viewer keeps
+the marks until the decal list is cleared or the window closes. Once the list
+is full, it stops accepting new marks.
+
+![Scuffed warehouse floor with lane markings beside ANYmal](../../../../rsc/docs/image/warehouse_weathered.png)
+
+Use `--live-gi` alone or with `--weathered` to capture
+[camera-following diffuse bounce](../../rayrai/Lighting.md#camera-following-diffuse-bounce).
+The renderer reuses stable probe grids. Moving objects refresh one face per frame.
+The image above uses `--weathered` alone.
+
+Run `rayrai_warehouse --weathered --live-gi` and compare the carton
+faces under the left rack and the concrete around ANYmal after the first
+sixteen frames.
+
+![Live diffuse bounce in the warehouse aisle](../../../../rsc/docs/image/warehouse_live_gi.png)
+
 ## Overview
 
 A photoreal warehouse with pallet racks, forklifts and a loading dock, stored

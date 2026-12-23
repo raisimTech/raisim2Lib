@@ -216,6 +216,21 @@ else:
         self.assertEqual(returns[('getRawImage', 'raisimpy.SegmentationCamera')], images + ' | None')
         self.assertEqual(returns[('readSegmentation', None)], images)
 
+    def test_path_tracing_camera_settings(self):
+        tree = ast.parse((ROOT / 'raisimPy/typings/raisimpy_rayrai/__init__.pyi').read_text())
+        settings = [node for node in ast.walk(tree)
+                    if isinstance(node, ast.ClassDef) and node.name == 'RenderQualitySettings']
+        self.assertEqual(len(settings), 2)
+        for cls in settings:
+            methods = [m for m in cls.body
+                       if isinstance(m, ast.FunctionDef) and m.name == 'pathTracingApertureRadius']
+            self.assertEqual([ast.unparse(m.returns) for m in methods], ['float', 'None'])
+        if hasattr(self.rr.RayraiWindow, 'renderPathTracingExposureSample'):
+            q = self.rr.RenderQualitySettings()
+            self.assertEqual(q.pathTracingApertureRadius, 0.)
+            q.pathTracingApertureRadius = .075
+            self.assertAlmostEqual(q.pathTracingApertureRadius, .075)
+
     def test_stub_new_readback_returns(self):
         tree = ast.parse((ROOT / 'raisimPy/typings/raisimpy_rayrai/__init__.pyi').read_text())
         returns = {}
@@ -680,6 +695,35 @@ class RayraiRenderTests(unittest.TestCase):
         thread.join()
         self.assertEqual(len(errors), 1)
         self.assertIn('thread', errors[0])
+
+    @unittest.skipUnless(os.environ.get('RAISIMPY_TEST_VULKAN') == '1',
+                         "Set RAISIMPY_TEST_VULKAN=1 on a Vulkan ray-query device")
+    def test_path_tracing_exposure(self):
+        rr = self.rr
+        world = raisim.World()
+        world.addGround()
+        viewer = rr.RayraiWindow(world, 96, 64, visible=False)
+        try:
+            sphere = viewer.addVisualSphere('exposure', .4)
+            sphere.setDetectable(True)
+            q = viewer.getRenderQualitySettings()
+            q.pathTracingEnabled = True
+            q.pathTracingSamples = 2
+            q.pathTracingMaxSamples = 8
+            q.pathTracingApertureRadius = .02
+            viewer.setPathTracingSettings(q)
+            camera = viewer.getCamera()
+            camera.setDOFParams(3., 0., 0.)
+            options = rr.RayraiWindow.RenderOverrides()
+            for i in range(4):
+                sphere.setPosition(i * .2, 0., .5)
+                viewer.renderPathTracingExposureSample(camera, options, i, 4)
+                self.assertEqual(viewer.pathTracingSampleCount(), 2 * (i + 1))
+            self.assertEqual(camera.readRgba().shape, (64, 96, 4))
+            viewer.renderWithExternalCamera(camera, options)
+            self.assertEqual(viewer.pathTracingSampleCount(), 2)
+        finally:
+            viewer.close()
 
     def test_external_camera_color_and_depth(self):
         rr, v = self.rr, self.viewer
