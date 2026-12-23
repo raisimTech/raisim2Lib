@@ -88,6 +88,34 @@ Most of these knobs are populated automatically by the Assimp/glTF importer
 be constructed directly when in-process code needs a specific shading mode, as
 the next section shows.
 
+## Surface weathering
+
+Use the render settings to break up repeating PBR surfaces without adding
+textures or changing the underlying material. All three strengths default
+to zero and range from 0 to 1.
+
+```cpp
+auto q = viewer.getRenderQualitySettings();
+q.surfaceVariation = .6f;
+q.surfaceDust = .15f;
+q.surfaceStaining = .5f;
+q.surfaceWaterline = .06f;
+q.surfaceFeatureSize = 1.75f;
+viewer.setSurfaceAndBounceSettings(q);
+```
+
+`surfaceVariation` changes colour, roughness and fine normal detail.
+`surfaceDust` favours upward-facing and occluded areas. Its tint follows the brightness of the underlying material so dark concrete retains its texture. `surfaceStaining`
+darkens and smooths a band around `surfaceWaterline`, a world Z height in
+metres. `surfaceFeatureSize` sets the scale of the pattern in metres
+(0.05 to 50, default 1). The pattern stays fixed in world space, so a moving
+object passes through it. Use material textures for marks that must move
+with an object.
+
+`setSurfaceAndBounceSettings` updates these five controls and the two
+[camera bounce controls](./Lighting.md#camera-following-diffuse-bounce)
+while preserving scene lights. The same names are accepted in `rayrai_render`.
+
 ## Material factories
 
 For in-process code, `raisin::Material` exposes static factory helpers that

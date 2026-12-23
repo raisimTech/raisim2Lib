@@ -147,9 +147,9 @@ viewer.transitionWeather(raisin::RayraiWindow::WeatherPreset::Storm, 4.0);
 
 For local effects, use `addLocalFogVolume` / `clearLocalFogVolumes`,
 `addProjectedDecal` / `clearProjectedDecals`, and
-`addIrradianceVolume` / `clearIrradianceVolumes`. Each list is capped
-(eight local fog volumes, eight projected decals, eight irradiance volumes)
-so the fast frame path stays predictable; entries beyond the cap are ignored.
+`addIrradianceVolume` / `clearIrradianceVolumes`. The window accepts up to
+eight local fog volumes, 1,024 projected decals and eight irradiance volumes.
+Additional entries are ignored.
 Weather-driven sky maps are created on demand with
 `generateWeatherSkyEnvironment(environmentFaceSize, irradianceFaceSize, setVisibleBackground)`; do this at transition points or setup time, not every
 frame. The renderer owns the cubemaps: the next generation,

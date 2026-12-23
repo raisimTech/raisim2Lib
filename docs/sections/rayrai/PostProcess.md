@@ -656,10 +656,11 @@ work. The rest of this page is not rendered there: colour grading, vignette,
 chromatic aberration, film grain, lens flare, starburst, lens distortion,
 letterbox, motion and zoom blur, SSR, SSIL, contact shadows, aerial
 perspective, volumetric fog and lighting, light shafts, local fog volumes,
-projected decals, heat haze, underwater, the stylized looks, non-`Additive`
+heat haze, underwater, the stylized looks, non-`Additive`
 bloom blend modes, and every `postProcessDebugMode` except `Final`. Lens
 droplets and precipitation are separate passes and still render.
 
-Every other GPU runs the full program. With 32 fragment texture units, which
-the NVIDIA, AMD and Intel OpenGL drivers report, a frame can use 25
-projected-decal maps instead of 32 (see [Lighting, shadows, and HDR/IBL](./Lighting.md)).
+Projected decals select the full post program with a map pool sized to the
+available fragment texture units. With 32 units, the pool has 25 slots.
+The [decal limits](./Lighting.md#reflections-decals-irradiance-volumes-and-lightmaps)
+explain how large lists and shared textures use those slots.

@@ -7,6 +7,285 @@ preset that controls shadow defaults, see [Render quality, tone mapping, color g
 weather-driven lighting (sun position over time of day, lightning, cloud
 shadows) see [Weather and atmospherics](./Weather.md).
 
+## Vulkan path tracing
+
+With a Vulkan-enabled SDK, run `rayrai_path_tracing` from the examples to explore a studio lit by
+emissive panels. Pause the camera to let the image converge. The panel
+shows the number of paths accumulated per pixel. The gold ring reflects
+the lights outside the camera view, and the blue glass absorbs more light
+along longer paths. Use the controls to change aperture and focus, add
+volumetric fog, switch on brushed metal and clearcoat, or change the coral
+sphere to translucent wax.
+
+![Rayrai path traced studio with a brass ring, tinted glass and ceramic pedestals](../../../rsc/docs/image/rayrai_path_tracing.png)
+
+Run `rayrai_path_tracing --projector` to start with a patterned spotlight
+and fog. Set **Pattern strength** to zero to see the plain spotlight,
+then lower the density to compare the effect on the light beam and on
+the objects. Both controls reset the accumulation.
+
+![Patterned light in the studio](../../../rsc/docs/image/rayrai_path_tracing_studio_fog.png)
+
+Run `rayrai_flat_white` for a café still life. Look at the window reflected
+in the saucer, the color of the thick glass base and the shadow of the spoon on
+the linen. The example generates the meshes and textures at startup.
+Toggle **Path tracing** to compare the two renderers with the same camera and
+lights. Move the camera to reset accumulation, then hold still to refine the image.
+
+![Flat white in a speckled cup beside an amber tumbler and a gold spoon](../../../rsc/docs/image/rayrai_flat_white.png)
+
+Pass `--raster` to either example to start with tracing off. The examples
+are built with the Vulkan-enabled SDK. Pass `--benchmark` to check
+accumulation and measure both renderers at 1280 × 800. The benchmark
+reports live FPS with a moving camera, tracing one path per pixel each
+frame. It then times a stationary render. The studio uses 4,096 paths
+per pixel with up to ten bounces. The café uses 8,192 paths with up
+to twelve bounces.
+
+To reproduce the stills, run these commands from the build directory.
+
+```sh
+RAYRAI_EXAMPLE_CAPTURE=studio.png RAYRAI_EXAMPLE_CAPTURE_SIZE=1280x800 \
+  RAYRAI_EXAMPLE_CAPTURE_START=2047 ./rayrai_path_tracing
+RAYRAI_EXAMPLE_CAPTURE=studio_fog.png RAYRAI_EXAMPLE_CAPTURE_SIZE=1280x800 \
+  RAYRAI_EXAMPLE_CAPTURE_START=2047 ./rayrai_path_tracing --projector
+RAYRAI_EXAMPLE_CAPTURE=flat_white.png RAYRAI_EXAMPLE_CAPTURE_SIZE=1280x800 \
+  RAYRAI_EXAMPLE_CAPTURE_START=511 ./rayrai_flat_white
+```
+
+To enable tracing in an existing window, change the path tracing settings
+after configuring the scene. The dedicated setter preserves custom lights,
+the selected environment and other render settings.
+
+```cpp
+auto q = viewer.getRenderQualitySettings();
+q.pathTracingEnabled = true;
+q.pathTracingSamples = 1;
+q.pathTracingMaxBounces = 6;
+q.pathTracingMaxSamples = 1024;
+viewer.setPathTracingSettings(q);
+viewer.setLinearHdrRenderingEnabled(true);
+```
+
+Python exposes the same fields and methods.
+
+```python
+q = viewer.getRenderQualitySettings()
+q.pathTracingEnabled = True
+q.pathTracingSamples = 2
+viewer.setPathTracingSettings(q)
+viewer.setLinearHdrRenderingEnabled(True)
+viewer.render()
+print(viewer.pathTracingSampleCount())
+stats = viewer.pathTracingDiagnostics()
+print(stats["meshes"], stats["instances"], stats["uploadedBytes"])
+```
+
+The settings panel, JSON settings and `rayrai_render` records in scene files
+also accept these fields. Every preset starts with path tracing disabled.
+
+| Setting | Default | Effect |
+| --- | ---: | --- |
+| `pathTracingEnabled` | false | Trace the camera colour pass on Vulkan. Set false to return to raster rendering. |
+| `pathTracingSamples` | 1 | Trace 1 to 64 new paths per pixel each frame. |
+| `pathTracingMaxSamples` | 1024 | Stop tracing at 1 to 1,048,576 paths per pixel. The final batch can be smaller. |
+| `pathTracingMaxBounces` | 6 | Allow 1 to 64 scattering events. A ray passing through solid glass normally needs at least two. |
+| `pathTracingApertureRadius` | 0 | Lens radius in metres, from 0 to 1. A positive radius enables a sampled lens focused at the camera focus distance. |
+| `pathTracingSeed` | 0 | Choose a repeatable sequence from 0 to 16,777,215. |
+| `pathTracingDenoise` | true | Filter the display using depth, normals and albedo. The filter fades as samples accumulate and leaves the raw history intact. |
+| `pathTracingTextureBudgetMiB` | 128 | Allow 32 to 512 MiB for material maps and projector textures. The device storage buffer range also limits this budget. |
+| `pathTracingRevision` | 0 | Change this integer after editing texture pixels in place or directly changing published mesh arrays. The range is 0 to 16,777,215. |
+
+### Accumulation and cost
+
+The window retains one traced view. A camera, projection, resolution,
+geometry, material, light, seed or bounce change restarts sampling.
+Alternating between different cameras also restarts sampling. Increase
+paths per frame for moving scenes if the frame budget permits. Increasing
+only the progressive limit helps when the camera and scene hold still.
+Once the limit is reached Rayrai continues to draw the accumulated colour,
+depth, overlays and post-processing without tracing more paths.
+`pathTracingSampleCount()` reports the current accumulation. An empty
+triangle scene draws the background and reports zero unless it needs
+a participating medium, lens sampling or a time sample for motion blur.
+
+On a fixed camera, increasing the sample limit resumes the same sequence.
+Changing the batch size or toggling denoising keeps the accumulated light.
+Path tracing uses stratified Sobol samples for the first four bounces and
+samples visible GGX normals on glossy surfaces. For comparisons, keep the
+seed, bounce limit, total sample count and texture budget fixed. Turn off
+denoising to inspect the unfiltered estimate.
+
+Rayrai stores indexed geometry once per distinct mesh. Moving a rigid body
+normally updates its instance transform and refits the top-level acceleration
+structure. Material changes retain the mesh structures. Use the mesh update
+methods for deformations so both renderers see the edit. If you overwrite
+pixels in an existing texture or cubemap, increment `pathTracingRevision`
+and call `setPathTracingSettings`. Do the same after directly editing a
+published immutable mesh's CPU arrays. Ordinary mutable geometry is checked
+for changes each frame.
+
+`pathTracingDiagnostics()` returns a `PathTracingDiagnostics` in C++ or
+a dictionary with the same names in Python. Compare `triangles` with
+`instancedTriangles` to see how much geometry is shared. `meshBuilds`,
+`instanceBuild` and `instanceRefit` describe the last frame's acceleration
+structure work. `textureBytes` is the packed atlas size. `uploadedBytes`
+counts scene and material transfers, excluding camera parameters and the
+environment. A static frame normally reports zero uploads.
+
+### Atmosphere and volumetric lighting
+
+Enable the fog medium and the lighting that scatters through it. The
+following settings give a sunlit room a light haze. Apply them before adding any
+extra lights because `setRenderQualitySettings` rebuilds the light list. Put an opaque object
+between the sun and the camera rays to see shafts of light. This example
+assumes a stationary perspective camera and a directional main light.
+
+```cpp
+auto q = viewer.getRenderQualitySettings();
+q.pathTracingEnabled = true;
+q.pathTracingMaxBounces = 8;
+q.fogDensity = 0.f;
+q.heightFogEnabled = false;
+q.volumetricFogEnabled = true;
+q.volumetricFogDensity = .035f;
+q.volumetricFogColor = {.93f, .96f, 1.f};
+q.volumetricFogNoiseStrength = .22f;
+q.volumetricFogNoiseScale = 1.4f;
+q.volumetricFogAnisotropy = .35f;
+q.volumetricLightingEnabled = true;
+q.volumetricLightStrength = 2.8f;
+q.volumetricLocalLightStrength = 1.f;
+q.shadowsEnabled = true;
+q.directionalShadowSoftnessDegrees = .53f;
+viewer.setRenderQualitySettings(q);
+```
+
+![Sunlight through slats scatters in a room with a bronze, glass and ceramic sphere](../../../rsc/docs/image/rayrai_path_tracing_fog.png)
+
+The global weather layer spans world heights −1.4 to 13 m. For a ground
+layer that thins with altitude, enable `heightFogEnabled` and set
+`heightFogDensity`, `heightFogBaseHeight` and `heightFogFalloff`.
+`fogSkyEnabled` controls height fog on primary rays that miss the scene.
+Use `addLocalFogVolume` for up to eight spherical volumes. Negative
+densities carve clear areas. Noise follows the fog wind and turbulence
+settings. Freeze animation time for progressive stills.
+
+Lit fog samples scattering events along the camera ray and later bounces.
+The phase function uses `volumetricFogAnisotropy`. Positive values favor
+forward scattering. The same bounce budget covers surfaces and fog.
+`volumetricLightSamples` controls integration steps for varying density.
+With volumetric lighting off and zero local light strength the tracer
+integrates extinction and the authored fog colors directly. Distance fog
+(`fogDensity`) remains a first-surface effect. Set it to zero to isolate
+the physical medium. Traced fog is applied once, before post-processing.
+
+Procedural skies and weather clouds illuminate indirect paths through a
+cached 256-pixel-per-face cubemap. The directional light supplies the sun
+so its disk does not add energy twice. Sky lighting tint is independent
+of the visible background tint. Authored HDR cubemaps retain their colors.
+Cloud shadows use the same noise pattern as the raster material shader.
+Clouds are evaluated for the sky and its lighting environment. Local
+fog volumes provide scattering inside the scene.
+
+### Lighting and materials
+
+Use `directionalShadowSoftnessDegrees` for the angular diameter of a
+directional light. Zero gives a sharp shadow. Increase the diameter for a
+wider penumbra. Set a directional, spot or area light's `projectorMap`,
+`projectorStrength` and `projectorUvScaleOffset` to project an RGBA
+texture onto surfaces and into fog. Use `pathTracingRevision` after
+editing a texture's pixels in place.
+
+![A patterned spotlight illuminates a foggy room](../../../rsc/docs/image/rayrai_path_tracing_projector.png)
+
+Material controls include specular color and strength, anisotropic GGX
+highlights, clearcoat with its own roughness and normal, fabric sheen
+and RGB thin-film iridescence. A thin glass sheet filters direct shadows
+by its color, transmission and Fresnel reflection. Solid refractors use
+the actual boundaries for bending and absorption. Analytic-light shadow
+rays travel straight, so these shadows do not solve focused caustics
+through solid glass.
+
+Use a closed, consistently wound **single mesh instance** for subsurface
+scattering. Set `subsurfaceScatteringStrength` to mix in diffuse transport
+through the object and `subsurfaceTransmittanceDepth` to the mean free
+path in world metres. `subsurfaceTransmittanceColor` controls attenuation
+over that distance. The strength and transmittance maps use red and RGB
+respectively. Skin mode gives a warmer approximation. The internal walk
+is isotropic, uses Russian roulette for long paths and stops at 128 steps.
+It cannot cross between separate mesh instances.
+
+![Backlit wax samples with different scattering depths](../../../rsc/docs/image/rayrai_path_tracing_wax.png)
+
+### Camera focus and motion blur
+
+For optical depth of field set `pathTracingApertureRadius` above zero
+and call `camera.setDOFParams(focusDistance, 0, 0)`. The first argument
+is measured in metres. The lens samples a disk for every path. Rayrai
+avoids a second depth-of-field blur in its default post-process. The
+depth buffer keeps the center ray, so geometry remains usable by overlays.
+
+For motion blur, supply consecutive poses across one exposure. The
+renderer integrates linear radiance across all samples. Each call adds
+`pathTracingSamples` paths per pixel. The product of that value and the
+number of poses must fit `pathTracingMaxSamples`. This example assumes
+a detectable sphere and a configured camera. Configure one path per
+pose and a maximum of at least 16 samples before entering the loop.
+
+```cpp
+raisin::RayraiWindow::RenderOverrides options;
+constexpr int count = 16;
+for (int i = 0; i < count; ++i) {
+  const double t = (i + .5) / count;
+  sphere->setPosition(1.15 * (t - .5), -1.25, .58);
+  viewer.renderPathTracingExposureSample(camera, options, i, count);
+}
+```
+
+Python exposes the same method and argument order. Change the camera,
+lights and simulation pose between calls as needed. Keep the camera
+object, target dimensions, seed and paths per sample fixed. Exposure
+samples render at the camera's native resolution. Depth and overlays
+follow the latest pose. Auto-exposure meters once at the end. Index
+zero starts a new exposure, and a normal render begins an independent
+accumulation. Rayrai does not advance the simulation for you.
+
+### Rendering and hardware requirements
+
+Rayrai uses Vulkan ray queries for triangle intersections. It samples
+directional, point, spot and rectangular lights, emissive triangles,
+diffuse surfaces, GGX reflection and dielectric transmission. Solid glass
+uses the distance between mesh boundaries for absorption. Supply closed,
+consistently wound volumes with positive `volumeThicknessFactor` and
+use `dielectricPriority` for overlapping solids. Up to 16 media can
+overlap at a point. Use zero thickness for a thin sheet. Thickness maps
+do not change the geometry. The material atlas packs maps at up to 2,048
+pixels per side by default. Set the budget to 32 MiB to use the earlier
+1,024-pixel cap, or 512 MiB for up to 4,096 pixels on supported devices.
+The renderer reduces the side limit when required to fit all maps. A
+missing or unreadable texture produces an error. The budget covers the
+packed maps only. Geometry, frame buffers, staging and the HDR environment
+use additional memory.
+
+Perspective and orthographic cameras share the existing viewer and
+external camera APIs. Rayrai writes centre-ray depth for subsequent OpenGL
+overlays. Custom mesh passes and irradiance captures keep their own
+raster shaders. Screen-space indirect light, ambient occlusion, reflections,
+contact shadows, MSAA, TAA and FXAA are bypassed for traced colour.
+Point clouds, splats and screen effects do not participate in secondary
+rays. Raster-only material passes, procedural vertex motion and projected
+decals are not evaluated by the integrator. Secondary rays sample the
+HDR or procedural environment when available. Otherwise they use ambient
+light.
+
+Build with `RAYRAI_ENABLE_VULKAN_RAY_QUERY=ON` on Linux or Windows.
+The Vulkan 1.2 device must support acceleration structures and ray
+queries. OpenGL must use the same device and driver and support external
+memory and semaphores. An explicit request raises an error if these
+requirements are missing or the camera uses a fisheye lens. Leave tracing
+disabled on macOS and machines without compatible interop.
+
 ## Shadows and lights
 
 rayrai has a fast single-main-light path for robotics workloads and a higher-quality
@@ -500,14 +779,20 @@ irradiance volumes and authored lightmaps as cheap indirect-light alternatives:
 Irradiance volumes and lightmaps are evaluated only by the full PBR program;
 PBR meshes drawn by the compact program get neither. rayrai picks the program
 from the GPU's fragment texture units; see the GPU capability tiers in
-[PBR materials](./Materials.md). Projected decals are a post-process pass and are not drawn on
-macOS or other GPUs limited to 16 fragment texture units; see
-[Post-process effects](./PostProcess.md). Up to eight decals render per frame. Their albedo,
-emission, normal and ORM maps share the texture units the post pass has left:
-25 maps per frame on the GPUs that report 32 fragment texture units (the
-NVIDIA, AMD and Intel OpenGL drivers), all 32 with 39 or more. Maps are
-assigned in decal order; a map beyond the limit is not applied, but its decal
-still draws with its color.
+[PBR materials](./Materials.md). Projected decals use the built-in
+[post-process pass](./PostProcess.md). A window retains up to 1,024 decals in
+submission order until `clearProjectedDecals()`. When full, `addProjectedDecal`
+leaves the list unchanged and returns its size. Up to eight decals use direct
+shader uniforms. Larger lists use a 16 × 16 screen grid so a pixel only checks
+decals that overlap its tile. Custom post shaders retain the eight-decal interface.
+
+Texture capacity is separate from the decal count. The map pool has up to 9
+slots with 16 fragment texture units, 25 with 32 units and 32 with 39 or more.
+The tile grid takes one slot when active. Local fog lighting and separate
+contact shadows can also use slots. Repeated texture IDs share a slot.
+Rayrai allocates albedo masks first, then emission, normal and ORM maps.
+Optional maps that exceed the budget are omitted. The tiled path skips
+a decal if its albedo mask cannot fit. Reuse masks for long trails.
 
 ```cpp
 // Projected sign / poster decal.
@@ -642,6 +927,50 @@ twice.
 
 
 ## Runtime diffuse bounce
+
+### Camera-following diffuse bounce
+
+```cpp
+auto q = viewer.getRenderQualitySettings();
+q.cameraIrradianceStrength = .65f;
+q.cameraIrradianceRadius = 2.f;
+viewer.setSurfaceAndBounceSettings(q);
+```
+
+With `runtimeIrradianceEnabled` on, a positive strength selects two
+camera-following probe grids in place of the single-fixture capture below.
+Strength ranges from 0 to 2 and defaults to 0. The radius is the near
+grid's horizontal half-width in metres (0.5 to 20, default 2). The far
+grid spans four times that width. Each grid has 2 × 2 × 2 probes and moves
+in discrete steps. Rayrai retains histories for up to four cameras.
+
+The grids shift toward the viewing direction.
+Each probe uses six 12 × 12 views. The near grid first appears after eight
+eligible frames and the far grid after sixteen. Mesh loading can delay capture.
+
+| Change | Extra views per eligible frame | Frames per grid |
+| --- | ---: | ---: |
+| No change within a grid cell | 0 | Already available |
+| Geometry or appearance changes | 1 | 48 |
+| Grid moves while the old grid still covers the camera | 2 | 24 |
+| New grid, camera cut outside a grid, or a light changes | 6 | 8 |
+
+The renderer publishes a complete grid at a time. If both grids need
+refreshing, they share this budget. A light change takes priority over a
+geometry update. A fast camera move can discard an incomplete grid.
+Set `continuousIrradiance` through `setRenderQualitySettings()` to capture
+a complete probe every frame, including when the scene is still. This also
+covers changes such as editing a texture in place without changing the
+object's render revision.
+
+The grids extend their vertical fade over three quarters of a probe spacing
+so the floor can receive bounce below the lowest probes. The shader gives
+more weight to visible probes when a shelf or wall blocks other samples.
+Fully blocked probes contribute nothing. The remaining weight passes to
+the farther grid and then to baked irradiance. Measure both startup and
+steady frame times in the intended scene before enabling this effect.
+
+### Single-fixture diffuse bounce
 
 Set `AdditionalLight::runtimeIrradianceRadius` on one local fixture, then
 submit it with `addAdditionalLight()` or `updateAdditionalLight()`. Rayrai

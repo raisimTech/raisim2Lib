@@ -113,7 +113,7 @@ that draws the scene's color, sensor cameras included.
 The flash is one additional light (`AdditionalLight`, a point light without shadows) and the scorch marks
 are projected decals, at most four. The window adds them after the application's lights and decals for
 each render and takes them away when the render ends, so the application's lists and their indices never
-change. They count toward the limits of 16 lights and 8 decals and are skipped when those are full.
+change. They count toward the limits of 16 lights and 1,024 decals and are skipped when those are full.
 
 The effects follow the physics snapshots the window shows (`PhysicsSnapshot::explosions`, `projectiles`,
 `projectileHits`, `launches` and `wind`), so they also work with `applyPhysicsSnapshot()` on a render

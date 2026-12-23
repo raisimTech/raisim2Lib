@@ -29,7 +29,22 @@ void gardens(Scene& scene, char* binary) {
   }
 }
 
+void weatherStone(auto& q) {
+  if constexpr (requires { q.surfaceVariation; }) {
+    q.surfaceVariation = .88f;
+    q.surfaceDust = .16f;
+    q.surfaceStaining = .92f;
+    q.surfaceWaterline = .06f;
+    q.surfaceFeatureSize = 1.75f;
+  }
+}
+
 void arcade(Scene& scene, char* binary) {
+  const auto sandstone = [](int i) {
+    const float warmth = .5f + .5f * std::sin(i * 73.31f);
+    return paint(glm::mix(Vec{.57f, .49f, .39f}, Vec{.85f, .69f, .51f}, warmth), .02f,
+                 .62f + .18f * warmth);
+  };
   const auto stone = paint({.84f, .61f, .42f}, .02f, .75f);
   const auto pale = paint({.88f, .81f, .69f}, .01f, .64f);
   const auto clay = paint({.57f, .165f, .074f}, .01f, .72f);
@@ -42,6 +57,7 @@ void arcade(Scene& scene, char* binary) {
   const auto base = raisin::beveledBox({.74f, .74f, .23f}, .032f);
   const auto rib = raisin::beveledCylinder(.012f, .42f, .002f, 2, 12);
   const auto slab = raisin::beveledBox({1.91f, .992f, .18f}, .012f);
+  const auto trim = raisin::beveledBox({.043f, .982f, .014f}, .005f);
   const auto edge = raisin::beveledBox({.28f, .991f, .16f}, .018f);
   constexpr int count = 32;
   constexpr float radius = 2.28f;
@@ -50,7 +66,8 @@ void arcade(Scene& scene, char* binary) {
   for (float side : {-1.f, 1.f}) {
     scene.box({side * 2.58f, 7, -.32f}, {2.18f, 34, .86f}, teal);
     for (int i = -8; i < 24; ++i) {
-      scene.mesh(slab, {side * 2.72f, i + .5f, .186f}, i % 3 ? stone : pale);
+      scene.mesh(slab, {side * 2.72f, i + .5f, .186f}, sandstone(2 * i + (side > 0.f)));
+      for (float x : {1.83f, 1.92f}) scene.mesh(trim, {side * x, i + .5f, .274f}, bronze);
       scene.mesh(edge, {side * 1.62f, i + .5f, .203f}, pale);
     }
     scene.box({side * radius, 8, 3.16f}, {.64f, 20.5f, .23f}, clay);
@@ -71,6 +88,15 @@ void arcade(Scene& scene, char* binary) {
       scene.mesh(base, {x, y, .313f}, stone);
       if (i != 5) {
         scene.mesh(base, {x, y + 2, .391f}, clay);
+        Window::AdditionalLight lamp;
+        lamp.type = raisin::LightType::POINT;
+        lamp.position = {x, y + 2, .77f};
+        lamp.diffuse = {3.8f, 1.37f, .32f};
+        lamp.specular = lamp.diffuse * .62f;
+        lamp.quadratic = 2.6f;
+        lamp.radius = .24f;
+        lamp.castsShadows = false;
+        scene.panels.push_back(lamp);
         scene.disk({x, y + 2, .77f}, .18f, .44f, warm, .024f);
         for (int j = 0; j < 8; ++j) {
           const float a = kTau * j / 8.f;
@@ -103,21 +129,24 @@ int main(int argc, char** argv) {
   return run(argc, argv, "Arcade | Reflections on water", [&](Scene& s, raisim::World&) {
     s.viewer.setEnvironmentPreset(raisin::EnvironmentPreset::Outdoor, {0, 6, 1}, 10.f);
     auto q = s.viewer.getRenderQualitySettings();
-    q.mainLightDirection = {.84f, -.36f, -.56f};
-    q.mainLightDiffuse = {2.7f, 1.95f, 1.19f};
-    q.mainLightAmbient = {.16f, .19f, .24f};
+    q.mainLightDirection = {.74f, -.62f, -.31f};
+    q.mainLightDiffuse = {4.5f, 2.35f, .96f};
+    q.mainLightAmbient = {.062f, .09f, .155f};
     q.shadowOrthoHalfSize = 15.f;
     q.shadowCenterOffset = 11.f;
     q.shadowResolution = 4096;
     q.pbrExposure = .77f;
     q.colorMode = raisin::ViewerColorMode::AcesApprox;
-    q.pbrEnvironmentIntensity = .46f;
+    q.pbrEnvironmentIntensity = .26f;
     q.environmentBackgroundTint = {.42f, .71f, .94f};
-    q.fogDensity = .005f;
+    q.fogDensity = .013f;
+    q.fogColorOverrideEnabled = true;
+    q.fogColor = {.88f, .54f, .28f};
     q.contactShadowsEnabled = true;
     q.bloomEnabled = true;
-    q.bloomStrength = .08f;
+    q.bloomStrength = .16f;
     q.viewerVignetteStrength = .17f;
+    weatherStone(q);
     q.waterScreenSpaceReflections = true;
     s.viewer.setRenderQualitySettings(q);
 

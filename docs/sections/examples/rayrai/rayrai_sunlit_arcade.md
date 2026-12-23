@@ -23,7 +23,7 @@ On Windows, build with `--config Release` and run `build-examples\bin\rayrai_sun
 
 Start with `--still` for the opening frame or `--still --baseline` for the same frame in neutral lighting.
 
-The twelve pillars share one 629,968-triangle Corinthian column. The palms and ferns are also instanced. A warm area light illuminates Athena at the far end of the pool. The enhanced mode enables screen-space reflections.
+The twelve pillars share one 629,968-triangle Corinthian column. The palms and ferns are also instanced. A warm area light illuminates Athena at the far end of the pool. Two bronze strips run along the pool and the sandstone slabs vary in colour and roughness. With a current Rayrai build, enhanced mode adds fine surface relief, dust on upward-facing stone and a damp band around the pool. Each lantern casts warm light onto the paving. Low sunlight cuts across the columns and the pool reflects the sky and lanterns with screen-space reflections.
 
 The scene source is `examples/src/rayrai/worlds/rayrai_sunlit_arcade.cpp`. The shared controls and lighting setup are in `examples/include/rayrai_quality_scene.hpp`.
 
