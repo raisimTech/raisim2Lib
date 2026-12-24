@@ -422,7 +422,7 @@ void run(ExampleApp& app, const std::string& mode) {
   RayraiWindow viewer(world, 1280, 800, RayraiWindow::ThreadingMode::SingleThread);
   auto q = RenderQualitySettings::preset(RenderQualityPreset::High);
   q.pathTracingEnabled = mode != "--raster";
-  q.pathTracingSamples = app.capture.active() ? 16 : 2;
+  q.pathTracingSamples = path_example::samplesPerFrame(app);
   q.pathTracingMaxSamples = 8192;
   q.pathTracingMaxBounces = 12;
   q.proceduralSkyBackgroundEnabled = q.addViewerFillLights = q.reflectiveGround = false;
@@ -467,14 +467,10 @@ void run(ExampleApp& app, const std::string& mode) {
   while (!app.quit) {
     app.processEvents();
     app.beginFrame();
-    app.renderViewer(viewer);
-    ImGui::Begin("Window light");
-    ImGui::Text("Accumulated %d paths per pixel", viewer.pathTracingSampleCount());
-    bool changed = ImGui::Checkbox("Path tracing", &q.pathTracingEnabled);
-    changed |= ImGui::SliderInt("Paths per frame", &q.pathTracingSamples, 1, 16);
-    changed |= ImGui::SliderInt("Bounces", &q.pathTracingMaxBounces, 1, 24);
-    changed |= ImGui::Checkbox("Denoise", &q.pathTracingDenoise);
-    if (changed) viewer.setPathTracingSettings(q);
+    path_example::render(app, viewer);
+    path_example::beginPanel("Window light");
+    if (path_example::controls(viewer, q)) viewer.setPathTracingSettings(q);
+    ImGui::PopItemWidth();
     ImGui::End();
     app.endFrame();
   }

@@ -17,6 +17,10 @@ import raisimpy as raisim
 
 ROOT = Path(__file__).resolve().parents[2]
 SDK_ROOT = Path(os.environ.get('RAISIMPY_TEST_SDK_ROOT', ROOT))
+WINDOW_HEADER_PATH = SDK_ROOT / 'rayrai/include/rayrai/RayraiWindow.hpp'
+WINDOW_HEADER = WINDOW_HEADER_PATH.read_text(encoding='utf-8') if WINDOW_HEADER_PATH.is_file() else ''
+MOUNTED_LIGHTS = 'mountedLightCount()' in WINDOW_HEADER
+PATH_TRACING = 'setPathTracingSettings(' in WINDOW_HEADER
 SCENE_LIGHTS = (SDK_ROOT / 'rayrai/include/rayrai/PointLightGrid.hpp').is_file()
 SHADER_CACHE = '/tmp/raisimpy-rayrai-test-shaders'
 
@@ -66,6 +70,10 @@ class RayraiApiTests(unittest.TestCase):
         inventory = json.loads((ROOT / 'raisimPy/rayrai/coverage.json').read_text())
         self.assertEqual(hasattr(self.rr, 'GridPointLight'), SCENE_LIGHTS)
         for entry in inventory:
+            if entry.get('requires') == 'mounted_lights' and not MOUNTED_LIGHTS:
+                continue
+            if entry.get('requires') == 'path_tracing' and not PATH_TRACING:
+                continue
             if entry.get('requires') == 'scene_lights_and_weather' and not SCENE_LIGHTS:
                 continue
             self.assertIn(entry['status'], ('generated', 'manual', 'excluded'), entry)
@@ -83,6 +91,8 @@ class RayraiApiTests(unittest.TestCase):
 
     def test_inventory_matches_sdk_headers(self):
         headers = json.loads((ROOT / 'raisimPy/rayrai/header_hashes.json').read_text())
+        if not MOUNTED_LIGHTS and not PATH_TRACING:
+            headers.update(json.loads((ROOT / 'raisimPy/rayrai/v2_23_header_overrides.json').read_text()))
         if not SCENE_LIGHTS:
             headers.update(json.loads((ROOT / 'raisimPy/rayrai/legacy_header_overrides.json').read_text()))
         for path, expected in headers.items():
@@ -220,7 +230,12 @@ else:
         tree = ast.parse((ROOT / 'raisimPy/typings/raisimpy_rayrai/__init__.pyi').read_text())
         settings = [node for node in ast.walk(tree)
                     if isinstance(node, ast.ClassDef) and node.name == 'RenderQualitySettings']
-        self.assertEqual(len(settings), 2)
+        self.assertEqual(len(settings), 1)
+        aliases = {node.targets[0].id: ast.unparse(node.value) for node in tree.body
+                   if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)}
+        for name in ('RenderQualitySettings', 'AdditionalLight'):
+            self.assertEqual(aliases[name], f'RayraiWindow.{name}')
+            self.assertIs(getattr(self.rr, name), getattr(self.rr.RayraiWindow, name))
         for cls in settings:
             methods = [m for m in cls.body
                        if isinstance(m, ast.FunctionDef) and m.name == 'pathTracingApertureRadius']
@@ -525,6 +540,23 @@ class RayraiRenderTests(unittest.TestCase):
         v.setPointLightGrid([])
         v.setPrecipitationRoofs([])
         self.assertEqual(v.pointLightGridSize(), 0)
+
+    @unittest.skipUnless(MOUNTED_LIGHTS, 'SDK predates mounted lights')
+    def test_mounted_lights(self):
+        rr, viewer = self.rr, self.viewer
+        light = rr.AdditionalLight()
+        light.range = 5.
+        snapshot = rr.PhysicsSnapshot()
+        snapshot.mountedLights = [light]
+        self.assertEqual(snapshot.mountedLights[0].range, 5.)
+        previous = viewer.additionalLightCount()
+        try:
+            viewer.setRemoteMountedLights(snapshot.mountedLights)
+            self.assertEqual(viewer.mountedLightCount(), 1)
+            self.assertEqual(viewer.additionalLightCount(), previous)
+        finally:
+            viewer.setRemoteMountedLights([])
+        self.assertEqual(viewer.mountedLightCount(), 0)
 
     def test_weather_water_and_diagnostics(self):
         rr, v = self.rr, self.viewer

@@ -1,39 +1,36 @@
-# Rayrai Example: Nested Glass
+# Nested Glass
 
-## Overview
+Compare the stripes behind the water-filled glass on the left with those behind
+the empty cup. The bubble bends light at a water–air boundary. In front, the
+pink and blue spheres overlap, so a path can enter one solid before leaving the other.
 
-Traces refraction through a water-filled glass with an enclosed air bubble, an
-empty hollow cup, a concave amber torus, and two overlapping tinted glass
-solids. The media have explicit indices of refraction and dielectric
-priorities, so overlapping interfaces resolve in a defined order. The default
-backend uses Vulkan hardware ray queries when available and otherwise selects
-the portable OpenGL tracer. It starts with 10 paths per frame and at most 10
-bounces.
+![Path-traced water, air bubble, overlapping tinted spheres and an amber torus](../../../../rsc/docs/image/rayrai_nested_glass_showcase.png)
 
-## Screenshot
+## Try it in the browser
 
-![Nested water, glass, and air with overlapping transparent solids](../../../../rsc/docs/image/rayrai_nested_glass_showcase.png)
+Select **Run on web**. Drag to look around, then hold the camera still.
+The path count increases as the image clears. Toggle **Path tracing** to compare
+the same view with raster rendering. The browser traces one path per pixel
+per frame by default. Increasing **Paths per frame** trades responsiveness for
+more samples at each update.
 
-## Target
+The water overlaps the cup wall slightly. The glass has dielectric priority 20
+and the water has priority 10, so the tracer uses glass in the overlap. The air
+bubble has priority 30. Reduce **Bounces** to see which parts of the image
+need several crossings before the path reaches a light.
 
-CMake target: `rayrai_nested_glass`.
+## Run on desktop
 
-## Run
-
-Run the build-tree executable:
+Use a Vulkan-enabled SDK and a GPU with Vulkan ray queries. From a configured
+`raisim2Lib` checkout, build and run the example.
 
 ```bash
+cmake --build build-examples --target rayrai_nested_glass -j12
 ./build-examples/examples/rayrai_nested_glass
 ```
 
-On Windows, run `rayrai_nested_glass.exe` instead.
-This example renders in process with rayrai and does not need `rayrai_tcp_viewer`.
-Drag to look, use WASD and Space to move, and click an object to orbit it. The
-**Geometry refraction** panel controls the backend, samples per frame, and
-bounce count.
+On Windows, build with `--config Release` and run `build-examples\bin\rayrai_nested_glass.exe`.
 
-To save the view as a PNG and exit, set `RAYRAI_EXAMPLE_CAPTURE`:
+Pass `--raster` to start with tracing off.
 
-```bash
-RAYRAI_EXAMPLE_CAPTURE=nested_glass.png ./build-examples/examples/rayrai_nested_glass
-```
+See [Lighting](../../rayrai/Lighting.md#vulkan-path-tracing) for the render settings and [Capture](../../rayrai/Capture.md#capturing-an-example) for saving a frame.

@@ -22,10 +22,13 @@ GPU=set('raisin::RayraiWindow raisin::Camera raisin::Light raisin::Visuals raisi
 SPAN_ENTRY_POINTS={('raisin::InstancedVisuals','setPreparedMeshLodsFromData')}
 # Members whose native form cannot be exposed safely.
 EXCLUDED_MEMBERS={
+ ('OpenGLMesh','immutableGeometryToken'):'Internal cache identity for immutable geometry',
  ('raisin::Camera','lensRemapPlan'):'Internal lens-remap plan of the renderer',
  ('raisin::SensorBatchRenderer','lidarRangeImage'):'The renderer does not report the image size; read the scan with writeLidarToSensor() and SpinningLidar.getScan()',
 }
 INTERNAL=set('raisin::ScopedTightPixelUnpack raisin::CloudTextures raisin::SkyAtmosphereSystem raisin::WeightedOitSystem raisin::ScreenSpaceRefractionSystem raisin::ScreenSpaceDepthCopySystem raisin::LensDropletCompositeSystem raisin::RayraiWindow::ExternalFrameCache raisin::RayraiWindow::StaticSceneLayerCache'.split())
+# Diagnostics are exposed as a dictionary by the path tracing adapter.
+INTERNAL.add('raisin::PathTracingDiagnostics')
 def public(r):
  q=r['name']
  if not r.get('public',True) or q in INTERNAL or q.startswith(('rayrai_detail::','raisin::rayrai_internal::','raisim::')):return False
@@ -89,6 +92,22 @@ manual={
  'raisin::InstancedVisuals':{'addInstances'},
  'raisin::assimp::loadModelSceneAsync':{'loadModelSceneAsync'},
 }
+mounted_members = {
+ 'raisin::RayraiWindow': {'mountedLightCount', 'setRemoteMountedLights'},
+ 'raisin::AdditionalLight': {'range'},
+ 'raisin::PhysicsSnapshot': {'mountedLights'},
+}
+tracing_members = {
+ 'raisin::RayraiWindow': {'setPathTracingSettings', 'pathTracingSampleCount', 'renderPathTracingExposureSample',
+                         'pathTracingDiagnostics', 'setSurfaceAndBounceSettings'},
+ 'raisin::RenderQualitySettings': {'pathTracingEnabled', 'pathTracingSamples', 'pathTracingMaxSamples',
+    'pathTracingMaxBounces', 'pathTracingApertureRadius', 'pathTracingSeed', 'pathTracingDenoise',
+    'pathTracingRevision', 'pathTracingTextureBudgetMiB', 'surfaceVariation', 'surfaceDust', 'surfaceStaining',
+    'surfaceWaterline', 'surfaceFeatureSize', 'cameraIrradianceStrength', 'cameraIrradianceRadius'},
+}
+for group in (mounted_members, tracing_members):
+ for q, names in group.items():
+  manual.setdefault(q,set()).update(names)
 # Native pointer-only/internal fields cannot safely carry ownership into Python.
 opaque_fields={'captureGeometry','worldIdentity','importer','scene','texturePrefetch'}
 coverage=[];definitions=[];declarations=[];aliases=[]
@@ -130,6 +149,8 @@ def python_name(q,m):
 
 def log(q,m,status,reason=''):
  coverage.append({'class':q,'name':m['name'],'kind':m['kind'],'signature':m.get('canonical',m.get('type','')),'status':status,**({'python_name':python_name(q,m)}if python_name(q,m)!=m['name']else{}),**({'reason':reason}if reason else{})})
+ if m['name'] in mounted_members.get(q,()):coverage[-1]['requires']='mounted_lights'
+ if m['name'] in tracing_members.get(q,()):coverage[-1]['requires']='path_tracing'
  if needs_scene_lights(q,m['name']):coverage[-1]['requires']='scene_lights_and_weather'
 
 for q in sorted(INTERNAL):
@@ -187,6 +208,8 @@ def emit_method(q,m,free=False):
   context='auto state=self.state; Guard guard(state);' if q in GPU else 'auto state=current_state(); Guard guard(state,false);'
   if q=='raisin::RayraiWindow' and (name in ('update','swapWorld','updateObjectLists','clearPhysicsSnapshot','setObjectHidden','debugObjectFor','pickWithExternalCamera','measureSpinningLidarSingleDrawGPU') or name.startswith(('renderWith','renderDepth','capture'))):context+=' WorldLock world_lock(state);'
   call=('self.get().'if q in GPU else 'self.')+name+'('+', '.join(callargs)+')'
+ if q=='raisin::Camera' and name=='postProcessDoF' and m['args'][-1]['name']=='tiledDecals':
+  call='post_process_dof(self.get(), '+callargs[-1]+', '+', '.join(callargs[:-1])+')'
  if name=='textureUvTransform':
   setup.insert(0,'if(a0==raisin::Material::TextureSlot::Count)throw std::invalid_argument("Count is not a texture UV slot");')
  result=m['resultcanonical'];body=context+' '+ ' '.join(setup)

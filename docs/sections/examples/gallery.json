@@ -39,11 +39,20 @@
       ]
     },
     {
+      "id": "tracing",
+      "title": "Tracing",
+      "description": "Progressive path tracing through glass, metals and ceramics under studio and window light.",
+      "examples": [
+        "rayrai/rayrai_path_tracing",
+        "rayrai/rayrai_nested_glass",
+        "rayrai/rayrai_flat_white"
+      ]
+    },
+    {
       "id": "rendering",
       "title": "Rendering",
       "description": "Materials, lighting, instancing, animated point clouds and visual assets.",
       "examples": [
-        "rayrai/rayrai_nested_glass",
         "rayrai/rayrai_pbr_texture_maps",
         "rayrai/rayrai_pbr_material_grid",
         "rayrai/rayrai_quality_lighting",

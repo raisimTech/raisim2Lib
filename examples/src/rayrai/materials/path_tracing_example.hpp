@@ -3,6 +3,7 @@
 
 #include "rayrai/RayraiWindow.hpp"
 #include "rayrai/TextureBindingCache.hpp"
+#include "rayrai/example_common.hpp"
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -12,6 +13,47 @@
 #include <vector>
 
 namespace path_example {
+inline int samplesPerFrame(const ExampleApp& app) {
+#ifdef __EMSCRIPTEN__
+  return 1;
+#else
+  return app.capture.active() ? 16 : 2;
+#endif
+}
+
+inline void beginPanel(const char* title) {
+  ImGui::SetNextWindowPos(ImVec2(12, 12), ImGuiCond_FirstUseEver);
+  ImGui::SetNextWindowSize(ImVec2(340, 0), ImGuiCond_FirstUseEver);
+  ImGui::SetNextWindowCollapsed(ImGui::GetIO().DisplaySize.x < 760, ImGuiCond_FirstUseEver);
+  ImGui::Begin(title);
+  ImGui::PushItemWidth(150);
+}
+
+inline void render(ExampleApp& app, raisin::RayraiWindow& viewer) {
+#ifdef __EMSCRIPTEN__
+  auto viewport = app.beginViewport();
+  const float scale = std::min(1.f, 640.f / std::max(viewport.width, viewport.height));
+  viewport.width = std::max(1, int(viewport.width * scale));
+  viewport.height = std::max(1, int(viewport.height * scale));
+  viewport.x *= scale;
+  viewport.y *= scale;
+  app.endViewport(viewer, viewport);
+#else
+  app.renderViewer(viewer);
+#endif
+}
+
+inline bool controls(const raisin::RayraiWindow& viewer, raisin::RenderQualitySettings& q) {
+  ImGui::Text("Accumulated %d paths per pixel", viewer.pathTracingSampleCount());
+  bool changed = ImGui::Checkbox("Path tracing", &q.pathTracingEnabled);
+  changed |= ImGui::SliderInt("Paths per frame", &q.pathTracingSamples, 1, 16);
+  changed |= ImGui::SliderInt("Bounces", &q.pathTracingMaxBounces, 1, 24);
+#ifndef __EMSCRIPTEN__
+  changed |= ImGui::Checkbox("Denoise", &q.pathTracingDenoise);
+#endif
+  return changed;
+}
+
 struct Textures {
   Textures() = default;
   Textures(const Textures&) = delete;

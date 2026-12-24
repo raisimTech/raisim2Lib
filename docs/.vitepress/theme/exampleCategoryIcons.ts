@@ -11,6 +11,7 @@ export const exampleCategoryIcons: Record<string, string[]> = {
   scenes: ['M5.5 4h13a2.5 2.5 0 0 1 2.5 2.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-11A2.5 2.5 0 0 1 5.5 4z', 'M3.5 17l5-6 4 4.5 2.5-3 5.5 5.5', circle(16, 8.5, 1.6)],
   // A robot's head.
   robots: ['M7.5 8h9a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3z', 'M12 8V5', circle(12, 3.8, 1.2), circle(9.5, 13, 1.1), circle(14.5, 13, 1.1), 'M10 16.5h4', 'M2.5 12.5v3', 'M21.5 12.5v3'],
+  tracing: ['M2 5l7 9 6-10 6 10', 'M3 18h18', circle(9, 14, 1.5), circle(15, 4, 1.5)],
   // A glossy sphere and its shadow.
   rendering: [circle(12, 10.5, 7), 'M8.6 8.6a4.2 4.2 0 0 1 3.4-2.4', 'M6 20.5h12'],
   // A scanner and the arcs of its rays.

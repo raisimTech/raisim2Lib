@@ -315,4 +315,14 @@ void field(py::class_<Handle<C>> &cls, const char *name, V C::*member) {
         self.get().*member = unwrap<V>(value, self.state);
       });
 }
+
+template <class Camera, class... Args>
+void post_process_dof(Camera& camera, const std::vector<raisin::ProjectedDecal>& decals, Args&&... args) {
+  if constexpr (requires { camera.postProcessDoF(std::forward<Args>(args)..., decals); }) {
+    camera.postProcessDoF(std::forward<Args>(args)..., decals);
+  } else {
+    if (!decals.empty()) throw std::invalid_argument("This Rayrai SDK does not support tiled decals");
+    camera.postProcessDoF(std::forward<Args>(args)...);
+  }
+}
 } // namespace rayrai_py

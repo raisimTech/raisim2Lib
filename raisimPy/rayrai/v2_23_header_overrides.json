@@ -1,0 +1,9 @@
+{
+  "rayrai/include/rayrai/Camera.hpp": "13c2954c2741923602bd53f50773235e6167e9a7f353b30322c8db2dd1f0501e",
+  "rayrai/include/rayrai/GeometryRefraction.hpp": "9828938b801d77d1e620f5c932b9f5bf5e8e2a1598d9812ded38abe97afb2fa1",
+  "rayrai/include/rayrai/OpenGLMesh.hpp": "1690ab4d46f8acc09d42c0573e1b8197d33fc02184bdff24184247b183cd98b4",
+  "rayrai/include/rayrai/PhysicsSnapshot.hpp": "d5b13fed73bc7df862df628f90a0dfb44b7179233873048f4304ba39680f1aca",
+  "rayrai/include/rayrai/RayraiWindow.hpp": "c1645812f53f7ac4f20dd38acde9d2762e7ecdfcd8e752daf32b72e19df3dfb3",
+  "rayrai/include/rayrai/RenderQuality.hpp": "09839ef6649daa6c9347d11cff9ed76134b76bf842031cb8265f563ce0406b5d",
+  "rayrai/include/rayrai/SceneEffects.hpp": "903530641ae0764e0f72872ea1a0242e2e13e91bc89d5b13ee9ed552961ef4bf"
+}

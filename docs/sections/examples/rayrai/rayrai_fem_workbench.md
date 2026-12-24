@@ -21,7 +21,7 @@ grouped in tabs, one per task:
 | Model | open, add or drop CAD files, units, element size, refinement and mesher settings |
 | Parts | the parts, their visibility, materials, removal |
 | Loads | face selection, supports and loads |
-| Connect | glue, bolts and joints between parts |
+| Connect | positioning mates, glue, bolts, joints, contact, welds and elastic connectors |
 | File | save and load projects |
 
 The panel switches to the Parts or Loads tab after a file opens. Result view
@@ -85,12 +85,17 @@ shows the deformed, colored solid and the display, summary and export controls.
    the element under the pointer. See [Result view](#result-view) for labels,
    probes, deformation, contours and the factor of safety. **Mesh edges** draws
    every surface edge of the mesh, so refined regions are visible.
-7. In the **File** tab, save a `.rfem` project, including its original
-   geometry, CAD faces, meshing settings, material, conditions and generated mesh.
-   Result view exports VTK displacement/reaction point fields and stress/strain
-   element fields. Saved projects open with **Load project** or by dropping them
-   on the viewport.
-   Browser exports download files; desktop exports use the entered paths.
+7. Use **Save project** in **Result view** or **Edit → File**. Share the
+   resulting `.rfem` file to let a colleague inspect the solved model. Opening
+   it with **Load project** or dropping it into the viewport restores the
+   results without another solve. The file includes the original geometry,
+   CAD faces, mesh, materials, mates, loads and supports. Solved projects also
+   store nodal displacements, reactions, solver statistics and the error
+   estimate. The workbench uses these fields and the saved model to recover
+   stresses, strains and connector loads. After changing a load, material,
+   mesh or placement, solve again before saving to include current results.
+   **Export** also writes the fields to VTK. Browser exports download files
+   and desktop exports use the entered paths.
 
 ## Assemblies, parts and materials
 
@@ -187,7 +192,11 @@ move in on any part and rotate around it. The view no longer recentres when part
 are added, removed or remeshed. The icon buttons at the bottom centre of the
 view bring it back: **Center** (crosshair) looks at the geometric centre of all parts
 at the current zoom, and **Fit all** (corners) also zooms so that every part is
-visible.
+visible. The workbench starts in **Orthographic** view, so parallel edges
+stay parallel. Click the cube beside **Fit all** to switch to perspective or
+back to orthographic. Opening another model keeps the selected projection.
+Both modes support orbit, pan, zoom and selection. On desktop, use
+`--perspective` to start in perspective view.
 
 Dragging a part moves it parallel to the screen. **Move parts** (the arrows
 button at the bottom centre) locks the parts so that dragging rotates the view
@@ -219,6 +228,16 @@ for that mate, and the connections that now fit, so placing two faces on each
 other and gluing them are two clicks. Distance, Angle and Width open the panel
 to set their value.
 
+**Mate conflicts.** A red mate button means the preview failed. The message
+names the mates that conflict. Clicking a conflicting mate keeps the previous
+placement and leaves the new mate out of the list. Look for red entries
+marked **!** in **Parts** or **Connect → Mates**. Flip, edit or remove a
+conflicting mate and try again. A mate marked **already satisfied** needs
+no movement. If two planes coincide but the faces do not overlap, use
+**Profile center** to bring their centers together.
+
+![The Coincident button and the existing mate turn red when a second mate conflicts](../../../../rsc/docs/image/rayrai/rayrai_fem_mate_conflict.png)
+
 **The mate editor.** **Add mate** in the **Connect** tab opens the editor, like
 the Mate PropertyManager of SolidWorks. Its two boxes hold the faces of the part
 that moves and the faces it is placed on: click a box, then click faces in the
@@ -227,28 +246,80 @@ a mate type; types that do not fit the faces are greyed. The view previews the
 result while you change the options, and the editor says how many motions the
 part keeps. **OK** adds the mate, **Cancel** leaves everything as it was.
 
-| Mate | Faces | The moving part turns and moves until |
+**Picking edges and curves.** In **Edit**, hover over a visible boundary
+until it highlights in white. Click the edge to open **Connect** with that
+edge selected. Click another edge or a face on a different part. A floating
+toolbar beside the second pick shows the compatible mates. Hover to preview
+one, then click to apply it. For **Distance** or **Angle**, set the value in
+**Connect** and click **OK**. If you start with a face, Shift+click the edge
+to keep the face. Hold Alt while clicking to select a face close to its boundary.
+
+**Connect → Add mate** starts in **Auto**. Choose **Line** or **Circle**
+to restrict the selection to that type. Click on the outline or just
+to either side of it. **Face** lets you pick narrow faces without snapping
+to edges.
+
+![Circular rim selected in the mate editor](../../../../rsc/docs/image/rayrai/rayrai_fem_edge_selection.png)
+
+**Straight edges.** With **Coincident**, two edges share a line and can slide and
+turn about it. A line on a plane can slide in the plane, turn within the
+plane and rotate about the line. These mates use the extended lines and
+planes, so their endpoints can be apart. Curved boundaries and internal mesh
+edges are excluded. **Parallel**, **Perpendicular** and **Distance** work for
+both combinations. **Angle** also works between lines.
+
+**Points and circular edges.** Choose **Point** and click near either end
+of a straight edge or near its midpoint. The nearest of those three points
+is selected. Click a circular rim in Point mode to select its center.
+Choose **Circle** to use the rim axis for a concentric mate with another rim
+or a cylindrical face. A circular edge needs at least five boundary samples
+on the same pair of surfaces. The colored marker shows the selection.
+For a noncircular curve, switch to **Point** and click the highlighted
+curve to use a point on its tessellated boundary. A freeform curve does
+not define an axis for a concentric mate.
+
+![Floating mate toolbar after selecting circular rims on two parts](../../../../rsc/docs/image/rayrai/rayrai_fem_edge_mates.png)
+
+A coincident point on another point, line or plane leaves three, four or
+five free motions respectively. **Distance** can offset the point.
+**Lock rotation** on an axis-to-axis concentric mate keeps the relative twist
+when the axes align. The part can still slide along the axis. A second
+mate can set its axial position.
+
+| Mate | Geometry | The moving part turns and moves until |
 | --- | --- | --- |
-| Coincident | two planes | its face lies on the other face |
+| Coincident | two planes, two lines, a line and plane, or a point and another point, line or plane | the planes or lines coincide, or the line lies in the plane. A point lies on the selected feature |
 | Parallel | planes, axes, or a plane and an axis | they are parallel |
 | Perpendicular | planes, axes, or a plane and an axis | they are perpendicular |
 | Tangent | a plane, cylinder or sphere with a cylinder or sphere | the faces touch |
-| Concentric | two cylinders, two spheres, or a sphere and a cylinder | the axes line up, or the centre lies on the axis |
+| Concentric | cylindrical faces or circular rims, two spheres, or a sphere and a cylinder | the axes line up, or the centre lies on the axis |
 | Distance | planes, axes or centres | they are the given distance apart |
 | Angle | two planes or two axes | they make the given angle |
 | Lock | any faces | it keeps its place on the other part |
 | Profile center | two planes | its face lies on the other face, centre on centre |
 | Width | two planes of a tab, two planes of a slot | the tab is centred in the slot |
 
-- **Anti-aligned** turns the faces or axes against each other, **Aligned** makes
-  them point the same way. Coincident, Profile center and Distance between
-  planes start anti-aligned, so the parts touch instead of overlapping; the
-  others start with the nearer alignment.
+- **Anti-aligned** points the face normals or axes in opposite directions.
+  **Aligned** points them the same way. For planes, **Coincident** first
+  tries opposing normals. If existing mates prevent that orientation, it
+  tries aligned normals. For example, after making two rims concentric,
+  you can make the top faces of a sleeve and insert flush by sliding the
+  insert along the axis. Choosing an orientation explicitly fixes it.
+  **Profile center** and planar **Distance** start anti-aligned. Other
+  mates start with the nearer alignment.
 - Distance and Angle start at the current distance or angle, so the part does
   not move until you change the value. **Other side** puts the moving face on
   the other side of a plane, or inside instead of outside for Tangent.
 - The part moves as little as possible: Coincident keeps the face's position in
   the plane, Concentric its position along the axis and turn about it.
+
+![Concentric rims and coincident top faces on a sleeve and insert](../../../../rsc/docs/image/rayrai/rayrai_fem_concentric_flush.png)
+
+**Finding mates and constraints.** The lists follow the order in **Parts**.
+Each mate appears under the moving part. Each connection appears under its
+first part and names the other part. The **Applied** list in **Loads**
+groups supports and loads by part. Shared selections appear under
+**Multiple parts** and gravity under **All parts**.
 
 **Mates stay with the parts.** They are listed under **Mates** in the
 **Connect** tab, named as in SolidWorks (Coincident1, Distance2): the buttons
@@ -323,6 +394,12 @@ where they can be edited, disabled or deleted.
 | Ball joint | ball surface | socket surface | translation; the parts turn freely |
 | Slider | sliding faces | guide faces | all motion except sliding along the direction |
 | Rigid link | faces of one part | faces of the other | all motion, rigidly between the two face sets |
+| Frictionless | contact faces on the finer mesh | opposing faces | compression with free tangential sliding |
+| Frictional | contact faces on the finer mesh | opposing faces | compression and tangential force up to the Coulomb limit |
+| Edge weld | straight seam | face under the seam | tied displacements along the selected segment |
+| Spot weld | spot center on a face | opposing face | tied displacements within the selected diameter |
+| Spring | first attachment | second attachment | force along one axis, proportional to relative motion |
+| Bushing | first attachment | second attachment | force and moment from six independent stiffnesses |
 
 Bearing and slider axes are fitted to the selected faces when they share one
 (cylinders and extrusions); otherwise enter the axis. Joints move the two face
@@ -337,6 +414,56 @@ solves the parts together.
 
 Hovering over a support or load button, or an entry of **More supports**, shows
 a short animation of what it does.
+
+### Contact, welds and flexible connectors
+
+A mate places the parts. Add a connection separately to transfer loads.
+Choose the connection in **Connect**, pick both sides, press **OK** and edit
+its properties below the list.
+
+**Contact.** Select the finer side first. The solver projects its nodes
+onto opposing triangles within the search distance in metres. Set this
+distance large enough to include the initial gap. The solver uses small
+displacements, fixed projections and a normal penalty. It iterates until
+the closed nodes and friction forces are consistent. Open nodes carry no
+load. For frictional contact the tangential penalty resists slip up to
+the coefficient of friction times the local compressive force. Each
+static solve starts from the original geometry without slip history.
+Use this for small sliding under one loading state. Large motion,
+rolling contact and cyclic friction histories require a different model.
+
+The default penalty of zero selects an automatic stiffness per area in
+N/m³ based on the softer material and local mesh spacing. Check the
+number of closed nodes, peak pressure, peak shear and maximum penetration
+in **Results → Connections**. Increasing the penalty reduces penetration
+and can make the equations harder to solve. Support any free motion that
+would remain if contact opened or slipped.
+
+**Welds.** For an edge weld, pick a straight boundary on the first part and
+the receiving face on the second part. For a spot weld, click the spot on
+the first face and pick the second face. The center snaps to a nearby node.
+Adjust the center, seam length or spot diameter in metres. Seam nodes or
+nodes within the spot are tied to the receiving surface within the projection
+tolerance. Across a small gap, the weld follows the rotation of the
+receiving triangle. Use at least two nodes along a seam and three
+noncollinear nodes within a spot. Refine locally if needed. A single straight seam can leave
+rotation about that line free. These ideal ties report resultant loads
+and do not model weld bead stiffness, throat stress or failure.
+
+**Spring and bushing.** The spring acts between two face patches along
+the specified axis. Set its stiffness in N/m. A bushing has separate X, Y
+and Z stiffness values for translation (N/m) and rotation (Nm/rad) in
+global coordinates. A zero component leaves that direction free. Both
+use the average motion and fitted rotation of each patch evaluated at a
+common center. Use compact attachment patches to limit matrix size.
+The results show the force on the first patch and the moment about the
+connector center.
+
+Large attachment patches can require a matrix entry for every pair of
+displacement components. If connector assembly would exceed 256 MiB of
+temporary matrix entries across the model, the solver asks you to select
+smaller patches. This limit applies before sparse compression. The full
+solve can require more memory.
 
 ## Adaptive refinement
 
@@ -496,7 +623,9 @@ center, radius, length and tolerance.
 For a bolt connector, capture the first patch when adding the condition, select
 the second region, then use **Capture second region** in the condition editor.
 Grounded bolt holes use the second region for the axial seat. Bonded ties use it
-as the master surface. Save all fixture definitions in the RFEM project. Version 5
+as the master surface. Project format 11 adds straight-edge mates and solved fields. Use a workbench
+that supports format 11 to open these files. Versions 1–10 remain readable
+and open without results. Version 5
 projects retain original geometry, CAD faces, settings and geometric selection
 references for remeshing; versions 1–4 remain readable, and their faces are
 grouped into smooth patches (edges sharper than 35 degrees separate them).

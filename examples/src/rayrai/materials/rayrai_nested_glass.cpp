@@ -4,24 +4,20 @@
 #include <string>
 
 #include "glass_geometry.hpp"
+#include "path_tracing_example.hpp"
 #include "rayrai/Visuals.hpp"
 #include "rayrai/example_common.hpp"
 
 namespace {
 using namespace raisin;
-void run(ExampleApp& app) {
+void run(ExampleApp& app, bool raster) {
   raisim::World world;
   RayraiWindow viewer(world, 1280, 800, RayraiWindow::ThreadingMode::SingleThread);
   auto q = RenderQualitySettings::preset(RenderQualityPreset::High);
-  q.highFidelityPbr = true;
-  q.geometryRefraction = true;
-  q.screenSpaceRefraction = true;
-  q.geometryRefractionSamples = 10;
-  q.geometryRefractionMaxBounces = 10;
-  q.geometryRefractionMaxSamples = 65536;
-  q.viewerMsaaSamples = 1;
-  q.temporalAaEnabled = false;
-  q.fxaaEnabled = true;
+  q.pathTracingEnabled = !raster;
+  q.pathTracingSamples = path_example::samplesPerFrame(app);
+  q.pathTracingMaxSamples = 4096;
+  q.pathTracingMaxBounces = 12;
   q.autoExposureEnabled = false;
   q.screenSpaceAoEnabled = false;
   q.reflectiveGround = false;
@@ -44,14 +40,17 @@ void run(ExampleApp& app) {
     auto v = viewer.addVisualBox(name, size.x, size.y, size.z, glm::vec4(1));
     v->setPosition(p.x, p.y, p.z);
     auto m = Material::pbr(name, glm::vec4(c, 1), 0, .8f);
-    m.unlit = emissive;
+    if (emissive) {
+      m.baseColorFactor = glm::vec4(0, 0, 0, 1);
+      m.emissiveFactor = c;
+    }
     m.disableFog = true;
     v->setMaterialOverride(m);
     v->setDetectable(true);
     return v;
   };
-  box("floor", {0, 0, -.15}, {16, 15, .2}, {.12, .15, .2});
-  box("backdrop", {0, 3.7, 2.3}, {15, .15, 5}, {.7, .72, .76});
+  box("floor", {0, 0, -.1}, {20, 15, .2}, {.12, .15, .2});
+  box("backdrop", {0, 3.7, 2.3}, {20, .15, 5}, {.7, .72, .76});
   for (int i = 0; i < 30; ++i)
     box("stripe" + std::to_string(i), {-7.25f + .5f * i, 3.59, 2}, {.18, .04, 4}, i % 3 == 0 ? glm::vec3(.04, .22, .32) : i % 3 == 1 ? glm::vec3(.7, .2, .035) : glm::vec3(.055, .065, .085));
   // Real offscreen emissive geometry: refraction and internal reflection rays
@@ -70,7 +69,6 @@ void run(ExampleApp& app) {
     v->setPosition(p.x, p.y, p.z);
     v->setMaterialOverride(material);
     v->setDetectable(true);
-    v->setCastsShadows(false);
     return v;
   };
   const auto sphere = [&](const std::string& name, glm::vec3 p, float radius, Material material) {
@@ -78,7 +76,6 @@ void run(ExampleApp& app) {
     v->setPosition(p.x, p.y, p.z);
     v->setMaterialOverride(material);
     v->setDetectable(true);
-    v->setCastsShadows(false);
   };
   mesh("water glass", glass_example::cup(), {-3, 0, 0}, clear);
   // Water deliberately overlaps the inner wall and bottom; glass priority
@@ -89,19 +86,19 @@ void run(ExampleApp& app) {
   auto amber = clear;
   amber.volumeAttenuationColor = {.94, .55, .16};
   amber.volumeAttenuationDistance = .65f;
-  auto torus = mesh("concave amber torus", glass_example::torus(), {3, .3, 1.1}, amber);
+  auto torus = mesh("concave amber torus", glass_example::torus(), {3, .3, 1.05}, amber);
   torus->setOrientation(.70710678118, .70710678118, 0, 0);
   auto blue = clear;
   blue.volumeAttenuationColor = {.25, .7, .96};
   blue.volumeAttenuationDistance = 1;
   blue.dielectricPriority = 5;
-  sphere("overlap blue", {-.55, -2, .85}, .8, blue);
+  sphere("overlap blue", {-.55, -2, .8}, .8, blue);
   auto pink = clear;
   pink.volumeAttenuationColor = {.98, .48, .6};
   pink.volumeAttenuationDistance = 1;
   pink.ior = 1.38f;
   pink.dielectricPriority = 15;
-  sphere("overlap pink", {.55, -1.8, .85}, .8, pink);
+  sphere("overlap pink", {.55, -1.8, .8}, .8, pink);
   viewer.updateObjectLists();
   const glm::vec3 eye(1.6f, -8.3f, 3.22f), lookAt(0, .4f, .9f);
   auto& camera = viewer.getCamera();
@@ -122,38 +119,36 @@ void run(ExampleApp& app) {
   while (!app.quit) {
     app.processEvents();
     app.beginFrame();
-    app.renderViewer(viewer);
-    ImGui::Begin("Geometry refraction");
-    ImGui::TextUnformatted("Water + air bubble / hollow cup / concave torus\nFront: overlapping glass solids");
-    bool changed = ImGui::Checkbox("Geometry tracing", &q.geometryRefraction);
-    int backend = int(q.geometryRefractionBackend);
-    if (ImGui::Combo("Tracing backend", &backend, "Automatic\0Portable OpenGL\0Vulkan ray query (required)\0")) {
-      q.geometryRefractionBackend = GeometryRefractionBackend(backend);
-      changed = true;
-    }
-    changed |= ImGui::SliderInt("Paths / frame", &q.geometryRefractionSamples, 1, 32);
-    changed |= ImGui::SliderInt("Max bounces", &q.geometryRefractionMaxBounces, 1, 128);
-    changed |= ImGui::Checkbox("Low-discrepancy samples (experimental)", &q.geometryRefractionLowDiscrepancy);
-    changed |= ImGui::Checkbox("Adaptive samples (experimental)", &q.geometryRefractionAdaptive);
-    if (changed) viewer.setRenderQualitySettings(q);
-    const auto d = viewer.geometryRefractionDiagnostics();
-    ImGui::TextWrapped("%s", d.backendStatus.c_str());
-    ImGui::Text("%s: %d samples | %zu triangles", q.geometryRefractionAdaptive ? "Scheduled budget" : "Accumulated", d.accumulatedSamples, d.triangles);
+    path_example::render(app, viewer);
+    path_example::beginPanel("Nested glass");
+    if (path_example::controls(viewer, q)) viewer.setPathTracingSettings(q);
     if (const auto* focus = viewer.getTargetVisual())
       ImGui::Text("Orbiting: %s", focus->getName().c_str());
     else
-      ImGui::TextUnformatted("Free fly: WASD + Space, drag to look, click an object to orbit");
-    ImGui::TextUnformatted("Pause the camera to converge. No caustic illumination of the floor.");
+      ImGui::TextWrapped("Free fly: WASD + Space, drag to look, click an object to orbit");
+    ImGui::TextWrapped("Hold the camera still to accumulate paths.");
+    ImGui::PopItemWidth();
     ImGui::End();
     app.endFrame();
   }
 }
 }  // namespace
-int main() {
+int main(int argc, char** argv) {
+  const bool raster = argc == 2 && std::string(argv[1]) == "--raster";
+  if (argc > 1 && !raster) {
+    std::cerr << "Usage: rayrai_nested_glass [--raster]\n";
+    return 2;
+  }
   ExampleApp app;
   if (!app.init("Rayrai nested glass", 1280, 800)) return 1;
   SDL_GL_SetSwapInterval(0);
-  run(app);
+  try {
+    run(app, raster);
+  } catch (const std::exception& error) {
+    std::cerr << error.what() << '\n';
+    app.shutdown();
+    return 1;
+  }
   app.shutdown();
   return 0;
 }

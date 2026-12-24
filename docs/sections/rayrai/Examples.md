@@ -46,8 +46,9 @@ Quick map to the current rayrai-related targets:
   `rayrai_quality_lighting`: bundled glTF PBR sample assets, texture maps,
   HDR image-based lighting, quality presets, and additional-light
   configurations.
-- `rayrai_nested_glass`: nested water, glass, and air with automatic geometry tracing; see
-  [Rayrai Example: Nested Glass](../examples/rayrai/rayrai_nested_glass.md).
+- [Path Tracing](../examples/rayrai/rayrai_path_tracing.md) lights a studio with emissive panels.
+- [Nested Glass](../examples/rayrai/rayrai_nested_glass.md) traces paths through overlapping glass, water and air.
+- [Flat White](../examples/rayrai/rayrai_flat_white.md) shows window light on porcelain, coffee foam and amber glass.
 - `rayrai_visual_asset_support`: textured URDF visual meshes (OBJ/DAE with
   image textures) rendered separately from their collision geometry.
 - `rayrai_blue_wall_scene`: the authored Poly Haven "Blue Wall" scene, loaded

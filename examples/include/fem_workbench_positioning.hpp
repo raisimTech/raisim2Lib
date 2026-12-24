@@ -5,7 +5,9 @@
 #include <Eigen/Geometry>
 #include <Eigen/SVD>
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <map>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -69,6 +71,109 @@ inline void transformRegions(raisim::fem::TetMesh& mesh,
     }
   }
 }
+using MateEdge = std::array<unsigned int, 2>;
+inline FaceShape lineShape(const raisim::fem::TetMesh& mesh, MateEdge edge) {
+  const auto a = mesh.vertices.at(edge[0]).e();
+  const auto b = mesh.vertices.at(edge[1]).e();
+  const double length = (b - a).norm();
+  if (!(length > 0.)) throw std::invalid_argument("Pick a nonzero edge");
+  return {FaceShape::Type::Line, .5 * (a + b), (b - a) / length, 0., length};
+}
+
+using EdgeChain = std::vector<unsigned int>;
+
+inline EdgeChain mateEdgeChain(
+    const std::vector<MateEdge>& edges,
+    const std::vector<std::array<size_t, 2>>& adjacent,
+    const std::vector<int>& surfaces, size_t picked) {
+  const auto pair = [&](size_t i) {
+    const auto& faces = adjacent.at(i);
+    return std::minmax(surfaces.at(faces[0]), surfaces.at(faces[1]));
+  };
+  const auto ids = pair(picked);
+  if (ids.first == ids.second)
+    throw std::invalid_argument("Pick a boundary between two faces");
+  std::map<unsigned int, EdgeChain> links;
+  for (size_t i = 0; i < edges.size(); ++i) {
+    if (pair(i) != ids) continue;
+    const auto [a, b] = edges[i];
+    links[a].push_back(b);
+    links[b].push_back(a);
+  }
+  const auto edge = edges.at(picked);
+  EdgeChain chain{edge[0], edge[1]};
+  for (int side = 0; side < 2; ++side) {
+    if (side) std::reverse(chain.begin(), chain.end());
+    while (chain.front() != chain.back() && chain.size() <= edges.size()) {
+      const auto& neighbors = links.at(chain.back());
+      if (neighbors.size() != 2) break;
+      const auto previous = chain[chain.size() - 2];
+      chain.push_back(neighbors[0] == previous ? neighbors[1] : neighbors[0]);
+    }
+  }
+  std::reverse(chain.begin(), chain.end());
+  return chain;
+}
+
+inline MateEdge straightMateEdge(const raisim::fem::TetMesh& mesh,
+                                 const EdgeChain& chain) {
+  const auto line = lineShape(mesh, {chain.at(0), chain.at(1)});
+  for (size_t i = 2; i < chain.size(); ++i) {
+    const Eigen::Vector3d step = mesh.vertices.at(chain[i]).e() -
+                                 mesh.vertices.at(chain[i - 1]).e();
+    if (!(step.norm() > 0.) || step.normalized().dot(line.direction) < 1. - 1e-9)
+      throw std::invalid_argument("Pick a straight edge");
+  }
+  return {chain.front(), chain.back()};
+}
+
+inline FaceShape pointShape(const Eigen::Vector3d& point) {
+  FaceShape shape;
+  shape.type = FaceShape::Type::Point;
+  shape.point = point;
+  return shape;
+}
+
+inline FaceShape circularMateEdge(const raisim::fem::TetMesh& mesh,
+                                  const EdgeChain& chain, double tolerance) {
+  using V = Eigen::Vector3d;
+  std::vector<V> points;
+  for (const auto node : chain) points.push_back(mesh.vertices.at(node).e());
+  if (!chain.empty() && chain.front() == chain.back()) points.pop_back();
+  const auto invalid = [] { throw std::invalid_argument("Pick a circular rim with at least five samples"); };
+  if (points.size() < 5) invalid();
+  V mean = V::Zero();
+  for (const auto& p : points) mean += p;
+  mean /= double(points.size());
+  Eigen::Matrix3d cov = Eigen::Matrix3d::Zero();
+  V rhs = V::Zero();
+  for (const auto& p : points) {
+    const V d = p - mean;
+    cov += d * d.transpose();
+    rhs += .5 * d.squaredNorm() * d;
+  }
+  Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> eig(cov);
+  if (eig.info() != Eigen::Success || eig.eigenvalues()[1] <= 1e-6 * eig.eigenvalues()[2])
+    invalid();
+  V n = eig.eigenvectors().col(0);
+  Eigen::Index major;
+  n.cwiseAbs().maxCoeff(&major);
+  if (n[major] < 0.) n = -n;
+  V center = mean;
+  for (int i : {1, 2}) {
+    const V d = eig.eigenvectors().col(i);
+    center += d.dot(rhs) / eig.eigenvalues()[i] * d;
+  }
+  double radius = 0.;
+  for (const auto& p : points) radius += (p - center).norm();
+  radius /= double(points.size());
+  const double error = std::max(1e-8 * radius, std::min(tolerance, .005 * radius));
+  for (const auto& p : points)
+    if (std::abs((p - center).norm() - radius) > error ||
+        std::abs(n.dot(p - center)) > error) invalid();
+  return {FaceShape::Type::Circle, center, n, radius, 2. * radius};
+}
+
 /// Assembly mates that place one part against another, after the standard and
 /// advanced mates of SolidWorks.
 enum class MateType {
@@ -96,7 +201,7 @@ inline const char* mateTypeName(MateType type) {
 }
 inline const char* mateTypeHelp(MateType type) {
   constexpr const char* help[] = {
-      "The two planes lie on each other",
+      "Place two planes or two lines together, or a line in a plane",
       "Planes, axes, or a plane and an axis become parallel",
       "Planes, axes, or a plane and an axis become perpendicular",
       "A plane, cylinder or sphere touches a cylinder or sphere",
@@ -110,9 +215,9 @@ inline const char* mateTypeHelp(MateType type) {
 }
 /// Settings of a position mate.
 struct MateOptions {
-  /// The normals or axes point the same way. Unset chooses facing planes for
-  /// Coincident, Profile center and planar Distance, and the nearer way
-  /// otherwise.
+  /// Unset prefers opposing normals for planar Coincident, Profile center and
+  /// Distance. Coincident also tries aligned normals if other mates require it.
+  /// Other mates use the nearer orientation.
   std::optional<bool> aligned;
   /// Distance: metres; Angle: radians; Profile center: offset in metres. Unset
   /// keeps the current distance or angle.
@@ -120,6 +225,7 @@ struct MateOptions {
   /// Distance, Profile center and Tangent: the moving face goes to the other
   /// side.
   bool flip = false;
+  bool lockRotation = false;
 };
 /// A mate between face sets of two parts. The faces are stored in the CAD
 /// frame of their part, so the mate holds when either part moves. Width uses
@@ -131,9 +237,25 @@ struct PositionMate {
   int moving = 0, reference = 0;
   std::vector<FaceShape> movingFaces, referenceFaces;
   MateOptions options;
-  /// Largest distance at which the mate holds; angles hold within 2e-3 rad.
+  /// Fit tolerance for tessellated geometry. Explicit offsets are enforced separately.
   double tolerance = 1e-6;
+  bool hasPoint() const {
+    return (!movingFaces.empty() && movingFaces.front().type == FaceShape::Type::Point) ||
+           (!referenceFaces.empty() && referenceFaces.front().type == FaceShape::Type::Point);
+  }
+  int lineCount() const {
+    return int(!movingFaces.empty() &&
+               movingFaces.front().type == FaceShape::Type::Line) +
+           int(!referenceFaces.empty() &&
+               referenceFaces.front().type == FaceShape::Type::Line);
+  }
 };
+inline bool usesAlignment(MateType type, int lines) {
+  if (type == MateType::Lock || type == MateType::Angle) return false;
+  if (!lines) return true;
+  if (lines == 1) return type == MateType::Perpendicular;
+  return type != MateType::Perpendicular;
+}
 /// The faces of a mate placed in the world.
 struct PlacementTarget {
   const PositionMate* mate = nullptr;
@@ -229,7 +351,9 @@ struct Rows {
   }
 };
 using Shape = FaceShape::Type;
-inline bool isAxis(const FaceShape& s) { return s.type == Shape::Cylinder; }
+inline bool isAxis(const FaceShape& s) {
+  return s.type == Shape::Cylinder || s.type == Shape::Line || s.type == Shape::Circle;
+}
 inline bool isPlane(const FaceShape& s) { return s.type == Shape::Plane; }
 inline bool isSphere(const FaceShape& s) { return s.type == Shape::Sphere; }
 /// Emits the residuals of @p target after its part moves by the builder's
@@ -240,7 +364,9 @@ inline void mateRows(const PlacementTarget& target, const Builder& b,
   const auto& o = mate.options;
   const double length = b.length();
   const double sign = o.aligned.value_or(false) ? 1. : -1.,
-               side = o.flip ? -1. : 1., value = o.value.value_or(0.);
+               side = o.flip ? -1. : 1.,
+               value = mate.type == MateType::Coincident ? 0.
+                                                         : o.value.value_or(0.);
   const auto unfit = []() {
     throw std::invalid_argument("These faces do not fit this mate");
   };
@@ -299,11 +425,28 @@ inline void mateRows(const PlacementTarget& target, const Builder& b,
     d.value -= distance;
     rows.add(d, false);
   };
+  const bool mp = m.type == Shape::Point, rp = r.type == Shape::Point;
+  if (mp || rp) {
+    if (mate.type != MateType::Coincident && mate.type != MateType::Distance) unfit();
+    const auto& other = mp ? r : m;
+    if (mp && rp)
+      pointDistance(m.point, r.point, value);
+    else if (isAxis(other))
+      axisDistance(other, rp, mp ? m.point : r.point, value);
+    else if (isPlane(other))
+      planeOffset(other, rp, mp ? m.point : r.point, side * value);
+    else
+      unfit();
+    return;
+  }
   const bool pp = isPlane(m) && isPlane(r), cc = isAxis(m) && isAxis(r),
              ss = isSphere(m) && isSphere(r);
   const bool pc = isPlane(m) && isAxis(r), cp = isAxis(m) && isPlane(r);
   const bool ps = isPlane(m) && isSphere(r), sp = isSphere(m) && isPlane(r);
   const bool cs = isAxis(m) && isSphere(r), sc = isSphere(m) && isAxis(r);
+  const bool line = m.type == Shape::Line || r.type == Shape::Line;
+  if (line && !((m.type == Shape::Line && r.type == Shape::Line) || pc || cp))
+    unfit();
   const auto planeAndAxis = [&](auto&& each) {
     if (pc) each(m, true, r);
     if (cp) each(r, false, m);
@@ -319,11 +462,6 @@ inline void mateRows(const PlacementTarget& target, const Builder& b,
   const double outer = m.radius + r.radius,
                inner = std::abs(m.radius - r.radius);
   switch (mate.type) {
-    case MateType::Coincident:
-      if (!pp) unfit();
-      align(m, r, sign);
-      planeOffset(r, false, m.point, 0.);
-      return;
     case MateType::ProfileCenter:
       if (!pp) unfit();
       align(m, r, sign);
@@ -360,6 +498,9 @@ inline void mateRows(const PlacementTarget& target, const Builder& b,
         angle(m, true, r, cosine);
       return;
     }
+    case MateType::Coincident:
+      if (!pp && !line) unfit();
+      [[fallthrough]];
     case MateType::Distance:
       if (pp) {
         align(m, r, sign);
@@ -390,6 +531,7 @@ inline void mateRows(const PlacementTarget& target, const Builder& b,
       }
       return;
     case MateType::Tangent:
+      if (line) unfit();
       if (pc || cp) {
         planeAndAxis([&](const FaceShape& plane, bool planeMoving,
                          const FaceShape& axis) {
@@ -416,6 +558,15 @@ inline void mateRows(const PlacementTarget& target, const Builder& b,
       }
       return;
     case MateType::Concentric:
+      if (line) unfit();
+      if (o.lockRotation) {
+        if (!cc || target.moving.size() != 2 || target.reference.size() != 2) unfit();
+        for (const auto* side : {&target.moving, &target.reference})
+          if (std::abs((*side)[1].direction.norm() - 1.) > 1e-9 ||
+              std::abs((*side)[1].direction.dot(side->front().direction)) > 1e-9)
+            unfit();
+        align(target.moving[1], target.reference[1], 1.);
+      }
       if (cc) {
         align(m, r, sign);
         axisDistance(r, false, m.point, 0.);
@@ -456,6 +607,28 @@ inline void mateRows(const PlacementTarget& target, const Builder& b,
   }
   unfit();
 }
+inline bool satisfied(const PlacementTarget& target, const Builder& builder) {
+  Rows rows;
+  mateRows(target, builder, rows);
+  const auto& mate = *target.mate;
+  const auto& a = target.moving.front();
+  const auto& b = target.reference.front();
+  const bool exact = mate.type == MateType::Coincident || mate.type == MateType::Distance ||
+                     mate.type == MateType::ProfileCenter || mate.type == MateType::Lock;
+  const double tolerance = exact
+      ? mateOffsetTolerance(a, b, mate.tolerance)
+      : mate.tolerance;
+  const double angle = exact ? kMateAlignmentTolerance : 2e-3;
+  for (const auto& e : rows.entries) {
+    const double r = std::abs(e.row.value);
+    if ((e.kind == Rows::Kind::Distance && !(r <= tolerance)) ||
+        (e.kind == Rows::Kind::Direction && !(r <= angle * builder.length())))
+      return false;
+  }
+  for (const auto& [actual, wanted] : rows.angles)
+    if (!(std::abs(actual - wanted) <= angle)) return false;
+  return true;
+}
 /// Pseudo-inverse solution of the symmetric system @p a x = @p b, the
 /// smallest x in the null space of @p a.
 template <int N>
@@ -488,8 +661,22 @@ inline double cost(const Rows& rows) {
 }
 }  // namespace placement
 
+inline void lockConcentricRotation(std::vector<FaceShape>& a,
+                                   std::vector<FaceShape>& b, bool aligned) {
+  using namespace placement;
+  if (!isAxis(a.at(0)) || !isAxis(b.at(0)))
+    throw std::invalid_argument("Rotation lock requires two axes");
+  FaceShape u, v;
+  u.direction = a[0].direction.unitOrthogonal();
+  v.direction = Eigen::Quaterniond::FromTwoVectors(
+      a[0].direction, (aligned ? 1. : -1.) * b[0].direction) * u.direction;
+  a.push_back(u);
+  b.push_back(v);
+}
 /// Throws std::invalid_argument when the faces do not fit the mate.
 inline void checkMateFaces(const PositionMate& mate) {
+  if (mate.options.lockRotation && mate.type != MateType::Concentric)
+    throw std::invalid_argument("Rotation lock requires concentric axes");
   const PlacementTarget target{&mate, mate.movingFaces, mate.referenceFaces};
   placement::Rows rows;
   placement::mateRows(target, placement::Builder({}, Eigen::Vector3d::Zero(), 1.),
@@ -601,19 +788,9 @@ inline Pose solvePlacement(const std::vector<PlacementTarget>& targets,
   };
   const auto holds = [&](const Pose& p) {
     const Builder builder(p, pivot, length);
-    for (const auto& target : targets) {
-      Rows rows;
-      mateRows(target, builder, rows);
-      for (const auto& e : rows.entries) {
-        const double r = std::abs(e.row.value);
-        if ((e.kind == Rows::Kind::Distance && !(r <= target.mate->tolerance)) ||
-            (e.kind == Rows::Kind::Direction && !(r / length <= 2e-3)))
-          return false;
-      }
-      for (const auto& [actual, wanted] : rows.angles)
-        if (!(std::abs(actual - wanted) <= 2e-3)) return false;
-    }
-    return true;
+    return std::all_of(targets.begin(), targets.end(), [&](const auto& target) {
+      return satisfied(target, builder);
+    });
   };
   const auto size = [&](const Pose& p) {
     return (p(pivot) - pivot).norm() +
@@ -650,6 +827,16 @@ inline Pose solvePlacement(const std::vector<PlacementTarget>& targets,
                            Eigen::Vector3d(svd.matrixU().col(0)))
                            .toRotationMatrix());
     }
+  }
+  for (const auto& target : targets) {
+    const auto& a = target.moving.front();
+    const auto& b = target.reference.front();
+    if ((isAxis(a) || isPlane(a)) && (isAxis(b) || isPlane(b)) &&
+        std::abs(a.direction.dot(b.direction)) > 1. - 1e-12 &&
+        !start.angles.empty())
+      starts.push_back(
+          Eigen::AngleAxisd(.5 * std::acos(-1.), a.direction.unitOrthogonal())
+              .toRotationMatrix());
   }
   starts.push_back(Eigen::Matrix3d::Identity());
   const Eigen::Matrix3d first = starts.front();

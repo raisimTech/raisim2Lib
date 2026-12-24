@@ -30,8 +30,23 @@ enum class Kind {
   Hinge,
   BallJoint,
   SliderJoint,
-  RigidLink
+  RigidLink,
+  Contact,
+  FrictionalContact,
+  EdgeWeld,
+  SpotWeld,
+  SpringLink,
+  Bushing
 };
+inline bool isContact(Kind kind) {
+  return kind == Kind::Contact || kind == Kind::FrictionalContact;
+}
+inline bool isWeld(Kind kind) {
+  return kind == Kind::EdgeWeld || kind == Kind::SpotWeld;
+}
+inline bool isElasticLink(Kind kind) {
+  return kind == Kind::SpringLink || kind == Kind::Bushing;
+}
 inline bool isConnection(Kind kind) {
   return kind == Kind::Tie || kind == Kind::BoltConnector ||
          static_cast<int>(kind) >= static_cast<int>(Kind::Hinge);
@@ -56,7 +71,13 @@ inline const char* kindName(Kind kind) {
                                    "Bearing / pin joint",
                                    "Ball joint",
                                    "Slider joint",
-                                   "Rigid link"};
+                                   "Rigid link",
+                                   "Frictionless contact",
+                                   "Frictional contact",
+                                   "Edge weld",
+                                   "Spot weld",
+                                   "Spring connector",
+                                   "Bushing"};
   return names[static_cast<int>(kind)];
 }
 enum class ForceDirection { Vector, FaceNormal, ReferenceNormal };
@@ -75,6 +96,9 @@ struct Condition {
   /// Glue: lap shear strength of the adhesive; bolt: yield strength of the
   /// bolt. In Pa, for the connection's factor of safety; zero is unknown.
   double strength = 0.;
+  double friction = .3, penalty = 0., weldSize = .005;
+  Vec<3> translationStiffness{1e6, 1e6, 1e6};
+  Vec<3> rotationStiffness{1e3, 1e3, 1e3};
   LinearElasticity::BoltProperties bolt;
   std::vector<unsigned int> targetNodes;
   std::vector<size_t> targetFaces;

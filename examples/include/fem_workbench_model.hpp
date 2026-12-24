@@ -508,39 +508,52 @@ class Model {
     changed();
     return conditions.back();
   }
+  void captureSecondRegion(Condition& c) {
+    auto faces = selectedFaces();
+    std::vector<unsigned int> nodes;
+    if (c.kind >= Kind::Contact) {
+      validateConnectionFaces(c.kind, c.faces, faces);
+      nodes = connectionNodes(faces);
+    } else {
+      for (unsigned int i = 0; i < selected.size(); ++i)
+        if (selected[i]) nodes.push_back(i);
+    }
+    c.targetCadFaces = wholeCadFaces(nodes, faces);
+    c.targetNodes = std::move(nodes);
+    c.targetFaces = std::move(faces);
+    c.targetGeometry.reset();
+    changed();
+  }
   /// Joins two face sets, normally on different parts, with a glue, bolt or
   /// joint. Joint points and bearing and slider axes are fitted to the faces
   /// when they share one; connectionAxisFitted() tells whether the axis was.
   Condition& addConnection(Kind kind, std::vector<size_t> firstFaces,
                            std::vector<size_t> secondFaces,
-                           double tieTolerance) {
+                           double tieTolerance,
+                           std::optional<FaceShape> weld = {}) {
     if (!isConnection(kind))
       throw std::invalid_argument("Not a connection kind");
-    if (firstFaces.empty() || secondFaces.empty())
-      throw std::runtime_error("Pick faces on both parts");
-    const auto nodesOf = [&](std::vector<size_t>& faces) {
-      std::sort(faces.begin(), faces.end());
-      faces.erase(std::unique(faces.begin(), faces.end()), faces.end());
-      std::vector<unsigned int> nodes;
-      for (const auto f : faces)
-        for (const auto v : boundaryFaces().at(f).vertices) nodes.push_back(v);
-      std::sort(nodes.begin(), nodes.end());
-      nodes.erase(std::unique(nodes.begin(), nodes.end()), nodes.end());
-      return nodes;
-    };
-    auto nodesA = nodesOf(firstFaces), nodesB = nodesOf(secondFaces);
+    validateConnectionFaces(kind, firstFaces, secondFaces);
+    auto nodesA = connectionNodes(firstFaces), nodesB = connectionNodes(secondFaces);
     Condition c;
     c.kind = kind;
     c.name = std::string(kindName(kind)) + " " +
              std::to_string(conditions.size() + 1);
     c.cadFaces = wholeCadFaces(nodesA, firstFaces);
     c.targetCadFaces = wholeCadFaces(nodesB, secondFaces);
-    Vec<3> centerA{0., 0., 0.}, centerB{0., 0., 0.};
-    for (const auto node : nodesA) centerA += mesh().vertices[node];
-    for (const auto node : nodesB) centerB += mesh().vertices[node];
-    c.center = (centerA * (1. / double(nodesA.size())) +
-                centerB * (1. / double(nodesB.size()))) *
-               .5;
+    const auto centroid = [&](const std::vector<size_t>& faces) -> Eigen::Vector3d {
+      Eigen::Vector3d center = Eigen::Vector3d::Zero();
+      double total = 0.;
+      for (const auto f : faces) {
+        const double area = outwardNormal(f).norm();
+        for (const auto v : boundaryFaces().at(f).vertices)
+          center += area * mesh().vertices[v].e();
+        total += 3. * area;
+      }
+      return center / total;
+    };
+    const auto centerA = centroid(firstFaces), centerB = centroid(secondFaces);
+    c.center.e() = .5 * (centerA + centerB);
     auto both = firstFaces;
     both.insert(both.end(), secondFaces.begin(), secondFaces.end());
     if (kind == Kind::Hinge || kind == Kind::BallJoint)
@@ -551,7 +564,19 @@ class Model {
     c.faces = std::move(firstFaces);
     c.targetNodes = std::move(nodesB);
     c.targetFaces = std::move(secondFaces);
-    if (kind == Kind::Tie) c.tolerance = tieTolerance;
+    if (kind == Kind::Tie || isWeld(kind) || isContact(kind))
+      c.tolerance = tieTolerance;
+    if (kind == Kind::SpringLink && (centerA - centerB).norm() > 1e-12)
+      c.axis.e() = (centerA - centerB).normalized();
+    if (kind == Kind::EdgeWeld) {
+      if (!weld || weld->type != FaceShape::Type::Line)
+        throw std::invalid_argument("Select the straight seam on the first part");
+      c.center.e() = weld->point;
+      c.axis.e() = weld->direction;
+      c.weldSize = weld->size;
+    } else if (kind == Kind::SpotWeld) {
+      c.center.e() = weld ? weld->point : centerA;
+    }
     conditions.push_back(std::move(c));
     changed();
     return conditions.back();
@@ -576,7 +601,8 @@ class Model {
                     moment = Eigen::Vector3d::Zero(),
                     center = Eigen::Vector3d::Zero();
     /// Glue and joints: area of the first faces. Bolt: shank cross-section.
-    double area = 0.;
+    double area = 0., penetration = 0.;
+    size_t closed = 0, candidates = 0;
     /// Force per area along and across the mean normal (bolt: axis).
     double averageNormal = 0., averageShear = 0.;
     /// Largest nominal stresses (bolt: at the shank surface).
@@ -602,6 +628,11 @@ class Model {
       throw std::invalid_argument("Not a connection");
     ConnectionLoad load;
     const auto& x = mesh().vertices;
+    if (isContact(c.kind) || isElasticLink(c.kind)) {
+      load.center = c.center.e();
+      fixtureCache_.elastic.recover(index, *solver, load);
+      return load;
+    }
     if (c.kind == Kind::BoltConnector) {
       const auto found =
           std::find(boltConditions.begin(), boltConditions.end(), index);
@@ -651,6 +682,27 @@ class Model {
         load.safety = c.strength / load.equivalent;
       return load;
     }
+    std::vector<unsigned char> elsewhere(x.size(), 0);
+    for (size_t i = 0; i < conditions.size(); ++i) {
+      const auto& other = conditions[i];
+      if (i == index || !other.enabled || other.kind == Kind::Force ||
+          other.kind == Kind::Traction || other.kind == Kind::Pressure ||
+          other.kind == Kind::Gravity)
+        continue;
+      for (const auto* nodes : {&other.nodes, &other.targetNodes})
+        for (const auto v : *nodes) elsewhere.at(v) = 1;
+    }
+    if (isWeld(c.kind)) {
+      load.center = c.center.e();
+      const auto& nodes = fixtureCache_.weldNodes.at(index);
+      for (const auto v : nodes) {
+        const auto force = solver->reactions().at(v).e();
+        load.force += force;
+        load.moment += (x[v].e() - load.center).cross(force);
+        load.sharedNodes |= elsewhere.at(v) != 0;
+      }
+      return load;
+    }
     const auto& reactions = solver->reactions();
     std::vector<double> nodeArea(x.size(), 0.);
     std::vector<Eigen::Vector3d> nodeNormal(x.size(), Eigen::Vector3d::Zero());
@@ -669,16 +721,6 @@ class Model {
     if (!(load.area > 0.))
       throw std::runtime_error("This connection has no faces with area");
     load.center /= load.area;
-    std::vector<unsigned char> elsewhere(x.size(), 0);
-    for (size_t i = 0; i < conditions.size(); ++i) {
-      const auto& other = conditions[i];
-      if (i == index || !other.enabled || other.kind == Kind::Force ||
-          other.kind == Kind::Traction || other.kind == Kind::Pressure ||
-          other.kind == Kind::Gravity)
-        continue;
-      for (const auto* nodes : {&other.nodes, &other.targetNodes})
-        for (const auto v : *nodes) elsewhere.at(v) = 1;
-    }
     normal.normalize();
     const bool glue = c.kind == Kind::Tie;
     const auto equivalentOf = [&](double sigma, double tau) {
@@ -986,14 +1028,101 @@ class Model {
     }
     return shape;
   }
+  enum class List { Mates, Connections, Conditions };
+  struct PartRow {
+    size_t index, part, other;
+  };
+  /// Display order only. The final groups are shared selections and the whole model.
+  std::vector<PartRow> partRows(List list) const {
+    const size_t shared = parts.size(), global = shared + 1;
+    const auto partIndex = [&](int region) {
+      const auto it = std::lower_bound(parts.begin(), parts.end(), region,
+          [](const Part& p, int r) { return p.region < r; });
+      return it != parts.end() && it->region == region ? size_t(it - parts.begin()) : shared;
+    };
+    auto& owners = nodePartIndices_;
+    const auto regionOf = [&](const auto& faces, const auto& nodes) {
+      size_t fromFaces = global;
+      if (!faces.empty()) {
+        const int region = faceParts().at(faces.front());
+        for (const auto face : faces)
+          if (faceParts().at(face) != region) return shared;
+        fromFaces = partIndex(region);
+      }
+      if (nodes.empty()) return fromFaces;
+      if (parts.size() == 1) return size_t(0);
+      if (owners.empty()) {
+        owners.assign(mesh().vertices.size(), global);
+        const auto mark = [&](unsigned int v, size_t part) {
+          if (owners[v] == global) owners[v] = part;
+          else if (owners[v] != part) owners[v] = shared;
+        };
+        if (solver) {
+          const auto& volume = mesh();
+          for (size_t i = 0; i < volume.tetrahedra.size(); ++i) {
+            const auto part = partIndex(volume.regions.empty() ? 0 : volume.regions[i]);
+            for (auto v : volume.tetrahedra[i]) mark(v, part);
+          }
+        } else {
+          for (size_t i = 0; i < boundaryFaces().size(); ++i) {
+            const auto part = partIndex(faceParts()[i]);
+            for (auto v : boundaryFaces()[i].vertices) mark(v, part);
+          }
+        }
+      }
+      const size_t part = faces.empty() ? owners.at(nodes.front()) : fromFaces;
+      for (const auto v : nodes)
+        if (owners.at(v) != part) return shared;
+      return part;
+    };
+    std::vector<PartRow> rows;
+    if (list == List::Mates) {
+      for (size_t i = 0; i < mates.size(); ++i)
+        rows.push_back({i, partIndex(mates[i].moving), partIndex(mates[i].reference)});
+    } else {
+      for (size_t i = 0; i < conditions.size(); ++i) {
+        const auto& c = conditions[i];
+        if (isConnection(c.kind) != (list == List::Connections)) continue;
+        rows.push_back({i, regionOf(c.faces, c.nodes), regionOf(c.targetFaces, c.targetNodes)});
+      }
+    }
+    std::stable_sort(rows.begin(), rows.end(), [](const PartRow& a, const PartRow& b) {
+      return a.part == b.part ? a.other < b.other : a.part < b.part;
+    });
+    return rows;
+  }
+  struct MateConflict : std::runtime_error {
+    std::vector<std::string> names;
+    MateConflict(const std::string& message, std::vector<std::string> involved)
+        : std::runtime_error(message), names(std::move(involved)) {}
+  };
+  bool mateSatisfied(size_t index) const {
+    const auto& mate = mates.at(index);
+    PlacementTarget target;
+    target.mate = &mate;
+    const auto* mover = findPart(mate.moving);
+    const auto* reference = findPart(mate.reference);
+    if (!mover || !reference) return false;
+    for (const auto& shape : mate.movingFaces)
+      target.moving.push_back(transformed(shape, placement(*mover)));
+    for (const auto& shape : mate.referenceFaces)
+      target.reference.push_back(transformed(shape, placement(*reference)));
+    return placement::satisfied(target, placement::Builder({}, Eigen::Vector3d::Zero(), 1.));
+  }
+  using MateFeatures = std::array<std::optional<FaceShape>, 2>;
+  using MateEdges = std::array<std::optional<MateEdge>, 2>;
   /// A mate to add: the faces of the part that moves, the faces it mates to,
   /// and how.
   struct MateRequest {
     MateType type = MateType::Coincident;
     std::vector<size_t> moving, reference;
     MateOptions options;
-    /// Largest distance at which the mate holds, and the flatness of planes.
+    /// Fit tolerance for selected geometry, including the flatness of planes.
     double tolerance = 1e-6;
+    /// An edge replaces the face geometry on its side. An adjacent face
+    /// identifies the owning part.
+    MateEdges edges{};
+    MateFeatures features{};
   };
   /// A mate before it is added: the mate with its settings resolved, the
   /// motion of every part (in the order of parts) and the motions the moving
@@ -1007,7 +1136,9 @@ class Model {
   /// like the mates SolidWorks offers for a selection.
   std::vector<MateType> mateTypes(const std::vector<size_t>& a,
                                   const std::vector<size_t>& b,
-                                  double tolerance) const {
+                                  double tolerance,
+                                  const MateEdges& edges = {},
+                                  const MateFeatures& features = {}) const {
     if (a.empty() || b.empty()) return {};
     const int first = faceParts().at(a.front()),
               second = faceParts().at(b.front());
@@ -1016,12 +1147,28 @@ class Model {
         if (faceParts().at(f) != faceParts().at(faces->front())) return {};
     if (first == second) return {};
     using Shape = FaceShape::Type;
-    const auto sa = faceShape(a, tolerance), sb = faceShape(b, tolerance);
+    const auto sa =
+        features[0] ? *features[0] : edges[0] ? lineShape(mesh(), *edges[0]) : faceShape(a, tolerance);
+    const auto sb =
+        features[1] ? *features[1] : edges[1] ? lineShape(mesh(), *edges[1]) : faceShape(b, tolerance);
     const auto pair = [&](Shape x, Shape y) {
       return (sa.type == x && sb.type == y) || (sa.type == y && sb.type == x);
     };
     std::vector<MateType> order;
     using T = MateType;
+    if (pair(Shape::Point, Shape::Point) || pair(Shape::Point, Shape::Line) ||
+        pair(Shape::Point, Shape::Plane) || pair(Shape::Point, Shape::Circle) ||
+        pair(Shape::Point, Shape::Cylinder))
+      return {T::Coincident, T::Distance};
+    if (pair(Shape::Circle, Shape::Circle) || pair(Shape::Circle, Shape::Cylinder))
+      return {T::Concentric, T::Parallel, T::Perpendicular, T::Distance, T::Angle};
+    if (features[0] || features[1]) return {};
+    if (pair(Shape::Line, Shape::Line))
+      return {T::Coincident, T::Parallel, T::Perpendicular, T::Distance,
+              T::Angle};
+    if (pair(Shape::Line, Shape::Plane))
+      return {T::Coincident, T::Parallel, T::Perpendicular, T::Distance};
+    if (edges[0] || edges[1]) return {};
     if (pair(Shape::Plane, Shape::Plane))
       order = {T::Coincident, T::ProfileCenter, T::Distance, T::Parallel,
                T::Perpendicular, T::Angle};
@@ -1077,6 +1224,11 @@ class Model {
       return std::find(found.begin(), found.end(), region) != found.end();
     };
     auto movingFaces = request.moving, referenceFaces = request.reference;
+    auto edges = request.edges;
+    auto features = request.features;
+    if ((edges[0] || edges[1] || features[0] || features[1]) &&
+        (request.type == MateType::Lock || request.type == MateType::Width))
+      throw std::runtime_error("This mate requires faces");
     if (findPart(moving)->fixed || positioned(reference, moving)) {
       if (findPart(reference)->fixed)
         throw std::runtime_error(
@@ -1086,6 +1238,8 @@ class Model {
                                  "each other through other mates");
       std::swap(moving, reference);
       std::swap(movingFaces, referenceFaces);
+      std::swap(edges[0], edges[1]);
+      std::swap(features[0], features[1]);
     }
     const Pose movingPose = placement(*findPart(moving)),
                referencePose = placement(*findPart(reference));
@@ -1107,8 +1261,10 @@ class Model {
       for (const auto& group : cadFaceGroups(referenceFaces))
         b.push_back(faceShape(group, request.tolerance));
     } else {
-      a.push_back(faceShape(movingFaces, request.tolerance));
-      b.push_back(faceShape(referenceFaces, request.tolerance));
+      a.push_back(features[0] ? *features[0] : edges[0] ? lineShape(mesh(), *edges[0])
+                           : faceShape(movingFaces, request.tolerance));
+      b.push_back(features[1] ? *features[1] : edges[1] ? lineShape(mesh(), *edges[1])
+                           : faceShape(referenceFaces, request.tolerance));
     }
     PositionMate mate;
     mate.type = request.type;
@@ -1117,13 +1273,14 @@ class Model {
     mate.options = request.options;
     mate.tolerance = request.tolerance;
     auto& o = mate.options;
-    const bool facing = mate.type == MateType::Coincident ||
-                        mate.type == MateType::ProfileCenter ||
-                        (mate.type == MateType::Distance &&
-                         a[0].type == FaceShape::Type::Plane &&
-                         b[0].type == FaceShape::Type::Plane);
+    const bool facing = (mate.type == MateType::Coincident ||
+                         mate.type == MateType::ProfileCenter ||
+                         mate.type == MateType::Distance) &&
+                        a[0].type == FaceShape::Type::Plane &&
+                        b[0].type == FaceShape::Type::Plane;
     if (!o.aligned)
       o.aligned = !facing && a[0].direction.dot(b[0].direction) >= 0.;
+    if (o.lockRotation) lockConcentricRotation(a, b, *o.aligned);
     if (!o.value && (mate.type == MateType::Distance ||
                      mate.type == MateType::Angle)) {
       double measured = measureMate(mate.type, a, b);
@@ -1163,20 +1320,37 @@ class Model {
         break;
     }
     auto next = mates;
-    next.push_back(mate);
-    MatePreview preview;
-    preview.mate = mate;
-    preview.motions = relax(moving, Pose{}, next);
-    preview.freeMotions = freeMotionsOf(moving, next, preview.motions);
-    return preview;
+    next.push_back(std::move(mate));
+    const auto solve = [&]() {
+      MatePreview preview;
+      preview.motions = relax(moving, Pose{}, next);
+      preview.freeMotions = freeMotionsOf(moving, next, preview.motions);
+      preview.mate = next.back();
+      return preview;
+    };
+    try {
+      return solve();
+    } catch (const MateConflict&) {
+      if (request.type != MateType::Coincident || !facing || request.options.aligned)
+        throw;
+      next.back().options.aligned = true;
+      try {
+        return solve();
+      } catch (const MateConflict&) {
+        // Keep the diagnosis for the preferred orientation if both fail.
+      }
+      throw;
+    }
   }
   /// Adds a mate and moves its part, with the parts positioned on it, by the
   /// smallest motion that makes the faces meet. Throws, leaving the model
   /// unchanged, when the faces do not fit or the mate conflicts with others.
-  const PositionMate& addMate(const MateRequest& request) {
-    const auto preview = previewMate(request);
+  const PositionMate& addMate(const MateRequest& request,
+                              std::vector<Pose>* applied = nullptr) {
+    auto preview = previewMate(request);
     applyMotions(preview.motions);
-    mates.push_back(preview.mate);
+    mates.push_back(std::move(preview.mate));
+    if (applied) *applied = std::move(preview.motions);
     return mates.back();
   }
   /// What editMate() would do, without changing the model.
@@ -1186,6 +1360,22 @@ class Model {
     auto& mate = next[index];
     mate.options.aligned = options.aligned.value_or(*mate.options.aligned);
     mate.options.flip = options.flip;
+    if (mate.options.lockRotation != options.lockRotation) {
+      if (mate.type != MateType::Concentric)
+        throw std::runtime_error("Rotation lock requires concentric axes");
+      mate.movingFaces.resize(1);
+      mate.referenceFaces.resize(1);
+      if (options.lockRotation) {
+        const Pose ma = placement(*findPart(mate.moving)),
+                   mb = placement(*findPart(mate.reference));
+        std::vector<FaceShape> a{transformed(mate.movingFaces[0], ma)};
+        std::vector<FaceShape> b{transformed(mate.referenceFaces[0], mb)};
+        lockConcentricRotation(a, b, *mate.options.aligned);
+        mate.movingFaces.push_back(transformed(a.back(), ma.inverse()));
+        mate.referenceFaces.push_back(transformed(b.back(), mb.inverse()));
+      }
+      mate.options.lockRotation = options.lockRotation;
+    }
     if (options.value) mate.options.value = options.value;
     const double value = *mate.options.value;
     if (!std::isfinite(value) || value < 0. ||
@@ -1228,6 +1418,9 @@ class Model {
       if (!part) return;
       const Pose pose = placement(*part);
       for (const auto& local : shapes) {
+        if (local.type == FaceShape::Type::Line || local.type == FaceShape::Type::Point ||
+            local.type == FaceShape::Type::Circle ||
+            (mate.options.lockRotation && local.type == FaceShape::Type::Other)) continue;
         const FaceShape shape = transformed(local, pose);
         const double tolerance = mate.tolerance + 1e-6 * shape.size;
         std::vector<size_t> candidates;
@@ -1404,12 +1597,35 @@ class Model {
     const Eigen::Vector3d force = -c.value[0] * sum.normalized();
     return {force[0], force[1], force[2]};
   }
-  void solve(const std::function<void(LinearElasticity::SolveStage, double)>&
-                 progress = {}) {
-    if (!solver) throw std::runtime_error("Import a solid first");
-    dirty = false;
-    hasSolution = false;
-    estimatedError = -1.;
+
+ private:
+  void validateConnectionFaces(Kind kind, const std::vector<size_t>& firstFaces,
+                               const std::vector<size_t>& secondFaces) const {
+    if (firstFaces.empty() || secondFaces.empty())
+      throw std::runtime_error("Pick faces on both parts");
+    if (kind >= Kind::Contact) {
+      const auto region = [&](const std::vector<size_t>& faces) {
+        const int part = faceParts().at(faces.front());
+        for (const auto f : faces)
+          if (faceParts().at(f) != part)
+            throw std::runtime_error("Select one part on each side of the connection");
+        return part;
+      };
+      if (region(firstFaces) == region(secondFaces))
+        throw std::runtime_error("Connect two different parts");
+    }
+  }
+  std::vector<unsigned int> connectionNodes(std::vector<size_t>& faces) const {
+    std::sort(faces.begin(), faces.end());
+    faces.erase(std::unique(faces.begin(), faces.end()), faces.end());
+    std::vector<unsigned int> nodes;
+    for (const auto f : faces)
+      for (const auto v : boundaryFaces().at(f).vertices) nodes.push_back(v);
+    std::sort(nodes.begin(), nodes.end());
+    nodes.erase(std::unique(nodes.begin(), nodes.end()), nodes.end());
+    return nodes;
+  }
+  void prepareSolver() {
     const auto materials = elementMaterials();
     if (materials.size() == 1)
       solver->setMaterial(materials[0]);
@@ -1435,7 +1651,10 @@ class Model {
               values[dof] = value;
             }
       }
-    fixtureCache_.configure(*solver, conditions);
+    for (const auto& c : conditions)
+      if (c.enabled && c.kind >= Kind::Contact)
+        validateConnectionFaces(c.kind, c.faces, c.targetFaces);
+    fixtureCache_.configure(*solver, conditions, materials);
     boltConditions = fixtureCache_.boltConditions;
     for (size_t i = 0; i < mask.size(); ++i) {
       if (mask[i])
@@ -1496,12 +1715,22 @@ class Model {
         }
       }
     solver->setGravity(gravity);
+  }
+
+ public:
+  void solve(const std::function<void(LinearElasticity::SolveStage, double)>&
+                 progress = {}) {
+    if (!solver) throw std::runtime_error("Import a solid first");
+    dirty = false;
+    hasSolution = false;
+    estimatedError = -1.;
+    prepareSolver();
     struct ProgressScope {
       LinearElasticity& solver;
       ~ProgressScope() { solver.setProgressCallback({}); }
     } scope{*solver};
     solver->setProgressCallback(progress);
-    solver->solve();
+    fixtureCache_.elastic.solve(*solver);
     hasSolution = true;
     dirty = false;
   }
@@ -1571,7 +1800,7 @@ class Model {
     if (!out) throw std::runtime_error("Cannot write project: " + path);
     out.imbue(std::locale::classic());
     out.precision(17);
-    out << "RAISIM_FEM_PROJECT 10\n"
+    out << "RAISIM_FEM_PROJECT 12\n"
         << std::quoted(name) << '\n'
         << material.youngsModulus << ' ' << material.poissonRatio << ' '
         << material.density << ' ' << yieldStrength << '\n';
@@ -1656,7 +1885,13 @@ class Model {
         out << ' ' << ids->size();
         for (const auto id : *ids) out << ' ' << id;
       }
-      out << ' ' << c.strength << '\n';
+      out << ' ' << c.strength;
+      if (isContact(c.kind)) out << ' ' << c.friction << ' ' << c.penalty;
+      if (isWeld(c.kind)) out << ' ' << c.weldSize;
+      if (c.kind == Kind::Bushing)
+        for (int k = 0; k < 3; ++k)
+          out << ' ' << c.translationStiffness[k] << ' ' << c.rotationStiffness[k];
+      out << '\n';
     }
     out << parts.size() << '\n';
     for (const auto& part : parts) {
@@ -1698,6 +1933,21 @@ class Model {
       for (const auto& face : mate.referenceFaces) writeShape(face);
       out << '\n';
     }
+    out << "RESULTS " << (hasSolution && !dirty) << '\n';
+    if (hasSolution && !dirty) {
+      const auto& s = solver->statistics();
+      out << refinementLevel_ << ' ' << estimatedError << ' ' << s.freeDofs
+          << ' ' << s.stiffnessEntries << ' ' << s.factorEntries << ' '
+          << s.assemblies << ' ' << s.factorizations << ' ' << s.iterations
+          << ' ' << s.symbolicAnalyses << ' ' << s.assemblyMs << ' '
+          << s.factorizationMs << ' ' << s.solveMs << ' ' << s.relativeResidual
+          << ' ' << s.relativeForceResidual << ' ' << s.reusedFactorization
+          << ' ' << s.iterative << ' ' << s.multigrid << '\n';
+      for (const auto* field : {&solver->displacements(), &solver->reactions()})
+        for (const auto& v : *field)
+          out << v[0] << ' ' << v[1] << ' ' << v[2] << '\n';
+    }
+    out << "END\n";
     out.close();
     if (!out) throw std::runtime_error("Failed writing FEM project");
   }
@@ -1707,7 +1957,7 @@ class Model {
     std::string magic, title;
     int version = 0;
     in >> magic >> version >> std::quoted(title);
-    if (magic != "RAISIM_FEM_PROJECT" || (version < 1 || version > 10))
+    if (magic != "RAISIM_FEM_PROJECT" || (version < 1 || version > 12))
       throw std::runtime_error("Unsupported FEM project");
     Model next;
     in >> next.material.youngsModulus >> next.material.poissonRatio >>
@@ -1880,7 +2130,7 @@ class Model {
       if (kind < 0 ||
           kind > static_cast<int>(version == 1   ? Kind::Gravity
                                   : version < 6 ? Kind::Tie
-                                                : Kind::RigidLink))
+                                                : version < 12 ? Kind::RigidLink : Kind::Bushing))
         throw std::runtime_error("Invalid FEM condition kind");
       c.kind = static_cast<Kind>(kind);
       for (int a = 0; a < 3; ++a) in >> c.axes[a] >> c.value[a];
@@ -1943,6 +2193,11 @@ class Model {
       }
       if (version >= 10) {
         in >> c.strength;
+        if (isContact(c.kind)) in >> c.friction >> c.penalty;
+        if (isWeld(c.kind)) in >> c.weldSize;
+        if (c.kind == Kind::Bushing)
+          for (int k = 0; k < 3; ++k)
+            in >> c.translationStiffness[k] >> c.rotationStiffness[k];
         if (!in || !(c.strength >= 0.) || !std::isfinite(c.strength))
           throw std::runtime_error("Invalid FEM connection strength");
       }
@@ -2009,8 +2264,12 @@ class Model {
         for (int a = 0; a < 3; ++a) in >> shape.point[a];
         for (int a = 0; a < 3; ++a) in >> shape.direction[a];
         in >> shape.radius >> shape.size;
-        const bool directed = type == 1 || type == 2;
-        if (!in || type < 0 || type > 3 || !shape.point.allFinite() ||
+        const bool line = type == static_cast<int>(FaceShape::Type::Line);
+        const bool circle = type == static_cast<int>(FaceShape::Type::Circle);
+        const bool directed = type == 1 || type == 2 || line || circle;
+        if (!in || type < 0 || type > (version >= 12 ? 6 : version >= 11 ? 4 : 3) ||
+            (circle && !(shape.radius > 0.)) ||
+            (line && !(shape.size > 0.)) || !shape.point.allFinite() ||
             !shape.direction.allFinite() ||
             (directed && std::abs(shape.direction.norm() - 1.) > 1e-9) ||
             !(shape.radius >= 0.) || !std::isfinite(shape.radius) ||
@@ -2031,6 +2290,8 @@ class Model {
             referenceCount > 3)
           throw std::runtime_error("Invalid FEM project mate");
         mate.type = static_cast<MateType>(type);
+        mate.options.lockRotation = version >= 12 && mate.type == MateType::Concentric &&
+                                    movingCount == 2 && referenceCount == 2;
         mate.options.aligned = aligned;
         mate.options.value = value;
         mate.movingFaces.resize(movingCount);
@@ -2080,10 +2341,43 @@ class Model {
       next.source.meshedTolerance = 0.;
       next.source.volume = std::make_shared<TetMesh>(next.mesh());
     }
+    if (version >= 11) next.readResults(in);
     *this = std::move(next);
   }
 
  private:
+  void readResults(std::istream& in) {
+    std::string tag;
+    bool solved = false;
+    if (!(in >> tag >> solved) || tag != "RESULTS" || (solved && !solver))
+      throw std::runtime_error("Invalid FEM project result header");
+    if (solved) {
+      LinearElasticity::Statistics s;
+      in >> refinementLevel_ >> estimatedError >> s.freeDofs >>
+          s.stiffnessEntries >> s.factorEntries >> s.assemblies >>
+          s.factorizations >> s.iterations >> s.symbolicAnalyses >>
+          s.assemblyMs >> s.factorizationMs >> s.solveMs >>
+          s.relativeResidual >> s.relativeForceResidual >>
+          s.reusedFactorization >> s.iterative >> s.multigrid;
+      const size_t nodes = mesh().vertices.size();
+      if (!in || refinementLevel_ < 0 || s.freeDofs > 3 * nodes ||
+          !std::isfinite(estimatedError) ||
+          (estimatedError < 0. && estimatedError != -1.))
+        throw std::runtime_error("Invalid FEM project result statistics");
+      std::vector<Vec<3>> displacement(nodes), reaction(nodes);
+      for (auto* field : {&displacement, &reaction})
+        for (auto& v : *field)
+          if (!(in >> v[0] >> v[1] >> v[2]))
+            throw std::runtime_error("Invalid FEM project nodal field");
+      prepareSolver();
+      fixtureCache_.elastic.configure(*solver, &displacement);
+      solver->restoreSolution(std::move(displacement), std::move(reaction), s);
+      hasSolution = true;
+      dirty = false;
+    }
+    if (!(in >> tag) || tag != "END")
+      throw std::runtime_error("Truncated FEM project");
+  }
   /// @p region followed by every part positioned on it, directly or through
   /// other parts.
   static std::vector<int> dependents(int region,
@@ -2201,8 +2495,25 @@ class Model {
       try {
         change = solvePlacement(targets, pivotOf(targets), length);
       } catch (const std::runtime_error&) {
-        throw std::runtime_error("The mates of " + part->name +
-                                 " conflict; flip, change or remove one");
+        auto conflict = targets;
+        for (size_t i = conflict.size(); i > 0 && conflict.size() > 1;) {
+          --i;
+          auto trial = conflict;
+          trial.erase(trial.begin() + std::ptrdiff_t(i));
+          try {
+            solvePlacement(trial, pivotOf(trial), length);
+          } catch (const std::runtime_error&) {
+            conflict = std::move(trial);
+          }
+        }
+        std::string message = "Mate conflict on " + part->name + " (";
+        std::vector<std::string> names;
+        for (const auto& target : conflict) {
+          if (!names.empty()) message += ", ";
+          names.push_back(target.mate->name);
+          message += names.back();
+        }
+        throw MateConflict(message + "). Flip, edit or remove a mate.", std::move(names));
       } catch (const std::invalid_argument&) {
         throw std::runtime_error("A mate of " + part->name +
                                  " no longer fits its faces");
@@ -2307,6 +2618,10 @@ class Model {
           if (!m || (common && !(*m == *common))) rigid = false;
           common = m;
         }
+      if (isWeld(c.kind) && !c.nodes.empty()) {
+        common = motion(owner.at(c.nodes.front()));
+        rigid = common != nullptr;
+      }
       if (rigid && common) {
         c.center.e() = (*common)(c.center.e());
         c.axis.e() = common->rotation * c.axis.e();
@@ -2366,6 +2681,7 @@ class Model {
                    excluded.end());
   }
   void syncParts(const std::vector<Part>& previous) {
+    nodePartIndices_.clear();
     std::vector<int> regions =
         !solver                     ? faceParts()
         : mesh().regions.empty() ? std::vector<int>{0}
@@ -2613,6 +2929,7 @@ class Model {
   std::shared_ptr<const SurfaceGeometry> brepReference_;
   std::vector<int> faceSurfaces_;
   std::vector<int> boundaryParts_;
+  mutable std::vector<size_t> nodePartIndices_;
   FixtureCache fixtureCache_;
   std::unique_ptr<SurfaceSelector> selector_;
   std::vector<unsigned char> selectedSurfaces_;

@@ -71,6 +71,18 @@ inline const char* conditionDescription(Kind kind) {
     case Kind::SliderJoint:
       return "Lets one part slide along another in one direction; rotation "
              "and sideways motion are shared.";
+    case Kind::Contact:
+      return "Opposing faces can separate or slide and carry compression when closed.";
+    case Kind::FrictionalContact:
+      return "Closed faces resist sliding up to the Coulomb friction limit.";
+    case Kind::SpringLink:
+      return "A spring resists relative motion along one axis between the two faces.";
+    case Kind::Bushing:
+      return "Set independent translational and rotational stiffness about each global axis.";
+    case Kind::SpotWeld:
+      return "Bonds the nodes within a spot on the first face to the second face.";
+    case Kind::EdgeWeld:
+      return "Bonds the nodes of a straight seam to the opposing surface.";
     case Kind::RigidLink:
       return "Connects two face sets rigidly, like a weld between the parts, "
              "without making the parts themselves rigid.";
@@ -475,17 +487,39 @@ inline void drawConditionPreview(Kind kind, double time) {
       c.arrow(end, end + Vec2{.12f, 0.f}, kLoad, 3.f);
       break;
     }
+    case Kind::Contact:
+    case Kind::FrictionalContact:
+    case Kind::SpringLink:
+    case Kind::Bushing: {
+      const bool elastic = isElasticLink(kind);
+      const float gap = elastic ? .2f + .06f * t : .12f * std::max(0.f, t);
+      const float slide = kind == Kind::Contact ? .13f * t :
+                          kind == Kind::FrictionalContact ? .04f * t : 0.f;
+      pieces.push_back({.18f, .82f, -.11f, .02f, [](Vec2) { return Vec2{0.f, 0.f}; }});
+      pieces.push_back({.2f, .8f, .02f, .15f, [=](Vec2) { return Vec2{slide, gap}; }});
+      for (const auto& piece : pieces) c.piece(piece);
+      if (elastic)
+        for (float x : {.32f, .68f}) c.spring({x, .02f}, {x, .02f + gap}, kSupport);
+      else if (gap == 0.f)
+        draw->AddLine(c({.2f + slide, .02f}), c({.8f + slide, .02f}), kSupport, 3.f);
+      break;
+    }
+    case Kind::SpotWeld:
+    case Kind::EdgeWeld:
     case Kind::Tie: {
       const auto field = [&](Vec2 q) { return stretch(q, .13f * t); };
       pieces.push_back({0.f, .5f, 0.f, kHeight, field});
       pieces.push_back({.5f, kLength, 0.f, kHeight, field});
       for (const auto& piece : pieces) c.piece(piece);
       c.wall(0.f, -.05f, kHeight + .05f, true, kGround);
-      draw->AddLine(c(at(pieces[0], {.5f, 0.f})),
-                    c(at(pieces[0], {.5f, kHeight})), kSupport, 3.5f);
+      if (kind == Kind::SpotWeld)
+        c.circle(at(pieces[0], {.5f, .5f * kHeight}), .04f, kSupport, true);
+      else
+        draw->AddLine(c(at(pieces[0], {.5f, 0.f})),
+                      c(at(pieces[0], {.5f, kHeight})), kSupport, 3.5f);
       const Vec2 end = at(pieces[1], {kLength, kHeight * .5f});
       c.arrow(end, end + Vec2{.12f, 0.f}, kLoad, 3.f);
-      c.label({.4f, kHeight + .14f}, kSupport, "bonded");
+      c.label({.4f, kHeight + .14f}, kSupport, isWeld(kind) ? "welded" : "bonded");
       break;
     }
   }

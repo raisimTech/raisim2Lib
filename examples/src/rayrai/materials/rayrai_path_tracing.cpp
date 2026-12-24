@@ -32,7 +32,7 @@ void run(ExampleApp& app, bool benchmark, bool projected, bool raster) {
   RayraiWindow viewer(world, 1280, 800, RayraiWindow::ThreadingMode::SingleThread);
   auto q = RenderQualitySettings::preset(RenderQualityPreset::High);
   q.pathTracingEnabled = !raster;
-  q.pathTracingSamples = 2;
+  q.pathTracingSamples = path_example::samplesPerFrame(app);
   q.pathTracingMaxSamples = 4096;
   q.pathTracingMaxBounces = 10;
   q.proceduralSkyBackgroundEnabled = q.addViewerFillLights = q.reflectiveGround = false;
@@ -132,18 +132,17 @@ void run(ExampleApp& app, bool benchmark, bool projected, bool raster) {
   camera.setCameraFixedTarget(false);
   camera.setCameraFixedDistance(false);
   if (benchmark) return path_example::benchmark(viewer, q, 2);
+#ifndef __EMSCRIPTEN__
   bool finishes = false;
   bool wax = false;
+#endif
   while (!app.quit) {
     app.processEvents();
     app.beginFrame();
-    app.renderViewer(viewer);
-    ImGui::Begin("Vulkan path tracing");
-    ImGui::Text("Accumulated %d paths per pixel", viewer.pathTracingSampleCount());
-    bool changed = ImGui::Checkbox("Path tracing", &q.pathTracingEnabled);
-    changed |= ImGui::SliderInt("Paths per frame", &q.pathTracingSamples, 1, 16);
-    changed |= ImGui::SliderInt("Bounces", &q.pathTracingMaxBounces, 1, 24);
-    changed |= ImGui::Checkbox("Denoise", &q.pathTracingDenoise);
+    path_example::render(app, viewer);
+    path_example::beginPanel("Path tracing studio");
+    bool changed = path_example::controls(viewer, q);
+#ifndef __EMSCRIPTEN__
     changed |= ImGui::SliderFloat("Aperture radius (m)", &q.pathTracingApertureRadius, 0.f, .25f);
     if (q.pathTracingApertureRadius > 0.f &&
         ImGui::SliderFloat("Focus (m)", &q.depthOfFieldFocusDistance, 3.f, 14.f))
@@ -153,6 +152,7 @@ void run(ExampleApp& app, bool benchmark, bool projected, bool raster) {
       atmosphere |= ImGui::SliderFloat("Density", &q.volumetricFogDensity, 0.f, .12f);
       atmosphere |= ImGui::SliderFloat("Anisotropy", &q.volumetricFogAnisotropy, -.85f, .85f);
     }
+#endif
     if (ImGui::SliderFloat("Panel brightness", &panelPower, 0.f, 1.5f)) {
       for (const auto& [panel, emission] : panels) {
         auto m = paint(Vec(0), 0, 1);
@@ -160,6 +160,9 @@ void run(ExampleApp& app, bool benchmark, bool projected, bool raster) {
         panel->setMaterialOverride(m);
       }
     }
+#ifdef __EMSCRIPTEN__
+    if (changed) viewer.setPathTracingSettings(q);
+#else
     bool lightChanged = ImGui::Checkbox("Patterned spotlight", &projected);
     if (projected) {
       lightChanged |= ImGui::SliderFloat("Spot intensity", &intensity, 0.f, 40.f);
@@ -196,6 +199,8 @@ void run(ExampleApp& app, bool benchmark, bool projected, bool raster) {
       pearl->setMaterialOverride(shell);
       coral->setMaterialOverride(lacquer);
     }
+#endif
+    ImGui::PopItemWidth();
     ImGui::End();
     app.endFrame();
   }

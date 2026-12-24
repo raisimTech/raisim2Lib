@@ -51,6 +51,8 @@ export const docsSidebar: DefaultTheme.SidebarItem[] = [
               { text: 'LiDAR Pointcloud', link: '/sections/examples/rayrai/rayrai_lidar_pointcloud.md' },
               { text: 'MCP Server', link: '/sections/examples/rayrai/rayrai_mcp_server.md' },
               { text: 'Motor Operating Region', link: '/sections/examples/rayrai/rayrai_motor_operating_region.md' },
+              { text: 'Path Tracing', link: '/sections/examples/rayrai/rayrai_path_tracing.md' },
+              { text: 'Flat White', link: '/sections/examples/rayrai/rayrai_flat_white.md' },
               { text: 'Nested Glass', link: '/sections/examples/rayrai/rayrai_nested_glass.md' },
               { text: 'Off-Road Buggy', link: '/sections/examples/rayrai/rayrai_offroad_buggy.md' },
               { text: 'PBR Material Grid', link: '/sections/examples/rayrai/rayrai_pbr_material_grid.md' },

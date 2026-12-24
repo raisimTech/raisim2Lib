@@ -167,6 +167,23 @@ void valid_resolution(int w, int h) {
     throw std::invalid_argument(
         "Resolution must be positive and no larger than GL_MAX_TEXTURE_SIZE.");
 }
+template<class Light, class Snapshot, class WindowHandle>
+void bind_mounted_lights(py::module_& m, py::class_<WindowHandle>& window) {
+  if constexpr (requires(WindowHandle& view) { view.get().mountedLightCount(); }) {
+    auto light = bound_class<Light>(m, "AdditionalLight");
+    auto snapshot = bound_class<Snapshot>(m, "PhysicsSnapshot");
+    field(light, "range", &Light::range);
+    field(snapshot, "mountedLights", &Snapshot::mountedLights);
+    window.def("mountedLightCount", [](WindowHandle& view) {
+      Guard guard(view.state);
+      return view.get().mountedLightCount();
+    });
+    window.def("setRemoteMountedLights", [](WindowHandle& view, Arg<const std::vector<Light>&> lights) {
+      Guard guard(view.state);
+      view.get().setRemoteMountedLights(unwrap<const std::vector<Light>&>(lights, view.state));
+    }, py::arg("lights"));
+  }
+}
 template<class Settings, class WindowHandle>
 void bind_path_tracing(py::module_& m, py::class_<WindowHandle>& window) {
   if constexpr (requires(WindowHandle& view, Settings& q) {
@@ -264,6 +281,7 @@ void bind_surface_settings(py::module_& m, py::class_<WindowHandle>& window) {
 } // namespace
 void bind_manual(py::module_ &m) {
   auto c = bound_class<Viewer>(m, "RayraiWindow");
+  bind_mounted_lights<raisin::AdditionalLight, raisin::PhysicsSnapshot>(m, c);
   bind_path_tracing<raisin::RenderQualitySettings>(m, c);
   bind_surface_settings<raisin::RenderQualitySettings>(m, c);
   c.def(

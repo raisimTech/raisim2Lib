@@ -127,4 +127,5 @@ int main(int argc, char* argv[]) {
     ImGui::End();
     app.endFrame();
   }
+  return 0;
 }

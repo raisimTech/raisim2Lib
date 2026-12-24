@@ -39,6 +39,9 @@ namespace {
 using fem_workbench::Condition;
 using fem_workbench::Kind;
 using fem_workbench::isConnection;
+using fem_workbench::isContact;
+using fem_workbench::isWeld;
+using fem_workbench::isElasticLink;
 using fem_workbench::Model;
 using raisim::Vec;
 using fem_workbench::ForceDirection;
@@ -62,6 +65,7 @@ constexpr const char* kFieldNames[] = {
     "Strain ZZ",            "Engineering shear XY",   "Engineering shear YZ",
     "Engineering shear ZX", "Factor of safety"};
 constexpr int kSafetyField = 16;
+constexpr auto kDefaultProjection = raisin::Camera::ProjectionMode::ORTHOGRAPHIC;
 
 bool isLoad(Kind kind) {
   return kind == Kind::Force || kind == Kind::Traction ||
@@ -352,6 +356,13 @@ const char* kindIcon(Kind kind) {
       return kIconArrowsToLine;
     case Kind::Gravity:
       return kIconGlobe;
+    case Kind::Contact:
+    case Kind::FrictionalContact:
+      return kIconArrowsToLine;
+    case Kind::EdgeWeld:
+    case Kind::SpotWeld:
+    case Kind::SpringLink:
+    case Kind::Bushing:
     case Kind::Tie:
       return kIconLink;
     case Kind::BoltConnector:
@@ -377,13 +388,15 @@ std::string extension(const std::string& path) {
 
 template <class Position>
 int pickTriangle(const glm::mat4& viewProjection, float ndcX, float ndcY,
-                 size_t triangles, Position&& position) {
+                 size_t triangles, Position&& position,
+                 const glm::vec3* stop = nullptr) {
   const glm::mat4 inverse = glm::inverse(viewProjection);
   const glm::vec4 a = inverse * glm::vec4(ndcX, ndcY, -1.f, 1.f),
                   b = inverse * glm::vec4(ndcX, ndcY, 1.f, 1.f);
   const glm::vec3 origin = glm::vec3(a) / a.w,
                   direction = glm::normalize(glm::vec3(b) / b.w - origin);
-  float nearest = std::numeric_limits<float>::infinity();
+  float nearest = stop ? glm::dot(*stop - origin, direction) * (1.f - 1e-5f)
+                       : std::numeric_limits<float>::infinity();
   int face = -1;
   for (size_t f = 0; f < triangles; ++f) {
     const glm::vec3 p = position(3 * f), e1 = position(3 * f + 1) - p,
@@ -399,6 +412,7 @@ int pickTriangle(const glm::mat4& viewProjection, float ndcX, float ndcY,
     const float v = glm::dot(direction, q) * inv;
     const float distance = glm::dot(e2, q) * inv;
     if (v >= 0.f && u + v <= 1.f && distance > 0.f && distance < nearest) {
+      if (stop) return int(f);
       nearest = distance;
       face = int(f);
     }
@@ -481,6 +495,7 @@ struct Workbench {
   size_t glyphCount = 0, cadFaceCount = 0;
   bool boundariesBuilt = false;
   std::vector<std::array<unsigned int, 2>> boundaryEdges, surfaceEdges;
+  std::vector<glm::vec3> boundaryOffsets;
   std::vector<std::array<size_t, 2>> boundaryEdgeFaces, surfaceEdgeFaces;
   std::vector<Vertex> vertices, ghostVertices, glyphVertices;
   bool solidTwoSided = false;
@@ -519,6 +534,7 @@ struct Workbench {
   std::vector<double> nodalValues, yieldCache;
   std::vector<size_t> probes;
   bool publishedPreview = true, shownGeometry = false;
+  int publishedMateCount = 0;
   size_t shownParts = 0;
   double publishedMeshedEdge = 0., publishedTolerance = 0.;
   std::string importName, shownName, errorText,
@@ -552,6 +568,25 @@ struct Workbench {
   fem_workbench::MateType editorMate = fem_workbench::MateType::Coincident;
   Kind editorKind = Kind::Tie;
   std::array<std::vector<size_t>, 2> editorFaces;
+  Model::MateEdges editorEdges{};
+  enum class Pick { Auto, Face, Line, Point, Circle };
+  Pick matePick = Pick::Auto;
+  using PickShape = fem_workbench::FaceShape::Type;
+  std::array<PickShape, 2> editorShapes{};
+  Model::MateFeatures localEditorFeatures{};
+  bool pickingRim() const {
+    if (boxSelect || pickingReference >= 0 || editingMate >= 0) return false;
+    if (editor == Editor::Connection)
+      return editorKind == Kind::EdgeWeld && editorBox == 0;
+    return matePick != Pick::Face &&
+           (matePick != Pick::Auto || !ImGui::GetIO().KeyAlt);
+  }
+  bool edgeRequired() const {
+    return editor == Editor::Connection || matePick != Pick::Auto;
+  }
+  int hoveredEdge = -1;
+  fem_workbench::EdgeChain hoveredChain;
+  std::array<fem_workbench::EdgeChain, 2> editorChains;
   int editorBox = 0, editingMate = -1, editorMover = -1;
   fem_workbench::MateOptions editorOptions, editorResolved;
   std::vector<fem_workbench::MateType> editorFits;
@@ -599,7 +634,9 @@ struct Workbench {
   fem_workbench::FaceShape::Type quickShape = fem_workbench::FaceShape::Type::Other;
   size_t quickPartCount = 0;
   int quickHovered = -1;
-  std::string quickHoverError, quickAdded;
+  std::string quickHoverError, quickAdded, quickPlacement;
+  std::vector<std::string> conflictNames;
+  std::optional<fem_workbench::MateType> rejectedQuickMate;
   std::vector<fem_workbench::Pose> quickAddedMotions;
   std::vector<double> quickAddedKey, editorKey;
   int materialCategory = 0;
@@ -619,11 +656,25 @@ struct Workbench {
     std::snprintf(project.data(), project.size(), "%s", "analysis.rfem");
     std::snprintf(exportPath.data(), exportPath.size(), "%s", "analysis.vtk");
   }
+  void clearMateConflict() {
+    if (!conflictNames.empty()) errorText.clear();
+    conflictNames.clear();
+    rejectedQuickMate.reset();
+  }
+  bool mateInConflict(size_t i) const {
+    return !model.mateSatisfied(i) ||
+           std::find(conflictNames.begin(), conflictNames.end(), model.mates[i].name) !=
+               conflictNames.end();
+  }
   template <class F>
   void attempt(F&& operation) {
     try {
       operation();
+    } catch (const Model::MateConflict& e) {
+      conflictNames = e.names;
+      message = errorText = e.what();
     } catch (const std::exception& e) {
+      clearMateConflict();
       message = errorText = e.what();
     }
   }
@@ -662,6 +713,7 @@ struct Workbench {
     cylinderMaximum = extent;
   }
   void replaceVisual(bool frame = true) {
+    clearMateConflict();
     if (solid) {
       viewer->removeVisualObject("fem_solid");
       solid.reset();
@@ -684,6 +736,7 @@ struct Workbench {
     }
     boundariesBuilt = false;
     boundaryEdges.clear();
+    boundaryOffsets.clear();
     boundaryEdgeFaces.clear();
     surfaceEdges.clear();
     surfaceEdgeFaces.clear();
@@ -976,12 +1029,16 @@ struct Workbench {
       model = std::move(next);
       elementSize = model.source.maximumEdge;
       surfaceTolerance = model.source.surfaceTolerance;
-      edited = -1;
-      resultView = false;
+      edited = activePart = -1;
+      hiddenParts.clear();
+      peekHidden.clear();
+      resultView = model.hasSolution;
+      loadsStale = autoRange = true;
       replaceVisual();
       if (model.solver && !model.source.volume && model.source.bytes.empty())
         model.source.volume = std::make_shared<TetMesh>(model.mesh());
-      message = "Project loaded. Solve uses its current meshing settings.";
+      message = model.hasSolution ? "Project loaded with saved results."
+                                  : "Project loaded. Solve to see results.";
       return;
     }
     if (ext != ".step" && ext != ".stp" && ext != ".brep" && ext != ".iges" &&
@@ -1191,6 +1248,7 @@ struct Workbench {
     }
     if (!solveTask) {
       publishedPreview = !model.solver;
+      publishedMateCount = int(model.mates.size());
       publishedMeshedEdge = model.source.meshedEdge;
       publishedTolerance = effectiveTolerance();
     }
@@ -1207,11 +1265,16 @@ struct Workbench {
             state['actualMaximumEdge'] = $6;
             state['quickToolbar'] = UTF8ToString($7);
             state['resultView'] = !!$8;
+            state['mateConflict'] = !!$9;
+            state['mateCount'] = $10;
+            state['hoveredEdge'] = !!$11;
+            state['matePicks'] = ([UTF8ToString($12), UTF8ToString($13)]);
           }
         },
         message.c_str(), int(bool(meshJob)), int(publishedPreview), elementSize,
         publishedMeshedEdge, publishedTolerance, actualMaximumEdge, quickToolbar,
-        int(resultView));
+        int(resultView), int(!conflictNames.empty()), publishedMateCount,
+        int(hoveredEdge >= 0), pickName(0), pickName(1));
 #endif
   }
   bool results() const { return resultView && model.hasSolution; }
@@ -1429,7 +1492,7 @@ struct Workbench {
         int(std::count(focus.begin(), focus.end(), 1)));
 #endif
   }
-  void updateBoundaries() {
+  void buildEdges() {
     const auto& faces = model.boundaryFaces();
     if (!boundariesBuilt) {
       struct Edge {
@@ -1465,11 +1528,15 @@ struct Workbench {
       }
       boundariesBuilt = true;
     }
+  }
+  void updateBoundaries() {
+    buildEdges();
     const float extent = float(std::max({boundsMax[0] - boundsMin[0],
                                          boundsMax[1] - boundsMin[1],
                                          boundsMax[2] - boundsMin[2]}));
+    boundaryOffsets.resize(boundaryEdges.size());
     updateLines(boundaries, "fem_boundaries", boundaryEdges, boundaryEdgeFaces,
-                extent * 2e-4f, glm::vec4(.06f, .06f, .08f, 1.f), 1.5f);
+                extent * 2e-4f, glm::vec4(.06f, .06f, .08f, 1.f), 1.5f, &boundaryOffsets);
     if (edges)
       updateLines(meshLines, "fem_mesh_edges", surfaceEdges, surfaceEdgeFaces,
                   extent * 1e-4f, glm::vec4(.16f, .18f, .22f, 1.f), 1.f);
@@ -1481,7 +1548,8 @@ struct Workbench {
   void updateLines(std::shared_ptr<raisin::Visuals>& visual, const char* name,
                    const std::vector<std::array<unsigned int, 2>>& lineEdges,
                    const std::vector<std::array<size_t, 2>>& lineFaces,
-                   float offset, const glm::vec4& color, float width) {
+                   float offset, const glm::vec4& color, float width,
+                   std::vector<glm::vec3>* offsets = nullptr) {
     if (lineEdges.empty()) return;
     const auto& faces = model.boundaryFaces();
     std::vector<Vertex> lines(2 * lineEdges.size());
@@ -1500,6 +1568,7 @@ struct Workbench {
         if (glm::length(cross) > 0.f) normal += glm::normalize(cross);
       }
       if (glm::length(normal) > 0.f) normal = glm::normalize(normal) * offset;
+      if (offsets) (*offsets)[e] = normal;
       for (int j = 0; j < 2; ++j) {
         auto& v = lines[2 * e + size_t(j)];
         v.Position = position(lineEdges[e][size_t(j)]) + normal;
@@ -1681,16 +1750,75 @@ struct Workbench {
       if (s.type == Shape::Type::Plane) {
         line(at, at + along * (.2f * size), color);
         point(at, color, 4.f);
+      } else if (s.type == Shape::Type::Line) {
+        const auto half = along * (.5f * float(s.size));
+        line(at - half, at + half, color);
       } else if (s.type == Shape::Type::Cylinder) {
         const float half = .5f * float(s.size) + .1f * size;
         line(at - along * half, at + along * half, color);
-      } else if (s.type == Shape::Type::Sphere) {
+      } else if (s.type == Shape::Type::Circle) {
+        const Eigen::Vector3d u = s.direction.unitOrthogonal(), v = s.direction.cross(u);
+        auto previous = at + float(s.radius) * toGlm(u);
+        for (int i = 1; i <= 48; ++i) {
+          const double t = i * std::acos(-1.) / 24.;
+          const auto current = toGlm(s.point + s.radius * (std::cos(t) * u + std::sin(t) * v));
+          line(previous, current, color);
+          previous = current;
+        }
+        point(at, color, 4.f);
+      } else if (s.type == Shape::Type::Sphere || s.type == Shape::Type::Point) {
         point(at, color, 6.f);
       }
     };
+    const auto drawChain = [&](const auto& chain, ImU32 color) {
+      for (size_t i = 1; i < chain.size(); ++i) {
+        const fem_workbench::MateEdge edge{std::min(chain[i - 1], chain[i]),
+                                           std::max(chain[i - 1], chain[i])};
+        const auto it = std::lower_bound(boundaryEdges.begin(), boundaryEdges.end(), edge);
+        if (it == boundaryEdges.end() || *it != edge) continue;
+        ProjectedEdge projected;
+        if (!projectEdge(size_t(it - boundaryEdges.begin()), position(edge[0]),
+                         position(edge[1]), vp, projected))
+          continue;
+        const ImVec2 p(projected.p.x, projected.p.y), q(projected.q.x, projected.q.y);
+        draw->AddLine(p, q, outline, 5.f);
+        draw->AddLine(p, q, color, 2.5f);
+      }
+    };
+    if (editor != Editor::None) {
+      const auto features = worldEditorFeatures();
+      for (int side = 0; side < 2; ++side)
+        if (features[side]) {
+          auto picked = *features[side];
+          if (!previewMotions.empty() && !editorFaces[side].empty()) {
+            const auto node = model.boundaryFaces()[editorFaces[side][0]].vertices[0];
+            if (node < nodePart.size() && size_t(nodePart[node]) < previewMotions.size())
+              picked = fem_workbench::transformed(picked, previewMotions[size_t(nodePart[node])]);
+          }
+          if (editorChains[side].empty()) {
+            shape(picked, side ? second : first);
+          } else {
+            drawChain(editorChains[side], side ? second : first);
+            if (picked.type == Shape::Type::Circle)
+              point(toGlm(picked.point), side ? second : first, 4.f);
+          }
+        }
+      for (int side = 0; side < 2; ++side)
+        if (editorEdges[side])
+          drawChain(editorChains[side], side ? second : first);
+    }
+    if (hoveredEdge >= 0 && !ImGui::IsAnyMouseDown())
+      drawChain(hoveredChain, IM_COL32(255, 255, 255, 255));
     if (hoveredCondition >= 0 &&
         size_t(hoveredCondition) < model.conditions.size()) {
       const auto& c = model.conditions[size_t(hoveredCondition)];
+      if (isWeld(c.kind)) {
+        const auto at = toGlm(c.center.e());
+        if (c.kind == Kind::EdgeWeld) {
+          const auto arm = float(.5 * c.weldSize) * glm::normalize(toGlm(c.axis.e()));
+          line(at - arm, at + arm, first);
+        } else point(at, first, 7.f);
+      }
       label(c.faces.empty() ? .5f * (boundsLow() + boundsHigh())
                             : centroid(c.faces),
             c.name + (c.enabled ? "" : " (disabled)"));
@@ -1761,6 +1889,20 @@ struct Workbench {
     const glm::vec3 a = centroid(faces[0]), b = centroid(faces[1]);
     const char* action = "";
     switch (kind) {
+      case Kind::Contact:
+        action = "can slide and separate";
+        break;
+      case Kind::FrictionalContact:
+        action = "compression limits friction";
+        break;
+      case Kind::SpringLink:
+      case Kind::Bushing:
+        action = "elastic connection";
+        break;
+      case Kind::EdgeWeld:
+      case Kind::SpotWeld:
+        action = "local welded connection";
+        break;
       case Kind::Tie:
         action = "the faces stay glued together";
         break;
@@ -1868,10 +2010,11 @@ struct Workbench {
       for (const auto f : model.conditions[size_t(edited)].targetFaces)
         if (f < marks.size()) marks[f] |= kReferenceMark;
     if (editor != Editor::None) {
-      for (const auto f : editorFaces[0])
-        if (f < marks.size()) marks[f] |= kSelectionMark;
-      for (const auto f : editorFaces[1])
-        if (f < marks.size()) marks[f] |= kReferenceMark;
+      for (int side = 0; side < 2; ++side)
+        if (!editorEdges[side] && !localEditorFeatures[side])
+          for (const auto f : editorFaces[side])
+            if (f < marks.size())
+              marks[f] |= side ? kReferenceMark : kSelectionMark;
       return marks;
     }
     for (const auto f : model.selectedFaces()) marks[f] |= kSelectionMark;
@@ -1961,6 +2104,142 @@ struct Workbench {
     return pickTriangle(viewProjection(), float(2. * vp.x / vp.width - 1.),
                         float(1. - 2. * vp.y / vp.height), vertices.size() / 3,
                         [&](size_t i) { return vertices[i].Position; });
+  }
+  struct ProjectedEdge {
+    glm::vec2 p, q;
+    glm::vec4 u, v;
+    float low, high;
+  };
+  bool projectEdge(size_t i, const glm::vec3& start, const glm::vec3& end,
+                   const ExampleApp::Viewport& vp, ProjectedEdge& projected) const {
+    const auto lift = boundaryOffsets.empty() ? glm::vec3(0.f) : boundaryOffsets[i];
+    const auto from = screenMatrix * glm::vec4(start + lift, 1.f);
+    const auto to = screenMatrix * glm::vec4(end + lift, 1.f);
+    float low = 0.f, high = 1.f;
+    for (const float sign : {-1.f, 1.f}) {
+      const float d0 = from.w + sign * from.z, d1 = to.w + sign * to.z;
+      if (d0 < 0.f && d1 < 0.f) return false;
+      if (d0 < 0.f) low = std::max(low, d0 / (d0 - d1));
+      if (d1 < 0.f) high = std::min(high, d0 / (d0 - d1));
+    }
+    if (low >= high) return false;
+    const auto u = glm::mix(from, to, low), v = glm::mix(from, to, high);
+    if (!(u.w > 0.f && v.w > 0.f)) return false;
+    const auto pixel = [&](const glm::vec4& clip) {
+      return glm::vec2(vp.origin.x + (1.f + clip.x / clip.w) * .5f * vp.size.x,
+                       vp.origin.y + (1.f - clip.y / clip.w) * .5f * vp.size.y);
+    };
+    projected = {pixel(u), pixel(v), u, v, low, high};
+    return true;
+  }
+  struct EdgeHit {
+    int index = -1;
+    float fraction = 0.f;
+  };
+  EdgeHit pickEdge(const ExampleApp::Viewport& vp, ImVec2 mouse, float radius) const {
+    const auto& surfaces = model.faceSurfaces();
+    const auto& parts = model.faceParts();
+    struct Candidate {
+      EdgeHit hit;
+      float distance, depth;
+      glm::vec3 target;
+    };
+    std::vector<Candidate> candidates;
+    for (size_t i = 0; i < boundaryEdges.size(); ++i) {
+      const auto [a, b] = boundaryEdgeFaces[i];
+      if (parts[a] != parts[b] || hidden(parts[a]) || surfaces[a] == surfaces[b])
+        continue;
+      const auto edge = boundaryEdges[i];
+      const auto start = position(edge[0]), end = position(edge[1]);
+      ProjectedEdge projected;
+      if (!projectEdge(i, start, end, vp, projected)) continue;
+      const auto& [p, q, u, v, low, high] = projected;
+      const auto delta = q - p;
+      const auto offset = glm::vec2(mouse.x, mouse.y) - p;
+      const float squared = glm::dot(delta, delta);
+      if (!(squared > 0.f)) continue;
+      const float t = std::clamp(glm::dot(offset, delta) / squared, 0.f, 1.f);
+      const auto gap = offset - delta * t;
+      const float distance = glm::dot(gap, gap);
+      if (distance > radius * radius) continue;
+      const float z = glm::mix(u.z / u.w, v.z / v.w, t);
+      const float fraction = glm::mix(low, high, t * u.w / glm::mix(v.w, u.w, t));
+      candidates.push_back({{int(i), fraction}, distance, z, glm::mix(start, end, fraction)});
+    }
+    std::sort(candidates.begin(), candidates.end(), [](const Candidate& a, const Candidate& b) {
+      return a.distance == b.distance ? a.depth < b.depth : a.distance < b.distance;
+    });
+    for (const auto& candidate : candidates) {
+      const auto clip = screenMatrix * glm::vec4(candidate.target, 1.f);
+      if (clip.w > 0.f &&
+          pickTriangle(screenMatrix, clip.x / clip.w, clip.y / clip.w,
+                       vertices.size() / 3, [&](size_t i) { return vertices[i].Position; },
+                       &candidate.target) < 0)
+        return candidate.hit;
+    }
+    return {};
+  }
+  void hoverEdge(int index) {
+    if (index == hoveredEdge) return;
+    hoveredEdge = index;
+    hoveredChain.clear();
+    if (index >= 0)
+      hoveredChain = fem_workbench::mateEdgeChain(
+          boundaryEdges, boundaryEdgeFaces, model.faceSurfaces(), size_t(index));
+  }
+  void selectEdge(const ExampleApp::Viewport& vp, EdgeHit hit, bool appendFace) {
+    const size_t index = size_t(hit.index);
+    const auto adjacent = boundaryEdgeFaces.at(index);
+    const int face = pressFace >= 0 &&
+            model.faceParts()[pressFace] == model.faceParts()[adjacent[0]] &&
+            model.faceSurfaces()[pressFace] == model.faceSurfaces()[adjacent[1]]
+        ? int(adjacent[1]) : int(adjacent[0]);
+    hoverEdge(hit.index);
+    std::optional<fem_workbench::MateEdge> line;
+    std::optional<fem_workbench::FaceShape> feature;
+    try {
+      line = fem_workbench::straightMateEdge(model.mesh(), hoveredChain);
+    } catch (const std::invalid_argument&) {
+      if (matePick == Pick::Line || editor == Editor::Connection) throw;
+    }
+    if (matePick == Pick::Circle || !line) {
+      try {
+        feature = fem_workbench::circularMateEdge(model.mesh(), hoveredChain, mateTolerance());
+      } catch (const std::invalid_argument&) {
+        if (matePick == Pick::Circle) throw;
+        feature.emplace();
+      }
+    }
+    if (matePick == Pick::Point) {
+      const auto& x = model.mesh().vertices;
+      Eigen::Vector3d point;
+      if (line) {
+        double best = std::numeric_limits<double>::infinity();
+        for (const double t : {0., .5, 1.}) {
+          ImVec2 p;
+          if (!projectPoint(glm::mix(position((*line)[0]), position((*line)[1]), float(t)), vp, p))
+            continue;
+          const double d = std::hypot(p.x - pressPosition.x, p.y - pressPosition.y);
+          if (d >= best) continue;
+          best = d;
+          point = (1. - t) * x[(*line)[0]].e() + t * x[(*line)[1]].e();
+        }
+        if (!std::isfinite(best)) throw std::runtime_error("Point is outside the view");
+        line.reset();
+      } else if (feature->type == PickShape::Circle) {
+        point = feature->point;
+      } else {
+        const auto edge = boundaryEdges[index];
+        point = (1. - hit.fraction) * x[edge[0]].e() + hit.fraction * x[edge[1]].e();
+      }
+      feature = fem_workbench::pointShape(point);
+    }
+    if (editor == Editor::None) {
+      if (!appendFace) model.clearSelection();
+      openEditor(Editor::Mate, Kind::Tie);
+    }
+    pickIntoEditor(face, line, feature);
+    revealPeeked();
   }
   void hover(int face) {
     int surface = 0, part = 0;
@@ -2091,30 +2370,18 @@ struct Workbench {
                 along = glm::dot(direction, front);
     return origin + direction * (along > 1e-6f ? depth / along : depth);
   }
-  void zoomAt(const glm::vec3& point, float steps) {
-    auto& cam = viewer->getCamera();
-    const float factor = std::pow(.85f, steps);
-    const float before = glm::distance(cam.position, cam.target);
-    cam.moveForward(std::log(factor) / std::log(1.2f));
-    cam.update(false);
-    const float after = glm::distance(cam.position, cam.target);
-    const float scale = before > 0.f ? after / before : 1.f;
-    cam.target = point + (cam.target - point) * scale;
-    cam.update(false);
-    fem_workbench::updateMeshCameraClipping(cam);
-  }
   void lookAtCenter(bool fit) {
     if (!shownGeometry) return;
     auto& cam = viewer->getCamera();
     const glm::vec3 low = boundsLow(), high = boundsHigh();
-    const float current =
-        std::max(glm::distance(cam.position, cam.target), 1e-9f);
     cam.target = .5f * (low + high);
-    if (fit) {
-      const float wanted = std::max(glm::length(high - low), 1e-6f) * 1.6f;
-      cam.moveForward(std::log(wanted / current) / std::log(1.2f));
-    }
     cam.update(false);
+    if (fit) {
+      const float wanted = std::max(glm::length(high - low), 1e-6f) * 1.6f /
+                           std::clamp(cam.aspect, .1f, 1.f);
+      fem_workbench::setOrbitDistance(cam, wanted);
+      cam.orthoScale = fem_workbench::viewHeight(cam, wanted);
+    }
     fem_workbench::updateMeshCameraClipping(cam);
   }
   bool canMoveParts() const {
@@ -2133,7 +2400,8 @@ struct Workbench {
     const bool over = vp.hovered && (solving || model.hasGeometry());
     auto& cam = viewer->getCamera();
     if (over && io.MouseWheel != 0.f && !vertices.empty())
-      zoomAt(cursorPoint(vp, io.MousePos), io.MouseWheel);
+      fem_workbench::zoomMeshAt(cam, cursorPoint(vp, io.MousePos),
+                                std::pow(.85f, io.MouseWheel));
     const LabelBox* label =
         !solving && resultView && vp.hovered && drag == Drag::None
             ? labelAt(io.MousePos)
@@ -2208,7 +2476,7 @@ struct Workbench {
     if ((drag == Drag::Orbit || drag == Drag::Pan) &&
         (delta.x != 0.f || delta.y != 0.f)) {
       if (drag == Drag::Orbit) {
-        cam.mouseDelta(delta.x * .3f, -delta.y * .3f);
+        fem_workbench::orbitMeshCamera(cam, delta.x * .3f, -delta.y * .3f);
       } else {
         const ImVec2 previous(io.MousePos.x - delta.x, io.MousePos.y - delta.y);
         const auto depthPoint = [&](ImVec2 mouse) {
@@ -2311,7 +2579,32 @@ struct Workbench {
         peekHide(rightFace);
       } else if (finished == Drag::Pending && geometry && !resultView &&
                  vp.hovered) {
-        click(pressFace, append || io.KeyCtrl || io.KeyShift);
+        const auto hit = pickingRim() ? pickEdge(vp, pressPosition, edgeRequired() ? 8.f : 5.f)
+                                      : EdgeHit{};
+        if (hit.index >= 0) {
+          attempt([&] { selectEdge(vp, hit, append || io.KeyCtrl || io.KeyShift); });
+        } else if (pickingRim() && edgeRequired()) {
+          message = errorText = "Click a visible boundary edge.";
+        } else if (editor == Editor::Connection && editorKind == Kind::SpotWeld &&
+                   editorBox == 0 && pressFace >= 0) {
+          const auto& v = model.boundaryFaces()[size_t(pressFace)].vertices;
+          const auto& x = model.mesh().vertices;
+          unsigned int node = v[0];
+          float best = std::numeric_limits<float>::infinity();
+          for (const auto id : v) {
+            ImVec2 p;
+            if (!projectPoint(position(id), vp, p)) continue;
+            const float d = std::hypot(p.x - pressPosition.x, p.y - pressPosition.y);
+            if (d < best) {
+              best = d;
+              node = id;
+            }
+          }
+          pickIntoEditor(pressFace, {}, fem_workbench::pointShape(x[node].e()));
+          revealPeeked();
+        } else {
+          click(pressFace, append || io.KeyCtrl || io.KeyShift);
+        }
       } else if (finished == Drag::Pending && geometry && resultView &&
                  probing && pressFace >= 0 && results()) {
         probes.push_back(model.boundaryFaces()[size_t(pressFace)].element);
@@ -2334,7 +2627,12 @@ struct Workbench {
                         : -1;
       return;
     }
-    if (!ImGui::IsAnyMouseDown()) hover(over ? pick(vp) : -1);
+    if (!ImGui::IsAnyMouseDown()) {
+      const int face = over ? pick(vp) : -1;
+      const bool rim = over && pickingRim();
+      hoverEdge(rim ? pickEdge(vp, io.MousePos, edgeRequired() ? 8.f : 5.f).index : -1);
+      hover(hoveredEdge >= 0 || (rim && edgeRequired()) ? -1 : face);
+    }
     if (boxSelect) {
       const bool toggle = append || io.KeyCtrl || io.KeyShift;
       if (over && ImGui::IsMouseClicked(0)) {
@@ -2415,6 +2713,8 @@ struct Workbench {
     const bool coversQuickWindow =
         !quickFaces.empty() && !quickDismissed &&
         std::abs(mouse.x - lastClick.x) + std::abs(mouse.y - lastClick.y) < 4.f;
+    if (hoveredEdge >= 0 && !ImGui::IsAnyMouseDown() && editor == Editor::None)
+      ImGui::SetTooltip("Click the edge to start a mate\nAlt+click to select a face");
     if (hoveredFace >= 0 && !ImGui::IsAnyMouseDown() && !boxSelect &&
         !coversQuickWindow) {
       const auto* hoveredPart = model.findPart(model.faceParts()[size_t(hoveredFace)]);
@@ -2647,7 +2947,7 @@ struct Workbench {
     bool changed = false;
     if (c.kind == Kind::Directional || c.kind == Kind::Slider ||
         c.kind == Kind::Bearing || c.kind == Kind::BoltHole ||
-        c.kind == Kind::Spring) {
+        c.kind == Kind::Spring || c.kind == Kind::SpringLink) {
       ImGui::TextDisabled("Fixture direction / cylinder axis");
       for (int a = 0; a < 3; ++a) {
         if (a) ImGui::SameLine();
@@ -2716,7 +3016,7 @@ struct Workbench {
     if (c.kind == Kind::Slider)
       changed |= ImGui::InputDouble("Second transverse offset (m)", &c.value[1],
                                     0., 0., "%.6g");
-    if (c.kind == Kind::Spring)
+    if (c.kind == Kind::Spring || c.kind == Kind::SpringLink)
       changed |= ImGui::InputDouble("Total stiffness (N/m)", &c.stiffness, 0.,
                                     0., "%.6g");
     if (c.kind == Kind::Remote || c.kind == Kind::Ball)
@@ -2731,7 +3031,28 @@ struct Workbench {
                                    &c.axes[a]);
       }
     }
-    if (c.kind == Kind::Tie)
+    if (isContact(c.kind)) {
+      ImGui::TextWrapped("Small sliding. Pick the finer mesh first. Open gaps carry no force.");
+      changed |= ImGui::InputDouble("Search distance (m)", &c.tolerance, 0., 0., "%.6g");
+      changed |= ImGui::InputDouble("Penalty (N/m^3)", &c.penalty, 0., 0., "%.6g");
+      ImGui::TextDisabled("0 selects the penalty from the mesh and materials");
+      if (c.kind == Kind::FrictionalContact)
+        changed |= ImGui::InputDouble("Friction coefficient", &c.friction, 0., 0., "%.6g");
+    }
+    if (c.kind == Kind::Bushing) {
+      ImGui::TextWrapped("Global X, Y, Z components. Set zero for a free direction.");
+      changed |= editVector("Translation stiffness", c.translationStiffness, " (N/m)");
+      changed |= editVector("Rotation stiffness", c.rotationStiffness, " (Nm/rad)");
+    }
+    if (isElasticLink(c.kind) || isWeld(c.kind))
+      changed |= editVector("Center", c.center, " (m)");
+    if (c.kind == Kind::EdgeWeld) {
+      changed |= editVector("Seam axis", c.axis);
+      changed |= ImGui::InputDouble("Seam length (m)", &c.weldSize, 0., 0., "%.6g");
+    }
+    if (c.kind == Kind::SpotWeld)
+      changed |= ImGui::InputDouble("Spot diameter (m)", &c.weldSize, 0., 0., "%.6g");
+    if (c.kind == Kind::Tie || isWeld(c.kind))
       changed |= ImGui::InputDouble("Projection tolerance (m)", &c.tolerance,
                                     0., 0., "%.6g");
     if (c.kind == Kind::Tie || c.kind == Kind::BoltConnector) {
@@ -2810,12 +3131,10 @@ struct Workbench {
                           : c.kind == Kind::Tie      ? "Capture master surface"
                                                 : "Capture second part's faces";
       if (ImGui::Button(withIcon(kIconPlus, label).c_str())) {
-        c.targetNodes.clear();
-        for (unsigned int i = 0; i < model.selected.size(); ++i)
-          if (model.selected[i]) c.targetNodes.push_back(i);
-        c.targetFaces = model.selectedFaces();
-        c.targetCadFaces = model.wholeCadFaces(c.targetNodes, c.targetFaces);
-        changed = true;
+        attempt([&] {
+          model.captureSecondRegion(c);
+          changed = true;
+        });
       }
       ImGui::TextDisabled("Second region: %zu nodes / %zu faces",
                           c.targetNodes.size(), c.targetFaces.size());
@@ -2956,7 +3275,10 @@ struct Workbench {
     if (ImGui::SmallButton(withIcon(kIconCopy, "Copy").c_str()))
       ImGui::SetClipboardText(errorText.c_str());
     ImGui::SameLine();
-    if (ImGui::SmallButton(withIcon(kIconCancel, "Dismiss").c_str())) errorText.clear();
+    if (ImGui::SmallButton(withIcon(kIconCancel, "Dismiss").c_str())) {
+      clearMateConflict();
+      errorText.clear();
+    }
     ImGui::Separator();
   }
   bool editForce(Condition& c) {
@@ -3496,14 +3818,13 @@ struct Workbench {
                                    (free == 1 ? "" : "s") + " left")
                                       .c_str());
         }
-        std::string mateNames;
-        for (const auto& mate : model.mates)
-          if (mate.moving == part.region || mate.reference == part.region)
-            mateNames += (mateNames.empty() ? "" : ", ") + mate.name;
-        if (!mateNames.empty()) {
-          ImGui::PushTextWrapPos(0.f);
-          ImGui::TextDisabled("Mates: %s", mateNames.c_str());
-          ImGui::PopTextWrapPos();
+        for (size_t i = 0; i < model.mates.size(); ++i) {
+          const auto& mate = model.mates[i];
+          if (mate.moving != part.region && mate.reference != part.region) continue;
+          if (mateInConflict(i))
+            ImGui::TextColored(brand::kError, "! %s", mate.name.c_str());
+          else
+            ImGui::TextDisabled("%s", mate.name.c_str());
         }
         Vec<3> next = part.offset;
         bool moved = false;
@@ -3595,14 +3916,25 @@ struct Workbench {
       });
     if (removed >= 0) attempt([&] { removePart(removed); });
   }
-  /// "Distance1: Block to Plate, 0.12 m".
-  std::string mateLabel(size_t index) const {
+  std::string partGroupName(size_t group) const {
+    if (group < model.parts.size()) return model.parts[group].name;
+    return group == model.parts.size() ? "Multiple parts" : "All parts";
+  }
+  void partHeading(size_t part, size_t& previous) {
+    if (part == previous || model.parts.size() < 2) return;
+    previous = part;
+    const auto name = partGroupName(part);
+    ImGui::SeparatorText(fitText(name, ImGui::GetContentRegionAvail().x - 32.f).c_str());
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", name.c_str());
+  }
+  std::string mateLabel(size_t index, bool grouped = false) const {
     using fem_workbench::MateType;
     const auto& mate = model.mates[index];
     const auto* mover = model.findPart(mate.moving);
     const auto* other = model.findPart(mate.reference);
-    std::string label = mate.name + ": " + (mover ? mover->name : "?") +
-                        " to " + (other ? other->name : "?");
+    std::string label = mate.name;
+    if (!grouped) label += ": " + (mover ? mover->name : std::string("?"));
+    label += " to " + (other ? other->name : std::string("?"));
     char value[48] = "";
     const double v = mate.options.value.value_or(0.);
     if (mate.type == MateType::Distance ||
@@ -3623,22 +3955,32 @@ struct Workbench {
     const float spacing = ImGui::GetStyle().ItemSpacing.x;
     const float right = ImGui::GetContentRegionMax().x;
     std::optional<size_t> removed, flipped, opened;
-    for (size_t i = 0; i < model.mates.size(); ++i) {
+    size_t previous = ~size_t(0);
+    for (const auto& entry : model.partRows(Model::List::Mates)) {
+      partHeading(entry.part, previous);
+      const size_t i = entry.index;
       const auto& mate = model.mates[i];
       ImGui::PushID(("mate " + std::to_string(i)).c_str());
       const ImVec2 row = ImGui::GetCursorScreenPos();
       const auto* mover = model.findPart(mate.moving);
-      const std::string label = mateLabel(i);
+      const bool conflict = mateInConflict(i);
+      const std::string label = (conflict ? "! " : "") + mateLabel(i, true);
+      if (conflict) ImGui::PushStyleColor(ImGuiCol_Text, brand::kError);
       ImGui::AlignTextToFramePadding();
       ImGui::TextUnformatted(
           fitText(label, right - ImGui::GetCursorPosX() - 3.f * frame -
                              3.f * spacing)
               .c_str());
+      if (conflict) ImGui::PopStyleColor();
       if (ImGui::IsItemHovered())
-        ImGui::SetTooltip("%s\n%s", label.c_str(),
-                          fem_workbench::mateTypeHelp(mate.type));
+        ImGui::SetTooltip("%s\n%s", mateLabel(i).c_str(),
+                          conflict ? (model.mateSatisfied(i) ? errorText.c_str()
+                                                           : "Mate does not hold at this position")
+                                   : fem_workbench::mateTypeHelp(mate.type));
       ImGui::SameLine(right - 3.f * frame - 2.f * spacing);
-      ImGui::BeginDisabled(mate.type == MateType::Lock);
+      ImGui::BeginDisabled(
+          mate.type != MateType::Angle &&
+          (mate.hasPoint() || !fem_workbench::usesAlignment(mate.type, mate.lineCount())));
       if (ImGui::Button(kIconFlip, ImVec2(frame, frame))) flipped = i;
       ImGui::EndDisabled();
       if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
@@ -3658,7 +4000,10 @@ struct Workbench {
       ImGui::PopID();
     }
     if (removed || flipped || opened) pendingMate = -1;
-    if (removed) attempt([&] { model.removeMate(*removed); });
+    if (removed) attempt([&] {
+      model.removeMate(*removed);
+      clearMateConflict();
+    });
     if (flipped)
       attempt([&] {
         auto options = model.mates[*flipped].options;
@@ -3667,6 +4012,7 @@ struct Workbench {
         else
           options.aligned = !options.aligned.value_or(false);
         model.editMate(*flipped, options);
+        clearMateConflict();
         updateBounds();
         visualDirty = true;
       });
@@ -3900,15 +4246,21 @@ struct Workbench {
     button(Kind::Gravity, true, true);
     conditionList(false);
   }
-  void fileTab() {
-    ImGui::InputText("Project", project.data(), project.size());
+  void saveProject() {
+    ImGui::SetNextItemWidth(-1.f);
+    ImGui::InputTextWithHint("##project", "Project path (.rfem)",
+                             project.data(), project.size());
     if (ImGui::Button(withIcon(kIconDisk, "Save project").c_str()))
       attempt([&] {
         syncSettings();
         model.save(project.data());
         download(project.data());
-        message = "Project saved.";
+        message = model.hasSolution ? "Project saved with analysis results."
+                                    : "Project saved without results.";
       });
+  }
+  void fileTab() {
+    saveProject();
     ImGui::SameLine();
     if (ImGui::Button(withIcon(kIconFolderOpen, "Load project").c_str()))
       attempt([&] {
@@ -3920,13 +4272,14 @@ struct Workbench {
       });
   }
   void conditionList(bool mates) {
-    size_t count = 0;
-    for (const auto& c : model.conditions) count += isConnection(c.kind) == mates;
+    const auto rows = model.partRows(mates ? Model::List::Connections : Model::List::Conditions);
     ImGui::TextDisabled("%s  %s (%zu)", kIconListCheck,
-                        mates ? "Connections" : "Applied", count);
-    ImGui::BeginChild(mates ? "mates" : "conditions", ImVec2(0, 105), true);
-    for (size_t i = 0; i < model.conditions.size(); ++i) {
-      if (isConnection(model.conditions[i].kind) != mates) continue;
+                        mates ? "Connections" : "Applied", rows.size());
+    ImGui::BeginChild(mates ? "mates" : "conditions", ImVec2(0, model.parts.size() > 1 ? 160 : 105), true);
+    size_t previous = ~size_t(0);
+    for (const auto& entry : rows) {
+      partHeading(entry.part, previous);
+      const size_t i = entry.index;
       ImGui::PushID(int(i));
       const ImVec2 row = ImGui::GetCursorScreenPos();
       if (ImGui::Checkbox("##enabled", &model.conditions[i].enabled)) {
@@ -3940,12 +4293,15 @@ struct Workbench {
       ImGui::TextUnformatted(kindIcon(kind));
       ImGui::PopStyleColor();
       ImGui::SameLine();
-      if (ImGui::Selectable(model.conditions[i].name.c_str(),
+      std::string label = model.conditions[i].name;
+      if (entry.other <= model.parts.size()) label += " to " + partGroupName(entry.other);
+      if (ImGui::Selectable(fitText(label, ImGui::GetContentRegionAvail().x).c_str(),
                             edited == int(i))) {
         edited = int(i);
         pickingReference = -1;
         visualDirty = true;
       }
+      if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", label.c_str());
       if (ImGui::IsWindowHovered() &&
           ImGui::IsMouseHoveringRect(
               row, ImVec2(ImGui::GetWindowPos().x +
@@ -4013,6 +4369,13 @@ struct Workbench {
   }
   static const char* mateSide(Kind kind, bool first) {
     switch (kind) {
+      case Kind::EdgeWeld:
+        return first ? "straight seam" : "face to weld to";
+      case Kind::SpotWeld:
+        return first ? "spot center" : "face to weld to";
+      case Kind::Contact:
+      case Kind::FrictionalContact:
+        return first ? "contact faces (finer mesh)" : "opposing faces";
       case Kind::Tie:
         return first ? "faces to glue" : "faces they touch";
       case Kind::BoltConnector:
@@ -4041,6 +4404,18 @@ struct Workbench {
   }
   static const char* connectionName(Kind kind) {
     switch (kind) {
+      case Kind::Contact:
+        return "Frictionless";
+      case Kind::FrictionalContact:
+        return "Frictional";
+      case Kind::EdgeWeld:
+        return "Edge weld";
+      case Kind::SpotWeld:
+        return "Spot weld";
+      case Kind::SpringLink:
+        return "Spring";
+      case Kind::Bushing:
+        return "Bushing";
       case Kind::Tie:
         return "Glue";
       case Kind::BoltConnector:
@@ -4092,6 +4467,21 @@ struct Workbench {
     return name + " keeps " + std::to_string(free) + " free motion" +
            (free == 1 ? "" : "s");
   }
+  Model::MateFeatures worldEditorFeatures() const {
+    auto features = localEditorFeatures;
+    for (size_t side = 0; side < features.size(); ++side) {
+      if (!features[side]) continue;
+      const int part = model.faceParts().at(editorFaces[side].at(0));
+      features[side] = fem_workbench::transformed(
+          *features[side], Model::placement(*model.findPart(part)));
+    }
+    return features;
+  }
+  void setEditorValue(double value) {
+    if (!editorOptions.value && editingMate < 0) editorOptions.flip = editorResolved.flip;
+    editorOptions.value = value;
+    editorDirty = true;
+  }
   Model::MateRequest mateRequest(fem_workbench::MateType type,
                                  const std::vector<size_t>& moving,
                                  const std::vector<size_t>& reference,
@@ -4103,6 +4493,10 @@ struct Workbench {
     request.reference = reference;
     request.options = options;
     request.tolerance = mateTolerance();
+    if (editor == Editor::Mate) {
+      request.edges = editorEdges;
+      request.features = worldEditorFeatures();
+    }
     return request;
   }
   void openEditor(Editor kind, Kind connection,
@@ -4130,6 +4524,14 @@ struct Workbench {
       std::swap(first, second);
     editor = kind;
     editorKind = connection;
+    editorEdges = {};
+    editorChains = {};
+    localEditorFeatures = {};
+    matePick = Pick::Auto;
+    if (isWeld(connection)) {
+      first.clear();
+      second.clear();
+    }
     editorFaces = {std::move(first), std::move(second)};
     editorBox = editorFaces[0].empty() ? 0 : 1;
     editingMate = -1;
@@ -4151,7 +4553,15 @@ struct Workbench {
   }
   void closeEditor() {
     editor = Editor::None;
+    quickHovered = -1;
+    quickHoverError.clear();
+    closeQuickWindow();
     editorFaces = {};
+    editorEdges = {};
+    editorChains = {};
+    hoverEdge(-1);
+    matePick = Pick::Auto;
+    localEditorFeatures = {};
     editingMate = -1;
     editorOptions = {};
     editorFits.clear();
@@ -4162,16 +4572,28 @@ struct Workbench {
   }
   /// Picks a face into the active selection box of the editor. A box holds
   /// the faces of one part; clicking another part fills the other box.
-  void pickIntoEditor(int face) {
+  void pickIntoEditor(int face,
+                      std::optional<fem_workbench::MateEdge> edge = {},
+                      std::optional<fem_workbench::FaceShape> feature = {}) {
     if (face < 0) return;
     const int part = model.faceParts()[size_t(face)];
-    const auto faces = model.surfaceFaces(size_t(face));
     const auto partOf = [&](const std::vector<size_t>& box) {
       return box.empty() ? std::numeric_limits<int>::min()
                          : model.faceParts()[box.front()];
     };
     auto* box = &editorFaces[size_t(editorBox)];
     auto* other = &editorFaces[size_t(1 - editorBox)];
+    if (editor == Editor::Connection && isWeld(editorKind) &&
+        !other->empty() && partOf(*other) == part) {
+      message = "Select a face on the other part.";
+      return;
+    }
+    if (editor == Editor::Mate && !other->empty() && partOf(*other) == part &&
+        localEditorFeatures[1 - editorBox] &&
+        localEditorFeatures[1 - editorBox]->type == PickShape::Other) {
+      editorBox = 1 - editorBox;
+      std::swap(box, other);
+    }
     if (!box->empty() && partOf(*box) != part) {
       if (other->empty() || partOf(*other) == part) {
         editorBox = 1 - editorBox;
@@ -4180,6 +4602,39 @@ struct Workbench {
         box->clear();
       }
     }
+    quickAnchor = pressPosition;
+    quickDismissed = false;
+    closeQuickWindow();
+    auto& selectedEdge = editorEdges[editorBox];
+    auto& selectedFeature = localEditorFeatures[editorBox];
+    if (edge || feature) {
+      if (editor == Editor::Connection)
+        *box = model.surfaceFaces(size_t(face));
+      else
+        box->assign(1, size_t(face));
+      if (feature)
+        feature = fem_workbench::transformed(
+            *feature, Model::placement(*model.findPart(part)).inverse());
+      selectedFeature = feature;
+      selectedEdge = edge;
+      if (edge || (feature && feature->type != PickShape::Point))
+        editorChains[editorBox] = hoveredChain;
+      else
+        editorChains[editorBox].clear();
+      activePart = part;
+      if (editorBox == 0 && editorFaces[1].empty() &&
+          (!feature || feature->type != PickShape::Other))
+        editorBox = 1;
+      editorDirty = visualDirty = true;
+      return;
+    }
+    if (selectedEdge || selectedFeature) {
+      selectedFeature.reset();
+      selectedEdge.reset();
+      editorChains[editorBox].clear();
+      box->clear();
+    }
+    const auto faces = model.surfaceFaces(size_t(face));
     const bool present = std::all_of(faces.begin(), faces.end(), [&](size_t f) {
       return std::find(box->begin(), box->end(), f) != box->end();
     });
@@ -4200,6 +4655,13 @@ struct Workbench {
     editorDirty = true;
     visualDirty = true;
   }
+  void swapEditorPicks() {
+    std::swap(editorFaces[0], editorFaces[1]);
+    std::swap(editorEdges[0], editorEdges[1]);
+    std::swap(editorChains[0], editorChains[1]);
+    std::swap(localEditorFeatures[0], localEditorFeatures[1]);
+    editorDirty = visualDirty = true;
+  }
   /// Placements, fixed flags and mates, to notice changes made elsewhere.
   std::vector<double> placementKey() const {
     std::vector<double> key{double(model.mates.size())};
@@ -4209,6 +4671,11 @@ struct Workbench {
       for (int i = 0; i < 9; ++i) key.push_back(part.rotation(i / 3, i % 3));
     }
     return key;
+  }
+  bool rotationLockAvailable() const {
+    for (const auto type : editorShapes)
+      if (type != PickShape::Cylinder && type != PickShape::Circle) return false;
+    return true;
   }
   void updateEditor() {
     if (editor != Editor::Mate) return;
@@ -4220,24 +4687,50 @@ struct Workbench {
     if (!editorDirty) return;
     editorDirty = false;
     editorFailed = false;
+    quickHovered = -1;
+    quickHoverError.clear();
     try {
       Model::MatePreview preview;
+      for (int side = 0; side < 2; ++side) {
+        auto& type = editorShapes[side];
+        if (editingMate >= 0) {
+          const auto& mate = model.mates[size_t(editingMate)];
+          type = (side ? mate.referenceFaces : mate.movingFaces).front().type;
+        } else if (localEditorFeatures[side]) type = localEditorFeatures[side]->type;
+        else if (editorEdges[side]) type = PickShape::Line;
+        else if (editorFaces[side].empty()) type = PickShape::Other;
+        else type = model.faceShape(editorFaces[side], mateTolerance()).type;
+      }
       if (editingMate >= 0) {
         preview = model.previewMateEdit(size_t(editingMate), editorOptions);
       } else {
+        for (const auto& feature : localEditorFeatures) {
+          if (feature && feature->type == PickShape::Other) {
+            editorFits.clear();
+            editorMover = -1;
+            setPreview({});
+            editorStatus = "This curve has no circular axis. Choose Point and click the curve to mate a point on it.";
+            return;
+          }
+        }
         editorFits = model.mateTypes(editorFaces[0], editorFaces[1],
-                                     mateTolerance());
+                                     mateTolerance(), editorEdges, worldEditorFeatures());
         if (editorFits.empty()) {
           editorMover = -1;
           setPreview({});
-          editorStatus = editorFaces[0].empty() || editorFaces[1].empty()
-                             ? "Pick faces on both parts"
-                             : "Pick faces on two different parts";
+          editorStatus =
+              editorFaces[0].empty() || editorFaces[1].empty()
+                  ? "Pick a feature on each part"
+              : model.faceParts()[editorFaces[0].front()] == model.faceParts()[editorFaces[1].front()]
+                  ? "Pick features on two different parts"
+                  : "These features have no compatible mate. Try picking a point.";
           return;
         }
         if (std::find(editorFits.begin(), editorFits.end(), editorMate) ==
             editorFits.end())
           editorMate = editorFits.front();
+        if (editorMate != fem_workbench::MateType::Concentric || !rotationLockAvailable())
+          editorOptions.lockRotation = false;
         preview = model.previewMate(mateRequest(editorMate, editorFaces[0],
                                                 editorFaces[1], editorOptions));
       }
@@ -4253,6 +4746,14 @@ struct Workbench {
       editorStatus = error.what();
       editorFailed = true;
     }
+  }
+  const char* pickName(int side) const {
+    if (editorFaces[side].empty()) return "";
+    if (editorEdges[side]) return "Line";
+    const auto& feature = localEditorFeatures[side];
+    if (!feature) return "Face";
+    if (feature->type == PickShape::Point) return "Point";
+    return feature->type == PickShape::Circle ? "Circular edge" : "Curve";
   }
   std::string boxSummary(const std::vector<size_t>& faces) const {
     if (faces.empty()) return "Click faces in the view";
@@ -4290,6 +4791,23 @@ struct Workbench {
             .c_str());
     const float width = ImGui::GetContentRegionAvail().x;
     if (!editing) {
+      if (mate) {
+        for (const auto mode : {Pick::Auto, Pick::Face, Pick::Line, Pick::Point, Pick::Circle}) {
+          if (mode != Pick::Auto) ImGui::SameLine();
+          const char* labels[] = {"Auto", "Face", "Line", "Point", "Circle"};
+          if (ImGui::RadioButton(labels[int(mode)], matePick == mode)) matePick = mode;
+        }
+        if (matePick == Pick::Auto)
+          ImGui::TextWrapped("Click an edge or face. Hold Alt to pick only faces.");
+        if (matePick == Pick::Point)
+          ImGui::TextWrapped("Pick a line end or midpoint, a rim center or a point on a curve.");
+        if (matePick == Pick::Line || matePick == Pick::Circle)
+          ImGui::TextWrapped("Click the highlighted edge on either side of its outline.");
+      } else if (isWeld(editorKind)) {
+        ImGui::TextWrapped(editorKind == Kind::EdgeWeld ?
+            "Pick a straight seam, then the other part's face." :
+            "Pick a spot on the first face, then the other part's face. Adjust diameter below after adding.");
+      }
       for (int b = 0; b < 2; ++b) {
         ImGui::PushID(b);
         const bool active = editorBox == b;
@@ -4306,32 +4824,37 @@ struct Workbench {
             !faces.empty() && editorMover >= 0 && !editorFailed
                 ? model.faceParts()[faces.front()] == editorMover
                 : b == 0;
-        ImGui::TextDisabled("%s", mate ? (moves ? "Moves: faces of the part to place"
-                                                : "Stays: faces to place it on")
+        ImGui::TextDisabled("%s", mate ? (moves ? "Moves" : "Stays")
                                        : mateSide(editorKind, b == 0));
-        const auto summary = boxSummary(editorFaces[size_t(b)]);
+        const auto summary =
+            localEditorFeatures[b] || editorEdges[b]
+                ? model.findPart(model.faceParts()[faces.front()])->name + ": " + pickName(b)
+                : faces.empty() && mate && matePick != Pick::Face
+                      ? "Click a feature in the view"
+                      : boxSummary(faces);
         ImGui::TextUnformatted(fitText(summary, width - 60.f).c_str());
         if (!editorFaces[size_t(b)].empty()) {
           ImGui::SameLine(width - 34.f);
           if (ImGui::SmallButton(kIconEraser)) {
             editorFaces[size_t(b)].clear();
+            editorEdges[b].reset();
+            editorChains[b].clear();
+            localEditorFeatures[b].reset();
             editorBox = b;
             editorDirty = visualDirty = true;
           }
-          if (ImGui::IsItemHovered()) ImGui::SetTooltip("Clear these faces");
+          if (ImGui::IsItemHovered()) ImGui::SetTooltip("Clear selection");
         }
         ImGui::EndChild();
         if (ImGui::IsItemClicked()) editorBox = b;
         if (ImGui::IsItemHovered())
-          ImGui::SetTooltip("Click here, then click faces in the view to add "
-                            "or remove them");
+          ImGui::SetTooltip("Click here, then pick in the view");
         ImGui::PopStyleVar();
         ImGui::PopStyleColor();
         ImGui::PopID();
       }
-      if (ImGui::Button(withIcon(kIconExchange, "Swap").c_str())) {
-        std::swap(editorFaces[0], editorFaces[1]);
-        editorDirty = visualDirty = true;
+      if (!isWeld(editorKind) && ImGui::Button(withIcon(kIconExchange, "Swap").c_str())) {
+        swapEditorPicks();
       }
       if (ImGui::IsItemHovered())
         ImGui::SetTooltip(mate ? "Move the other part instead"
@@ -4376,9 +4899,15 @@ struct Workbench {
              MateType::Angle, MateType::Lock});
       group("Advanced mates", {MateType::ProfileCenter, MateType::Width});
       ImGui::SeparatorText("Options");
-      const bool directed = editorMate != MateType::Lock &&
-                            editorMate != MateType::Angle;
-      if (directed) {
+      const int lines =
+          editing ? model.mates[size_t(editingMate)].lineCount()
+                  : int(bool(editorEdges[0])) + int(bool(editorEdges[1]));
+      using Shape = fem_workbench::FaceShape::Type;
+      if (editorMate == MateType::Concentric && rotationLockAvailable() &&
+          ImGui::Checkbox("Lock rotation", &editorOptions.lockRotation))
+        editorDirty = true;
+      if (fem_workbench::usesAlignment(editorMate, lines) &&
+          editorShapes[0] != Shape::Point && editorShapes[1] != Shape::Point) {
         const bool aligned = editorOptions.aligned.value_or(
             editorResolved.aligned.value_or(false));
         if (ImGui::RadioButton("Anti-aligned", !aligned)) {
@@ -4410,13 +4939,13 @@ struct Workbench {
                                    : "Offset (m)",
                                &shown, 0., 0., "%.6g",
                                ImGuiInputTextFlags_EnterReturnsTrue)) {
-          editorOptions.value = editorMate == MateType::Angle
-                                    ? shown * 3.14159265358979323846 / 180.
-                                    : shown;
-          editorDirty = true;
+          setEditorValue(editorMate == MateType::Angle
+                             ? shown * 3.14159265358979323846 / 180.
+                             : shown);
         }
       }
-      if (distance || editorMate == MateType::Tangent) {
+      if ((distance && (editorShapes[0] == Shape::Plane || editorShapes[1] == Shape::Plane)) ||
+          editorMate == MateType::Tangent) {
         bool flip = editorOptions.flip;
         if (!editorOptions.value && !editing) flip = editorResolved.flip;
         if (ImGui::Checkbox("Other side", &flip)) {
@@ -4435,8 +4964,13 @@ struct Workbench {
         ImGui::TextDisabled("%s", editorStatus.c_str());
       ImGui::PopTextWrapPos();
     }
+    const bool samePart = !mate && !editorFaces[0].empty() && !editorFaces[1].empty() &&
+        model.faceParts()[editorFaces[0].front()] == model.faceParts()[editorFaces[1].front()];
+    if (samePart) ImGui::TextColored(brand::kError, "Pick two different parts.");
     const bool ready = mate ? !editorFailed && (editing || !editorFits.empty())
-                            : !editorFaces[0].empty() && !editorFaces[1].empty();
+                            : !samePart && !editorFaces[0].empty() && !editorFaces[1].empty() &&
+                              (editorKind != Kind::EdgeWeld || editorEdges[0]) &&
+                              (editorKind != Kind::SpotWeld || localEditorFeatures[0]);
     ImGui::BeginDisabled(!ready);
     ImGui::PushStyleColor(ImGuiCol_Button, brand::kAccent);
     const bool ok = ImGui::Button(withIcon(kIconCheck, "OK").c_str(),
@@ -4448,7 +4982,11 @@ struct Workbench {
       closeEditor();
       return;
     }
-    if (!ok) return;
+    if (ok) submitEditor();
+  }
+  void submitEditor() {
+    const bool mate = editor == Editor::Mate;
+    const bool editing = editingMate >= 0;
     attempt([&] {
       if (meshJob)
         throw std::runtime_error(
@@ -4461,8 +4999,9 @@ struct Workbench {
             editorMate, editorFaces[0], editorFaces[1], editorOptions));
         message = added.name + " added.";
       } else {
-        model.addConnection(editorKind, editorFaces[0], editorFaces[1],
-                            mateTolerance());
+        auto weld = worldEditorFeatures()[0];
+        if (editorEdges[0]) weld = fem_workbench::lineShape(model.mesh(), *editorEdges[0]);
+        model.addConnection(editorKind, editorFaces[0], editorFaces[1], mateTolerance(), weld);
         edited = int(model.conditions.size()) - 1;
         const auto& c = model.conditions.back();
         message = std::string(fem_workbench::kindName(editorKind)) +
@@ -4473,6 +5012,7 @@ struct Workbench {
                        ? " The faces do not define one axis; set it below."
                        : "");
       }
+      if (mate) clearMateConflict();
       updateBounds();
       closeEditor();
     });
@@ -4590,16 +5130,118 @@ struct Workbench {
     addCondition(*chosen);
     requestedTab = kLoadsTab;
   }
+  bool quickMateButton(fem_workbench::MateType type, bool primary, bool conflict) {
+    const ImVec4 red(.72f, .09f, .12f, 1.f);
+    ImGui::PushStyleColor(ImGuiCol_Button, conflict ? red :
+                          primary ? brand::tint(brand::kAccent, .7f) : brand::kCard2);
+    if (conflict) {
+      ImGui::PushStyleColor(ImGuiCol_ButtonHovered, red);
+      ImGui::PushStyleColor(ImGuiCol_ButtonActive, red);
+    }
+    const bool chosen = ImGui::Button(
+        (withIcon(mateIcon(type), fem_workbench::mateTypeName(type)) + "##mate").c_str());
+    ImGui::PopStyleColor(conflict ? 3 : 1);
+    return chosen;
+  }
+  bool hasFeaturePair() const {
+    return editor == Editor::Mate && editingMate < 0 &&
+           !editorFaces[0].empty() && !editorFaces[1].empty() &&
+           (editorEdges[0] || editorEdges[1] || localEditorFeatures[0] || localEditorFeatures[1]);
+  }
+  void quickFeatureMates(const ImVec2& display) {
+    using fem_workbench::MateType;
+    updateEditor();
+    quickToolbar = "mate";
+    beginQuickWindow("Quick mate", display);
+    ImGui::TextDisabled("%s + %s", pickName(0), pickName(1));
+    ImGui::SameLine();
+    if (ImGui::SmallButton(kIconCancel)) quickDismissed = true;
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip("Close toolbar");
+    int hovered = -1;
+    std::optional<MateType> chosen;
+    if (editorFits.empty()) {
+      ImGui::PushTextWrapPos(310.f);
+      ImGui::TextDisabled("%s", editorStatus.c_str());
+      ImGui::PopTextWrapPos();
+    } else {
+      const int mover = editorMover >= 0 ? editorMover : model.faceParts()[editorFaces[0].front()];
+      ImGui::AlignTextToFramePadding();
+      ImGui::Text("Place %s", fitText(model.findPart(mover)->name, 140.f).c_str());
+      ImGui::SameLine();
+      if (ImGui::SmallButton((std::string(kIconExchange) + "##swap").c_str()))
+        swapEditorPicks();
+      if (ImGui::IsItemHovered()) ImGui::SetTooltip("Move the other part instead");
+      for (size_t i = 0; i < editorFits.size(); ++i) {
+        const auto type = editorFits[i];
+        if (i % 3) ImGui::SameLine();
+        const bool failed = type == editorMate && editorFailed;
+        const bool conflict = failed || (quickHovered == int(type) && !quickHoverError.empty());
+        if (quickMateButton(type, type == editorMate, conflict)) chosen = type;
+        if (ImGui::IsItemHovered()) {
+          hovered = int(type);
+          if (conflict)
+            ImGui::SetTooltip("%s", (failed ? editorStatus : quickHoverError).c_str());
+          else
+            ImGui::SetTooltip("%s%s", fem_workbench::mateTypeHelp(type),
+                              type == MateType::Distance || type == MateType::Angle
+                                  ? "\nSet the value in Connect" : "");
+        }
+      }
+    }
+    endQuickWindow();
+    if (chosen) {
+      if (*chosen != editorMate) editorOptions = {};
+      editorMate = *chosen;
+      editorDirty = true;
+      if (*chosen == MateType::Distance || *chosen == MateType::Angle) {
+        quickDismissed = true;
+        requestedTab = kConnectTab;
+      } else {
+        submitEditor();
+      }
+    } else if (hovered != quickHovered) {
+      if (hovered < 0 || hovered == int(editorMate)) {
+        editorDirty = true;
+        updateEditor();
+        quickHovered = hovered;
+      } else {
+        previewQuickMate(hovered, editorFaces[0], editorFaces[1]);
+      }
+    }
+  }
+  void previewQuickMate(int hovered, const std::vector<size_t>& moving,
+                        const std::vector<size_t>& staying) {
+    quickHovered = hovered;
+    quickHoverError.clear();
+    if (hovered < 0) {
+      setPreview({});
+      return;
+    }
+    try {
+      const auto preview = model.previewMate(mateRequest(
+          static_cast<fem_workbench::MateType>(hovered), moving, staying, {}));
+      setPreview(preview.motions);
+    } catch (const std::exception& error) {
+      setPreview({});
+      quickHoverError = error.what();
+    }
+  }
   void quickMates(const ImVec2& display) {
     quickToolbar = "";
     const auto clearHover = [&]() {
       if (quickHovered >= 0) setPreview({});
       quickHovered = -1;
+      quickHoverError.clear();
     };
     if (resultView || solveTask || editor != Editor::None ||
         pickingReference >= 0 || !model.hasGeometry()) {
       quickFaces.clear();
       quickA.clear();
+      if (!resultView && !solveTask && pickingReference < 0 && model.hasGeometry() &&
+          !quickDismissed && hasFeaturePair()) {
+        quickFeatureMates(display);
+        return;
+      }
       clearHover();
       closeQuickWindow();
       return;
@@ -4643,6 +5285,7 @@ struct Workbench {
                        ? model.faceShape(quickFaces, mateTolerance()).type
                        : fem_workbench::FaceShape::Type::Other;
       clearHover();
+      rejectedQuickMate.reset();
       if (reselected) {
         quickDismissed = quickMore = quickMoreMates = quickMoveSecond = false;
         quickAnchor = lastClick;
@@ -4708,24 +5351,24 @@ struct Workbench {
                          : std::min<size_t>(quickTypes.size(), 4);
       for (size_t i = 0; i < shown; ++i) {
         if (i) ImGui::SameLine();
-        ImGui::PushStyleColor(ImGuiCol_Button,
-                              i == 0 ? brand::tint(brand::kAccent, .7f)
-                                     : brand::kCard2);
-        if (ImGui::Button((withIcon(mateIcon(quickTypes[i]),
-                                    fem_workbench::mateTypeName(quickTypes[i])) +
-                           "##mate")
-                              .c_str()))
+        const bool conflict = rejectedQuickMate == quickTypes[i] ||
+            (quickHovered == int(quickTypes[i]) && !quickHoverError.empty());
+        if (quickMateButton(quickTypes[i], i == 0, conflict))
           chosenMate = quickTypes[i];
-        ImGui::PopStyleColor();
         if (ImGui::IsItemHovered()) {
           hovered = int(quickTypes[i]);
+          if (rejectedQuickMate == quickTypes[i]) continue;
+          if (conflict) {
+            ImGui::BeginTooltip();
+            ImGui::PushTextWrapPos(395.f);
+            ImGui::TextColored(brand::kError, "%s", quickHoverError.c_str());
+            ImGui::PopTextWrapPos();
+            ImGui::EndTooltip();
+            continue;
+          }
           ImGui::SetTooltip("%s\n%s%s",
                             fem_workbench::mateTypeHelp(quickTypes[i]),
-                            quickHoverError.empty()
-                                ? ("Moves " + moverName + "; " + otherName +
-                                   " stays")
-                                      .c_str()
-                                : quickHoverError.c_str(),
+                            ("Moves " + moverName + "; " + otherName + " stays").c_str(),
                             quickTypes[i] == fem_workbench::MateType::Distance ||
                                     quickTypes[i] ==
                                         fem_workbench::MateType::Angle
@@ -4740,9 +5383,14 @@ struct Workbench {
         if (ImGui::IsItemHovered()) ImGui::SetTooltip("All mates");
       }
     }
+    if (rejectedQuickMate) {
+      ImGui::PushTextWrapPos(395.f);
+      ImGui::TextColored(brand::kError, "%s", errorText.c_str());
+      ImGui::PopTextWrapPos();
+    }
     if (!quickAdded.empty() && !model.mates.empty() &&
         model.mates.back().name == quickAdded) {
-      ImGui::TextDisabled("%s added", quickAdded.c_str());
+      ImGui::TextDisabled("%s added%s", quickAdded.c_str(), quickPlacement.c_str());
       ImGui::SameLine();
       if (ImGui::SmallButton(withIcon(kIconFlip, "Flip").c_str()))
         attempt([&] {
@@ -4751,10 +5399,12 @@ struct Workbench {
           const size_t last = model.mates.size() - 1;
           const auto preview = model.previewMateEdit(last, options);
           model.editMate(last, options);
+          clearMateConflict();
           if (quickAddedMotions.size() == preview.motions.size())
             for (size_t i = 0; i < preview.motions.size(); ++i)
               quickAddedMotions[i] = preview.motions[i] * quickAddedMotions[i];
           quickAddedKey.clear();
+          quickPlacement.clear();
           updateBounds();
           visualDirty = true;
         });
@@ -4768,6 +5418,7 @@ struct Workbench {
           for (const auto& motion : quickAddedMotions)
             undo.push_back(motion.inverse());
           model.removeMate(model.mates.size() - 1);
+          clearMateConflict();
           if (undo.size() == model.parts.size()) model.moveParts(undo);
           quickAdded.clear();
           updateBounds();
@@ -4796,23 +5447,7 @@ struct Workbench {
       if (ImGui::IsItemHovered()) ImGui::SetTooltip("All connections");
     }
     endQuickWindow();
-    if (hovered != quickHovered) {
-      quickHovered = hovered;
-      quickHoverError.clear();
-      if (hovered < 0) {
-        setPreview({});
-      } else {
-        try {
-          const auto preview = model.previewMate(mateRequest(
-              static_cast<fem_workbench::MateType>(hovered), moving, staying,
-              {}));
-          setPreview(preview.motions);
-        } catch (const std::exception& error) {
-          setPreview({});
-          quickHoverError = error.what();
-        }
-      }
-    }
+    if (hovered != quickHovered) previewQuickMate(hovered, moving, staying);
     if (chosenMate) {
       const auto type = *chosenMate;
       if (type == fem_workbench::MateType::Distance ||
@@ -4829,16 +5464,24 @@ struct Workbench {
         if (meshJob)
           throw std::runtime_error(
               "Wait for meshing to finish or cancel it before moving parts");
-        const auto preview =
-            model.previewMate(mateRequest(type, moving, staying, {}));
-        model.addMate(mateRequest(type, moving, staying, {}));
+        const auto request = mateRequest(type, moving, staying, {});
+        try {
+          model.addMate(request, &quickAddedMotions);
+        } catch (const Model::MateConflict&) {
+          rejectedQuickMate = type;
+          throw;
+        }
+        clearMateConflict();
         quickAdded = model.mates.back().name;
-        quickAddedMotions = preview.motions;
+        quickPlacement.clear();
+        if (std::all_of(quickAddedMotions.begin(), quickAddedMotions.end(),
+                        [](const auto& pose) { return pose.isIdentity(); }))
+          quickPlacement = " (already satisfied)";
         quickAddedKey.clear();
         clearHover();
         updateBounds();
         visualDirty = true;
-        message = quickAdded + " added.";
+        message = quickAdded + " added" + quickPlacement + ".";
       });
       return;
     }
@@ -4886,14 +5529,17 @@ struct Workbench {
     ImGui::PopStyleVar();
     if (ImGui::IsItemHovered())
       ImGui::SetTooltip(
-          "Place a part against another: coincident, parallel, "
+          "Place parts using faces, lines, circular edges or points: coincident, parallel, "
           "perpendicular, tangent, concentric, distance, angle, lock, "
           "profile center or width");
     mateList();
     ImGui::SeparatorText("Connections");
     constexpr Kind kKinds[] = {Kind::Tie,         Kind::BoltConnector,
                                Kind::Hinge,       Kind::BallJoint,
-                               Kind::SliderJoint, Kind::RigidLink};
+                               Kind::SliderJoint, Kind::RigidLink,
+                               Kind::Contact,     Kind::FrictionalContact,
+                               Kind::EdgeWeld,    Kind::SpotWeld,
+                               Kind::SpringLink,  Kind::Bushing};
     for (size_t i = 0; i < std::size(kKinds); ++i) {
       if (i % 2) ImGui::SameLine();
       pushBarPadding();
@@ -4997,6 +5643,9 @@ struct Workbench {
       solveButton();
       return;
     }
+    saveProject();
+    if (ImGui::IsItemHovered())
+      ImGui::SetTooltip("Save the model and results together in an .rfem file");
     if (ImGui::CollapsingHeader(withIcon(kIconChart, "Display").c_str(),
                                 ImGuiTreeNodeFlags_DefaultOpen)) {
       ImGui::SetNextItemWidth(-1.f);
@@ -5195,6 +5844,16 @@ struct Workbench {
               "Shear force over the shank area");
           row("Von Mises", formatValue(load.equivalent, "Pa"),
               "Axial plus bending stress at the shank surface, with shear");
+        } else if (isContact(c.kind)) {
+          ImGui::Text("Closed nodes %zu / %zu", load.closed, load.candidates);
+          row("Peak pressure", formatValue(-load.compression, "Pa"),
+              "Maximum compressive force per nodal area");
+          row("Peak shear", formatValue(load.shear, "Pa"), "Maximum friction force per nodal area");
+          row("Penetration", formatValue(load.penetration, "m"),
+              "Maximum normal overlap from the contact penalty");
+        } else if (isElasticLink(c.kind) || isWeld(c.kind)) {
+          row("Moment", formatValue(load.moment.norm(), "Nm"),
+              "Moment about the connector center");
         } else {
           row("Contact, average",
               formatValue(load.force.norm() / load.area, "Pa"),
@@ -5283,6 +5942,14 @@ struct Workbench {
     if (overlayButton(kIconExpand, "Fit all",
                       "Look at the center and zoom to show every part", false))
       lookAtCenter(true);
+    ImGui::SameLine();
+    auto& camera = viewer->getCamera();
+    if (overlayButton(
+            kIconCube, "Orthographic",
+            "Toggle perspective. Orthographic keeps parallel edges parallel.",
+            fem_workbench::orthographic(camera)))
+      fem_workbench::toggleProjection(camera,
+                                      glm::length(boundsHigh() - boundsLow()));
     if (!resultView && shownParts > 0) {
       ImGui::SameLine();
       if (overlayButton(kIconArrows, "Move parts",
@@ -5478,9 +6145,37 @@ bool selfTest() {
               1e-4f * distance)
         return false;
     }
+    fem_workbench::toggleProjection(camera, glm::length(high - low));
+    const auto ortho = camera.getProjectionMatrix();
+    const auto projected =
+        ortho * camera.getViewMatrix() * glm::vec4(center, 1.f);
+    if (std::abs(projected.z / projected.w) > 1.f) return false;
+    const auto span = [&](float depth) {
+      const auto a = ortho * glm::vec4(0.f, 0.f, -depth, 1.f);
+      const auto b = ortho * glm::vec4(0.f, scale, -depth, 1.f);
+      return b.y / b.w - a.y / a.w;
+    };
+    if (std::abs(span(distance) - span(.5f * distance)) > 1e-5f) return false;
+    const auto point = center + .2f * (camera.position - center);
+    fem_workbench::zoomMeshAt(camera, point, 3.f);
+    if (glm::length(camera.target - center) > 1e-5f * distance) return false;
+    fem_workbench::zoomMeshAt(camera, point, 1.f / 6.f);
+    fem_workbench::orbitMeshCamera(camera, 15.f, 3.f);
+    fem_workbench::toggleProjection(camera, glm::length(high - low));
+    if (std::abs(glm::distance(camera.position, center) - .5f * distance) >
+        1e-4f * distance)
+      return false;
     camera.moveForward(-8.f);
     camera.update(false);
     if (!(glm::distance(camera.position, center) < distance * .3f))
+      return false;
+    const float close = glm::distance(camera.position, center);
+    fem_workbench::toggleProjection(camera, glm::length(high - low));
+    if (glm::distance(camera.position, center) < glm::length(high - low))
+      return false;
+    fem_workbench::toggleProjection(camera, glm::length(high - low));
+    if (std::abs(glm::distance(camera.position, center) - close) >
+        1e-4f * distance)
       return false;
     camera.moveForward(30.f);
     camera.update(false);
@@ -5493,12 +6188,16 @@ bool selfTest() {
   }
   Model model;
   model.demo();
-  {
+  for (bool ortho : {false, true}) {
     const auto& x = model.mesh().vertices;
     const auto& faces = model.boundaryFaces();
     raisin::Camera view;
+    view.setProjectionMode(kDefaultProjection);
+    if (!fem_workbench::orthographic(view)) return false;
+    if (!ortho) fem_workbench::toggleProjection(view, 1.f);
     fem_workbench::frameMeshCamera(view, glm::vec3(0.f),
                                    glm::vec3(1.f, .16f, .24f));
+    if (fem_workbench::orthographic(view) != ortho) return false;
     const glm::mat4 matrix = view.getProjectionMatrix() * view.getViewMatrix();
     const auto corner = [&](size_t i) {
       return vector(x[faces[i / 3].vertices[i % 3]]);
@@ -5522,6 +6221,108 @@ bool selfTest() {
         pickTriangle(matrix, .99f, .99f, faces.size(), corner) != -1)
       return false;
   }
+  {
+    Workbench editor;
+    auto plate = TetMesh::box({.6, .6, .1}, {2, 2, 1});
+    plate.regions.assign(plate.tetrahedra.size(), 1);
+    auto rail = plate;
+    for (auto& v : rail.vertices) v[0] += 1.;
+    fem_workbench::appendVolume(plate, rail, 1);
+    editor.model.setMesh(std::move(plate), "two parts");
+    editor.buildEdges();
+    ExampleApp::Viewport vp{};
+    vp.size = {800.f, 600.f};
+    for (const auto& face : editor.model.boundaryFaces())
+      for (const auto node : face.vertices)
+        editor.vertices.emplace_back().Position = editor.position(node);
+    editor.boundaryOffsets.assign(editor.boundaryEdges.size(), glm::vec3(0.f, .04f, 0.f));
+    Workbench::ProjectedEdge clipped;
+    if (!editor.projectEdge(0, {0.f, 0.f, -2.f}, {.5f, 0.f, 0.f}, vp, clipped) ||
+        std::abs(clipped.p.x - 500.f) > .01f || std::abs(clipped.p.y - 288.f) > .01f ||
+        std::abs(clipped.low - .5f) > 1e-6f)
+      return false;
+    editor.boundaryOffsets.clear();
+    editor.screenMatrix[2][1] = .1f;
+    ImVec2 back;
+    if (!editor.projectPoint({.15f, 0.f, .1f}, vp, back)) return false;
+    const auto front = editor.pickEdge(vp, back, 5.f);
+    if (front.index < 0 ||
+        editor.position(editor.boundaryEdges[front.index][0]).z != 0.f ||
+        editor.pickEdge(vp, back, 1.f).index >= 0)
+      return false;
+    editor.hiddenParts.push_back(1);
+    if (editor.pickEdge(vp, back, 5.f).index >= 0) return false;
+    editor.hiddenParts.clear();
+    editor.screenMatrix = glm::mat4(1.f);
+    editor.vertices.clear();
+    for (int part : {1, 2}) {
+      size_t i = 0;
+      while (i < editor.boundaryEdges.size() &&
+             editor.model.faceParts()[editor.boundaryEdgeFaces[i][0]] != part)
+        ++i;
+      if (i == editor.boundaryEdges.size()) return false;
+      const auto edge = editor.boundaryEdges[i];
+      ImVec2 mouse;
+      if (!editor.projectPoint(
+              .5f * (editor.position(edge[0]) + editor.position(edge[1])), vp,
+              mouse))
+        return false;
+      const auto picked = editor.pickEdge(vp, mouse, 5.f);
+      if (picked.index < 0) return false;
+      editor.pressFace = -1;
+      editor.selectEdge(vp, picked, false);
+    }
+    editor.updateEditor();
+    if (!editor.hasFeaturePair() || editor.editorFailed || editor.editorFits.empty() ||
+        editor.editorMate != fem_workbench::MateType::Coincident)
+      return false;
+    editor.pickIntoEditor(int(editor.editorFaces[1][0]));
+    editor.updateEditor();
+    if (editor.editorFailed || editor.editorFits.empty() ||
+        !editor.hasFeaturePair() || !editor.editorEdges[0] || editor.editorEdges[1])
+      return false;
+    const int a = int(editor.editorFaces[0][0]), b = int(editor.editorFaces[1][0]);
+    editor.closeEditor();
+    editor.openEditor(Workbench::Editor::Mate, Kind::Tie);
+    editor.pickIntoEditor(a, {}, fem_workbench::FaceShape{});
+    if (editor.editorBox != 0) return false;
+    for (int face : {a, b}) {
+      const auto v = editor.model.boundaryFaces()[size_t(face)].vertices[0];
+      editor.pickIntoEditor(face, {}, fem_workbench::pointShape(editor.model.mesh().vertices[v].e()));
+    }
+    editor.updateEditor();
+    if (editor.editorFailed || editor.editorFits.empty() ||
+        editor.editorMate != fem_workbench::MateType::Coincident)
+      return false;
+    editor.closeEditor();
+    editor.openEditor(Workbench::Editor::Connection, Kind::SpotWeld);
+    editor.pickIntoEditor(a, {}, fem_workbench::pointShape({0., 0., 0.}));
+    editor.pickIntoEditor(a);
+    if (!editor.editorFaces[1].empty()) return false;
+    editor.pickIntoEditor(b);
+    if (editor.editorFaces[1].empty() || !editor.localEditorFeatures[0]) return false;
+    editor.model.translatePart(1, {.02, 0., 0.});
+    if ((editor.worldEditorFeatures()[0]->point - Eigen::Vector3d(.02, 0., 0.)).norm() >
+        1e-10)
+      return false;
+    editor.closeEditor();
+    editor.openEditor(Workbench::Editor::Mate, Kind::Tie);
+    editor.pickIntoEditor(a, {}, fem_workbench::pointShape({.02, 0., 0.}));
+    editor.model.translatePart(1, {.03, 0., 0.});
+    for (size_t f = 0; f < editor.model.boundaryFaces().size(); ++f)
+      if (editor.model.faceParts()[f] == 2 && editor.model.outwardNormal(f).normalized().x() > .99) {
+        editor.pickIntoEditor(int(f));
+        break;
+      }
+    editor.editorMate = fem_workbench::MateType::Distance;
+    editor.updateEditor();
+    if (editor.editorFailed || !editor.editorResolved.flip ||
+        std::abs(editor.editorResolved.value.value_or(0.) - 1.55) > 1e-8)
+      return false;
+    editor.setEditorValue(1.54);
+    editor.updateEditor();
+    if (editor.editorFailed || !editor.editorResolved.flip) return false;
+  }
   const auto first = model.solver->displacements();
   model.conditions[1].value[2] *= 2.;
   model.changed();
@@ -5536,7 +6337,10 @@ bool selfTest() {
   model.save(path);
   Model restored;
   restored.loadProject(path);
-  restored.solve();
+  if (!restored.hasSolution || restored.dirty ||
+      restored.solver->statistics().strainEnergy !=
+          model.solver->statistics().strainEnergy)
+    return false;
   if (restored.conditions.size() != 2) return false;
   restored.solver->writeVtk(raisim::pathUtf8(temp.directory / "case.vtk"));
   return TetMesh::load(raisim::pathUtf8(temp.directory / "case.vtk"))
@@ -5567,6 +6371,7 @@ int main(int argc, char** argv) {
   std::vector<std::string> inputs;
 
   bool showcase = false;
+  auto projection = kDefaultProjection;
   int maxFrames = 0;
   for (int i = 1; i < argc; ++i) {
     const std::string arg = argv[i];
@@ -5582,12 +6387,17 @@ int main(int argc, char** argv) {
       }
     }
     if (arg == "--help") {
-      std::cout << "rayrai_fem_workbench [cad-file...] [--frames N] [--capture "
-                   "image.png] [--test-drop solid-file] "
-                   "[--self-test] [--showcase --record directory]\n";
+      std::cout
+          << "rayrai_fem_workbench [cad-file...] [--frames N] [--capture "
+             "image.png] [--test-drop solid-file] "
+             "[--orthographic | --perspective] [--self-test] [--showcase --record directory]\n";
       return 0;
     }
-    if (arg == "--showcase")
+    if (arg == "--orthographic")
+      projection = raisin::Camera::ProjectionMode::ORTHOGRAPHIC;
+    else if (arg == "--perspective")
+      projection = raisin::Camera::ProjectionMode::PERSPECTIVE;
+    else if (arg == "--showcase")
       showcase = true;
     else if (arg == "--record" && i + 1 < argc)
       recording = argv[++i];
@@ -5661,6 +6471,7 @@ int main(int argc, char** argv) {
     quality.backgroundColorRgb255 = glm::vec4(222.f, 223.f, 226.f, 255.f);
     quality.fogDensity = 0.f;
     workbench.viewer->setRenderQualitySettings(quality);
+    workbench.viewer->getCamera().setProjectionMode(projection);
     workbench.attempt([&] { workbench.demo(); });
     workbench.queuedFiles = inputs;
     if (!drop.empty()) {
@@ -5726,6 +6537,8 @@ int main(int argc, char** argv) {
       fem_workbench::updateMeshCameraClipping(workbench.viewer->getCamera());
       auto viewport = workbench.layoutViewport(app.window);
       workbench.input(viewport);
+      if (!capturePath.empty() && workbench.resultView)
+        workbench.hoveredFace = -1;
       app.endViewport(*workbench.viewer, viewport, false, false);
       if (!solving) workbench.overlays(viewport);
 #if defined(__EMSCRIPTEN__)

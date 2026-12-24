@@ -16,6 +16,14 @@
     "reason": "Native renderer implementation record; may contain unmanaged GPU or context pointers"
   },
   {
+    "class": "raisin::PathTracingDiagnostics",
+    "name": "PathTracingDiagnostics",
+    "kind": "StructDecl",
+    "signature": "raisin::PathTracingDiagnostics",
+    "status": "excluded",
+    "reason": "Native renderer implementation record; may contain unmanaged GPU or context pointers"
+  },
+  {
     "class": "raisin::RayraiWindow::ExternalFrameCache",
     "name": "ExternalFrameCache",
     "kind": "StructDecl",
@@ -459,6 +467,14 @@
     "kind": "CXXMethod",
     "signature": "unsigned long () const",
     "status": "generated"
+  },
+  {
+    "class": "OpenGLMesh",
+    "name": "immutableGeometryToken",
+    "kind": "CXXMethod",
+    "signature": "unsigned long () const",
+    "status": "excluded",
+    "reason": "Internal cache identity for immutable geometry"
   },
   {
     "class": "OpenGLMesh",
@@ -2112,6 +2128,14 @@
   },
   {
     "class": "raisin::AdditionalLight",
+    "name": "range",
+    "kind": "FieldDecl",
+    "signature": "float",
+    "status": "manual",
+    "requires": "mounted_lights"
+  },
+  {
+    "class": "raisin::AdditionalLight",
     "name": "runtimeIrradianceRadius",
     "kind": "FieldDecl",
     "signature": "float",
@@ -3036,7 +3060,7 @@
     "class": "raisin::Camera",
     "name": "postProcessDoF",
     "kind": "CXXMethod",
-    "signature": "void (Shader &, bool, bool, float, float, float, float, int, float, float, float, float, unsigned int, int, float, const glm::vec<3, float> &, float, bool, float, float, float, int, float, bool, float, bool, float, float, int, float, bool, float, int, float, bool, float, float, int, float, float, float, bool, float, float, float, const glm::vec<3, float> &, float, float, const glm::vec<2, float> &, float, float, bool, float, float, int, const glm::vec<2, float> &, const glm::vec<3, float> &, int, const std::array<glm::vec<4, float>, 8> &, const std::array<glm::vec<4, float>, 8> &, const std::array<glm::vec<4, float>, 8> &, int, const std::array<glm::mat<4, 4, float>, 8> &, const std::array<glm::vec<4, float>, 8> &, const std::array<glm::vec<4, float>, 8> &, const std::array<unsigned int, 8> &, const std::array<unsigned int, 8> &, const std::array<unsigned int, 8> &, const std::array<unsigned int, 8> &, const std::array<glm::vec<4, float>, 8> &, const std::array<glm::vec<4, float>, 8> &, const std::array<glm::vec<4, float>, 8> &, bool, float, bool, int, bool, unsigned int, float, int, float, float, float, float, float, bool, float, float, float, const glm::vec<2, float> &, const glm::vec<3, float> &, float, float, const glm::vec<3, float> &, bool, float, float, float, const glm::vec<2, float> &, const glm::vec<3, float> &, bool, const glm::vec<2, float> &, float, bool, float, int, float, float, bool, float, float, float, float, bool, float, const glm::vec<2, float> &, float, bool, int, bool, float, int, float, float, const glm::vec<3, float> &, bool, float, const glm::vec<2, float> &, bool, const glm::vec<3, float> &, float, float, float, bool, int, bool, float, float, bool, float, bool, float, float, bool, float, float, bool, float, const glm::vec<3, float> &, Shader *, Shader *, bool, Shader *, Shader *, const std::function<unsigned int (unsigned int)> &, unsigned int, Shader *)",
+    "signature": "void (Shader &, bool, bool, float, float, float, float, int, float, float, float, float, unsigned int, int, float, const glm::vec<3, float> &, float, bool, float, float, float, int, float, bool, float, bool, float, float, int, float, bool, float, int, float, bool, float, float, int, float, float, float, bool, float, float, float, const glm::vec<3, float> &, float, float, const glm::vec<2, float> &, float, float, bool, float, float, int, const glm::vec<2, float> &, const glm::vec<3, float> &, int, const std::array<glm::vec<4, float>, 8> &, const std::array<glm::vec<4, float>, 8> &, const std::array<glm::vec<4, float>, 8> &, int, const std::array<glm::mat<4, 4, float>, 8> &, const std::array<glm::vec<4, float>, 8> &, const std::array<glm::vec<4, float>, 8> &, const std::array<unsigned int, 8> &, const std::array<unsigned int, 8> &, const std::array<unsigned int, 8> &, const std::array<unsigned int, 8> &, const std::array<glm::vec<4, float>, 8> &, const std::array<glm::vec<4, float>, 8> &, const std::array<glm::vec<4, float>, 8> &, bool, float, bool, int, bool, unsigned int, float, int, float, float, float, float, float, bool, float, float, float, const glm::vec<2, float> &, const glm::vec<3, float> &, float, float, const glm::vec<3, float> &, bool, float, float, float, const glm::vec<2, float> &, const glm::vec<3, float> &, bool, const glm::vec<2, float> &, float, bool, float, int, float, float, bool, float, float, float, float, bool, float, const glm::vec<2, float> &, float, bool, int, bool, float, int, float, float, const glm::vec<3, float> &, bool, float, const glm::vec<2, float> &, bool, const glm::vec<3, float> &, float, float, float, bool, int, bool, float, float, bool, float, bool, float, float, bool, float, float, bool, float, const glm::vec<3, float> &, Shader *, Shader *, bool, Shader *, Shader *, const std::function<unsigned int (unsigned int)> &, unsigned int, Shader *, const std::vector<raisin::ProjectedDecal> &)",
     "status": "generated"
   },
   {
@@ -8296,6 +8320,14 @@
   },
   {
     "class": "raisin::PhysicsSnapshot",
+    "name": "mountedLights",
+    "kind": "FieldDecl",
+    "signature": "std::vector<raisin::AdditionalLight>",
+    "status": "manual",
+    "requires": "mounted_lights"
+  },
+  {
+    "class": "raisin::PhysicsSnapshot",
     "name": "explosions",
     "kind": "FieldDecl",
     "signature": "std::vector<raisim::Explosion>",
@@ -10079,6 +10111,14 @@
   },
   {
     "class": "raisin::RayraiWindow",
+    "name": "renderPathTracingExposureSample",
+    "kind": "CXXMethod",
+    "signature": "void (raisin::Camera &, const raisin::RayraiWindow::RenderOverrides &, int, int)",
+    "status": "manual",
+    "requires": "path_tracing"
+  },
+  {
+    "class": "raisin::RayraiWindow",
     "name": "invalidateExternalFrameCache",
     "kind": "CXXMethod",
     "signature": "void ()",
@@ -11257,6 +11297,22 @@
   },
   {
     "class": "raisin::RayraiWindow",
+    "name": "pathTracingSampleCount",
+    "kind": "CXXMethod",
+    "signature": "int () const",
+    "status": "manual",
+    "requires": "path_tracing"
+  },
+  {
+    "class": "raisin::RayraiWindow",
+    "name": "pathTracingDiagnostics",
+    "kind": "CXXMethod",
+    "signature": "raisin::PathTracingDiagnostics () const",
+    "status": "manual",
+    "requires": "path_tracing"
+  },
+  {
+    "class": "raisin::RayraiWindow",
     "name": "geometryRefractionSamplingStatistics",
     "kind": "CXXMethod",
     "signature": "raisin::GeometryRefractionSamplingStatistics () const",
@@ -11371,6 +11427,22 @@
   },
   {
     "class": "raisin::RayraiWindow",
+    "name": "setRemoteMountedLights",
+    "kind": "CXXMethod",
+    "signature": "void (const std::vector<raisin::AdditionalLight> &)",
+    "status": "manual",
+    "requires": "mounted_lights"
+  },
+  {
+    "class": "raisin::RayraiWindow",
+    "name": "mountedLightCount",
+    "kind": "CXXMethod",
+    "signature": "unsigned long () const",
+    "status": "manual",
+    "requires": "mounted_lights"
+  },
+  {
+    "class": "raisin::RayraiWindow",
     "name": "promoteDominantAdditionalLightToMainShadowCaster",
     "kind": "CXXMethod",
     "signature": "bool (bool, bool)",
@@ -11452,6 +11524,22 @@
     "kind": "CXXMethod",
     "signature": "void (bool, bool)",
     "status": "generated"
+  },
+  {
+    "class": "raisin::RayraiWindow",
+    "name": "setSurfaceAndBounceSettings",
+    "kind": "CXXMethod",
+    "signature": "void (const raisin::RenderQualitySettings &)",
+    "status": "manual",
+    "requires": "path_tracing"
+  },
+  {
+    "class": "raisin::RayraiWindow",
+    "name": "setPathTracingSettings",
+    "kind": "CXXMethod",
+    "signature": "void (const raisin::RenderQualitySettings &)",
+    "status": "manual",
+    "requires": "path_tracing"
   },
   {
     "class": "raisin::RayraiWindow",
@@ -13667,6 +13755,62 @@
   },
   {
     "class": "raisin::RenderQualitySettings",
+    "name": "surfaceVariation",
+    "kind": "FieldDecl",
+    "signature": "float",
+    "status": "manual",
+    "requires": "path_tracing"
+  },
+  {
+    "class": "raisin::RenderQualitySettings",
+    "name": "surfaceDust",
+    "kind": "FieldDecl",
+    "signature": "float",
+    "status": "manual",
+    "requires": "path_tracing"
+  },
+  {
+    "class": "raisin::RenderQualitySettings",
+    "name": "surfaceStaining",
+    "kind": "FieldDecl",
+    "signature": "float",
+    "status": "manual",
+    "requires": "path_tracing"
+  },
+  {
+    "class": "raisin::RenderQualitySettings",
+    "name": "surfaceWaterline",
+    "kind": "FieldDecl",
+    "signature": "float",
+    "status": "manual",
+    "requires": "path_tracing"
+  },
+  {
+    "class": "raisin::RenderQualitySettings",
+    "name": "surfaceFeatureSize",
+    "kind": "FieldDecl",
+    "signature": "float",
+    "status": "manual",
+    "requires": "path_tracing"
+  },
+  {
+    "class": "raisin::RenderQualitySettings",
+    "name": "cameraIrradianceStrength",
+    "kind": "FieldDecl",
+    "signature": "float",
+    "status": "manual",
+    "requires": "path_tracing"
+  },
+  {
+    "class": "raisin::RenderQualitySettings",
+    "name": "cameraIrradianceRadius",
+    "kind": "FieldDecl",
+    "signature": "float",
+    "status": "manual",
+    "requires": "path_tracing"
+  },
+  {
+    "class": "raisin::RenderQualitySettings",
     "name": "continuousIrradiance",
     "kind": "FieldDecl",
     "signature": "bool",
@@ -13825,6 +13969,78 @@
     "kind": "FieldDecl",
     "signature": "float",
     "status": "generated"
+  },
+  {
+    "class": "raisin::RenderQualitySettings",
+    "name": "pathTracingEnabled",
+    "kind": "FieldDecl",
+    "signature": "bool",
+    "status": "manual",
+    "requires": "path_tracing"
+  },
+  {
+    "class": "raisin::RenderQualitySettings",
+    "name": "pathTracingSamples",
+    "kind": "FieldDecl",
+    "signature": "int",
+    "status": "manual",
+    "requires": "path_tracing"
+  },
+  {
+    "class": "raisin::RenderQualitySettings",
+    "name": "pathTracingMaxSamples",
+    "kind": "FieldDecl",
+    "signature": "int",
+    "status": "manual",
+    "requires": "path_tracing"
+  },
+  {
+    "class": "raisin::RenderQualitySettings",
+    "name": "pathTracingMaxBounces",
+    "kind": "FieldDecl",
+    "signature": "int",
+    "status": "manual",
+    "requires": "path_tracing"
+  },
+  {
+    "class": "raisin::RenderQualitySettings",
+    "name": "pathTracingApertureRadius",
+    "kind": "FieldDecl",
+    "signature": "float",
+    "status": "manual",
+    "requires": "path_tracing"
+  },
+  {
+    "class": "raisin::RenderQualitySettings",
+    "name": "pathTracingSeed",
+    "kind": "FieldDecl",
+    "signature": "int",
+    "status": "manual",
+    "requires": "path_tracing"
+  },
+  {
+    "class": "raisin::RenderQualitySettings",
+    "name": "pathTracingDenoise",
+    "kind": "FieldDecl",
+    "signature": "bool",
+    "status": "manual",
+    "requires": "path_tracing"
+  },
+  {
+    "class": "raisin::RenderQualitySettings",
+    "name": "pathTracingTextureBudgetMiB",
+    "kind": "FieldDecl",
+    "signature": "int",
+    "status": "manual",
+    "requires": "path_tracing"
+  },
+  {
+    "class": "raisin::RenderQualitySettings",
+    "name": "pathTracingRevision",
+    "kind": "FieldDecl",
+    "signature": "int",
+    "status": "manual",
+    "requires": "path_tracing"
   },
   {
     "class": "raisin::RenderQualitySettings",

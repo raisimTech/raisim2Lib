@@ -173,6 +173,14 @@ for path in (output / 'raisimpy_rayrai').glob('*.pyi'):
                 line = line.replace(' -> tuple:', ' -> ' + tuple_returns[(owner, method.group(1))] + ':')
         lines.append(line)
     text = '\n'.join(lines) + '\n'
+    if not namespace:
+        text = text.replace('def pathTracingDiagnostics(self) -> dict:',
+                            'def pathTracingDiagnostics(self) -> dict[str, int | bool]:')
+        lines = text.splitlines(keepends=True)
+        for node in reversed(ast.parse(text).body):
+            if isinstance(node, ast.ClassDef) and node.name in ('RenderQualitySettings', 'AdditionalLight'):
+                lines[node.lineno - 1:node.end_lineno] = [f'{node.name} = RayraiWindow.{node.name}\n']
+        text = ''.join(lines)
     ast.parse(text)
     path.write_text(text)
 

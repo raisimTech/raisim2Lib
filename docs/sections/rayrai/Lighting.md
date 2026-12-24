@@ -9,7 +9,7 @@ shadows) see [Weather and atmospherics](./Weather.md).
 
 ## Vulkan path tracing
 
-With a Vulkan-enabled SDK, run `rayrai_path_tracing` from the examples to explore a studio lit by
+With a Vulkan-enabled SDK, run [`rayrai_path_tracing`](../examples/rayrai/rayrai_path_tracing.md) from the examples to explore a studio lit by
 emissive panels. Pause the camera to let the image converge. The panel
 shows the number of paths accumulated per pixel. The gold ring reflects
 the lights outside the camera view, and the blue glass absorbs more light
@@ -26,7 +26,7 @@ the objects. Both controls reset the accumulation.
 
 ![Patterned light in the studio](../../../rsc/docs/image/rayrai_path_tracing_studio_fog.png)
 
-Run `rayrai_flat_white` for a café still life. Look at the window reflected
+Run [`rayrai_flat_white`](../examples/rayrai/rayrai_flat_white.md) for a café still life. Look at the window reflected
 in the saucer, the color of the thick glass base and the shadow of the spoon on
 the linen. The example generates the meshes and textures at startup.
 Toggle **Path tracing** to compare the two renderers with the same camera and
@@ -42,13 +42,21 @@ frame. It then times a stationary render. The studio uses 4,096 paths
 per pixel with up to ten bounces. The café uses 8,192 paths with up
 to twelve bounces.
 
+Try [Nested Glass](../examples/rayrai/rayrai_nested_glass.md) to see how the tracer handles overlapping volumes.
+All three examples also run in the browser with a portable path tracer. The browser version
+traces one path per pixel each frame by default and limits the longer side to 640 pixels.
+It uses a pinhole camera and supports up to eight albedo textures. Denoising, volumetric
+fog, patterned spotlights and layered material controls are desktop features.
+
 To reproduce the stills, run these commands from the build directory.
 
 ```sh
 RAYRAI_EXAMPLE_CAPTURE=studio.png RAYRAI_EXAMPLE_CAPTURE_SIZE=1280x800 \
-  RAYRAI_EXAMPLE_CAPTURE_START=2047 ./rayrai_path_tracing
+  RAYRAI_EXAMPLE_CAPTURE_START=255 ./rayrai_path_tracing
 RAYRAI_EXAMPLE_CAPTURE=studio_fog.png RAYRAI_EXAMPLE_CAPTURE_SIZE=1280x800 \
-  RAYRAI_EXAMPLE_CAPTURE_START=2047 ./rayrai_path_tracing --projector
+  RAYRAI_EXAMPLE_CAPTURE_START=255 ./rayrai_path_tracing --projector
+RAYRAI_EXAMPLE_CAPTURE=nested_glass.png RAYRAI_EXAMPLE_CAPTURE_SIZE=1280x800 \
+  RAYRAI_EXAMPLE_CAPTURE_START=255 ./rayrai_nested_glass
 RAYRAI_EXAMPLE_CAPTURE=flat_white.png RAYRAI_EXAMPLE_CAPTURE_SIZE=1280x800 \
   RAYRAI_EXAMPLE_CAPTURE_START=511 ./rayrai_flat_white
 ```

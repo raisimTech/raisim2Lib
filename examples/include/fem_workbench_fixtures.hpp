@@ -14,13 +14,18 @@
 
 #include "fem_surface_projection.hpp"
 #include "fem_workbench_conditions.hpp"
+#include "fem_workbench_connectors.hpp"
 
 namespace fem_workbench {
 class FixtureCache {
  public:
+  ElasticConnections elastic;
+  std::vector<std::vector<unsigned int>> weldNodes;
   std::vector<size_t> boltConditions;
   size_t tieProjectionBuilds = 0;
   void clear() {
+    elastic = {};
+    weldNodes.clear();
     rows_.clear();
     bolts_.clear();
     springs_.clear();
@@ -29,11 +34,16 @@ class FixtureCache {
     tieProjectionBuilds = 0;
   }
   void configure(LinearElasticity& solver,
-                 const std::vector<Condition>& conditions) {
+                 const std::vector<Condition>& conditions,
+                 const std::vector<LinearElasticity::Material>& materials = {}) {
     try {
-      configureImpl(solver, conditions);
+      elastic = {};
+      weldNodes.assign(conditions.size(), {});
+      configureImpl(solver, conditions, materials);
+      elastic.configure(solver);
     } catch (...) {
       clear();
+      solver.setElasticCouplings({});
       solver.clearLinearConstraints();
       solver.clearBolts();
       solver.clearElasticSupports();
@@ -43,7 +53,8 @@ class FixtureCache {
 
  private:
   void configureImpl(LinearElasticity& solver,
-                     const std::vector<Condition>& conditions) {
+                     const std::vector<Condition>& conditions,
+                     const std::vector<LinearElasticity::Material>& materials) {
     ties_.resize(conditions.size());
     std::vector<Terms> rows;
     std::vector<double> values;
@@ -173,7 +184,11 @@ class FixtureCache {
                          patch(solver, c.targetNodes, c.targetFaces), c.bolt});
         boltConditions.push_back(index);
       }
-      if (static_cast<int>(c.kind) >= static_cast<int>(Kind::Hinge)) {
+      if (isContact(c.kind)) {
+        if (materials.empty()) throw std::runtime_error("Contact requires material data");
+        elastic.addContact(solver, c, index, materials, rotation);
+      }
+      if ((c.kind >= Kind::Hinge && c.kind <= Kind::RigidLink) || isElasticLink(c.kind)) {
         if (c.targetNodes.empty())
           throw std::runtime_error(std::string(kindName(c.kind)) +
                                    " needs faces on the second part");
@@ -187,7 +202,7 @@ class FixtureCache {
             term.weight = -term.weight;
             terms.push_back(term);
           }
-          add(std::move(terms));
+          return terms;
         };
         const auto along = [](const LinearElasticity::CouplingPatch& p,
                                const Vec<3>& d) {
@@ -213,11 +228,29 @@ class FixtureCache {
           return terms;
         };
         const auto translation = [&](const Vec<3>& d) {
-          relative(pointMotion(a, d), pointMotion(b, d));
+          add(relative(pointMotion(a, d), pointMotion(b, d)));
         };
         const auto spin = [&](const Vec<3>& d) {
-          relative(rotation(solver, a, d), rotation(solver, b, d));
+          add(relative(rotation(solver, a, d), rotation(solver, b, d)));
         };
+        if (isElasticLink(c.kind)) {
+          if (c.kind == Kind::SpringLink) {
+            if (!(c.stiffness > 0.)) throw std::runtime_error("Spring needs positive stiffness");
+            elastic.add(index, n.e(), false, relative(pointMotion(a, n), pointMotion(b, n)),
+                        c.stiffness);
+          } else {
+            for (int i = 0; i < 3; ++i) {
+              Vec<3> d{0., 0., 0.};
+              d[i] = 1.;
+              elastic.add(index, d.e(), false, relative(pointMotion(a, d), pointMotion(b, d)),
+                          c.translationStiffness[i]);
+              elastic.add(index, d.e(), true,
+                          relative(rotation(solver, a, d), rotation(solver, b, d)),
+                          c.rotationStiffness[i]);
+            }
+          }
+          continue;
+        }
         const bool hinge = c.kind == Kind::Hinge,
                    slider = c.kind == Kind::SliderJoint;
         translation(first);
@@ -229,26 +262,48 @@ class FixtureCache {
         }
         if (slider || c.kind == Kind::RigidLink) spin(n);
       }
-      if (c.kind == Kind::Tie) {
+      if (c.kind == Kind::Tie || isWeld(c.kind)) {
+        auto& nodes = weldNodes[index];
+        if (isWeld(c.kind)) {
+          if (!(c.weldSize > 0.) || !std::isfinite(c.weldSize))
+            throw std::runtime_error("Enter a positive seam length or spot diameter");
+          const bool spot = c.kind == Kind::SpotWeld;
+          const double radius = .5 * c.weldSize;
+          const double eps = std::min(.01 * radius, c.tolerance);
+          for (const auto node : c.nodes) {
+            const Eigen::Vector3d d = solver.mesh().vertices.at(node).e() - c.center.e();
+            const double axial = n.e().dot(d);
+            if (spot ? d.norm() <= radius :
+                (std::abs(axial) <= radius + eps && (d - axial * n.e()).norm() <= eps))
+              nodes.push_back(node);
+          }
+          if (nodes.size() < (spot ? 3u : 2u))
+            throw std::runtime_error("Too few nodes on weld. Refine the mesh or adjust the weld.");
+          if (spot) {
+            const auto selected = patch(solver, nodes, {});
+            rotation(solver, selected, n);
+          }
+        }
+        const auto& slave = isWeld(c.kind) ? nodes : c.nodes;
         if (c.targetFaces.empty() || !std::isfinite(c.tolerance) ||
             c.tolerance <= 0.)
           throw std::runtime_error(
               "Bonded tie needs a master surface and positive projection "
               "tolerance");
         auto& cached = ties_[index];
-        if (!cached.valid || cached.nodes != c.nodes ||
+        if (!cached.valid || cached.nodes != slave ||
             cached.faces != c.targetFaces || cached.tolerance != c.tolerance) {
           SurfaceProjection surface(solver, c.targetFaces);
           std::vector<SurfaceProjection::Result> points;
-          points.reserve(c.nodes.size());
-          for (const auto node : c.nodes)
+          points.reserve(slave.size());
+          for (const auto node : slave)
             points.push_back(surface.project(node));
-          cached = {c.nodes, c.targetFaces, c.tolerance, std::move(points),
+          cached = {slave, c.targetFaces, c.tolerance, std::move(points),
                     true};
           ++tieProjectionBuilds;
         }
-        for (size_t i = 0; i < c.nodes.size(); ++i) {
-          const auto node = c.nodes[i];
+        for (size_t i = 0; i < slave.size(); ++i) {
+          const auto node = slave[i];
           const auto& projection = cached.points[i];
           if (projection.distance > c.tolerance * c.tolerance)
             throw std::runtime_error(
@@ -258,15 +313,18 @@ class FixtureCache {
           for (int j = 0; j < 3; ++j)
             same |= projection.face[j] == node &&
                     std::abs(projection.weights[j] - 1.) < 1e-12;
+          if (same && isWeld(c.kind))
+            throw std::runtime_error("Weld nodes must belong to distinct parts");
           if (same) continue;
-          for (unsigned int a = 0; a < 3; ++a) {
-            Terms terms{{node, a, 1.}};
+          Eigen::Vector3d offset = Eigen::Vector3d::Zero();
+          const auto& x = solver.mesh().vertices;
+          if (isWeld(c.kind))
             for (int j = 0; j < 3; ++j)
-              if (projection.weights[j] != 0.)
-                terms.push_back(
-                    {projection.face[j], a, -projection.weights[j]});
-            add(std::move(terms));
-          }
+              offset += projection.weights[j] * (x[node].e() - x[projection.face[j]].e());
+          const double eps = 1e-12 * (x[projection.face[1]].e() - x[projection.face[0]].e()).norm();
+          for (unsigned int a = 0; a < 3; ++a)
+            add(ElasticConnections::projectedMotion(solver, node, projection, a,
+                                                    offset, eps, rotation));
         }
       }
     }
@@ -480,7 +538,7 @@ inline bool fitJointPoint(
 /// Shape of a face set: planar (within @p flatness of a plane), cylindrical or
 /// spherical when every face normal agrees with that shape.
 struct FaceShape {
-  enum class Type { Other, Plane, Cylinder, Sphere };
+  enum class Type { Other, Plane, Cylinder, Sphere, Line, Point, Circle };
   Type type = Type::Other;
   /// Plane: centroid. Cylinder: a point on the axis. Sphere: the center.
   Eigen::Vector3d point = Eigen::Vector3d::Zero();
@@ -488,6 +546,10 @@ struct FaceShape {
   Eigen::Vector3d direction = Eigen::Vector3d::Zero();
   double radius = 0., size = 0.;
 };
+inline constexpr double kMateAlignmentTolerance = 1e-8;
+inline double mateOffsetTolerance(const FaceShape& a, const FaceShape& b, double fit) {
+  return std::min(fit, 1e-8 * std::max({a.size, b.size, .01}));
+}
 inline FaceShape describeFaces(
     const raisim::fem::TetMesh& mesh,
     const std::vector<LinearElasticity::BoundaryFace>& boundary,
@@ -643,8 +705,15 @@ inline MateSuggestion suggestMates(
       a.direction.dot(b.direction) < -parallel) {
     const Eigen::Vector3d d = b.point - a.point;
     const double gap = d.dot(a.direction);
-    if (std::abs(gap) <= tolerance && bondable)
-      return suggest("Coincident planes", {Kind::Tie, Kind::RigidLink});
+    const bool aligned = (a.direction + b.direction).cwiseAbs().maxCoeff() <=
+                         kMateAlignmentTolerance;
+    if (std::abs(gap) <= tolerance) {
+      if (!aligned) return suggest("Angled faces", {Kind::Tie, Kind::RigidLink});
+      if (std::abs(gap) > mateOffsetTolerance(a, b, tolerance))
+        return suggest("Parallel planes with an offset", {Kind::Tie, Kind::RigidLink});
+      return suggest(bondable ? "Coincident planes" : "Coplanar faces without full overlap",
+                     {Kind::Tie, Kind::RigidLink});
+    }
     if (gap < -tolerance &&
         (d - a.direction * gap).norm() <= .25 * std::max(a.size, b.size))
       return suggest("Opposite seats",
